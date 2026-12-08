@@ -181,4 +181,5 @@ footer           as on /cv
 Inside `@media print` (R9): one column; `footer` and `[data-site-element]` not displayed; text in
 the primary text color; external links followed by `(<href>)` unless their text is the address;
 `h2`, `h3` with `break-after: avoid`; each entry's date, heading and organization with
+`break-inside: avoid`; each timeline entry, and the languages and interests sections, whole with
 `break-inside: avoid`; no `@page` rule.
