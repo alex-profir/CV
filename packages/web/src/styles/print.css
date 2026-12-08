@@ -186,4 +186,23 @@
   .interests > li {
     break-inside: avoid;
   }
+
+  /* No job, project or study is cut across pages, and no language or
+     interest is left alone on one: their sections move whole. */
+  .timeline > li,
+  .cv > section:has(.languages),
+  .cv > section:has(.interests) {
+    break-inside: avoid;
+  }
+
+  /* An entry with no date starts on its heading, whose letters would reach
+     the page's top edge (FR-032): it gets some room, and its dot moves
+     down to stay on the heading. */
+  .timeline > li > h3:first-child {
+    padding-block-start: var(--token-space-1);
+  }
+
+  .timeline > li:has(> h3:first-child)::before {
+    inset-block-start: calc(var(--token-space-1) + (var(--token-typography-h3-narrow-font-size) * var(--token-typography-h3-narrow-line-height) - var(--token-size-timeline-dot)) / 2 - var(--token-border-thick));
+  }
 }
