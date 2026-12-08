@@ -4,7 +4,7 @@
     "name": "Alex Profir",
     "label": "Senior Full-Stack Engineer",
     "email": "alexprofir512@gmail.com",
-    "summary": "Hi, I'm Alex. I like making apps that people are excited to use, most of them from the ground up. Open to remote or hybrid work.",
+    "summary": "I'm a frontend and mobile-focused full stack developer with solid backend experience. I build applications from the ground up with a strong emphasis on usability, client satisfaction, and product quality. I'm highly collaborative, enjoy working in team environments, and remain flexible when exploring new opportunities.",
     "location": {
       "city": "Timișoara",
       "countryCode": "RO"
@@ -27,20 +27,20 @@
       "name": "Independent Contractor",
       "position": "Senior Full-Stack Engineer",
       "startDate": "2025-04",
-      "summary": "Since April 2025 I've been working through my own company, on web, mobile and backend, microservices too, all on scalable cloud infrastructure. Clients include MoreDevs, where I stayed on their cybersecurity platform until October 2026, and a faith-based social network, where I'm building their app. I still write a lot of the code myself, but I also lean on spec-driven development and agentic coding. The numbers are in the projects below."
+      "summary": "Independent contractor delivering web, mobile and backend solutions, including microservices on scalable cloud infrastructure, through my own company. Clients include MoreDevs (cybersecurity platform, until October 2026) and a faith-based social network, using spec-driven development and agentic coding alongside hands-on engineering."
     },
     {
       "name": "MoreDevs",
       "position": "Software Developer",
       "startDate": "2018-07",
       "endDate": "2025-04",
-      "summary": "Client projects. From 2022 my main one was a cybersecurity platform.",
+      "summary": "Software developer building web and mobile applications, designing REST APIs, and maintaining scalable cloud infrastructure. Main project from 2022: a cybersecurity platform.",
       "highlights": [
-        "I made cross-platform iOS and Android apps, and user engagement went up",
-        "I built responsive web apps in React and TypeScript, and kept maintaining them",
-        "I designed and built REST APIs that several services depend on",
-        "I took care of website infrastructure, so it stayed fast and reliable",
-        "I set up scalable cloud solutions on GCP, AWS and a few proprietary platforms"
+        "Developed cross-platform mobile applications for iOS and Android, improving user engagement",
+        "Built and maintained responsive web applications using React and TypeScript",
+        "Designed and implemented RESTful APIs powering multiple services",
+        "Optimized and maintained website infrastructure for reliability and performance",
+        "Engineered scalable cloud solutions using GCP, AWS, and proprietary cloud platforms"
       ]
     }
   ],
@@ -200,15 +200,15 @@
       "name": "Faith-Based Social Network Mobile App",
       "entity": "Independent Contractor",
       "startDate": "2025-12",
-      "description": "An iOS and Android app for a faith-based social network.",
+      "description": "iOS and Android application for a faith-based social network.",
       "highlights": [
-        "I'm the technical lead for a team of 4–6 engineers, responsible for architecture, planning, code review and mentoring",
-        "I built the feeds and groups, and the video playback. The videos get cached, so you can watch them offline",
-        "When a new Expo SDK comes out, I move the app to it",
-        "Some things needed native code, so I wrote modules on iOS and Android for audio focus, SMS consent and text input",
-        "I set up the CI. It runs linting, type checks, tests and secret scanning, and my Fastlane scripts release to Firebase App Distribution and App Store Connect, so a release is always done the same way",
-        "I added Sentry and Crashlytics. We see the crashes and fix them before users need to tell us",
-        "I also made a workflow with specs and AI agents. It goes from a Jira ticket and the Figma design to a pull request, and the UI matches Figma. We had features estimated at 2 months or more without AI, now we do them in 2–3 weeks"
+        "Technical lead for a team of 4–6 engineers, responsible for architecture, planning, code review and mentoring",
+        "Developed feeds, groups and video playback, with video caching for offline viewing",
+        "Maintained the application on the latest Expo SDK releases",
+        "Implemented native iOS and Android modules for audio focus, SMS consent and text input",
+        "Set up CI with linting, type checks, tests and secret scanning, and automated releases to Firebase App Distribution and App Store Connect with Fastlane",
+        "Integrated Sentry and Crashlytics to detect and resolve crashes proactively",
+        "Designed a spec-driven AI agent workflow from Jira ticket and Figma design to pull request, reducing delivery of features estimated at 2+ months without AI to 2–3 weeks"
       ],
       "keywords": [
         "Expo",
@@ -223,16 +223,16 @@
       "entity": "MoreDevs",
       "startDate": "2022-01",
       "endDate": "2026-10",
-      "description": "A cross-platform product for secure device management and threat detection. It has a mobile app, a web admin UI and a cloud backend. We were 4–6 engineers. I was on it as a MoreDevs employee first, and from April 2025 as a contractor.",
+      "description": "Cross-platform cybersecurity solution featuring a React Native mobile app, an Admin UI, and a cloud-based backend infrastructure for secure device management and threat detection. Team of 4–6 engineers; joined as a MoreDevs employee and continued as a contractor from April 2025.",
       "highlights": [
-        "I built the React Native app and the web admin UI end to end",
-        "I built threat detection features too, for example catching man-in-the-middle attacks on the device",
-        "I wrote two JavaScript SDKs that the mobile app, the web and the backend services use to talk to each other",
-        "We split the monolith into microservices. I built the notification and device management services, built auth with my teammates and maintained it, all spec-driven",
-        "With spec-driven, agentic development I shipped features at least 2x faster, by my team lead's measure",
-        "I built integrations with several third-party systems. They send webhooks, and Cloud Run tasks process them reliably in the background",
-        "I moved us from Cloud Functions to Cloud Run. The bill went down at least 25% and it scales better",
-        "I also did code reviews and performance work, on frontend and backend"
+        "Developed the React Native mobile application and the web-based Admin UI end to end",
+        "Built threat detection features, including detection of man-in-the-middle attacks on the device",
+        "Built two JavaScript SDKs to enable seamless communication between mobile, web, and backend services",
+        "Split the monolith into microservices with the team: built the notification and device management services, and co-developed and maintained the auth service, all spec-driven",
+        "Delivered features at least 2x faster through spec-driven, agentic development, as measured by the team lead",
+        "Developed integrations with multiple third-party systems using webhooks and Cloud Run tasks for reliable asynchronous processing",
+        "Migrated infrastructure from Cloud Functions to Cloud Run, reducing operational costs by at least 25% and improving scalability",
+        "Contributed to system-wide code reviews and performance optimization across frontend and backend components"
       ],
       "keywords": [
         "React Native",
@@ -250,11 +250,11 @@
       "entity": "MoreDevs",
       "startDate": "2021-10",
       "endDate": "2022-09",
-      "description": "A mobile app for creating, searching and managing guided city tours.",
+      "description": "Mobile application for creating, searching and managing guided city tours.",
       "highlights": [
-        "I built the mobile app, where people make tours and search for them",
-        "I worked on tour management and the guided flows, on frontend and backend",
-        "I added AI-based image moderation, so unsafe images get caught before they go live"
+        "Built mobile app enabling users to create and search for city tours",
+        "Implemented CRUD operations and guided workflows on both frontend and backend",
+        "Integrated AI-based image moderation for content safety"
       ],
       "keywords": [
         "React Native",
@@ -269,11 +269,11 @@
       "entity": "MoreDevs",
       "startDate": "2021-04",
       "endDate": "2021-07",
-      "description": "A mobile app for posting jobs and keeping track of them.",
+      "description": "Mobile application for job posting and tracking.",
       "highlights": [
-        "I built the job creation flow: data entry, media uploads, picking the job type",
-        "I designed the summary and edit screens",
-        "I did the data handling and form validation on mobile"
+        "Implemented job creation workflow including data entry, media uploads, and job type selection",
+        "Designed intuitive summary and editing screens for better user experience",
+        "Streamlined data handling and form validation on mobile"
       ],
       "keywords": [
         "Native Android/iOS"
@@ -284,11 +284,11 @@
       "entity": "MoreDevs",
       "startDate": "2020-09",
       "endDate": "2021-12",
-      "description": "A web platform for managing accessibility.",
+      "description": "Web platform for accessibility management.",
       "highlights": [
-        "I made the layouts work on all screen sizes, and made the frontend faster",
-        "There were memory leaks and some inefficient code. I fixed them and the system got more stable",
-        "I built a widget that hotels can put on their site to show their accessibility data"
+        "Developed responsive layouts and optimized frontend performance",
+        "Fixed memory leaks and removed inefficient code to improve system stability",
+        "Built an embeddable data visualization widget displaying accessibility data for hotels"
       ],
       "keywords": [
         "React",
@@ -301,11 +301,11 @@
       "entity": "MoreDevs",
       "startDate": "2020-08",
       "endDate": "2020-12",
-      "description": "A content management platform for video metadata and assets.",
+      "description": "Content management platform for handling video metadata and assets.",
       "highlights": [
-        "I did the content management on top of a RESTful API",
-        "I customized the table components so they fit the design system",
-        "I made the frontend more responsive"
+        "Implemented content CRUD functionality with RESTful API integration",
+        "Customized table components to match design system standards",
+        "Improved frontend responsiveness and UI consistency"
       ],
       "keywords": [
         "React",
@@ -320,11 +320,11 @@
       "entity": "MoreDevs",
       "startDate": "2020-01",
       "endDate": "2020-09",
-      "description": "A platform for managing incidents and tracking vehicles in real time.",
+      "description": "Platform for managing incidents and real-time vehicle tracking.",
       "highlights": [
-        "I built the user and account management modules",
-        "I added live maps where you can see where each vehicle is",
-        "I fixed performance bottlenecks and memory leaks in the frontend rendering"
+        "Developed user and account management modules",
+        "Integrated real-time maps with vehicle location tracking",
+        "Resolved performance bottlenecks and memory leaks in frontend rendering"
       ],
       "keywords": [
         "React",
@@ -336,11 +336,11 @@
       "entity": "MoreDevs",
       "startDate": "2019-06",
       "endDate": "2020-02",
-      "description": "A web platform for tracking sales data across organizations.",
+      "description": "Web platform for managing sales data across organizations.",
       "highlights": [
-        "I built the admin UI where sales data is managed per organization",
-        "I made custom data tables that show the key sales metrics",
-        "I made the UI responsive"
+        "Created Admin module for CRUD operations with organization-level sales tracking",
+        "Implemented custom data tables to highlight key sales metrics",
+        "Enhanced frontend usability and user engagement through responsive UI design"
       ],
       "keywords": [
         "React",
@@ -353,11 +353,11 @@
       "entity": "MoreDevs",
       "startDate": "2019-06",
       "endDate": "2021-10",
-      "description": "A web app for managing fitness courses.",
+      "description": "Web application for managing fitness courses.",
       "highlights": [
-        "I set up the project and designed its architecture",
-        "I did course management on frontend and backend",
-        "I worked with the backend engineers to keep the data in sync"
+        "Initialized the project and designed its architecture",
+        "Implemented full-stack CRUD operations on both frontend and backend",
+        "Collaborated with backend engineers for seamless data synchronization"
       ],
       "keywords": [
         "React",
@@ -371,11 +371,11 @@
       "entity": "MoreDevs",
       "startDate": "2018-08",
       "endDate": "2019-08",
-      "description": "A web platform for managing art galleries and their artworks.",
+      "description": "Web platform for managing art galleries and artworks.",
       "highlights": [
-        "I built the admin UI for gallery items and users",
-        "I made autocomplete fields that get live data from the backend APIs",
-        "I made it easier to move items from one gallery to another"
+        "Developed an Admin Interface enabling complete CRUD operations for gallery items and user management",
+        "Implemented autocomplete fields fetching real-time data from backend APIs",
+        "Optimized inter-gallery item transfer workflows for art placement"
       ],
       "keywords": [
         "React",
@@ -388,11 +388,11 @@
       "entity": "MoreDevs",
       "startDate": "2018-07",
       "endDate": "2018-11",
-      "description": "A web dashboard that shows retail analytics and performance in real time.",
+      "description": "Web dashboard for real-time retail analytics and performance visualization.",
       "highlights": [
-        "I did analytics pages with live graphs and filters",
-        "I added CSV export, so the data can be analyzed and used in reports",
-        "I made the dashboard faster, so it handles a lot of data"
+        "Implemented analytics pages with real-time graphs and filters",
+        "Enabled CSV export for data analysis and reporting",
+        "Optimized dashboard performance for high data throughput"
       ],
       "keywords": [
         "Angular"
@@ -401,9 +401,9 @@
     {
       "name": "Agentic Development Toolkit",
       "entity": "Personal project",
-      "description": "Claude Code tooling that takes a ticket to a reviewed pull request through a plan, questions, automated checks and review.",
+      "description": "Claude Code tooling that takes a ticket to a reviewed pull request through planning, clarification, automated checks and review.",
       "highlights": [
-        "I approve work from a planning console, and agents build it unattended"
+        "Built a planning console for approving work that agents then implement unattended"
       ],
       "keywords": [
         "TypeScript",
@@ -415,7 +415,7 @@
     {
       "name": "Restaurant Management Platform",
       "entity": "Personal project",
-      "description": "A multi-tenant platform for restaurants: venues, staff, owner accounts and a shared tablet mode.",
+      "description": "Multi-tenant restaurant management platform covering venues, staff, owner accounts and a shared tablet mode.",
       "keywords": [
         "Next.js",
         "TypeScript",
@@ -425,7 +425,7 @@
     {
       "name": "Workout App",
       "entity": "Personal project",
-      "description": "A phone-first workout app with programs, a video workout player and progress tracking, on the web and Android.",
+      "description": "Mobile-first workout application for web and Android, featuring programs, a video workout player and progress tracking.",
       "keywords": [
         "React",
         "React Native",
@@ -435,9 +435,9 @@
     {
       "name": "Ride Offer Rater",
       "entity": "Personal project",
-      "description": "An Android app that reads ride offers from driver apps and rates them on the spot.",
+      "description": "Android application that reads ride offers from driver apps and rates them in real time.",
       "highlights": [
-        "A native Kotlin module captures the offers and shows the rating over the driver app"
+        "Implemented a native Kotlin module that captures offers and displays the rating over the driver app"
       ],
       "keywords": [
         "Expo",
