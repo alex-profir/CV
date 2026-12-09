@@ -180,25 +180,13 @@ describe('001-requirement-traceability-FR-035: green CI is what merges a pull re
   });
 });
 
-describe('001-requirement-traceability-FR-041: every test runs once a day on the default branch when it has new commits, but those bound to the owner\'s Mac', () => {
+describe('001-requirement-traceability-FR-041: every test can be run by hand in CI, never on a schedule, but those bound to the owner\'s Mac', () => {
   const FULL = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/full.yml'), 'utf8');
   const lines = FULL.split('\n');
 
-  test('it runs on a daily schedule and on demand, not on pull requests', () => {
-    expect(lines).toContain("    - cron: '17 3 * * *'");
+  test('it runs on demand only: no schedule, no pull request, no push', () => {
     expect(lines).toContain('  workflow_dispatch:');
-    expect(FULL).not.toMatch(/pull_request|^\s+push:/m);
-  });
-
-  test("on its schedule it skips the tests when the commit is the last finished run's; by hand it always tests", () => {
-    const changes = block(lines, /^ {2}changes:\s*$/);
-    expect(changes).toContain('          if [ "$GITHUB_EVENT_NAME" != schedule ]; then');
-    expect(changes).toContain('          if [ "$tested" = "$GITHUB_SHA" ]; then');
-    expect(changes.join('\n')).toContain('select(.conclusion == "success" or .conclusion == "failure")');
-    expect(block(changes, /^ {4}permissions:\s*$/).filter((line) => line.trim() !== '')).toEqual(['      actions: read']);
-    const full = block(lines, /^ {2}full:\s*$/);
-    expect(full).toContain('    needs: changes');
-    expect(full).toContain("    if: needs.changes.outputs.test == 'true'");
+    expect(FULL).not.toMatch(/^\s+(schedule|pull_request|push):|cron:/m);
   });
 
   test('it runs the whole test set with no filter, with a read-only token', () => {

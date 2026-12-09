@@ -24,6 +24,10 @@ shared CI machine's page (FR-041). The owner's merge approves it (Constitution X
 finished testing; a run by hand always tests (FR-041, Constitution 2.1.0). Asked for by the owner
 on 2026-11-03; the owner's merge approves it (Constitution XI).
 
+**Amended**: 2026-12-09: no daily full run; the full run in CI starts by hand only (FR-041,
+Constitution 2.2.0). Asked for by the owner on 2026-12-09; the owner's merge approves it
+(Constitution XI).
+
 **Amended**: 2026-10-31: green CI is what merges a pull request. The local run becomes a quick run
 of the tests a change touches, a new feature's run once per pull request, and a daily full run in
 CI (see Clarifications, Session 2026-10-31, and Constitution 2.0.0, Speed First). Approved by the
@@ -467,9 +471,9 @@ references `001-requirement-traceability-FR-###`. UI implementing a requirement 
 - **FR-040** *(added 2026-10-31)*: A local run MUST stop at the first failing check, and its test
   check at the first failing test.
 - **FR-041** *(added 2026-10-31; Amended 2026-11-02; the exceptions didn't list the memory probe;
-  Amended 2026-11-03; it ran every day, with or without new commits)*:
-  Every test MUST run once a day on the main branch, in CI, when the branch has a commit no full
-  run has finished testing, and it MUST be possible to start that run by hand, which always tests. The only exceptions are tests that hold only on the owner's Mac, which a feature's
+  Amended 2026-11-03; it ran every day, with or without new commits; Amended 2026-12-09; it ran once a day on `main`)*:
+  Every test MUST be able to run in CI on request, started by hand, and nothing MUST start that run
+  on a schedule. The only exceptions are tests that hold only on the owner's Mac, which a feature's
   local run MUST still cover: the parity test against real commands, the line-keys test, the
   public-data test, the Terminal's performance test and the Playground's memory probe.
 
@@ -545,7 +549,7 @@ and `/cv` remains a plain server-rendered page.
   passing, whoever merges it, the owner included.
 - **SC-010** *(added 2026-10-29, amended 2026-10-31; it said the local full run runs 100% of the
   test files)*: A feature's local run covers 100% of the test files but the site check's own, and
-  the daily full run covers 100% of them but those FR-041 excepts.
+  a full run started by hand in CI covers 100% of them but those FR-041 excepts.
 - **SC-011** *(added 2026-10-31)*: After a failure, a local run takes no test file that passed
   unless that file changed, and a bug fix can go from push to mergeable in 10 minutes.
 
