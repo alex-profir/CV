@@ -1,6 +1,6 @@
 # Design Review: Files
 
-**Status**: Draft
+**Status**: Approved
 
 <!--
   Status moves from Draft to Approved only when the project owner signs off the design
@@ -50,8 +50,9 @@ site's three fonts, with a mint-to-teal icon.
 
 ## Sign-off
 
-- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/`
-  (commit to be named when signed)
-- Date:
-- Approved by:
-- Notes:
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
+  commit `dea6da0`
+- Date: 2026-12-09
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in review of the Penpot page and its 35 exports. The Penpot link is still to be
+  added: the file lives on the owner's local Penpot (Constitution II asks for the link).
