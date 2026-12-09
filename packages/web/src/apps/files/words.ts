@@ -3,6 +3,7 @@
 import { counted, fill } from '../../site-text.ts';
 import { HOME } from '../../files/kinds.ts';
 import { filesText } from './files-text.ts';
+import type { Refusal } from '../../files/store.ts';
 
 export { fill };
 
@@ -22,3 +23,15 @@ export const timeText = (time: number, now = Date.now()): string => (new Date(ti
 
 // An option's accessible name: its name, kind, and read only (FR-036).
 export const optionName = (name: string, kind: string, readOnly: boolean): string => fill(readOnly ? filesText.optionNameReadOnly : filesText.optionName, { name, kind });
+
+// Why a name was refused, under the name field (FR-033, FR-034).
+export function refusalText(refusal: Refusal, name: string): string {
+  if (refusal === 'full') return filesText.notSavedSpace;
+  if (refusal === 'missing') return '';
+  return fill(filesText.refusals[refusal], { name });
+}
+
+// `38 KB of 1 MB used` (FR-023).
+export const spaceText = (bytes: number): string => fill(filesText.spaceUsed, { used: sizeText(bytes) });
+
+export { counted };

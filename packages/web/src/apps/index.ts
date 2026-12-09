@@ -42,7 +42,10 @@ export type AppMenuItem = {
 // and the optional fields any app may give (006 contracts/shell.md):
 // `focusOnOpen`, a selector inside its content that takes focus in place of
 // its title; `WindowTitle`, its title bar's text in place of its name;
-// `menuItems`; `onClose`, called once its window has closed; and, for an app
+// `menuItems`; `beforeClose`, asked before its window closes, which may hold
+// the close by answering 'wait' and calling `close` once the visitor has
+// answered (012-files-app contracts/files-app.md); `onClose`, called once its
+// window has closed; and, for an app
 // an address can open, `opensFromAddress`, which says whether this address is
 // one of its own, and `onOpenFromAddress`, called just before it opens so
 // (008 contracts/shell.md Opening from a link).
@@ -53,8 +56,9 @@ export type App = Omit<AppDeclaration<AppProps>, 'Icon' | 'Content'> & {
   WindowTitle?: () => ReactNode;
   menuItems?: readonly AppMenuItem[];
   onClose?: () => void;
+  beforeClose?: (close: () => void) => 'wait' | undefined;
   opensFromAddress?: (href: string) => boolean;
   onOpenFromAddress?: (shell: 'desktop' | 'mobile') => void;
 };
 
-export const APPS: readonly App[] = Object.freeze([cvApp, terminalApp, playgroundApp]);
+export const APPS: readonly App[] = Object.freeze([cvApp, terminalApp, playgroundApp, filesApp]);

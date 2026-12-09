@@ -1,0 +1,202 @@
+// What Files does (012-files-app FR-010 to FR-016, FR-026, FR-030 to FR-036):
+// moving between folders, opening entries where they open, making,
+// renaming, deleting and saving through the store, Reset my files, and the
+// unsaved question before anything leaves a draft. Each says what it did
+// through the shell's announcer (contracts/files-app.md Announcements).
+import { HOME, nameOf, openTarget, parentOf, siteNode } from '../../files/kinds.ts';
+import { newName } from '../../files/names.ts';
+import { filesText } from './files-text.ts';
+import { listFolder } from './listing.ts';
+import type { Row } from './listing.ts';
+import { host, siteTree } from './site.ts';
+import { view } from './view.ts';
+import { fill, itemsText, placeOf } from './words.ts';
+
+const store = () => host().store;
+const say = (text: string) => host().announce(text);
+const rows = (folder: string) => listFolder(folder, siteTree(), store());
+
+// A visitor's entry, as opposed to one of the site's (FR-034).
+export const isVisitor = (path: string | null): path is string => path !== null && store().entry(path) !== null;
+
+// Whether the visitor may make entries in `folder`: home or their own folder.
+export const canMakeIn = (folder: string) => folder === HOME || store().entry(folder)?.kind === 'folder';
+
+// Whether the open file has text the visitor hasn't saved (FR-016).
+export function unsaved(): boolean {
+  const { preview } = view.get();
+  if (preview === null || preview.draft === null) return false;
+  return preview.draft !== (store().entry(preview.path)?.text ?? '');
+}
+
+// Runs `move` now, or asks first when it would leave unsaved text (D09).
+export function guard(move: () => void): void {
+  if (!unsaved()) return move();
+  view.set({ dialog: { kind: 'unsaved' }, pending: move });
+}
+
+function announceFolder(folder: string): void {
+  say(`${placeOf(folder)}, ${itemsText(rows(folder).length)}`);
+}
+
+// Shows a folder and says so: `~/work, 2 items` (FR-036).
+export function showFolder(folder: string): void {
+  guard(() => {
+    view.open(folder);
+    announceFolder(folder);
+  });
+}
+
+export function goUp(): void {
+  if (view.get().folder === HOME) return;
+  guard(() => {
+    view.up();
+    announceFolder(view.get().folder);
+  });
+}
+
+export const goHome = () => showFolder(HOME);
+
+export const closePreview = () => guard(() => view.closePreview());
+
+// Opens an entry where it opens (FR-010 to FR-014): a folder in Files, a CV
+// file in the CV app, every other file in the preview.
+export function openRow(row: Row, shell: 'desktop' | 'mobile'): void {
+  if (view.get().preview?.path === row.path) return;
+  const target = openTarget(row.path, siteTree(), shell, row.readOnly ? undefined : row.kind === 'folder' ? 'folder' : 'file');
+  if (target.app === 'cv') host().open('cv', target);
+  else if (target.app === 'files' && target.file === undefined) showFolder(target.folder);
+  else guard(() => view.open(parentOf(row.path), row.path));
+}
+
+// FR-034: the site's entries can't be changed; trying says so.
+export function refuseSite(path: string): void {
+  view.notify({ kind: 'site', name: nameOf(path) });
+}
+
+// New Folder and New File (FR-030): `untitled folder` or `untitled`, the
+// first free, selected with its name field open. A new file opens in the
+// editor beside it.
+export function make(kind: 'file' | 'folder'): void {
+  const { folder } = view.get();
+  if (!canMakeIn(folder)) return refuseSite(folder);
+  guard(() => {
+    const taken = new Set(rows(folder).map((row) => row.name));
+    const name = newName(kind, (candidate) => taken.has(candidate));
+    const outcome = kind === 'folder' ? store().makeFolder(folder, name) : store().makeFile(folder, name, '');
+    if (!outcome.ok) {
+      if (outcome.refusal === 'full') view.notify({ kind: 'full' });
+      return;
+    }
+    const path = `${folder}/${name}`;
+    view.set({ selected: path, naming: { path, typed: name, refusal: null }, preview: kind === 'file' ? { path, draft: null } : view.get().preview });
+    say(fill(filesText.announce.made, { name }));
+  });
+}
+
+// Rename (FR-031): the selected entry's name field, the whole name selected.
+export function startRename(path: string | null = view.get().selected): void {
+  if (path === null) return;
+  if (!isVisitor(path)) return refuseSite(path);
+  view.set({ selected: path, naming: { path, typed: nameOf(path), refusal: null } });
+}
+
+// The name field's Enter: renamed at once, or the refusal said under the
+// field with the typed name kept (FR-033).
+export function confirmName(): boolean {
+  const { naming, preview } = view.get();
+  if (naming === null) return true;
+  const old = nameOf(naming.path);
+  if (naming.typed === old) {
+    view.set({ naming: null });
+    return true;
+  }
+  const outcome = store().rename(naming.path, naming.typed);
+  if (!outcome.ok) {
+    view.set({ naming: { ...naming, refusal: outcome.refusal } });
+    return false;
+  }
+  const to = `${parentOf(naming.path)}/${naming.typed}`;
+  const follows = preview !== null && (preview.path === naming.path || preview.path.startsWith(`${naming.path}/`));
+  view.set({ naming: null, selected: to, preview: follows ? { ...preview, path: to + preview.path.slice(naming.path.length) } : preview });
+  say(fill(filesText.announce.renamed, { old, new: naming.typed }));
+  return true;
+}
+
+export const cancelName = () => view.set({ naming: null });
+
+// Delete (FR-032): asks first, naming the entry and counting all it holds.
+export function askDelete(path: string | null = view.get().selected): void {
+  if (path === null) return;
+  if (!isVisitor(path)) return refuseSite(path);
+  view.set({ dialog: { kind: 'delete', path } });
+}
+
+export function confirmDelete(path: string): void {
+  const { folder, preview } = view.get();
+  const list = rows(folder);
+  const at = list.findIndex((row) => row.path === path);
+  const outcome = store().remove(path);
+  view.set({ dialog: null });
+  if (!outcome.ok) return;
+  // Focus goes to the next entry, or the one before when it was last (FR-036).
+  const left = list.filter((row) => row.path !== path);
+  const next = left[Math.min(at, left.length - 1)]?.path ?? null;
+  const gone = preview !== null && (preview.path === path || preview.path.startsWith(`${path}/`));
+  view.set({ selected: next, ...(gone ? { preview: null } : {}) });
+  say(fill(filesText.announce.deleted, { name: nameOf(path) }));
+}
+
+// Everything a folder holds, for the delete question.
+export const holds = (path: string) => [...store().get().entries.keys()].filter((other) => other.startsWith(`${path}/`)).length;
+
+// Reset my files (FR-026): asks first, with what it removes.
+export const askReset = () => guard(() => view.set({ dialog: { kind: 'reset' } }));
+
+export function confirmReset(): void {
+  store().reset();
+  // A visitor's folder shown is gone with the rest: Files goes home.
+  const { folder } = view.get();
+  const stays = siteNode(folder, siteTree()) !== null;
+  view.set({ dialog: null, preview: null, naming: null, selected: null, folder: stays ? folder : HOME, notice: null });
+  say(filesText.announce.reset);
+}
+
+// The counts Reset my files names.
+export function made(): { folders: number; files: number } {
+  const entries = [...store().get().entries.values()];
+  return { folders: entries.filter((entry) => entry.kind === 'folder').length, files: entries.filter((entry) => entry.kind === 'file').length };
+}
+
+// Save (FR-015, FR-023): the draft written, or D10 when it doesn't fit.
+export function save(): boolean {
+  const { preview } = view.get();
+  if (preview === null) return true;
+  const text = preview.draft ?? store().entry(preview.path)?.text ?? '';
+  const outcome = store().write(preview.path, text);
+  if (!outcome.ok) {
+    if (outcome.refusal === 'full') view.notify({ kind: 'full' });
+    return false;
+  }
+  const name = nameOf(preview.path);
+  view.set({ preview: { ...preview, draft: null }, notice: { kind: 'saved', name } });
+  say(fill(filesText.announce.saved, { name }));
+  return true;
+}
+
+// The unsaved question's answers (D09).
+export function answer(choice: 'save' | 'discard' | 'cancel'): void {
+  const { pending, preview } = view.get();
+  if (choice === 'cancel') return view.set({ dialog: null, pending: null });
+  if (choice === 'save' && !save()) return view.set({ dialog: null, pending: null });
+  view.set({ dialog: null, pending: null, ...(choice === 'discard' && preview !== null ? { preview: { ...preview, draft: null } } : {}) });
+  pending?.();
+}
+
+// Whether Files' window may close now; when not, it asks, and closes once the
+// visitor answers Save or Don't save.
+export function canClose(close: () => void): boolean {
+  if (!unsaved()) return true;
+  view.set({ dialog: { kind: 'unsaved' }, pending: close });
+  return false;
+}

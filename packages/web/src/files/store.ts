@@ -56,7 +56,7 @@ export type SiteNames = {
 // Where the store keeps its files (research R4), plugged in by keep.ts; with
 // none, it keeps them in memory only.
 export type Keeper = {
-  load(): { entries: VisitorEntry[]; keeping: Keeping; renamed: Moved[] };
+  load(site: SiteNames): { entries: VisitorEntry[]; keeping: Keeping; renamed: Moved[] };
   save(change: Change, before: ReadonlyMap<string, VisitorEntry>): Keeping;
   clear(): Keeping;
   seenRenamed(): void;
@@ -111,7 +111,7 @@ export function createFilesStore(options: { keeper?: Keeper; tabs?: Listener; no
 
   const read = (): SharedFiles => {
     if (state !== null) return state;
-    const loaded = options.keeper?.load() ?? { entries: [], keeping: 'kept' as const, renamed: [] };
+    const loaded = options.keeper?.load(site) ?? { entries: [], keeping: 'kept' as const, renamed: [] };
     const entries = new Map(loaded.entries.map((entry) => [entry.path, entry]));
     state = { entries, bytes: total(entries), version: 0, keeping: loaded.keeping, renamed: loaded.renamed, last: null };
     options.tabs?.((change) => commit({ ...change, source: 'tab' }, false), () => clearFromTab());
