@@ -1,0 +1,442 @@
+---
+
+description: "Task list for Files"
+---
+
+# Tasks: Files
+
+**Input**: Design documents from `/specs/012-files-app/`
+
+**Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md),
+[data-model.md](./data-model.md), [contracts/files-store.md](./contracts/files-store.md),
+[contracts/files-app.md](./contracts/files-app.md), [contracts/terminal.md](./contracts/terminal.md),
+[contracts/playground.md](./contracts/playground.md), [contracts/site.md](./contracts/site.md),
+[quickstart.md](./quickstart.md), and the design in [design/](./design/): [wireframes.md](./design/wireframes.md),
+[README.md](./design/README.md), the Penpot page **012 Files — Graphite** exported to `design/exports/` at
+commit `dea6da0`, and the signed [review.md](./design/review.md) (approved 2026-12-09).
+
+**Tests**: REQUIRED. The constitution (Principle III) maps every requirement to at least one automated
+test. Each test task names the `012-files-app-FR-###` IDs it covers, and every FR in spec.md (FR-001 to
+FR-072, 50 requirements) is covered by at least one test task (see Requirement Coverage at the end). A
+test's name carries the full ID.
+
+**Organization**: Tasks are grouped by user story. The shared rules (names, kinds), the store in memory,
+the bundle and its loader, and the shell's `open(view, target)` are foundational, because every story
+reads them. Keeping the files is in US2, the Terminal, programs and other tabs in US3, the Playground in
+US4, and access and the site-check parts in US5. The amendments of 005, 006, 008 and 009 (FR-060 to
+FR-063) have their own phase after the stories.
+
+**Test locations** (a refinement of plan.md's Requirement Traceability table):
+
+- `packages/web/test/files/unit/`: no browser, Vitest's `fast` project once T001 adds it, so CI runs them.
+  `amendments.test.ts` is here too: it reads Markdown and needs no browser.
+- `packages/web/test/files/*.test.ts`: real browser against the built site, the `slow` project.
+- `packages/web/test/terminal/` and `packages/web/test/playground/`: the Terminal's and the Playground's
+  tests, fast ones in their existing `engine/`, `shell/`, `program/unit/` and `unit/` folders.
+- `tools/site-check/test/`: the site check's parts.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: Which user story this task belongs to (US1 to US5)
+- Exact file paths are in each description
+- Test tasks name the full IDs they cover, e.g. "covers 012-files-app-FR-033"
+- Abbreviations: `files/` means `packages/web/src/apps/files/`; `src/files/` means
+  `packages/web/src/files/`; `terminal/` means `packages/web/src/apps/terminal/`; `playground/` means
+  `packages/web/src/apps/playground/`; `test/files/` means `packages/web/test/files/`
+
+## Not in this feature
+
+As the spec's Assumptions set: moving and copying in Files, drag and drop, a trash, upload and download;
+search in Files; previews beyond text and editor features beyond plain text (highlighting, find and
+replace, indenting with Tab); a spec's full text in the Terminal's file system; keeping the Terminal's
+history, output or variables, or windows, between visits; imports between the visitor's files in the
+Playground and more than one open file there; changing the site's own files in any app; sharing files
+with other people or devices. Don't widen this.
+
+## Rules for every task
+
+- Run `nvm use` first (Node 26).
+- The `os` script has **7,154 bytes gzipped left** at `f43190b` (`OS_BUDGET` 154,378; research R1). Only
+  the store, its keeping, the names and kinds rules, Files' declaration, icon and loader, the Terminal's
+  sync and `open` effects, the Playground's open file, title and menu items, the CV app's target and their
+  words go in it. Everything Files shows is in its bundle; the Playground's dialogs are in the picker
+  bundle. If the build's check fails, move the Playground's file logic into the picker bundle first.
+  Raising `OS_BUDGET` is the owner's call: mark the task `BLOCKED:` instead.
+- Nothing of Files, the picker or the spec text loads before it is first used (FR-006). The store reads no
+  storage before its first `get()`.
+- All visible words come from `design/wireframes.md`'s Site text table and contracts/files-app.md's
+  Announcements, verbatim, as T104 updates them. Files hasn't shipped, so Constitution II's small
+  adjustments don't apply yet: a word, key label or state the signed design doesn't hold goes into the
+  design and its signed `review.md` before the code (T104), never only into the code. contracts/files-app.md's
+  wording rule applies only once Files has shipped. A gap found after T104 marks the task `BLOCKED:` and
+  goes through the same update.
+- No literal design values: colors and sizes come from the tokens (T002) and the shell's existing ones.
+- Browser storage, the clock and other tabs are the only things a fast test fakes. Never mock the store,
+  the names or kinds rules, or the Terminal's file system.
+- No AI or Claude attribution in commits or the pull request (CLAUDE.md).
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Where the fast tests run, the design's tokens and the words
+
+- [ ] T001 [P] Add `packages/web/test/files/unit` to `FAST_TEST_GLOBS` in `tools/traceability/src/files.ts`, after `packages/web/test/terminal/program/unit`, and update any test in `tools/traceability/test/` that lists those globs. CI runs only the `fast` project and the site check, so without this the store's tests would never run on a pull request.
+- [ ] T002 [P] Add the design's proposed tokens (research R19) to `packages/tokens/penpot/tokens.json` by hand in Penpot's form, verbatim from `design/README.md`'s Proposed tokens table: `color.base.teal` `#14b8a6` (the one new base color); `color.icon.files-top` `{color.base.mint}`, `color.icon.files-bottom` `{color.base.teal}`, `color.icon.files-glyph` `{color.base.night}`; `size.files.window-width` 880px, `size.files.window-height` 580px, `size.files.row` 32px, `size.files.row-touch` 44px, `size.files.list` 320px, `size.files.dialog` 400px, `size.files.pick-dialog` 520px, `size.files.space-bar` 96px. Regenerate the output with `npm run token-output`, and confirm `npm run token-check` exits 0. Update `packages/tokens/test/` if a test counts tokens.
+- [ ] T003 [P] Add this feature's words. To `packages/web/src/site-text.ts` (the `os` script): `os.views.files` "Files"; Files' menu items New Folder, New File, Rename, Delete, Up, Home, Reset my files…; the Playground's Open…, Save, Save As… and the title's ` · Unsaved changes`; the loader's failure words as T104's design sets them. To a new `files/files-text.ts` (the bundles only): every other row of `design/wireframes.md`'s Site text table and every row of contracts/files-app.md's Announcements, verbatim. Update `packages/web/test/shell/site-text.test.ts` and `packages/web/test/site-text.test.ts` if they list the words.
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: The design gate, Files' window in os-core, the shared rules, the store in memory, the bundle and its loader, and `open` with a target
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+
+- [ ] T004 Confirm the design gate: `specs/012-files-app/design/` has `wireframes.md`, `README.md`, the Penpot exports (20 `desktop-*-1440.png`, the phone exports at 375, 320 and landscape 812, 35 in all) and a `review.md` signed 2026-12-09 naming commit `dea6da0`. The Penpot link is still missing, which the interim provision on local mockups allows for a design in Penpot ("only its Penpot link may be added later"). No task that creates or changes UI starts before this. Record the result here.
+- [ ] T104 Bring the approved design in line with the spec and this plan before any UI task that shows these states (Constitution II: until a feature ships, a change to its approved design updates the PNGs and `review.md` before the code). In the Penpot page **012 Files — Graphite** and `design/wireframes.md`: **D16** and **P12**, the menu's keys as research R13 sets them (Rename `F2`, Delete `Delete`, the Up key; no key on New Folder, since D16's `Option+Shift+N` is the shell's next-window shortcut, FR-007), and the Accessibility notes' "`F2` or Enter … renames" to `F2` only, since Enter opens (FR-035); **P08** and the Site text table's "Code file on a phone" line to name both `node` and `ts-node`, as FR-012 asks (US4 scenario 6's `ts-node` is still named); a new desktop state and its phone form in P10 for **the folder shown was deleted elsewhere** (the spec's edge case: Files goes to the nearest folder above and says so), with its Site text row; and a new state for **Files' bundle failed to load** (the loader's words and Try again, contracts/files-app.md The bundle), with its Site text row. Re-export `desktop-16-files-menu-1440.png`, `phone-08-code-file-375.png`, `phone-12-actions-375.png` and the new states' exports to `design/exports/`, and update `design/review.md` with the new exports' commit and date for the owner's sign-off. Until the owner signs, T015's failure state, T029's and T040's key labels, T061's folder notice, T068's and T074's phone line and T082 stay `BLOCKED:`. Record the signed commit here.
+- [ ] T005 [P] Extend `packages/os-core/test/reducer.test.ts`, covers 012-files-app-FR-001: opening `files` on desktop places one 880 × 580 window with its right edge 40 px inside the area's right edge and its top 64 px below the top of the window in front, centered with no window open, fitted to the area as the Playground's is; opening it again brings the same window to the front; on mobile it opens full screen. Add `files` to `packages/os-core/test/apps.test.ts` if it lists the views.
+- [ ] T006 Add `'files'` to `ViewId` in `packages/os-core/src/types.ts`, `filesWidth`, `filesHeight`, `filesMargin` and `filesOffset` to os-core's `Metrics`, and Files' placement to `packages/os-core/src/reducer.ts` and `geometry.ts` as the Playground's is placed; build the metrics from T002's tokens in `packages/web/src/os/metrics.ts`. Make T005 pass.
+- [ ] T007 [P] Write `test/files/unit/names.test.ts`, covers 012-files-app-FR-002, 012-files-app-FR-027, 012-files-app-FR-030 and 012-files-app-FR-033 (research R8, data-model.md Names): the refusals in their order, `empty`, `dots` (`.`, `..`), `slash` (`/`, and NUL with the same refusal), `long` (256 UTF-16 code units refused, 255 allowed, an astral character counting 2), `taken` (a visitor's entry matched exactly, so `Notes` beside `notes` is allowed; a site entry matched folded, so `Work` and `wórk` beside `work` are refused); new names `untitled`, `untitled folder`, then `untitled-2`, `untitled folder-2`, the first free; order: the site's entries in the tree's order, then the visitor's in code unit order (`B` before `a`); the FR-027 suffix `talks` → `talks-2`, `talks.md` → `talks-2.md`, `.env` → `.env-2`, `a.b.c` → `a.b-2.c`, skipping a taken `-2` to `-3`.
+- [ ] T008 Write `src/files/names.ts` to research R8: `refuse(name, visitorNames, siteNames)`, `newName(kind, taken)`, `order(siteEntries, visitorEntries)` and `suffixed(name, taken)`, using the Terminal's own `folded` from `terminal/engine/` so the rule can't drift from 006 FR-045. No imports from React or the shell. Make T007 pass.
+- [ ] T009 [P] Write `test/files/unit/kinds.test.ts`, covers 012-files-app-FR-010, 012-files-app-FR-011, 012-files-app-FR-012 and 012-files-app-FR-013, every row of data-model.md's File kind and Open target: any folder is `folder` and opens Files at it; `cv.json` is `cv` and opens the CV app with no section; `about`, `contact`, `skills`, `languages`, `interests` open the CV app at their section's `id`; the second file of `work` opens at `work` index 1; each file in `specs` is `spec`; `x.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs` are `code`, opening the Playground with the path on desktop and Files' preview on a phone; `readme`, `x.json`, `x.TS` and a visitor's `notes.txt` are `text` and open in the preview.
+- [ ] T010 Write `src/files/kinds.ts` to research R9 and R11: `kindOf(path, siteTree)` and `openTarget(path, siteTree, shell)` returning data-model.md's `OpenTarget`. Pure, importing only types, so the shell worker and both bundles can import it. Make T009 pass.
+- [ ] T011 [P] Write `test/files/unit/store.test.ts`, covers 012-files-app-FR-023, 012-files-app-FR-024, 012-files-app-FR-026, 012-files-app-FR-031, 012-files-app-FR-032 and 012-files-app-FR-034, against contracts/files-store.md with no storage: `makeFolder`, `makeFile`, `write`, `rename`, `remove` each change everything or nothing, bump `version`, set `last` with the right `source`, `set`, `removed` and `moved`, and tell every subscriber once before returning; `get()` returns a new object after each change; `list(folder)` is in the Terminal's order; renaming a folder moves every entry under it and records each move; removing a folder removes all it holds; a change inside a site folder or on a site name is refused `protected`; a missing parent `missing`; a write that takes the visitor's bytes plus the `/tmp` bytes the caller reports past 1,048,576 is refused `full` and changes nothing, and exactly 1,048,576 is allowed; UTF-8 counts `é` as 2 bytes; `reset()` removes every entry and returns one `reset` change; `apply(change, 'terminal')` lands as given.
+- [ ] T012 Write `src/files/store.ts` to contracts/files-store.md and data-model.md's Shared files and Change, in memory, outside React, read with `useSyncExternalStore`; names checked by `names.ts`, site names passed in by the caller. Leave one seam where keeping (T038) and other tabs (T059) plug in; `keeping` stays `'kept'` until then. Make T011 pass.
+- [ ] T013 [P] Extend `packages/web/test/build.test.ts`, covers 012-files-app-FR-006 (contracts/site.md): the build emits one `assets/files-<hash>.js` and one `assets/files-<hash>.css`; the bundle has no `import` and doesn't hold React's own code (no `react.transitional.element`); both are in the service worker's precache list; `#os` carries `data-files` and `data-files-style` with their addresses; there is still one `os` file, within `OS_BUDGET`, that doesn't import the bundle statically; the `assets` worker count is told the bundle's name.
+- [ ] T014 Build Files' bundle (research R1): write `files/host-react.ts`, the shim of live bindings for `react` and `react/jsx-runtime`, and a stub `files/bundle.tsx` whose `mount(host)` fills the shim and returns `{ Files, controller }`; in `packages/web/scripts/build-site.ts` build it as one ES module file with its style sheet, `react` and `react/jsx-runtime` resolved to the shim in this build only, add the checks of contracts/site.md (one file, no import, no React code), tell the worker count its name, and add `data-files` and `data-files-style` to `#os` in `packages/web/src/pages/ShellPage.tsx`, read as `data-program` is. Make T013 pass.
+- [ ] T015 Write `files/loader.tsx` (contracts/files-app.md The bundle): on first render it imports the address in `data-files`, adds the `<link>` in `data-files-style` and waits for it, calls `mount` once per page with `FilesHost` (the `os` script's React and JSX runtime, the store, the shell's announcer, `open`, `tmpBytes` returning 0 until T057, `specText` fetching `data-spec-text` once, and `mac`), and renders `Files`. A failed import shows T104's failure state, with its words and Try again; the rest of the shell is untouched.
+- [ ] T016 Make the shell's `open` take a target (research R11): `AppOs.open(view, target?)` in `packages/web/src/apps/index.ts` with `view: 'cv' | 'playground' | 'about' | 'files'` and data-model.md's `OpenTarget`, the Terminal's effect `{ kind: 'open', view, target? }`, and `packages/web/src/os/Os.tsx` passing the target to the app it opens or brings to the front. Every existing caller keeps working without a target; `packages/web/test/shell/apps.test.tsx` and the Terminal's open tests still pass.
+
+**Checkpoint**: The rules, the store and the bundle's plumbing exist; Files is not yet in the dock.
+
+---
+
+## Phase 3: User Story 1 - Browse the CV and the specs as files (Priority: P1) 🎯 MVP
+
+**Goal**: Files opens from the dock and the home screen at `~`, lists what `ls` lists, opens folders, opens CV files in the CV app at their entry, and shows `readme` and a spec's full text read only.
+
+**Independent Test**: at 1440 px and 375 px, open Files, confirm the home folder lists the same entries in the same order as `ls ~`, open each folder, open one file of each kind and confirm it opens where this spec sets (quickstart steps 1 to 3).
+
+### Tests for User Story 1 (REQUIRED) ⚠️
+
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [ ] T017 [P] [US1] Write `test/files/unit/listing.test.ts`, covers 012-files-app-FR-002 and 012-files-app-FR-005: for every folder of `buildFileSystem` built from the fixture CV and spec list, with visitor entries added to a store, Files' `listFolder` gives exactly the names and order the Terminal's `TerminalFs` lists there (site entries first, then the visitor's); and changing one employer's name in the fixture CV changes Files' entry name with no other edit.
+- [ ] T018 [P] [US1] Write `test/files/app.test.ts`, covers 012-files-app-FR-001: the dock and the home screen show the CV app, the Terminal, the Playground, then Files; activating Files on desktop opens one window at `~` with focus in the list; activating it again brings the same window to the front; minimize and close work as for every app; on a phone it opens full screen and its close returns to the home screen.
+- [ ] T019 [P] [US1] Write `test/files/browse.test.ts`, covers 012-files-app-FR-002, 012-files-app-FR-003, 012-files-app-FR-004 and 012-files-app-FR-010, in both shells: the names at `~` and `~/work` equal the Terminal's `ls ~` and `ls ~/work` output, in order; folders show the folder glyph and a trailing slash; each row shows its kind in words, and every site entry "Read only" in words; Enter on `work` opens it and the place reads `~/work` with a path button per level; Up returns to `~` with `work` selected; Home goes to `~` from `~/specs`; at `~` Up is disabled and nothing above home is reachable.
+- [ ] T020 [P] [US1] Write `test/files/open.test.ts`, covers 012-files-app-FR-011, in both shells: an employer's file in `work` opens the CV app with that entry in view, its heading focused and announced; `about` opens it at the basics; `cv.json` at its start; with the CV window already open, it comes to the front at the entry.
+- [ ] T021 [P] [US1] Write `test/files/preview.test.ts`, covers 012-files-app-FR-013 and 012-files-app-FR-014: `readme`'s preview text equals the Terminal's `cat readme` output, is selectable and has no editor; `specs/012-files-app` shows a heading equal to what `cat specs/012-files-app` prints (number, name, status, active count, repository link), then text equal to `specs/012-files-app/spec.md` byte for byte, with its `<!--` comments shown as text, not markup; after one online visit, with the network off, the same spec shows the same.
+- [ ] T022 [P] [US1] Extend `packages/web/test/build.test.ts`, covers 012-files-app-FR-014: the build writes one `assets/specs-<hash>.json` whose value for each spec in the spec list equals that spec's `spec.md`, it is precached, and `#os` names it in `data-spec-text`; building with a fixture spec list whose spec has empty text fails with a message naming the spec.
+- [ ] T023 [P] [US1] Write `test/files/first-load.test.ts`, covers 012-files-app-FR-006, at 1440 and 375 px: loading the site root requests nothing matching `files-`, `picker-` or `specs-` (resource timing) and reads no `cv-files:` key from storage; opening Files then requests its bundle and style sheet once; opening a spec's file requests `specs-` once in the visit.
+
+### Implementation for User Story 1
+
+- [ ] T024 [US1] Read each spec's text in the same pass as the list in `packages/web/scripts/spec-list.ts`, and in `packages/web/scripts/build-site.ts` write `assets/specs-<hash>.json` (`{ "<folder>": "<spec.md text>" }`), fail when a listed spec's text is empty or unreadable, and add `data-spec-text` to `#os` in `packages/web/src/pages/ShellPage.tsx` (research R10). Make T022 pass.
+- [ ] T025 [US1] Declare Files in `files/app.tsx` to contracts/files-app.md (both shells, `needsNetwork: false`, `Content: FilesLoader`, `focusOnOpen` on the list, menu items Up and Home for now), draw `files/FilesIcon.tsx` from the design (a folder with a tab in `color.icon.files-glyph` on a `color.icon.files-top` to `color.icon.files-bottom` tile, the shell's corners), and make `APPS` in `packages/web/src/apps/index.ts` `[cvApp, terminalApp, playgroundApp, filesApp]`.
+- [ ] T026 [P] [US1] Give the CV app a target (research R11) in a new `packages/web/src/apps/cv/target.ts` and `CvApp.tsx`: on open with `{ section, index }` scroll that section, or its entry by index among the section's entries, into view, focus its heading with `tabindex="-1"` added only while focused, and announce it through the shell's announcer; with no section, the start.
+- [ ] T027 [P] [US1] Write `files/listing.ts` (in the bundle): `listFolder(folder, siteTree, store)` returns rows `{ name, path, kind, readOnly, size?, time? }`, the site's entries from `buildFileSystem` (built from the CV document and site data the shell passes, and the spec list from `virtual:cv-spec-list`) and then `store.list(folder)`, ordered by `names.ts`; size and time only for the visitor's entries. Make T017 pass.
+- [ ] T028 [US1] Write `files/view.ts`, Files' view state of data-model.md (`folder`, `selected`, `preview` for now), one per page outside React so minimizing, Show specs and a shell switch keep it, with `open`, `up` (selecting the folder left), `home` and `select`.
+- [ ] T029 [US1] Build `files/Files.tsx`, `files/Place.tsx`, `files/List.tsx`, `files/StatusBar.tsx` and `files/files.css` to D01, D02, P02 and P03, with tokens only: the 44 px toolbar with Up and the place's path buttons, the list as a `listbox` of `option`s with glyph, name, kind and "Read only" in words (the visitor's rows after a hairline), Enter opening an entry, the status bar's item count; below 640 px wide, and on a phone, one view at a time with Back. `data-req` on Files' root, the list, each row's kind and read-only text and the place, per contracts/files-app.md. Make T019 pass.
+- [ ] T030 [US1] Build `files/Preview.tsx` read only: a header with the name, kind and "Read only"; a site text file's text from the Terminal's block builders and `blockText`, in a `<pre>` as text; a spec's heading as `cat` shows it, with its repository link, then the text from `host.specText()` in the read-only code surface. `data-req` on the preview and the spec's heading and text. Make T021 pass.
+- [ ] T031 [US1] Open entries through `kinds.ts`: a folder in Files, a `cv` file by `host.open('cv', target)`, every other file in the preview (code files on desktop wait for US4). Make T020 pass.
+- [ ] T032 [US1] Make T018 and T023 pass on the built site: Files in the dock and on the home screen, the bundle requested only on first open, and nothing of Files' at first load.
+
+**Checkpoint**: The MVP. A visitor can browse the CV and the specs as files in both shells.
+
+---
+
+## Phase 4: User Story 2 - Make, edit, rename and delete my own files, and keep them (Priority: P2)
+
+**Goal**: New Folder, New File, rename, delete, a plain editor with Save, the space meter, Reset my files, and the files kept in the browser across visits, with the notices for storage that can't keep or can't be read.
+
+**Independent Test**: create a folder and a file in it, type text and save, rename the file, delete another, reload and confirm all is as left; then reset and confirm only the site's files remain (quickstart steps 4, 7 and 10).
+
+### Tests for User Story 2 (REQUIRED) ⚠️
+
+- [ ] T033 [P] [US2] Write `test/files/unit/keep.test.ts` with a fake `Storage`, covers 012-files-app-FR-020, 012-files-app-FR-022, 012-files-app-FR-026, 012-files-app-FR-027 and 012-files-app-FR-028 (research R4, data-model.md Kept entry and the `keeping` transitions): nothing is read before the first `get()`; each change writes only its entries' keys, `cv-files:<path>` holding `{ "format": 1, "kind", "time", "text"?, "binary"? }`, and a folder's rename or delete rewrites or removes each key under it; a new store over the same storage reads them back equal; a `setItem` that throws mid-change puts back the keys already written, sets `keeping` to `'memory'`, keeps the change in memory and writes nothing more; a `getItem` that throws gives `'memory'`; a value that doesn't parse, has `format` 2 or a key outside `/home/guest` gives `'unreadable'`, an empty store, and no writes until `reset()`, which removes every `cv-files:` key and gives `'kept'`; at first read a kept `~/Work` folder with a file in it moves with its file to `~/Work-2` and `cv-files-renamed` holds the move until `seenRenamed()`.
+- [ ] T034 [P] [US2] Write `test/files/manage.test.ts`, covers 012-files-app-FR-004, 012-files-app-FR-026, 012-files-app-FR-030, 012-files-app-FR-031, 012-files-app-FR-032, 012-files-app-FR-033 and 012-files-app-FR-034, in both shells: New Folder makes `untitled folder`, selected, its name field open with the name selected; typing `notes` and Enter lists `notes/` after the site's entries; New File makes `untitled`, then `untitled-2`; a visitor's file shows its size and time; rename applies at once; each refused name shows its site text under the field and keeps the typed name; deleting a folder holding a file and a folder with a file asks "Delete `notes`? `notes` holds 3 items. …" and removes all of it; Reset my files asks with the counts of folders and files made, and afterwards only site entries are listed and `localStorage['cv-playground']` is unchanged; a site entry offers no Rename, Delete or editing, New Folder and New File are disabled in `work`, and looking for them shows "`work` is part of the site and can't be changed."
+- [ ] T035 [P] [US2] Write `test/files/edit.test.ts`, covers 012-files-app-FR-015, 012-files-app-FR-016 and 012-files-app-FR-023: New File opens empty in the editor; typing shows "● Unsaved changes" in words; Save and `Cmd+S` on a Mac (`Ctrl+S` elsewhere) write the text, show "Saved `[name]`." and announce it; Tab moves focus out of the editor; a save that would pass 1 MB shows D10's text, keeps the editor's text and leaves the file as it was; with unsaved text, opening another entry, Up, Home, closing the preview and closing Files' window each ask D09's question, and Save, Don't save and Cancel each do what they say; a reload shows the saved text only.
+- [ ] T036 [P] [US2] Write `test/files/keeping.test.ts`, covers 012-files-app-FR-020, 012-files-app-FR-022, 012-files-app-FR-027 and 012-files-app-FR-028: files made in Files are there after a reload and in a new page of the same browser context; with `setItem` made to throw by an init script, making a file works, and D13's notice shows in Files only, never over the CV app or the shell; a kept `~/Work` folder seeded in storage is listed as `Work-2`, D14 shows once and not at the next open; an unparseable `cv-files:` key gives D15 with Reset my files and the site's entries listed, and the CV app, the Terminal and the Playground still open and work.
+- [ ] T037 [P] [US2] Write `test/files/requests.test.ts`, covers 012-files-app-FR-021, in both shells: with request logging, make a folder and a file with distinctive names and text, save, rename, delete, reset and reload; no request's address, headers or body holds any of those names or text.
+
+### Implementation for User Story 2
+
+- [ ] T038 [US2] Write `src/files/keep.ts` to research R4 and data-model.md's `keeping` transitions, and plug it into the store's seam: first read at the first `get()` with FR-027's moves (`names.suffixed`) and `cv-files-renamed`, writes per change whole or rolled back, `'memory'` and `'unreadable'`, and `reset()` removing every `cv-files:` key. Make T033 pass.
+- [ ] T039 [US2] Let an app hold its close (contracts/files-app.md): `onClose` in the `App` type of `packages/web/src/apps/index.ts` may return `'wait'`, and `packages/web/src/os/Os.tsx` and both shells' close paths close the window once the app answers. Every other app's close is unchanged; update `packages/web/test/shell/` tests that type `onClose`.
+- [ ] T040 [US2] Build New Folder, New File, Rename and Delete in `files/Files.tsx`, `files/List.tsx` and `files/view.ts` (`naming`): the toolbar's New Folder and New File, the inline name field with the whole name selected and the refusal's words under it (D05, D06, P06), F2 and Delete in the menu through the bundle's `controller`; for site entries, the actions disabled with FR-034's message. `data-req` on New Folder and New File, Rename and the name field, Delete, and the read-only message.
+- [ ] T041 [US2] Build `files/Dialogs.tsx`: delete (D07, the count of everything inside), Reset my files (D08, P09, folders and files counted) and the unsaved question (D09, P11), each a `role="dialog"` inside Files' window with the scrim over Files only, focus on the safe button, Escape for it, focus returned after. Add Reset my files… to the menu, calling `store.reset()`. `data-req` on Reset my files and the delete dialog.
+- [ ] T042 [US2] Build `files/Editor.tsx` to research R12: a `textarea` (JetBrains Mono, `spellcheck="false"`, `autocapitalize="off"`, `wrap="soft"`, Tab not caught), Save as a button and `Cmd+S`/`Ctrl+S` while focus is in the preview, `Saved` or `● Unsaved changes`, D10 on `full`, the draft only in Files' view state, the unsaved question before every move held in `pending`, and Files' `onClose` returning `'wait'` while it asks. `data-req` on the editor and Save. Make T035 pass.
+- [ ] T043 [US2] Build `files/Notice.tsx` (one line under the toolbar, glyph, colored edge, words, action and dismiss; one at a time) for D10, D13, D14 (calling `seenRenamed()` once shown) and D15 (with Reset my files), and the space meter in `files/StatusBar.tsx`: "`[x]` of 1 MB used", KB with no decimals and B under 1 KB, a 96 × 6 px bar, amber from 90%, rose when full. `data-req` on each notice and the meter. Make T036 pass.
+- [ ] T044 [US2] Build `files/Actions.tsx` for the phone (P12): an Actions menu button whose items are New Folder, New File, Rename, Delete and Reset my files…, 44 px rows, and the phone's views of D05 to D09 (P05 to P09, P11). `data-req="012-files-app-FR-037"` on it.
+- [ ] T045 [US2] Make T034 and T037 pass on the built site.
+
+**Checkpoint**: Files is a working file manager in both shells, and its files outlast the page.
+
+---
+
+## Phase 5: User Story 3 - The Terminal and Files share one set of files (Priority: P3)
+
+**Goal**: The Terminal, the vim view and programs work on the store; Files follows every change in the page and in other tabs; `open` takes paths; the open file in Files' preview follows changes, renames and deletions.
+
+**Independent Test**: with Files and the Terminal both open, make, change, rename and delete files in each and confirm the other shows each change; close and reopen the Terminal and confirm the files remain; run `open` with a folder path and a file path (quickstart steps 4 and 5).
+
+### Tests for User Story 3 (REQUIRED) ⚠️
+
+- [ ] T046 [P] [US3] Write `test/files/unit/sync.test.ts` with a fake shell worker client, covers 012-files-app-FR-024, 012-files-app-FR-026 and 012-files-app-FR-040 (research R6): the session sends `files` before `run`, `complete`, `write` and a program when the store's `version` differs from the one the worker last had, and not when it doesn't; an answer's `files` is compared with the `base`, and only the differences under home reach the store as one `terminal` change; a file Files saved while a line ran keeps Files' text, and the line's own new file lands beside it; closing the Terminal leaves the store as it is and empties the session's `/tmp`; a restarted worker gets `restore` with the store's home and the session's `/tmp`; Reset my files sends `files` with nothing and `emptyTmp: true`, keeps the output, history and variables, and moves a working folder that no longer exists to home.
+- [ ] T047 [P] [US3] Extend `packages/web/test/terminal/shell/fs.test.ts`, covers 012-files-app-FR-040 (contracts/terminal.md Worker messages): `files` replaces the visitor's entries under home and keeps `/tmp` unless `emptyTmp`, answering `ready`; each entry's time is set from `times`, and `ls -l` shows it; `result`, `wrote` and `applied` carry `files.times`.
+- [ ] T048 [P] [US3] Extend `packages/web/test/terminal/program/unit/fs.test.ts`, covers 012-files-app-FR-024 and 012-files-app-FR-040 (research R7): a `files` message from the page is applied before the program's next file call returns; the runtime's changes, with `time`, ride with each output batch; the end carries what no batch carried; after `close`, its changes under home are kept and those under `/tmp` are not; a reset sent while it runs leaves it working on the emptied files, keeping nothing it wrote before.
+- [ ] T049 [P] [US3] Extend `test/files/unit/store.test.ts`, covers 012-files-app-FR-025 (research R5): a `storage` event for a `cv-files:` key with a new value replaces that entry as a `tab` change, a removed key removes it, a null key empties the store, other keys are ignored, and subscribers are told once per event; two events for the same path leave the store with the later one.
+- [ ] T050 [P] [US3] Extend `packages/web/test/terminal/shell/site-commands.test.ts` and `packages/web/test/terminal/shell/complete.test.ts`, covers 012-files-app-FR-041, every row of contracts/terminal.md's `open` table: `open files` gives `{ view: 'files', target: home }`; in `~/work`, `open .` gives Files at `~/work`; `open ./about` the CV app at the basics; `open about` About this site; `open ~/notes/todo.txt` Files' preview; a missing path 006 FR-048's reply naming it, then the names `open` accepts; `open /tmp` and `open /etc` the names only; Tab after `open ` offers the app names and paths.
+- [ ] T051 [P] [US3] Write `packages/web/test/terminal/open-path.test.ts`, covers 012-files-app-FR-041, on the built site in both shells and the pocket terminal: `open files`, `open .` from `~/work`, `open ./about` and `open about` each open what the table says, with Files or the CV app coming to the front.
+- [ ] T052 [P] [US3] Write `packages/web/test/terminal/shared-files.test.ts`, covers 012-files-app-FR-020, 012-files-app-FR-024, 012-files-app-FR-031 and 012-files-app-FR-040: with Files open beside the Terminal, `echo hi > hello.txt` is listed in Files without a refresh; a file made and saved in Files shows in `ls` and `cat`; renaming it in Files and `cat greeting.txt` shows `hi`; `mkdir`, `mv`, `rm` and vim's `:w` each show in Files; a `node` program writing a file in a loop shows it in Files while it still runs; closing and reopening the Terminal keeps home's files and empties `/tmp`, output and history; a reload empties `/tmp`; Reset my files with the Terminal in a visitor's folder leaves `ls ~` with site entries only and the prompt at `~`.
+- [ ] T053 [P] [US3] Extend `test/files/edit.test.ts`, covers 012-files-app-FR-017: a file open with no unsaved changes takes the text `echo` writes in the Terminal; with unsaved changes it keeps the draft and shows D12, whose "Show their version" asks D09's question and then shows the Terminal's text; `mv` renames the preview with it; `rm` keeps the draft, unsaved with no file, with D11, and Save then asks for a name and a folder, refusing a taken name and a site folder; Reset my files with a file open does the same as `rm`; Files showing a folder that `rm -r` deletes moves to the nearest folder above that exists and says so.
+- [ ] T054 [P] [US3] Write `test/files/tabs.test.ts`, covers 012-files-app-FR-025: two pages in one browser context; making, renaming, deleting and saving in one shows in the other's open Files within 2 seconds; both saving the same file leaves both with the later text; the other page's Terminal `cat` shows it at its next run.
+- [ ] T055 [P] [US3] Write `tools/site-check/test/files.test.ts`, covers 012-files-app-FR-072: the part `files` passes on the real build and does FR-072's round trip (a file made in Files, text typed and saved, listed by `ls` and shown by `cat`; a file made in the Terminal, listed and shown in Files; both kept after a reload; both gone after a reset); as in `tools/site-check/test/program.test.ts`, a broken copy of the site makes each step fail with a message saying what failed.
+
+### Implementation for User Story 3
+
+- [ ] T056 [US3] Add `times` to `VisitorFiles` and the `files` message to `terminal/shell/protocol.ts`, handle it in `terminal/shell/worker.ts` and `terminal/shell/fs.ts` (entry times, `ls -l`), and carry `times` in `result`, `wrote` and `applied` (contracts/terminal.md). Make T047 pass.
+- [ ] T057 [US3] Put the Terminal on the store in `terminal/session.ts` and `terminal/shell-client.ts` (research R6): the `base` and the last synced `version`, `files` before each request when they differ, the base comparison applying one `terminal` change through `store.apply`, `restore` from the store, close no longer clearing the store, the session's `/tmp` emptied on close, Reset my files sending `files` with `emptyTmp`, and `tmpBytes()` for Files' host (replacing T015's 0). Make T046 pass.
+- [ ] T058 [US3] Join programs to the store in `terminal/program/messages.ts`, `terminal/program/host.ts`, `terminal/program/changes.ts` and `terminal/program/runtime/files.ts` (research R7): `files` from the page, the runtime's changes with each output batch and `time` on file changes, the session syncing the shell worker from the store at the end instead of 009's whole-list `apply`, a closed program's home changes kept. Make T048 pass.
+- [ ] T059 [US3] Add other tabs to the store (research R5) through its seam: listen to `storage` for `cv-files:` keys and `null`, apply values as `tab` changes. Make T049 pass.
+- [ ] T060 [US3] Take paths in `open` (research R11, contracts/terminal.md): `terminal/engine/commands.ts`, `terminal/shell/site-commands.ts` and `terminal/shell/complete.ts`, resolving in the worker against its `TerminalFs` from the working folder and using `kinds.ts` for the target; app names win; `packages/web/src/os/Os.tsx` opens Files at a folder or with a file in its preview. Make T050 and T051 pass.
+- [ ] T061 [US3] Make Files follow the store: the list follows every change; a folder shown that is gone moves Files to the nearest folder above and says so in T104's notice, with its words in `files/files-text.ts`; the preview follows `last` (data-model.md Preview transitions: takes new text when saved, `changed` with D12 and "Show their version" when unsaved, a rename's new path, `gone` with D11); build `files/SaveAs.tsx`, the name-and-folder dialog Save opens for a gone file, refusing names (FR-033) and site folders (FR-034), shared with the picker in US4. `data-req` on the changed and gone notices. Make T053 pass.
+- [ ] T062 [US3] Add the part `files` to the site check: `PARTS` in `tools/site-check/src/report.ts` (after `program`), `tools/site-check/src/check.ts`, a new `tools/site-check/src/parts/files.ts` doing FR-072's round trip in the desktop shell, and the expected list in `tools/site-check/test/cli.test.ts`. Keep it short: it counts toward `tools/site-check/test/performance.test.ts`'s budgets. Make T055 pass.
+- [ ] T063 [US3] Make T052 and T054 pass on the built site.
+
+**Checkpoint**: One set of files across Files, the Terminal, vim, programs and tabs.
+
+---
+
+## Phase 6: User Story 4 - Save and open code in the Playground (Priority: P4)
+
+**Goal**: The Playground's Open, Save and Save As, its title with the file and the unsaved mark, its kept open file, the unsaved question, and code files from Files opening in it on desktop and read only on a phone.
+
+**Independent Test**: at 1440 px, Save As `fizzbuzz.ts`, change it, save again, open it from Files, run it with `ts-node` and confirm each step shows the same text (quickstart step 6).
+
+### Tests for User Story 4 (REQUIRED) ⚠️
+
+- [ ] T064 [P] [US4] Extend `packages/web/test/playground/unit/kept.test.ts`, covers 012-files-app-FR-053 and 012-files-app-FR-056 (contracts/playground.md Kept code): the record `{ "format": 1, "code", "options", "file"? }` keeps the open file's path; a record without `file` reads as 008's; a kept file that exists gives its path with `saved` its text, unsaved when `code` differs; a kept file that is gone gives no file, the code kept, unsaved, with FR-054's deleted message; a shared link and Reset leave `file` out.
+- [ ] T065 [P] [US4] Extend `packages/web/test/playground/unit/session.test.ts`, covers 012-files-app-FR-052, 012-files-app-FR-054 and 012-files-app-FR-055: Save writes the open file and clears unsaved; with no file or a read-only one it asks for Save As; a store change to the open file replaces the text when saved and keeps it with the changed message when unsaved; a rename follows the new path; a deletion gives no file, unsaved, with the deleted message; Open, an example, a shared link and Reset each ask the question first when unsaved.
+- [ ] T066 [P] [US4] Extend `packages/web/test/playground/unit/keys.test.ts`, covers 012-files-app-FR-050: the Playground's list of keys holds Open `Cmd+O`/`Ctrl+O`, Save `Cmd+S`/`Ctrl+S` and Save As `Shift+Cmd+S`/`Ctrl+Shift+S`, and no shell shortcut is taken.
+- [ ] T067 [P] [US4] Write `packages/web/test/playground/files.test.ts`, covers 012-files-app-FR-050, 012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053, 012-files-app-FR-054, 012-files-app-FR-055, 012-files-app-FR-056 and 012-files-app-FR-057, at 1440 px: the menu holds Open…, Save and Save As… before Examples, with their keys, disabled until the engine is ready; Save As `fizzbuzz.ts` in `~` writes the editor's text, the title reads `~/fizzbuzz.ts`, and Files and `ls` list it; typing shows ` · Unsaved changes`, Save clears it; a reload keeps the file and the unsaved text, still marked; Open lists only code files and folders, site folders with a lock, and loads a file; Save As refuses a taken name's replacement until confirmed, a refused name and a site folder; `mv` and `rm` in the Terminal are followed and said; the D20 question shows before Open, an example, a shared link and Reset; a shared link opens with no file; Reset closes the file without writing it; `import './other'` of another saved file isn't resolved; `ts-node fizzbuzz.ts` prints what the saved text prints.
+- [ ] T068 [P] [US4] Extend `test/files/open.test.ts`, covers 012-files-app-FR-012 and 012-files-app-FR-013: on desktop, a visitor's `.ts` and `.mjs` file opened in Files opens the Playground, or brings it to the front, holding it, with the D20 question first when the Playground is unsaved; on a phone the same file shows in Files' preview read only, with no editor, and T104's line, which names the Playground on a desktop and both `node` and `ts-node` in the Terminal (FR-012).
+- [ ] T069 [P] [US4] Extend `packages/web/test/build.test.ts`, covers 012-files-app-FR-006 and 012-files-app-FR-051: the build emits one `assets/picker-<hash>.js` and its style sheet, with no import and no React code, precached, named in `#os`'s `data-picker` and `data-picker-style`, and the worker count is told its name.
+
+### Implementation for User Story 4
+
+- [ ] T070 [US4] Build the picker bundle (research R2): `files/picker.tsx` with the same `mount` and host, returning `{ Open, SaveAs }`, built in `packages/web/scripts/build-site.ts` with T014's shim and checks, and `data-picker` and `data-picker-style` in `packages/web/src/pages/ShellPage.tsx`; the loader serves both bundles. Make T069 pass.
+- [ ] T071 [US4] Build the Open dialog (D19: the place, folders and code files only, site folders with a lock, Open and Cancel) in a new `files/Open.tsx`, and fit T061's `files/SaveAs.tsx` to D18 for the Playground (520 px, a name field starting at `untitled.ts`, the question before replacing a file). Both compiled into the picker bundle.
+- [ ] T072 [US4] Give the Playground an open file (research R14) in `playground/session.ts` and `playground/kept.ts`: `file: { path, saved, readOnly } | null` and `fileNotice`, `file` in the kept record, the reload rules of contracts/playground.md, and the store's changes followed. Make T064 and T065 pass.
+- [ ] T073 [US4] Add Open…, Save and Save As… to the Playground's menu before Examples in `playground/app.tsx`, `playground/controller.ts` and `playground/keys.ts`, bound in the editor and the window and added to its list of keys; the title `~/fizzbuzz.ts` and ` · Unsaved changes` in the window's title (`WindowTitle`); the D20 question before Open, an example, a shared link, Reset or a file opened from elsewhere replaces unsaved text; Open and Save As load the picker. `data-req` on the menu items, dialogs and title per contracts/files-app.md. Make T066 pass.
+- [ ] T074 [US4] Open code files in their place: `host.open('playground', { path })` from Files and the Terminal brings the Playground to the front and runs its Open path; on a phone Files' preview shows a code file read only with its line (`data-req="012-files-app-FR-012"`). Make T067 and T068 pass.
+- [ ] T075 [US4] Run research R13's probe: add `packages/web/test/playground/files.test.ts`'s key cases to `tools/local-verify/src/engines.js` and run `npm run test:engines`. A key Firefox or WebKit keeps from the page gets a row in 008's "browser" list and another key, picked by 008 FR-084's rule and shown in the list. Record the result here.
+
+**Checkpoint**: Code saved in the Playground runs in the Terminal and opens from Files.
+
+---
+
+## Phase 7: User Story 5 - Use Files with a keyboard, a screen reader or touch, offline (Priority: P5)
+
+**Goal**: Every action by keyboard, by touch and with a screen reader, at 320 px and 200% text, with reduced motion and forced colors, and offline; the site check's parts with Files' states.
+
+**Independent Test**: every action of Stories 1 and 2 with the keyboard alone at 1440 px and touch alone at 375 px; after one online visit, Story 1 and Story 2's actions with the network off (quickstart steps 8 and 9).
+
+### Tests for User Story 5 (REQUIRED) ⚠️
+
+- [ ] T076 [P] [US5] Write `test/files/keyboard.test.ts`, covers 012-files-app-FR-007 and 012-files-app-FR-035: every shell shortcut of 005 FR-025 to FR-028 still works with focus in Files' list, name field, editor and each dialog; research R13's keys each do what its table says (Up, Down, Home, End; Enter; F2; Delete, and `Cmd+Backspace` on a Mac; Backspace and `Alt+Up`, `Cmd+Up` on a Mac; Enter and Escape in the name field; `Cmd+S`/`Ctrl+S` in the preview; Escape in dialogs); New Folder, New File, Home and Reset my files are reachable by Tab and the menu; every focused element shows a visible focus indicator; Tab leaves the editor.
+- [ ] T077 [P] [US5] Write `test/files/screen-reader.test.ts`, covers 012-files-app-FR-036: the list is a `listbox` with `aria-activedescendant` and one Tab stop; each option's accessible name holds its name, kind and "read only" where it is; opening `work` announces "`~/work`, `[n]` items"; making, renaming, deleting, saving and resetting announce contracts/files-app.md's words; the editor exposes saved or unsaved; after a rename focus is on the renamed entry, after a delete on the next entry, or the one before when it was last.
+- [ ] T078 [P] [US5] Write `test/files/mobile.test.ts`, covers 012-files-app-FR-037, at 375 × 812 with touch only: every action of Stories 1 and 2 is done with taps through the list, Back and Actions; every control and row is at least 44 × 44 CSS px; no action needs a swipe, long press or drag.
+- [ ] T079 [P] [US5] Write `test/files/layout.test.ts`, covers 012-files-app-FR-038: at 320 px wide and at 200% text size the page has no horizontal scroll in the list, the preview, the editor and each dialog; a 255-character name wraps or is shortened, with its full name in the option's accessible name and `title`; a folder of 500 entries scrolls inside Files, never the page, with no long task over 50 ms; with reduced motion, no element of Files has a running animation or transition; a desktop window narrower than 640 px shows the preview in place of the list with Back.
+- [ ] T080 [P] [US5] Extend `tools/site-check/test/offline.test.ts`, covers 012-files-app-FR-070: the `offline` part, after one online visit with the network then off, opens Files in each shell, a folder, a CV file and a spec's file with its full text, and creates, edits and saves, renames and deletes a visitor's file; a broken copy without the spec text fails with a message.
+- [ ] T081 [P] [US5] Extend `tools/site-check/test/shell-states.test.ts` and `tools/site-check/test/lighthouse.test.ts`, covers 012-files-app-FR-071: the `accessibility` and `keyboard` parts measure Files' states (home, a folder, the preview, the editor, each dialog) at phone and desktop widths; the `lighthouse` part adds, on each profile, a snapshot run with Files open through `lighthouse`'s `snapshot` API, scoring 90 or more in Accessibility, Best Practices and SEO, and a timespan run (`startTimespan`/`endTimespan`) around opening Files and a folder, a spec and a text file, whose performance audits (Total Blocking Time, Cumulative Layout Shift, Interaction to Next Paint) all pass. A snapshot gives no Performance score, so SC-008's Performance score stays the root's navigation runs (plan.md Performance Goals); a broken copy that adds a long task on opening Files fails the timespan with a message.
+
+### Implementation for User Story 5
+
+- [ ] T082 [US5] Bind research R13's keys in `files/List.tsx`, `files/Editor.tsx` and `files/Dialogs.tsx`, each only while focus is in its element, none an `Alt+Shift` letter; the menu shows F2, Delete and the Up key beside their items. Make T076 pass.
+- [ ] T083 [US5] Finish access to research R16 in `files/List.tsx` and `files/Files.tsx`: option text with name, kind and read only, the announcements through `host.announce`, focus after rename and delete. Make T077 pass.
+- [ ] T084 [US5] Make every phone target 44 × 44 with `size.files.row-touch` in `files/files.css`, and every action reachable by taps through `files/Actions.tsx`. Make T078 pass.
+- [ ] T085 [US5] Finish the layout in `files/files.css`: names wrap or shorten with `title` and full accessible names, the list scrolls inside Files, nothing animates with reduced motion, and with forced colors rows, the selection band and the space bar fall back to system colors with borders. Make T079 pass.
+- [ ] T086 [US5] Add Files' FR-070 steps to `tools/site-check/src/parts/offline.ts` in each shell. Make T080 pass.
+- [ ] T087 [US5] Add Files' states to `tools/site-check/src/shell-states.ts` for the `accessibility` and `keyboard` parts, and the snapshot and timespan runs with Files to `tools/site-check/src/parts/lighthouse.ts` through `lighthouse`'s user-flow API and the `puppeteer-core` it installs. Check `tools/site-check/test/performance.test.ts`'s budgets still hold. Make T081 pass.
+
+**Checkpoint**: All stories work by keyboard, touch, screen reader and offline.
+
+---
+
+## Phase 8: The amendments of 005, 006, 008 and 009
+
+**Purpose**: FR-060 to FR-063's records in the older specs (Constitution XI) and their test
+
+- [ ] T088 [P] Write `test/files/unit/amendments.test.ts`, modeled on `packages/web/test/shell/amendment.test.ts`, covers 012-files-app-FR-060, 012-files-app-FR-061, 012-files-app-FR-062 and 012-files-app-FR-063: each amended spec has a Clarifications session naming 012-files-app, and each amended item carries an `Amended` mark naming 012 with the words it had before: 005's assumption "Nothing is remembered between visits", now FR-060's words; 006's FR-014, FR-021, FR-022, FR-073, its **Visitor's file** entity, its assumptions "Nothing is remembered between visits" and "File system", and its out-of-scope lines "A file system shared with other apps, or a Files app" and "keeping the visitor's files after the Terminal closes"; 008's FR-019, FR-080, its assumption "What the Playground remembers" and its out-of-scope line "A shared file system and saving code as files (Files)"; 009's assumption "The Terminal's files last for the visit, as they do today".
+- [ ] T089 [P] Record FR-060 in `specs/005-os-shell/spec.md`, as Principle XI sets: a dated Clarifications session naming 012-files-app, the assumption's new words with `Amended` and its old words, and the approval beside `Status`. Mark any task of `specs/005-os-shell/tasks.md` it overturns as superseded.
+- [ ] T090 [P] Record FR-061 in `specs/006-terminal/spec.md` the same way, for each item T088 lists, and update `specs/006-terminal/research.md` and `specs/006-terminal/contracts/shell-worker.md` where they say the visitor's files last only while the Terminal is open or `open` takes only names; mark overturned tasks in `specs/006-terminal/tasks.md` superseded.
+- [ ] T091 [P] Record FR-062 in `specs/008-typescript-playground/spec.md` the same way, and update `specs/008-typescript-playground/contracts/shell.md` and its data-model's Kept code for `file`; mark overturned tasks superseded.
+- [ ] T092 [P] Record FR-063 in `specs/009-terminal-node/spec.md` the same way, and note in `specs/009-terminal-node/research.md` that R10's correction ("a program ended by `close` applies nothing") is overturned by 012's research R7. Make T088 pass.
+- [ ] T093 Update `docs/vision.md`: "What the site remembers" now says the visitor's files are kept, as 012 sets, and the planned order marks Files as shipped (spec Assumptions).
+
+---
+
+## Phase 9: Polish & Constitution Verification
+
+**Purpose**: Traceability, the budgets, the audits, the full verification, the owner's manual checks and the single PR
+
+- [ ] T094 [P] Write `test/files/data-req.test.tsx`, modeled on `packages/web/test/terminal/data-req.test.tsx`, covers 012-files-app-FR-001, 012-files-app-FR-002, 012-files-app-FR-003, 012-files-app-FR-004, 012-files-app-FR-012, 012-files-app-FR-013, 012-files-app-FR-014, 012-files-app-FR-015, 012-files-app-FR-016, 012-files-app-FR-017, 012-files-app-FR-022, 012-files-app-FR-023, 012-files-app-FR-026, 012-files-app-FR-027, 012-files-app-FR-028, 012-files-app-FR-030, 012-files-app-FR-031, 012-files-app-FR-032, 012-files-app-FR-033, 012-files-app-FR-034, 012-files-app-FR-035, 012-files-app-FR-036, 012-files-app-FR-037, 012-files-app-FR-050, 012-files-app-FR-051, 012-files-app-FR-052 and 012-files-app-FR-053: every element of contracts/files-app.md's `data-req` table carries exactly its IDs in the rendered app.
+- [ ] T095 Run `npm run traceability` (Constitution III): it exits 0 and its PASS line counts 012's 50 requirements; every row of Requirement Coverage below has a passing test. Record the PASS line here.
+- [ ] T096 [P] Verify research R1, FR-006 and SC-008 on the real build: the `os` script's gzipped size against `OS_BUDGET` 154,378 (147,224 at `f43190b`), the sizes of `files-`, `picker-` and `specs-` (research R10's 167,855 bytes at `gzip -9`), the site root's first-load requests unchanged from `main` (same count, no `files-`, `picker-` or `specs-` request, no `cv-files:` read), and Lighthouse on the mobile and desktop profiles at `/` and `/cv` (90+ in every category) and the Files snapshot and timespan runs. "No slower" (FR-006, SC-008) is plan.md's Performance Goals reading: on the same machine, the median of three navigation runs at `/` on each profile, for this branch and for `main`, gives a Performance score, Largest Contentful Paint and Total Blocking Time no worse than `main`'s by more than plan.md's noise margins. Record both branches' figures here; a result outside the margins is a failure, fixed before the PR.
+- [ ] T097 [P] Audit Constitution X, IV, V, VII and IX in `package.json`, `packages/`, `tools/`: **X** no new dependency, and the four abstractions of plan.md's table are all that was added (add any other with its reason); **IV** `npm run content-check` passes over Files with no exception added (FR-005), and `npm run token-check` passes with no literal design value; **V** os-core gains only `files` and its metrics, the store sits in `packages/web/src/files/`; **VII** the `cv-app` and `no-script` parts pass and Files' notices show only inside Files; **IX** the icon and glyphs are the design's own. Record the result here.
+- [ ] T098 [P] Verify offline behavior against spec.md's Offline Behavior section (Constitution VI), and audit WCAG 2.2 AA, desktop keyboard operation and `prefers-reduced-motion` in Files' states (Constitution VIII): the `accessibility`, `keyboard`, `modes`, `offline` and `lighthouse` parts pass with Files' states. Record the result here.
+- [ ] T099 Run the full verification after T094 to T098: `npm run typecheck`, `npm run test:fast`, `npx vitest run --project slow packages/web/test/files packages/web/test/playground/files.test.ts packages/web/test/terminal/open-path.test.ts packages/web/test/terminal/shared-files.test.ts`, `npm run content-check`, `npm run token-check`, `npm run traceability` and `npm run site-check` exit 0, the last with the part `files`. Record the counts here.
+- [ ] T100 Walk [quickstart.md](./quickstart.md)'s ten steps against `npm run build && npm run serve`, by a script in one headless browser where a script can, recording each step and any difference and fixing it before the PR. Say plainly which steps a script can't show (SC-009's and SC-011's "in under one minute, with no instructions" are a person's).
+- [ ] T101 Owner action, by hand: a screen reader through Files in each shell (SC-006, US5 scenario 2 and 3); forced colors in Edge with Files open; the Playground's keys in the current Chrome, Edge, Firefox and Safari; private windows in each browser (FR-022); the built Files and the Playground's dialogs against `design/exports/`. Record each result here and in the PR. Under the interim provision on deferred manual checks, they may wait for the final testing phase: record that here, list them in the PR and leave the task open.
+- [ ] T102 Open the PR from `012-files-app` to `main` with a Conventional Commits title, e.g. `feat: browse, keep and share the visitor's files in a Files app (012)`, linking 012's `spec.md` and `tasks.md` and the amended `specs/005-os-shell/spec.md`, `specs/006-terminal/spec.md`, `specs/008-typescript-playground/spec.md` and `specs/009-terminal-node/spec.md` (Constitution XI), naming the amendments (FR-060 to FR-063), any superseded tasks, the design update and its sign-off (T104), the missing Penpot link and the deferred manual checks (T101). No AI or Claude attribution (CLAUDE.md).
+- [ ] T103 Run `npm run verify:feature` once on any commit of the PR, use `--failed` after a fix, and name the commit and result in the PR description (Constitution, Merge requirements). Green CI is what merges it, and the owner merges.
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: no dependencies; T001 to T003 run in parallel.
+- **Foundational (Phase 2)**: depends on Setup. T004 (design gate) blocks every task that creates or changes UI; T104 (the design update) and the owner's sign-off of it block the parts of T015, T029, T040, T061, T068, T074 and T082 it names. Blocks all stories.
+- **US1 (Phase 3)**: after Foundational. Needs nothing stored.
+- **US2 (Phase 4)**: after Foundational; its UI extends US1's `Files.tsx`, `List.tsx` and `Preview.tsx`, so in practice after US1.
+- **US3 (Phase 5)**: after US2 (the spec: "It depends on Story 2's kept files"); T061's `SaveAs.tsx` is used by US4.
+- **US4 (Phase 6)**: after US2 and US3 (saving, the store's changes, `ts-node` on the shared files, `SaveAs.tsx`).
+- **US5 (Phase 7)**: after US1 and US2. It needs nothing of US3 or US4, so it can run beside them once US2 is done; T082 to T085 touch Files' views, so they wait for US3's T061 when run beside it.
+- **Amendments (Phase 8)**: any time after Foundational; T093 once the stories are done.
+- **Polish (Phase 9)**: after everything above.
+
+### Within Each User Story
+
+- Tests are written first and fail before the implementation
+- Rules and the store before the bundle's views; the `os` script's parts before the bundle's
+- The Terminal's worker (T056) before its session (T057) before programs (T058)
+- The picker bundle (T070) before its dialogs (T071) and the Playground's menu (T073)
+
+### Parallel Opportunities
+
+- Setup: T001, T002, T003
+- Foundational: T005, T007, T009, T011, T013 (tests, different files); T006, T008, T010, T012 once their tests exist
+- US1: T017 to T023; then T026 and T027 beside T024
+- US2: T033 to T037
+- US3: T046 to T055
+- US4: T064 to T069
+- US5: T076 to T081
+- Amendments: T088 to T092
+- Polish: T094, T096, T097, T098
+
+---
+
+## Parallel Example: User Story 1
+
+```bash
+# Launch all tests for User Story 1 together:
+Task: "Write test/files/unit/listing.test.ts, covers 012-files-app-FR-002 and 012-files-app-FR-005"
+Task: "Write test/files/app.test.ts, covers 012-files-app-FR-001"
+Task: "Write test/files/browse.test.ts, covers 012-files-app-FR-002, -FR-003, -FR-004 and -FR-010"
+Task: "Write test/files/open.test.ts, covers 012-files-app-FR-011"
+Task: "Write test/files/preview.test.ts, covers 012-files-app-FR-013 and 012-files-app-FR-014"
+
+# Then the independent pieces together:
+Task: "Give the CV app a target in packages/web/src/apps/cv/target.ts"
+Task: "Write files/listing.ts"
+Task: "Read each spec's text in packages/web/scripts/spec-list.ts and write assets/specs-<hash>.json"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Complete Phase 1: Setup
+2. Complete Phase 2: Foundational, including the design gate (CRITICAL - blocks all stories)
+3. Complete Phase 3: User Story 1
+4. **STOP and VALIDATE**: browse at 1440 and 375 px, compare with `ls`, open a CV file and a spec
+5. Demo if ready
+
+### Incremental Delivery
+
+1. Setup + Foundational → the store, rules and bundle plumbing
+2. US1 → browsing (MVP)
+3. US2 → the visitor's own files, kept
+4. US3 → one set of files with the Terminal, programs and tabs
+5. US4 → the Playground's files
+6. US5 → access and offline across all of it
+7. Amendments and polish → one PR
+
+A new feature's stories ship in its single PR (Constitution XI), with the amendments of 005, 006, 008 and
+009; the increments above are checkpoints within it.
+
+---
+
+## Requirement Coverage
+
+| Requirement | Test task(s) |
+|-------------|--------------|
+| 012-files-app-FR-001 | T005, T018, T094 |
+| 012-files-app-FR-002 | T007, T017, T019, T094 |
+| 012-files-app-FR-003 | T019, T094 |
+| 012-files-app-FR-004 | T019, T034, T094 |
+| 012-files-app-FR-005 | T017 (and T097's content check) |
+| 012-files-app-FR-006 | T013, T023, T069 |
+| 012-files-app-FR-007 | T076 |
+| 012-files-app-FR-010 | T009, T019 |
+| 012-files-app-FR-011 | T009, T020 |
+| 012-files-app-FR-012 | T009, T068, T094 |
+| 012-files-app-FR-013 | T009, T021, T068, T094 |
+| 012-files-app-FR-014 | T021, T022, T094 |
+| 012-files-app-FR-015 | T035, T094 |
+| 012-files-app-FR-016 | T035, T094 |
+| 012-files-app-FR-017 | T053, T094 |
+| 012-files-app-FR-020 | T033, T036, T052 |
+| 012-files-app-FR-021 | T037 |
+| 012-files-app-FR-022 | T033, T036, T094 |
+| 012-files-app-FR-023 | T011, T035, T094 |
+| 012-files-app-FR-024 | T011, T046, T048, T052 |
+| 012-files-app-FR-025 | T049, T054 |
+| 012-files-app-FR-026 | T011, T033, T034, T046, T094 |
+| 012-files-app-FR-027 | T007, T033, T036, T094 |
+| 012-files-app-FR-028 | T033, T036, T094 |
+| 012-files-app-FR-030 | T007, T034, T094 |
+| 012-files-app-FR-031 | T011, T034, T052, T094 |
+| 012-files-app-FR-032 | T011, T034, T094 |
+| 012-files-app-FR-033 | T007, T034, T094 |
+| 012-files-app-FR-034 | T011, T034, T094 |
+| 012-files-app-FR-035 | T076, T094 |
+| 012-files-app-FR-036 | T077, T094 |
+| 012-files-app-FR-037 | T078, T094 |
+| 012-files-app-FR-038 | T079 |
+| 012-files-app-FR-040 | T046, T047, T048, T052 |
+| 012-files-app-FR-041 | T050, T051 |
+| 012-files-app-FR-050 | T066, T067, T094 |
+| 012-files-app-FR-051 | T067, T069, T094 |
+| 012-files-app-FR-052 | T065, T067, T094 |
+| 012-files-app-FR-053 | T064, T067, T094 |
+| 012-files-app-FR-054 | T065, T067 |
+| 012-files-app-FR-055 | T065, T067 |
+| 012-files-app-FR-056 | T064, T067 |
+| 012-files-app-FR-057 | T067 |
+| 012-files-app-FR-060 | T088 |
+| 012-files-app-FR-061 | T088 |
+| 012-files-app-FR-062 | T088 |
+| 012-files-app-FR-063 | T088 |
+| 012-files-app-FR-070 | T080 |
+| 012-files-app-FR-071 | T081 |
+| 012-files-app-FR-072 | T055 |
+
+---
+
+## Notes
+
+- [P] tasks = different files, no dependencies on incomplete tasks
+- [Story] label maps a task to its user story for traceability
+- Requirement IDs in task descriptions map tasks to spec.md requirements
+- Verify tests fail before implementing
+- Commit after each task or logical group, using Conventional Commits
+- Stop at any checkpoint to validate a story on its own
+- Avoid: vague tasks, same-file conflicts, cross-story dependencies that break independence
