@@ -5,7 +5,6 @@
 // so it outlasts a rename, minimizing and a shell switch. Tab is not caught:
 // it moves focus on.
 import { useId } from 'react';
-import type { VisitorEntry } from '../../files/store.ts';
 import { save } from './actions.ts';
 import { filesText } from './files-text.ts';
 import type { Preview } from './view.ts';
@@ -37,8 +36,7 @@ export function SaveButton() {
   );
 }
 
-export function Editor({ preview, entry, name, stateId }: { preview: Preview; entry: VisitorEntry; name: string; stateId: string }) {
-  const saved = entry.text ?? '';
+export function Editor({ preview, saved, name, stateId }: { preview: Preview; saved: string; name: string; stateId: string }) {
   const id = useId();
   return (
     <textarea
@@ -55,7 +53,8 @@ export function Editor({ preview, entry, name, stateId }: { preview: Preview; en
       data-req="012-files-app-FR-015 012-files-app-FR-016"
       onChange={(event) => {
         const text = event.currentTarget.value;
-        view.setDraft(text === saved ? null : text);
+        // A gone file's text is all unsaved, so it stays the draft.
+        view.setDraft(text === saved && preview.gone !== true ? null : text);
       }}
     />
   );

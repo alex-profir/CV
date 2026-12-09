@@ -74,6 +74,8 @@ export const filesText = Object.freeze({
   // The space (FR-023).
   spaceUsed: '{used} of 1 MB used',
   megabyte: '1 MB',
+  // The folder shown was deleted elsewhere (D21).
+  folderGone: '{name} was deleted elsewhere. Files went up to {place}.',
   // Save As and Open (D18, D19), the picker and Files' gone file.
   saveAs: 'Save As',
   open: 'Open',

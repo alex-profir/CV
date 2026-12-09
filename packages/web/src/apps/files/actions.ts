@@ -6,7 +6,7 @@
 import { folded } from '../terminal/engine/files.ts';
 import { HOME, nameOf, openTarget, parentOf, siteNode } from '../../files/kinds.ts';
 import { newName } from '../../files/names.ts';
-import type { Moved } from '../../files/store.ts';
+import type { Moved, Outcome } from '../../files/store.ts';
 import { filesText } from './files-text.ts';
 import { listFolder } from './listing.ts';
 import type { Row } from './listing.ts';
@@ -27,6 +27,7 @@ export const canMakeIn = (folder: string) => folder === HOME || store().entry(fo
 // Whether the open file has text the visitor hasn't saved (FR-016).
 export function unsaved(): boolean {
   const { preview } = view.get();
+  if (preview?.gone === true) return true;
   if (preview === null || preview.draft === null) return false;
   return preview.draft !== (store().entry(preview.path)?.text ?? '');
 }
@@ -193,10 +194,15 @@ export function made(): { folders: number; files: number } {
   return { folders: entries.filter((entry) => entry.kind === 'folder').length, files: entries.filter((entry) => entry.kind === 'file').length };
 }
 
-// Save (FR-015, FR-023): the draft written, or D10 when it doesn't fit.
+// Save (FR-015, FR-023): the draft written, or D10 when it doesn't fit. A
+// file gone elsewhere asks for a name and a folder first (D11).
 export function save(): boolean {
   const { preview } = view.get();
   if (preview === null) return true;
+  if (preview.gone === true) {
+    view.set({ dialog: { kind: 'save-as' } });
+    return false;
+  }
   const text = preview.draft ?? store().entry(preview.path)?.text ?? '';
   const outcome = store().write(preview.path, text);
   if (!outcome.ok) {
@@ -209,12 +215,39 @@ export function save(): boolean {
   return true;
 }
 
+// Save As for a file gone elsewhere: a new file of the kept text, or why not
+// (FR-033, FR-034). The question that asked to save then runs what it held.
+export function saveGone(folder: string, name: string): Outcome {
+  const { preview, pending } = view.get();
+  const outcome = store().makeFile(folder, name, preview?.draft ?? '');
+  if (!outcome.ok) {
+    if (outcome.refusal === 'full') view.notify({ kind: 'full' });
+    return outcome;
+  }
+  const path = `${folder}/${name}`;
+  view.set({ dialog: null, pending: null, folder, selected: path, preview: { path, draft: null }, notice: { kind: 'saved', name } });
+  say(fill(filesText.announce.saved, { name }));
+  pending?.();
+  return outcome;
+}
+
+export const cancelSaveAs = () => view.set({ dialog: null, pending: null });
+
+// D12's Show their version: asks first, as any move that leaves a draft does.
+export const showTheirs = () =>
+  guard(() => {
+    const { preview } = view.get();
+    view.set({ notice: null, ...(preview === null ? {} : { preview: { ...preview, draft: null } }) });
+  });
+
 // The unsaved question's answers (D09).
 export function answer(choice: 'save' | 'discard' | 'cancel'): void {
   const { pending, preview } = view.get();
   if (choice === 'cancel') return view.set({ dialog: null, pending: null });
-  if (choice === 'save' && !save()) return view.set({ dialog: null, pending: null });
-  view.set({ dialog: null, pending: null, ...(choice === 'discard' && preview !== null ? { preview: { ...preview, draft: null } } : {}) });
+  if (choice === 'save' && !save()) return view.get().dialog?.kind === 'save-as' ? undefined : view.set({ dialog: null, pending: null });
+  // Don't save on a gone file lets its text go with it.
+  const dropped = choice === 'discard' && preview !== null ? { preview: preview.gone === true ? null : { ...preview, draft: null } } : {};
+  view.set({ dialog: null, pending: null, ...dropped });
   pending?.();
 }
 

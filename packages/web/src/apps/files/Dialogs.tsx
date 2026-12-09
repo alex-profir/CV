@@ -4,8 +4,9 @@
 // trapped (005 FR-030).
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { nameOf } from '../../files/kinds.ts';
-import { answer, confirmDelete, confirmReset, holds, isFolder, isVisitor, made } from './actions.ts';
+import { nameOf, parentOf } from '../../files/kinds.ts';
+import { answer, cancelSaveAs, confirmDelete, confirmReset, holds, isFolder, isVisitor, made, saveGone } from './actions.ts';
+import { SaveAs } from './SaveAs.tsx';
 import { filesText } from './files-text.ts';
 import type { Dialog as DialogState, Preview } from './view.ts';
 import { view } from './view.ts';
@@ -67,6 +68,8 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       />
     );
   }
+  // A file gone elsewhere: a name and a folder for its text (D11, D18).
+  if (dialog.kind === 'save-as') return <SaveAs start={preview === null ? view.get().folder : parentOf(preview.path)} name={preview === null ? '' : nameOf(preview.path)} onSave={saveGone} onCancel={cancelSaveAs} />;
   if (dialog.kind === 'reset') {
     const { folders, files } = made();
     return (
@@ -83,7 +86,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
   }
   return (
     <Frame
-      heading={fill(filesText.unsavedHeading, { name: preview === null ? filesText.noName : nameOf(preview.path) })}
+      heading={fill(filesText.unsavedHeading, { name: preview === null || preview.gone === true ? filesText.noName : nameOf(preview.path) })}
       text={filesText.unsavedText}
       req="012-files-app-FR-016"
       buttons={[

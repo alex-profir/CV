@@ -75,14 +75,15 @@ function SpecText({ folder }: { folder: string }) {
 export function Preview({ preview, onClose }: PreviewProps) {
   const { path } = preview;
   const tree = siteTree();
-  const entry = host().store.entry(path);
+  const entry = preview.gone === true ? null : host().store.entry(path);
   const stateId = useId();
   const kind = kindOf(path, tree, entry?.kind);
   const site = siteText(path);
   const readOnly = site !== null;
   const spec = kind === 'spec' ? specList.find((candidate) => candidate.folder === nameOf(path)) : undefined;
-  const name = nameOf(path);
-  const editable = entry !== null && entry.kind === 'file' && kind === 'text';
+  // A file gone elsewhere has no name until Save As gives it one (D11).
+  const name = preview.gone === true ? filesText.noName : nameOf(path);
+  const editable = preview.gone === true || (entry !== null && entry.kind === 'file' && kind === 'text');
   const changed = editable && unsaved();
   // Cmd+S on a Mac, Ctrl+S elsewhere, while focus is in the preview (R12).
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -119,7 +120,7 @@ export function Preview({ preview, onClose }: PreviewProps) {
       {spec !== undefined ? (
         <SpecText folder={spec.folder} />
       ) : editable ? (
-        <Editor preview={preview} entry={entry} name={name} stateId={stateId} />
+        <Editor preview={preview} saved={entry?.text ?? ''} name={name} stateId={stateId} />
       ) : (
         <pre className="files-text" tabIndex={0}>
           {site ?? entry?.text ?? ''}

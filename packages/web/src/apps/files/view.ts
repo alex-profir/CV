@@ -6,14 +6,15 @@ import { HOME, parentOf } from '../../files/kinds.ts';
 import type { Refusal } from '../../files/store.ts';
 
 // The open file: `draft` is the editor's text when it differs from the
-// file's, null otherwise (FR-016).
-export type Preview = { readonly path: string; readonly draft: string | null };
+// file's, null otherwise (FR-016). `gone`: deleted elsewhere, its text kept as
+// the draft, unsaved with no file; `path` is then where it was (FR-017).
+export type Preview = { readonly path: string; readonly draft: string | null; readonly gone?: true };
 
 // The name field: the entry named, the name typed, why it was refused, and
 // whether it is a new file, whose editor takes focus once it is named.
 export type Naming = { readonly path: string; readonly typed: string; readonly refusal: Refusal | null; readonly made: boolean };
 
-export type Dialog = { readonly kind: 'delete'; readonly path: string } | { readonly kind: 'reset' } | { readonly kind: 'unsaved' };
+export type Dialog = { readonly kind: 'delete'; readonly path: string } | { readonly kind: 'reset' } | { readonly kind: 'unsaved' } | { readonly kind: 'save-as' };
 
 // One notice at a time, under the toolbar (design D10 to D15).
 export type Notice =
@@ -22,7 +23,11 @@ export type Notice =
   | { readonly kind: 'site'; readonly name: string }
   | { readonly kind: 'renamed'; readonly name: string; readonly newName: string }
   | { readonly kind: 'notKept' }
-  | { readonly kind: 'unreadable' };
+  | { readonly kind: 'unreadable' }
+  // The open file changed or went elsewhere (D12, D11), and the folder shown (D21).
+  | { readonly kind: 'changed'; readonly name: string }
+  | { readonly kind: 'gone'; readonly name: string }
+  | { readonly kind: 'folderGone'; readonly name: string; readonly place: string };
 
 export type FilesView = {
   readonly folder: string;

@@ -1,0 +1,122 @@
+// Save As (012-files-app design D18; FR-017, FR-033, FR-034): a name and a
+// folder for text that has no file, in Files for a file gone elsewhere and in
+// the picker for the Playground. The place, its folders to go into (the site's
+// with a lock, not chosen), its files, the name field with the name selected,
+// Save and Cancel. A refused name says why under the field; focus is never
+// trapped, and Escape cancels.
+import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { HOME, parentOf } from '../../files/kinds.ts';
+import type { Outcome } from '../../files/store.ts';
+import { filesText } from './files-text.ts';
+import { Glyph } from './Glyphs.tsx';
+import { listFolder } from './listing.ts';
+import { host, siteTree } from './site.ts';
+import { placeOf, refusalText } from './words.ts';
+import { nameOf } from '../../files/kinds.ts';
+
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void };
+
+export function SaveAs({ start, name, onSave, onCancel }: SaveAsProps) {
+  const id = useId();
+  const [folder, setFolder] = useState(start);
+  const [typed, setTyped] = useState(name);
+  const [refused, setRefused] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  const rows = listFolder(folder, siteTree(), host().store);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    field.current?.focus();
+    field.current?.select();
+    return () => {
+      if (before?.isConnected === true) before.focus();
+      else document.querySelector<HTMLElement>('.files [data-focus-home]')?.focus();
+    };
+  }, []);
+  const go = (to: string) => {
+    setFolder(to);
+    setRefused('');
+  };
+  const save = () => {
+    const outcome = onSave(folder, typed);
+    // A site folder is named as the refusal's subject (FR-034).
+    if (!outcome.ok) setRefused(refusalText(outcome.refusal, outcome.refusal === 'protected' ? nameOf(folder) : typed));
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onCancel();
+    }
+  };
+  return (
+    <div className="files-scrim">
+      <div className="files-dialog files-save-as" role="dialog" aria-labelledby={`${id}-heading`} onKeyDown={onKeyDown}>
+        <h2 id={`${id}-heading`}>{filesText.saveAs}</h2>
+        <p className="files-save-as-place">{placeOf(folder)}</p>
+        <ul className="files-save-as-list" aria-label={placeOf(folder)}>
+          {folder !== HOME && (
+            <li>
+              <button type="button" className="files-save-as-row" onClick={() => go(parentOf(folder))}>
+                <Glyph name="folder" />
+                <span>..</span>
+              </button>
+            </li>
+          )}
+          {rows.map((row) =>
+            row.kind === 'folder' ? (
+              <li key={row.path}>
+                <button type="button" className="files-save-as-row" aria-disabled={row.readOnly} onClick={() => (row.readOnly ? setRefused(refusalText('protected', row.name)) : go(row.path))}>
+                  <Glyph name="folder" />
+                  <span>{`${row.name}/`}</span>
+                  {row.readOnly && <Glyph name="lock" />}
+                </button>
+              </li>
+            ) : (
+              <li key={row.path} className="files-save-as-row" data-file="">
+                <Glyph name={row.kind} />
+                <span>{row.name}</span>
+              </li>
+            ),
+          )}
+        </ul>
+        <label className="files-save-as-name">
+          <span>{filesText.nameField}</span>
+          <input
+            ref={field}
+            className="files-name-field"
+            type="text"
+            value={typed}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            aria-invalid={refused !== ''}
+            aria-describedby={refused === '' ? undefined : `${id}-refused`}
+            onChange={(event) => {
+              setTyped(event.currentTarget.value);
+              setRefused('');
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              save();
+            }}
+          />
+        </label>
+        {refused !== '' && (
+          <p id={`${id}-refused`} className="files-refusal" role="alert">
+            {refused}
+          </p>
+        )}
+        <div className="files-dialog-buttons">
+          <button type="button" className="files-button" data-tone="primary" onClick={save}>
+            {filesText.save}
+          </button>
+          <button type="button" className="files-button" onClick={onCancel}>
+            {filesText.cancel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

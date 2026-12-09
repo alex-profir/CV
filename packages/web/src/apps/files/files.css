@@ -755,3 +755,38 @@
     background: Highlight;
   }
 }
+
+/* ---- Save As (D18) ------------------------------------------------------ */
+
+.files-save-as-place {
+  margin-block-end: var(--token-space-2);
+}
+
+.files-save-as-list {
+  max-block-size: calc(var(--token-size-files-dialog) / 2);
+  margin: 0 0 var(--token-space-3);
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-save-as-row {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  inline-size: 100%;
+  min-block-size: var(--token-size-target);
+  padding-inline: var(--token-space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.files-save-as-name {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+}

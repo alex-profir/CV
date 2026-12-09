@@ -1,6 +1,8 @@
 // Files' notice (012-files-app design D10 to D15, P10): one line under the
 // toolbar with a glyph and a colored edge, its words, its action and a
 // dismiss control; one at a time, and only inside Files (FR-022).
+import { siteText } from '../../site-text.ts';
+import { showTheirs } from './actions.ts';
 import { filesText } from './files-text.ts';
 import { Glyph } from './Glyphs.tsx';
 import type { Notice as NoticeState } from './view.ts';
@@ -15,6 +17,9 @@ const SHOWN: Readonly<Record<NoticeState['kind'], { tone: Tone; req: string }>> 
   renamed: { tone: 'info', req: '012-files-app-FR-027' },
   notKept: { tone: 'warn', req: '012-files-app-FR-022' },
   unreadable: { tone: 'error', req: '012-files-app-FR-028' },
+  changed: { tone: 'warn', req: '012-files-app-FR-017' },
+  gone: { tone: 'warn', req: '012-files-app-FR-017' },
+  folderGone: { tone: 'info', req: '012-files-app-FR-024' },
 };
 
 function words(notice: NoticeState): string {
@@ -31,6 +36,12 @@ function words(notice: NoticeState): string {
       return filesText.notKept;
     case 'unreadable':
       return filesText.unreadable;
+    case 'changed':
+      return fill(siteText.files.fileChanged, { name: notice.name });
+    case 'gone':
+      return fill(siteText.files.fileGone, { name: notice.name });
+    case 'folderGone':
+      return fill(filesText.folderGone, { name: notice.name, place: notice.place });
   }
 }
 
@@ -40,6 +51,11 @@ export function Notice({ notice, onDismiss, onReset, inert }: { notice: NoticeSt
     <div className="files-notice" data-tone={tone} data-kind={notice.kind} data-req={req} inert={inert}>
       <Glyph name={tone} className="files-notice-glyph" />
       <p className="files-notice-text">{words(notice)}</p>
+      {notice.kind === 'changed' && (
+        <button type="button" className="files-button" onClick={showTheirs}>
+          {filesText.showTheirs}
+        </button>
+      )}
       {notice.kind === 'unreadable' && (
         <button type="button" className="files-button" data-req="012-files-app-FR-026" onClick={onReset}>
           {filesText.resetAction}

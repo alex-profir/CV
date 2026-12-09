@@ -9,6 +9,7 @@ import { askDelete, askReset, canClose, canMakeIn, goHome, goUp, isVisitor, make
 import { siteNamesOf } from './listing.ts';
 import { setHost, siteTree } from './site.ts';
 import { view } from './view.ts';
+import { followStore } from './follow.ts';
 import { HOME } from '../../files/kinds.ts';
 import './files.css';
 
@@ -16,6 +17,7 @@ export function mount(host: FilesHost): { Files: (props: FilesProps) => unknown;
   fillReact(host.react, host.jsx);
   setHost(host);
   host.store.configure({ site: siteNamesOf(siteTree()) });
+  followStore(host.store);
   const controller: FilesController = {
     newFolder: () => make('folder'),
     newFile: () => make('file'),
