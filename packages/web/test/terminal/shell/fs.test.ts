@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { Bash } from 'just-bash/browser';
 import { TerminalFs } from '../../../src/apps/terminal/shell/fs.ts';
 import { QUOTA } from '../../../src/apps/terminal/shell/protocol.ts';
+import type { VisitorFiles } from '../../../src/apps/terminal/shell/protocol.ts';
 import { contextFor } from '../engine/context.ts';
 import { runLine, runLines, shellFor } from './context.ts';
 
@@ -174,7 +175,9 @@ describe('006-terminal-FR-073: the visitor’s files, within 1 MB', () => {
     await fs.writeFile('/home/guest/notes/deep/a', 'aa');
     await fs.writeFile('/tmp/b', 'b');
     const snapshot = await fs.snapshot();
-    expect(snapshot).toEqual({ folders: ['/home/guest/notes', '/home/guest/notes/deep'], files: { '/home/guest/notes/deep/a': 'aa', '/tmp/b': 'b' }, bytes: 3 });
+    const { times, ...rest } = snapshot;
+    expect(rest).toEqual({ folders: ['/home/guest/notes', '/home/guest/notes/deep'], files: { '/home/guest/notes/deep/a': 'aa', '/tmp/b': 'b' }, bytes: 3 });
+    expect(Object.keys(times!).sort()).toEqual(['/home/guest/notes', '/home/guest/notes/deep', '/home/guest/notes/deep/a', '/tmp/b']);
     await fs.reset();
     expect(await fs.readdir('/home/guest')).toEqual(BUILT);
     expect(await fs.readdir('/tmp')).toEqual([]);
@@ -393,5 +396,52 @@ describe('006-terminal-FR-073 and 006-terminal-FR-068: a file’s bytes as writt
     await next.warm();
     await next.restore(shell.state, files!);
     expect((await runLine(next, 'wc -c bin')).stdout).toBe('2 bin\n');
+  });
+});
+
+describe('012-files-app-FR-040: the page’s files reach the worker, with their times', () => {
+  // 2026-01-02 and 2025-03-04, noon UTC: far from any test's clock.
+  const JAN = Date.UTC(2026, 0, 2, 12);
+  const MAR = Date.UTC(2025, 2, 4, 12);
+  const page: VisitorFiles = {
+    folders: ['/home/guest/notes'],
+    files: { '/home/guest/notes/todo.txt': 'milk\n', '/home/guest/hello.txt': 'hi\n' },
+    bytes: 8,
+    times: { '/home/guest/notes': MAR, '/home/guest/notes/todo.txt': JAN, '/home/guest/hello.txt': JAN },
+  };
+
+  test('`files` replaces the visitor’s entries under home and keeps /tmp; with emptyTmp, /tmp goes too', async () => {
+    const shell = shellFor('every-field');
+    await runLine(shell, 'mkdir old; echo gone > old/x; echo kept > /tmp/t');
+    expect((await runLine(shell, 'ls')).stdout).toContain('old');
+    await shell.sync(page, false);
+    expect((await runLine(shell, 'ls')).stdout.split('\n')).toEqual([...[...BUILT, 'hello.txt', 'notes'].sort(), '']);
+    expect((await runLine(shell, 'cat notes/todo.txt /tmp/t')).stdout).toBe('milk\nkept\n');
+    await shell.sync(page, true);
+    expect((await runLine(shell, 'ls /tmp')).stdout).toBe('');
+    expect((await runLine(shell, 'cat hello.txt')).stdout).toBe('hi\n');
+  });
+
+  test('each entry’s time comes from `times`, and `ls -l` shows it', async () => {
+    const shell = shellFor('every-field');
+    await shell.sync(page, false);
+    const listed = (await runLine(shell, 'ls -l | cat; ls -l notes | cat')).stdout;
+    expect(listed).toMatch(/ Mar {1,2}4 {1,2}2025 notes\n/);
+    expect(listed).toMatch(/ Jan {1,2}2 {1,2}2026 hello\.txt\n/);
+    expect(listed).toMatch(/ Jan {1,2}2 {1,2}2026 todo\.txt\n/);
+  });
+
+  test('`result`, `wrote` and `applied` carry each entry’s time', async () => {
+    const shell = shellFor('every-field');
+    await shell.sync(page, false);
+    const before = Date.now();
+    const { files } = await runLine(shell, 'echo new > made.txt');
+    expect(files!.times!['/home/guest/notes/todo.txt']).toBe(JAN);
+    expect(files!.times!['/home/guest/made.txt']).toBeGreaterThanOrEqual(before);
+    const wrote = await shell.write({ id: 1, path: 'notes/todo.txt', text: 'eggs\n', force: true, cwd: '/home/guest' });
+    expect(wrote.ok && wrote.files.times!['/home/guest/notes/todo.txt']).toBeGreaterThanOrEqual(before);
+    const applied = await shell.apply([{ path: '/home/guest/p.txt', text: 'p' }]);
+    expect(applied.times!['/home/guest/hello.txt']).toBe(JAN);
+    expect(applied.times!['/home/guest/p.txt']).toBeGreaterThanOrEqual(before);
   });
 });

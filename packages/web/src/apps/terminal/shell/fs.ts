@@ -540,6 +540,7 @@ export class TerminalFs extends InMemoryFs {
     const folders: string[] = [];
     const files: Record<string, string> = {};
     const binary: string[] = [];
+    const times: Record<string, number> = {};
     let bytes = 0;
     for (const path of [...this.getAllPaths()].sort()) {
       if (this.locked.has(path) || path === HOME || path === TMP || path.startsWith('/dev/') || path.startsWith('/proc')) continue;
@@ -556,9 +557,16 @@ export class TerminalFs extends InMemoryFs {
           binary.push(path);
         }
         bytes += stat.size;
-      }
+      } else continue;
+      times[path] = stat.mtime.getTime();
     }
-    return { folders, files, bytes, ...(binary.length === 0 ? {} : { binary }) };
+    return { folders, files, bytes, ...(binary.length === 0 ? {} : { binary }), times };
+  }
+
+  // The protected paths under home, for the page's names of the site
+  // (012-files-app FR-027).
+  siteHome(): string[] {
+    return [...this.locked].filter((path) => path.startsWith(`${HOME}/`));
   }
 
   // What a program can read, the protected tree too, with owners (009 research R10).
@@ -581,19 +589,36 @@ export class TerminalFs extends InMemoryFs {
     return { entries, bytes: await this.visitorBytes() };
   }
 
-  // No visitor file left; the protected tree as it was built (FR-021).
-  async reset(): Promise<void> {
-    const visitor = this.getAllPaths().filter((path) => (path.startsWith(`${HOME}/`) || path.startsWith(`${TMP}/`)) && !this.locked.has(path));
+  // No visitor file left; the protected tree as it was built (FR-021). With
+  // `tmp` false, `/tmp` keeps what it holds.
+  async reset(tmp = true): Promise<void> {
+    const visitor = this.getAllPaths().filter((path) => (path.startsWith(`${HOME}/`) || (tmp && path.startsWith(`${TMP}/`))) && !this.locked.has(path));
     for (const path of visitor.sort((a, b) => b.length - a.length)) await super.rm(path, { recursive: true, force: true });
   }
 
   // The visitor's files from a snapshot, after a reset.
   async restore(files: VisitorFiles): Promise<void> {
     await this.reset();
+    await this.put(files);
+  }
+
+  // The page's files under home in place of these, `/tmp` kept unless
+  // `emptyTmp` (012-files-app research R6).
+  async sync(files: VisitorFiles, emptyTmp: boolean): Promise<void> {
+    await this.reset(emptyTmp);
+    await this.put(files);
+  }
+
+  // Writes a snapshot's entries, each with its time; a folder's after what it
+  // holds, deepest first.
+  private async put(files: VisitorFiles): Promise<void> {
     for (const folder of files.folders) await super.mkdir(folder, { recursive: true });
     for (const [path, text] of Object.entries(files.files)) {
       await super.mkdir(parentOf(path), { recursive: true });
       await super.writeFile(path, files.binary?.includes(path) === true ? Uint8Array.from(text, (character) => character.charCodeAt(0)) : text);
     }
+    const times = files.times ?? {};
+    const timed = Object.keys(times).filter((path) => path in files.files || files.folders.includes(path));
+    for (const path of timed.sort((a, b) => b.length - a.length)) await super.utimes(path, new Date(times[path]!), new Date(times[path]!));
   }
 }

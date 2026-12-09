@@ -24,7 +24,7 @@ async function handle(message: ToWorker): Promise<FromWorker | null> {
   if (message.type === 'start') {
     shell = createShell({ text: fullText, format: { dateRange, locationLine, withoutScheme }, resume, siteData, specs: specList, cvJson });
     await shell.warm();
-    return { type: 'ready' };
+    return { type: 'ready', site: shell.site() };
   }
   if (shell === null) return null;
   if (message.type === 'run') return { type: 'result', result: await shell.run(message.request) };
@@ -32,6 +32,7 @@ async function handle(message: ToWorker): Promise<FromWorker | null> {
   if (message.type === 'write') return { type: 'wrote', outcome: await shell.write(message.request) };
   if (message.type === 'apply') return { type: 'applied', id: message.id, files: await shell.apply(message.changes) };
   if (message.type === 'restore') await shell.restore(message.state, message.files);
+  else if (message.type === 'files') await shell.sync(message.files, message.emptyTmp);
   else await shell.reset();
   return { type: 'ready' };
 }
