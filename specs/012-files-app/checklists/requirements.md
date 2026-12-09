@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,11 +31,9 @@
 
 ## Notes
 
-- Unattended run: two [NEEDS CLARIFICATION] markers are left for `/speckit-clarify`:
-  - FR-014: opening a spec shows its entry and repository link (as `cat` in the Terminal), or the
-    spec's full text kept with the site for offline reading.
-  - FR-015: whether Files edits the text of the visitor's own non-code files, or only shows them,
-    leaving editing to the Terminal's vim view and the Playground.
+- Both [NEEDS CLARIFICATION] markers were settled by the owner on 2026-12-09 and are recorded under
+  Clarifications in the spec: FR-014 shows a spec's full text, kept for offline reading, and FR-015
+  edits the visitor's text files in Files (FR-015 to FR-017).
 - File endings, the 1 MB space and VS Code's keys are named because they are what visitors see and
   what older specs (006, 008) already set; no framework, storage mechanism or API is named.
 - The spec also amends 009-terminal-node (FR-063), beyond the 005, 006 and 008 the input names,

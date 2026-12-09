@@ -22,6 +22,16 @@
 > in the planned order) and the constitution; the spec amends 005, 006 and 008 where they say the
 > shell or Terminal remember nothing or have no shared file system.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: When a spec is opened in Files, does it show only its entry and repository link, or its full
+  text kept with the site for offline reading? → A: Its full text, published into the site at
+  build and kept for offline reading (FR-014).
+- Q: Does Files' preview edit the text of the visitor's own non-code files, or only show them? →
+  A: It edits them, with a plain text editor and Save (FR-015 to FR-017).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the CV and the specs as files (Priority: P1)
@@ -56,13 +66,16 @@ file of each kind and confirm it opens in the app this spec sets.
    rename or delete it.
 6. **Given** the visitor opens `specs`, **When** they look at the list, **Then** there is one file
    per feature spec, in numbered order, named as the Terminal names it (006 FR-044).
+7. **Given** the visitor opens a spec's file, **When** the preview shows, **Then** it shows the
+   spec's number, name, status, count of active requirements and repository link, then its full
+   text, read only; **When** the network is off, **Then** it shows the same.
 
 ---
 
-### User Story 2 - Make, rename and delete my own files, and keep them (Priority: P2)
+### User Story 2 - Make, edit, rename and delete my own files, and keep them (Priority: P2)
 
-An engineer makes a folder `notes` in the home folder, a file in it, renames the file, and deletes
-an old one. They close the tab. A week later, in the same browser, the folder and its file are
+An engineer makes a folder `notes` in the home folder, a file in it, types a few lines into it and
+saves, renames the file, and deletes an old one. They close the tab. A week later, in the same browser, the folder and its file are
 still there. Later they choose Reset my files, confirm, and the home folder is back to the site's
 own files.
 
@@ -70,9 +83,9 @@ own files.
 and can be reset. It is what makes Files more than a second view of the CV, and Stories 3 and 4
 build on it.
 
-**Independent Test**: in Files, create a folder and a file in it, rename the file, delete another
-file, reload the page and confirm the result is as it was left; then reset and confirm only the
-site's files remain.
+**Independent Test**: in Files, create a folder and a file in it, type text into the file and
+save, rename the file, delete another file, reload the page and confirm the result is as it was
+left; then reset and confirm only the site's files remain.
 
 **Acceptance Scenarios**:
 
@@ -95,6 +108,18 @@ site's files remain.
 7. **Given** a private window, or a browser with site storage turned off or full, **When** the
    visitor makes a file, **Then** it is kept while the page stays open, and Files says in site
    text that files won't be kept after the page closes.
+8. **Given** a new, empty text file opened in Files, **When** the visitor types text, **Then** the
+   preview marks it unsaved; **When** they choose Save, **Then** the file holds the text, the mark
+   goes, and Files says it was saved.
+9. **Given** a text file with unsaved changes, **When** the visitor opens another file or folder,
+   **Then** Files asks whether to save, discard or cancel before it moves.
+10. **Given** a text file open in Files with no unsaved changes, **When** it is changed in the
+    Terminal, **Then** the preview shows the new text; **When** the visitor has unsaved changes,
+    **Then** the preview keeps their text and says the file changed.
+11. **Given** a save that would pass the 1 MB space, **When** the visitor chooses Save, **Then**
+    Files refuses with a message naming the limit, and the editor keeps its text.
+12. **Given** a code file or a file built from the CV or the spec list, **When** it shows in
+    Files' preview, **Then** it offers no editing.
 
 ---
 
@@ -116,8 +141,8 @@ visitor's files remain; run `open` with a folder path and a file path and confir
 
 1. **Given** Files showing the home folder, **When** the visitor makes a file in the Terminal,
    **Then** Files lists it without being refreshed.
-2. **Given** a file made in Files, **When** the visitor runs `ls` and `cat` on it in the
-   Terminal, **Then** it is listed and shows the same text.
+2. **Given** a file made in Files and saved with text, **When** the visitor runs `ls` and `cat`
+   on it in the Terminal, **Then** it is listed and shows the same text.
 3. **Given** the visitor's files, **When** the visitor closes the Terminal and opens it again,
    **Then** their files in the home folder are still there, and `/tmp`, the output, the command
    history and variables are cleared as before (006 FR-021).
@@ -176,30 +201,39 @@ refine Stories 1 to 4 rather than adding to them.
 
 **Independent Test**: perform every action of Stories 1 and 2 with the keyboard alone at 1440 px,
 with touch alone at 375 px, and with a screen reader in each shell; then, after one online visit,
-turn the network off and repeat Story 1 and Story 2's create, rename and delete.
+turn the network off and repeat Story 1, including a spec's full text, and Story 2's create, edit,
+rename and delete.
 
 **Acceptance Scenarios**:
 
 1. **Given** Files focused, **When** the visitor uses only the keyboard, **Then** they can move
-   between entries, open, go up, create, rename, delete and reset, with a visible focus
-   indicator at every step.
+   between entries, open, go up, create, rename, delete, edit and save a text file, and reset,
+   with a visible focus indicator at every step, and can leave the editor with Tab.
 2. **Given** a screen reader, **When** the visitor opens a folder, **Then** it announces the
    folder's place and how many entries it holds; **When** they move to an entry, **Then** it
    announces its name, its kind and whether it is read only.
-3. **Given** a rename or delete, **When** it completes, **Then** a screen reader announces what
-   changed, and focus lands on the renamed entry or the entry after the deleted one.
+3. **Given** a rename, delete or save, **When** it completes, **Then** a screen reader announces
+   what changed, and after a rename or delete focus lands on the renamed entry or the entry after
+   the deleted one.
 4. **Given** the mobile shell, **When** the visitor uses touch alone, **Then** every action is
    reachable with single taps, with no gesture required.
 5. **Given** one complete online visit, **When** the visitor is offline, **Then** Files opens,
-   browses, opens files in their apps, and creates, renames and deletes the visitor's files.
+   browses, opens files in their apps, reads a spec's full text, and creates, edits, renames and
+   deletes the visitor's files.
 
 ---
 
 ### Edge Cases
 
 - **A file is deleted or renamed elsewhere while open**: in Files' preview, the preview follows a
-  rename and says when the file is gone. In the Playground, a rename keeps the file open under its
-  new name; a deletion keeps the editor's text, marks it unsaved with no file, and says so (FR-054).
+  rename; a deletion keeps the editor's text, marks it unsaved with no file, and says so, and Save
+  then asks for a name and a folder (FR-017). In the Playground, a rename keeps the file open
+  under its new name; a deletion keeps the editor's text, marks it unsaved with no file, and says
+  so (FR-054).
+- **Unsaved text when the page closes or reloads**: Files' editor doesn't keep it (FR-016); the
+  file holds what was last saved. The Playground's unsaved text is kept (FR-053).
+- **A spec's text is missing from the build**: the build fails, so no listed spec ever opens empty
+  (FR-014).
 - **The same file changes in another tab**: each tab sees the other's change (FR-025). When both
   change the same file, the last write wins, and no file is ever left half-written.
 - **A new site version gives a visitor's name to a site file**, such as a visitor's `talks` folder
@@ -283,17 +317,37 @@ references `012-files-app-FR-###`. UI implementing a requirement carries
   MUST open in Files' preview (FR-013), which MUST say in site text that it runs in the Playground
   on desktop or in the Terminal with `node` or `ts-node`.
 - **FR-013**: Every other file MUST open in Files' own preview, which shows its text exactly as
-  `cat` shows it (006 FR-047), selectable and copyable, as text and never as markup. A file built
-  from the CV or the spec list MUST be shown read only.
-- **FR-014**: Opening a spec's file MUST show, in the preview, what `cat` shows for it in the
-  Terminal (006 FR-047): its number, name, status, count of active requirements and a link to the
-  spec in the repository. [NEEDS CLARIFICATION: Should opening a spec in Files show only that
-  entry and its link, as the Terminal does, or the spec's full text, kept with the site so it
-  reads offline (larger offline storage, and every spec published into the site at build)?]
-- **FR-015**: Editing the text of the visitor's own files in Files: [NEEDS CLARIFICATION: Does
-  Files' preview also edit the text of the visitor's own non-code files (a plain text editor in
-  Files, with Save), or does Files only show them, leaving editing to the Terminal's vim view and
-  the Playground? New File then makes an empty file the visitor fills elsewhere.]
+  `cat` shows it (006 FR-047), selectable and copyable, as text and never as markup, except a
+  spec's file (FR-014). A file built from the CV or the spec list MUST be shown read only. The
+  visitor's own text files MUST be edited in the preview as FR-015 sets; their code files (`.ts`,
+  `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`) MUST stay read only in it, because they open in the
+  Playground on desktop (FR-012).
+- **FR-014**: Opening a spec's file MUST show, in the preview, the spec's full text, read only,
+  selectable and copyable, as the spec is written and never as markup, under a heading that shows
+  what `cat` shows for it in the Terminal (006 FR-047): its number, name, status, count of active
+  requirements and a link to the spec in the repository. Every spec's text MUST be published into
+  the site when it is built, from the spec in the repository, so it can never differ from it
+  (Constitution IV), and a build in which a listed spec has no text MUST fail. The text MUST be
+  kept for offline reading as the site's other offline content is, and MUST NOT slow the site's
+  first load (FR-006, SC-008). The Terminal's `cat` of a spec's file is unchanged (006 FR-047).
+- **FR-015**: Files' preview MUST edit the text of the visitor's own files that are not code files
+  (FR-013): a plain text editor in the preview, with Save. Save MUST write the editor's text to
+  the file, and a file made with New File MUST open there empty, ready to be filled. Save MUST be
+  a button, and MUST also have the key of the visitor's system, `Cmd+S` or `Ctrl+S`, only where
+  FR-007 allows it. A Save that would pass the space (FR-023) MUST be refused, as that sets, with
+  the editor's text kept. The editor MUST NOT trap focus: Tab moves on, as 005 FR-030 sets, and
+  indenting is left to the Terminal's vim view. Files MUST say in site text that Save made the
+  change, and a screen reader MUST be told so (FR-036).
+- **FR-016**: While the editor's text differs from its file, the preview MUST mark it unsaved, in
+  text and not by color alone. Before going to another file or folder, closing the preview or
+  closing Files with unsaved text, Files MUST ask whether to save, discard or cancel. Unsaved text
+  isn't kept when the page is reloaded or closed.
+- **FR-017**: When the open file changes elsewhere, such as in the Terminal, the vim view or
+  another tab, the editor MUST take the new text if it has no unsaved changes, and otherwise keep
+  the visitor's text and say the file changed. When the file is renamed, the preview MUST follow
+  its new name. When it is deleted, or Reset my files removes it, the editor MUST keep its text,
+  marked unsaved with no file, and say so, and Save then MUST ask for a name and a folder, refusing
+  names as FR-033 does and protected folders as FR-034 does.
 
 **What the site keeps**
 
@@ -346,18 +400,21 @@ references `012-files-app-FR-###`. UI implementing a requirement carries
 - **FR-033**: Files MUST refuse a name that is empty, is `.` or `..`, holds `/`, is longer than 255
   characters, or matches an entry already in that folder as the Terminal matches names (006
   FR-045). It MUST say why in site text, and keep the typed name for the visitor to change.
-- **FR-034**: Files MUST NOT offer rename or delete for an entry built from the CV document or the
-  spec list, or New Folder and New File inside a protected folder (006 FR-049). Where the visitor
-  looks for them, Files MUST say in site text that the entry is part of the site and read only.
+- **FR-034**: Files MUST NOT offer rename, delete or editing for an entry built from the CV
+  document or the spec list, or New Folder and New File inside a protected folder (006 FR-049).
+  Where the visitor looks for them, Files MUST say in site text that the entry is part of the site
+  and read only.
 
 **Access**
 
 - **FR-035**: Every action in Files MUST be possible with the keyboard alone: moving between
-  entries with the arrow keys, opening with Enter, going up, creating, renaming, deleting and
-  resetting, with a visible focus indicator at every step, as the approved design sets the keys.
+  entries with the arrow keys, opening with Enter, going up, creating, renaming, deleting,
+  editing and saving a text file, and resetting, with a visible focus indicator at every step, as
+  the approved design sets the keys.
 - **FR-036**: A screen reader MUST be told the folder's place and its count of entries when a
-  folder opens; each entry's name, kind and whether it is read only; and the result of every
-  create, rename, delete and reset. After a rename, focus MUST land on the renamed entry, and
+  folder opens; each entry's name, kind and whether it is read only; whether the open text file
+  has unsaved changes; and the result of every create, rename, delete, save and reset. After a
+  rename, focus MUST land on the renamed entry, and
   after a delete on the entry that followed it, or the one before when it was last.
 - **FR-037**: On mobile, every action MUST be reachable with single taps, with targets of at least
   44 by 44 CSS px, and no action MUST need a swipe, long press or drag.
@@ -429,12 +486,13 @@ references `012-files-app-FR-###`. UI implementing a requirement carries
 **The checks**
 
 - **FR-070**: The shell's offline check (005 FR-059) MUST also, after one online visit with the network
-  then off, open Files in each shell, open a folder and a CV file, and create, rename and delete a
-  visitor's file.
+  then off, open Files in each shell, open a folder, a CV file and a spec's file (confirming its
+  full text shows), and create, edit and save, rename and delete a visitor's file.
 - **FR-071**: The keyboard, accessibility and Lighthouse checks of both shells (005) MUST pass with
   Files open, at phone and desktop widths.
-- **FR-072**: An automated check MUST make a file in Files and confirm the Terminal lists it, make
-  one in the Terminal and confirm Files lists it, reload and confirm both remain, and reset and
+- **FR-072**: An automated check MUST make a file in Files, type text into it, save, and confirm
+  the Terminal lists it and `cat` shows the text, make one in the Terminal and confirm Files lists
+  it and shows its text, reload and confirm both remain, and reset and
   confirm both are gone.
 
 ### Key Entities
@@ -445,6 +503,8 @@ references `012-files-app-FR-###`. UI implementing a requirement carries
   programs (009) and the Playground all work on it.
 - **Site file**: a file or folder built from the CV document or the spec list. Read only for every
   app, rebuilt with each site version, never kept in the visitor's browser.
+- **Spec text**: the full text of one feature spec, published into the site when it is built and
+  shown only in Files' preview (FR-014). Not part of the visitor's files and not in the space.
 - **Visitor's file**: a file or folder the visitor made, in any app. It has a name, a place, its
   text, its size and when it last changed. Kept in the visitor's browser between visits, outside
   `/tmp`, until reset.
@@ -475,9 +535,10 @@ notice shows only inside Files (FR-022).
 - **Works offline**: Fully, after one complete online visit.
 - **Available offline**: everything: browsing the site's files and the visitor's, opening each
   file in its app, creating, renaming, deleting and resetting, the Terminal on the shared files,
-  and the Playground's Open, Save and Save As (FR-070).
-- **Needs the network**: only the first visit, to fetch the site, and following a spec's link to
-  the repository (FR-014), which leaves the site.
+  reading every spec's full text, editing and saving the visitor's text files, and the
+  Playground's Open, Save and Save As (FR-070).
+- **Needs the network**: only the first visit, to fetch the site and the specs' text, and following
+  a spec's link to the repository (FR-014), which leaves the site.
 - **Offline state shown**: none is needed inside Files. A spec's repository link offline gets the
   browser's own offline page in a new tab, as every outside link of the site does; Files itself
   stays as it was.
@@ -487,9 +548,11 @@ notice shows only inside Files (FR-022).
 **UI change**: design artifacts live in `specs/012-files-app/design/`:
 
 - [ ] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
-  folder, the preview (read only, and editable if FR-015 says so), New Folder and New File with
-  their name being typed, a refused name, the delete and reset confirmations, the storage notice
-  (FR-022), the names-changed notice (FR-027), the unreadable-files state (FR-028); and on desktop
+  folder, the preview (a spec's full text read only, a text file in the editor with Save and its
+  unsaved mark, a read-only code file), New Folder and New File with their name being typed, a
+  refused name, the delete, reset and unsaved-changes confirmations, a refused save (FR-015), the
+  file-changed and file-gone notices (FR-017), the storage notice (FR-022), the names-changed
+  notice (FR-027), the unreadable-files state (FR-028); and on desktop
   the Playground's Open and Save As dialogs, its title with a file and the unsaved mark, and the
   unsaved-changes question
 - [ ] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
@@ -521,6 +584,11 @@ Terminal already prints.
   no slower with Files added.
 - **SC-009**: A visitor saves Playground code as a file and runs it with `ts-node` in the Terminal
   in under one minute, with no instructions beyond the menu's labels.
+- **SC-010**: Every spec's full text opens in Files with the network off, after one online visit,
+  and matches the spec in the repository at the build, in 100% of check runs.
+- **SC-011**: A visitor writes text into a new file in Files, saves it, and reads it with `cat`
+  in the Terminal in under one minute, with no instructions beyond the labels; text saved is
+  never lost or left half-written, and text not saved is never written to the file.
 
 ## Assumptions
 
@@ -539,6 +607,17 @@ Terminal already prints.
 - **Opening CV files in the CV app**: the CV app is the CV files' app, so a recruiter who opens one
   reads the CV, not a raw text. `readme` and spec files have no app of their own and open in the
   preview.
+- **Spec text**: opening a spec in Files shows its full text, kept with the site for offline reading
+  (the owner's choice, 2026-12-09). This makes the site's offline content larger by the size of the
+  specs; the plan states how much, and the first-load, offline and Lighthouse checks (SC-007,
+  SC-008, SC-010) still have to pass. The Terminal's `cat` of a spec keeps showing the entry and its
+  link (006 FR-047), so the full text is a Files feature; putting it in the Terminal's file system
+  would be later work.
+- **Editing in Files**: the preview of the visitor's own text files is a plain text editor with
+  Save (the owner's choice, 2026-12-09), beside the Terminal's vim view and the Playground; all
+  three write the same file, last write wins (FR-025). Unsaved text is not kept across a reload,
+  unlike the Playground's, to keep the editor small; the question before leaving a file (FR-016)
+  and Save are what protect it.
 - **No moving, copying, drag and drop, upload or download in Files**: the visitor moves and copies
   files with `mv` and `cp` in the Terminal. Taking files to and from the device belongs to later
   work, as Handoff does (vision).
@@ -554,7 +633,9 @@ Terminal already prints.
   the final testing phase under the constitution's interim provision on deferred manual checks.
 - **Out of scope**:
   - Moving and copying in Files, drag and drop, a trash, and taking files to or from the device.
-  - Search in Files (Spotlight), and file previews beyond text.
+  - Search in Files (Spotlight), file previews beyond text, and editor features beyond plain text
+    (highlighting, find and replace, indenting with Tab).
+  - A spec's full text in the Terminal's file system, and editing a spec.
   - Keeping the Terminal's history, output or variables, or the shell's windows, between visits.
   - Imports between the visitor's files in the Playground, and more than one open file there.
   - Changing the site's own files, in any app.
