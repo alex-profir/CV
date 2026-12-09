@@ -154,6 +154,26 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(failure(buildCopy(root))).toBe("site build failed: the files bundle holds React's own code");
   });
 
+  test("012-files-app-FR-014: every listed spec's text is one precached file, named on #os, equal to its spec.md", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const files = assets.filter((name) => /^specs-[\da-f]+\.json$/.test(name));
+    expect(files).toHaveLength(1);
+    const texts = JSON.parse(fs.readFileSync(path.join(dir, 'assets', files[0]!), 'utf8')) as Record<string, string>;
+    const root = path.resolve(import.meta.dirname, '../../..');
+    const folders = fs.readdirSync(path.join(root, 'specs')).filter((name) => /^\d+-/.test(name) && fs.existsSync(path.join(root, 'specs', name, 'spec.md')));
+    expect(Object.keys(texts).sort()).toEqual(folders.sort());
+    for (const folder of folders) expect(texts[folder], folder).toBe(fs.readFileSync(path.join(root, 'specs', folder, 'spec.md'), 'utf8'));
+    expect(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')).toContain(`data-spec-text="/assets/${files[0]}"`);
+    expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${files[0]}"`);
+  });
+
+  test('012-files-app-FR-014: a listed spec with empty text fails the build, naming the spec', () => {
+    const root = repoCopy();
+    fs.writeFileSync(path.join(root, 'specs/011-cv-pdf/spec.md'), '');
+    expect(failure(buildCopy(root))).toBe('site build failed: the spec 011-cv-pdf has no text');
+  });
+
   test('a worker that imports another file fails the build', () => {
     const root = repoCopy();
     append(root, WORKER_SOURCE, "void import(/* @vite-ignore */ String('/assets/more.js'));");

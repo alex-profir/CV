@@ -38,6 +38,8 @@ export type FilesController = {
   // Whether Files can close now; when not, it asks first and calls `close`
   // once the visitor has answered Save or Don't save.
   canClose(close: () => void): boolean;
+  // Files' window or view closed: the next open starts at home.
+  closed(): void;
 };
 
 // The target Files was last asked to open at (`AppOs.open`), until taken.

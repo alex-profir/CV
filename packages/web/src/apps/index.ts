@@ -6,6 +6,7 @@ import type { AppDeclaration, ShellName } from '@cv/os-core';
 import type { Resume, SiteData } from '@cv/content';
 import type { OpenTarget } from '../files/kinds.ts';
 import { cvApp } from './cv/app.tsx';
+import { filesApp } from './files/app.tsx';
 import { playgroundApp } from './playground/app.tsx';
 import { terminalApp } from './terminal/app.tsx';
 

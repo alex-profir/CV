@@ -43,7 +43,7 @@ import { bundleProgram, bundleRunner, programPlugin, runnerPlugin } from './runn
 import type { RunnerScripts } from './runner-scripts.ts';
 import { buildRequirementData } from './requirements/index.ts';
 import { licensesText, packageDirs } from './shell-licenses.ts';
-import { checkSpecList, specListPlugin } from './spec-list.ts';
+import { checkSpecList, checkSpecTexts, specListPlugin } from './spec-list.ts';
 import type { SiteManifest } from '../src/routes.ts';
 import viteConfig from '../vite.config.ts';
 
@@ -463,6 +463,15 @@ const sha256 = (data: string | Buffer) => crypto.createHash('sha256').update(dat
 // Writes the requirement data as a hashed asset (007 research R9) and gives
 // its served path. It is a built file like any other, so the site manifest
 // and the service worker's precache list it.
+// Every listed spec's text as one hashed asset (012-files-app research R10),
+// fetched by Files the first time a spec opens, and precached like the rest.
+function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>): string {
+  const text = JSON.stringify(texts);
+  const file = `assets/specs-${sha256(text).slice(0, 8)}.json`;
+  fs.writeFileSync(path.join(siteDir, file), text);
+  return `/${file}`;
+}
+
 function writeRequirementData(siteDir: string): string {
   const text = JSON.stringify(buildRequirementData(REPOSITORY_ROOT));
   const file = `assets/requirements-${sha256(text).slice(0, 8)}.json`;
@@ -542,8 +551,10 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   // 0. The fonts match the font tokens, and every listed file exists.
   checkFonts();
   // The Terminal's spec list, read before both builds so an empty one fails
-  // with its own message (006 contracts/site.md).
+  // with its own message (006 contracts/site.md), and every listed spec's
+  // text (012-files-app FR-014).
   checkSpecList();
+  const specTexts = checkSpecTexts();
 
   // The Playground's engine, before the client build empties the site.
   const engine = await buildEngine();
@@ -569,6 +580,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   checkScripts(siteDir, viteManifest);
   const assets = pageAssets(viteManifest);
   const requirements = writeRequirementData(siteDir);
+  const specText = writeSpecText(siteDir, specTexts);
 
   // 2. SSR build, into a temporary directory.
   const ssrDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-ssr-'));
@@ -579,7 +591,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
     // 3. Every route's page, each by its own render function. A route with
     // none fails the build, rather than getting a copy of another page.
     const renderers: Record<string, () => string> = {
-      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files } }),
+      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, specText } }),
       '/cv': () => render.renderCv({ resume, siteData, assets }),
     };
     const pages: Record<string, string> = {};

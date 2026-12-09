@@ -1,9 +1,377 @@
 /* Files (012-files-app design D01 to D22, P01 to P14), in its bundle's style
-   sheet: tokens only. */
+   sheet: tokens only. Below the `files-split` width, and on a phone, one view
+   at a time: the preview takes the list's place (design, Narrow window). */
 .files {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   block-size: 100%;
+  min-block-size: 0;
   background: var(--token-color-playground-panel);
   color: var(--token-color-shell-text);
+  font-size: var(--token-font-size-small);
+}
+
+/* ---- Buttons and glyphs ------------------------------------------------- */
+
+.files .files-button {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1-5);
+  min-block-size: var(--token-space-7);
+  min-inline-size: var(--token-size-target);
+  padding-inline: var(--token-space-2-5);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  font-weight: var(--token-font-weight-medium);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.files .files-button[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+  border-color: var(--token-color-shell-rule);
+}
+
+.files .files-glyph-icon {
+  inline-size: var(--token-size-control-dot);
+  block-size: var(--token-size-control-dot);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--token-border-thin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- The toolbar and the place ----------------------------------------- */
+
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-3);
+  flex: none;
+  min-block-size: var(--token-size-playground-toolbar);
+  padding-inline: var(--token-space-2-5);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-place {
+  min-inline-size: 0;
+}
+
+.files-place ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-place li + li::before {
+  content: "›";
+  padding-inline: var(--token-space-1);
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-place-level {
+  min-block-size: var(--token-size-target);
+  padding-inline: var(--token-space-1);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text-secondary);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.files-place-level[aria-current] {
+  color: var(--token-color-shell-text);
+  font-weight: var(--token-font-weight-medium);
+}
+
+/* ---- The list ----------------------------------------------------------- */
+
+.files-body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.files-list-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* One view at a time below the `files-split` width: the preview takes the
+   list's place. */
+.files[data-preview] .files-list-frame {
+  display: none;
+}
+
+.files-columns,
+.files-row {
+  display: grid;
+  grid-template-columns: var(--token-size-control-dot) minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--token-space-3);
+  padding-inline: var(--token-space-4);
+}
+
+.files-columns {
+  display: none;
+  flex: none;
+  min-block-size: var(--token-space-7);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  color: var(--token-color-shell-text-secondary);
+  font-size: var(--token-font-size-label);
+  letter-spacing: var(--token-font-letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.files-col-name {
+  grid-column: 2;
+}
+
+.files-col-size,
+.files-col-time,
+.files-size,
+.files-time {
+  text-align: end;
+}
+
+.files-list {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: var(--token-space-1);
+}
+
+.files-list:focus-visible {
+  outline: var(--token-border-thin) solid var(--token-color-shell-accent);
+  outline-offset: calc(-1 * var(--token-space-0-5));
+}
+
+.files-row {
+  min-block-size: var(--token-size-files-row);
+  border-inline-start: var(--token-space-0-5) solid transparent;
+}
+
+.files-row[data-first-visitor] {
+  margin-block-start: var(--token-space-1);
+  border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-row[aria-selected="true"] {
+  border-inline-start-color: var(--token-color-base-periwinkle);
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files-row[data-kind="folder"] .files-kind-glyph,
+.files-row[data-kind="cv"] .files-kind-glyph {
+  color: var(--token-color-base-periwinkle);
+}
+
+.files-row[data-kind="spec"] .files-kind-glyph {
+  color: var(--token-color-base-amber);
+}
+
+.files-name {
+  overflow-wrap: anywhere;
+  font-weight: var(--token-font-weight-medium);
+}
+
+.files-kind,
+.files-size,
+.files-time {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  color: var(--token-color-shell-text-secondary);
+  text-transform: lowercase;
+}
+
+.files .files-mark .files-glyph-icon {
+  inline-size: var(--token-space-3);
+  block-size: var(--token-space-3);
+}
+
+.files-row :is(.files-kind, .files-time) {
+  display: none;
+}
+
+.files-empty {
+  margin: 0;
+  padding: var(--token-space-4);
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* ---- The preview -------------------------------------------------------- */
+
+.files-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.files-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-2);
+  padding: var(--token-space-2) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-preview-name {
+  font-weight: var(--token-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.files-preview-kind {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-preview-mark {
+  margin-inline-start: auto;
+}
+
+.files .files-close-preview {
+  display: none;
+}
+
+.files-spec-heading {
+  padding: var(--token-space-3) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-spec-heading h2 {
+  margin: 0;
+  font-size: var(--token-font-size-body);
+  font-weight: var(--token-font-weight-semibold);
+}
+
+.files-spec-facts {
+  margin: var(--token-space-1) 0 0;
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-spec-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  margin-block-start: var(--token-space-1);
+  color: var(--token-color-shell-accent);
+}
+
+.files-text {
+  flex: 1;
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--token-space-4);
+  overflow: auto;
+  background: var(--token-color-code-surface);
+  color: var(--token-color-shell-text);
+  font-family: var(--token-font-family-mono);
+  font-size: var(--token-font-size-small);
+  font-variant-ligatures: none;
+  line-height: var(--token-size-code-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ---- The status bar ----------------------------------------------------- */
+
+.files-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--token-space-3);
+  flex: none;
+  min-block-size: var(--token-space-7);
+  padding-inline: var(--token-space-4);
+  border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* ---- Side by side from the `files-split` width ------------------------ */
+
+@container (--token-breakpoint-files-split) {
+  .files-columns {
+    display: grid;
+  }
+
+  .files-columns,
+  .files-row {
+    grid-template-columns: var(--token-size-control-dot) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .files-row :is(.files-kind, .files-size, .files-time) {
+    display: block;
+  }
+
+  .files[data-preview] .files-columns {
+    display: none;
+  }
+
+  .files[data-preview] .files-list-frame {
+    display: flex;
+    flex: none;
+    inline-size: var(--token-size-files-list);
+    border-inline-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  }
+
+  .files[data-preview] .files-row {
+    grid-template-columns: var(--token-size-control-dot) minmax(0, 1fr) auto;
+  }
+
+  .files[data-preview] .files-row :is(.files-kind, .files-size, .files-time) {
+    display: none;
+  }
+
+  .files .files-back {
+    display: none;
+  }
+
+  .files .files-close-preview {
+    display: inline-flex;
+  }
+}
+
+.files[data-shell="mobile"] .files-row {
+  min-block-size: var(--token-size-files-row-touch);
+}
+
+.files[data-shell="mobile"] .files-button,
+.files[data-shell="mobile"] .files-place-level {
+  min-block-size: var(--token-size-files-row-touch);
+  min-inline-size: var(--token-size-files-row-touch);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .files * {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .files-row[aria-selected="true"] {
+    border-inline-start-color: Highlight;
+    outline: var(--token-border-thin) solid Highlight;
+  }
 }

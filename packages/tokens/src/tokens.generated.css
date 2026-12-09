@@ -4,6 +4,7 @@
   --token-border-thick: 2px;
   --token-border-thin: 1px;
   --token-breakpoint-desktop-width: 1024px;
+  --token-breakpoint-files-split: 640px;
   --token-breakpoint-playground-stack: 720px;
   --token-breakpoint-pocket-narrow: 375px;
   --token-breakpoint-spec-two-column: 480px;
@@ -436,6 +437,7 @@
 }
 
 @custom-media --token-breakpoint-desktop-width (width >= 1024px);
+@custom-media --token-breakpoint-files-split (width >= 640px);
 @custom-media --token-breakpoint-playground-stack (width >= 720px);
 @custom-media --token-breakpoint-pocket-narrow (width >= 375px);
 @custom-media --token-breakpoint-spec-two-column (width >= 480px);

@@ -53,7 +53,7 @@ export function suffixed(name: string, taken: (name: string) => boolean): string
   return firstFree((n) => `${stem}-${n + 1}${extension}`, taken);
 }
 
-const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 // A folder's entries as the Terminal's `ls` lists them (FR-002): the site's in
 // the tree's order, then the visitor's in code unit order.

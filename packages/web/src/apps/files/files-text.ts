@@ -14,6 +14,9 @@ export const filesText = Object.freeze({
   actions: 'Actions',
   columns: { name: 'Name', kind: 'Kind', size: 'Size', changed: 'Changed' },
   items: { one: '{n} item', other: '{n} items' },
+  // A visitor's file's size, as the frames write it: B under 1 KB (D01).
+  bytes: '{n} B',
+  kilobytes: '{n} KB',
   empty: 'This folder is empty.',
   // Each entry's kind in words (FR-004).
   kinds: { folder: 'Folder', cv: 'CV', spec: 'Spec', code: 'Code', text: 'Text' },
