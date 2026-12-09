@@ -26,6 +26,7 @@ import { shellLineProblems, terminalProblems, terminalVariants } from './parts/t
 import { INSPECTOR_VIEWS, elementProblems, inspectorVariants, inspectorViewProblems, readInspectorExpected, sweepProblems } from './parts/inspector.ts';
 import type { InspectorExpected } from './parts/inspector.ts';
 import { PROGRAM_CHECKS, programVariant } from './parts/program.ts';
+import { filesProblems, filesVariant } from './parts/files.ts';
 import { PLAYGROUND_CHECKS, PLAYGROUND_FORCED_STATES, PLAYGROUND_OTHER_SITE_RUNS, firstLoadProblems, playgroundForcedProblems, playgroundMotionProblems, playgroundOfflineProblems, playgroundSideways, playgroundVariant, readEngineManifest } from './parts/playground.ts';
 import type { PlaygroundExpected } from './parts/playground.ts';
 import { fontProblems } from './parts/fonts.ts';
@@ -343,6 +344,16 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             results.push(await run('program', ROOT, variant, () => withShell(chromium, rootUrl, target, check.options ?? {}, async (page) => (await check.run(page, shell)).map((found) => ({ part: 'program' as const, page: ROOT, variant, ...found })))));
           }
         }
+      },
+      files: async () => {
+        // As `program`: with no shell at the root, there's no Files.
+        if (!shellRoot) {
+          results.push(result('files', '-', '-', []));
+          return;
+        }
+        const target = shellAt('desktop');
+        const variant = filesVariant(target.width);
+        results.push(await run('files', ROOT, variant, () => withShell(chromium, rootUrl, target, {}, async (page) => (await filesProblems(page)).map((found) => ({ part: 'files' as const, page: ROOT, variant, ...found })))));
       },
       accessibility: async () => {
         for (const pagePath of allPaths) {
