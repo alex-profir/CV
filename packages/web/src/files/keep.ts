@@ -7,7 +7,7 @@
 // moves to a free name, and the move is kept until Files has said so (FR-027).
 import { HOME, nameOf } from './kinds.ts';
 import { isTaken, suffixed } from './names.ts';
-import type { Change, Keeper, Keeping, Moved, SiteNames, VisitorEntry } from './store.ts';
+import type { Change, Keeper, Keeping, Listener, Moved, SiteNames, VisitorEntry } from './store.ts';
 
 const PREFIX = 'cv-files:';
 const RENAMED = 'cv-files-renamed';
@@ -167,6 +167,23 @@ export function createKeeper(storageOf: () => Storage | null): Keeper {
         // Said again next visit.
       }
     },
+  };
+}
+
+// Other tabs (research R5): each `storage` event for a `cv-files:` key lands
+// as its value says, a removed key removes its entry, and a cleared storage
+// empties the store. Other keys, and values that can't be read, are left.
+export function tabsListener(target: Pick<Window, 'addEventListener'>, storageOf: () => Storage | null): Listener {
+  return (apply, clear) => {
+    target.addEventListener('storage', (event: StorageEvent) => {
+      const area = storageOf();
+      if (area !== null && event.storageArea !== null && event.storageArea !== area) return;
+      if (event.key === null) return clear();
+      if (!event.key.startsWith(PREFIX)) return;
+      if (event.newValue === null) return apply({ set: [], removed: [event.key.slice(PREFIX.length)], moved: [] });
+      const entry = entryOf(event.key, event.newValue);
+      if (entry !== null) apply({ set: [entry], removed: [], moved: [] });
+    });
   };
 }
 

@@ -3,6 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { SPACE, createFilesStore } from '../../../src/files/store.ts';
 import type { FilesStore, SiteNames } from '../../../src/files/store.ts';
+import { tabsListener } from '../../../src/files/keep.ts';
 
 const HOME = '/home/guest';
 
@@ -133,5 +134,53 @@ describe('012-files-app-FR-024: changes from the Terminal land as given, and eve
     expect(told()).toBe(1);
     expect(store.get().last?.source).toBe('terminal');
     expect(store.entry(`${HOME}/hello.txt`)).toEqual({ path: `${HOME}/hello.txt`, kind: 'file', text: 'hi\n', time: 5 });
+  });
+});
+
+describe('012-files-app-FR-025: changes in another tab reach the store as storage reports them', () => {
+  // A page whose `storage` events the test sends, as another tab's writes would.
+  function tabbed() {
+    const area = {} as Storage;
+    const target = new EventTarget();
+    let clock = 5000;
+    const store = createFilesStore({ tabs: tabsListener(target as unknown as Window, () => area), now: () => clock++ });
+    store.configure({ site: SITE });
+    store.makeFolder(HOME, 'notes');
+    store.makeFile(HOME, 'todo.txt', 'old');
+    let told = 0;
+    store.subscribe(() => (told += 1));
+    const send = (key: string | null, newValue: string | null, storageArea: Storage | null = area) => target.dispatchEvent(Object.assign(new Event('storage'), { key, newValue, storageArea }));
+    const kept = (kind: 'file' | 'folder', time: number, text?: string) => JSON.stringify({ format: 1, kind, time, ...(text === undefined ? {} : { text }) });
+    return { store, send, kept, told: () => told };
+  }
+
+  test('a new value replaces the entry as a tab change, a removed key removes it, each told once', () => {
+    const { store, send, kept, told } = tabbed();
+    send(`cv-files:${HOME}/todo.txt`, kept('file', 9, 'new'));
+    expect(store.entry(`${HOME}/todo.txt`)).toEqual({ path: `${HOME}/todo.txt`, kind: 'file', text: 'new', time: 9 });
+    expect(store.get().last).toEqual({ source: 'tab', set: [{ path: `${HOME}/todo.txt`, kind: 'file', text: 'new', time: 9 }], removed: [], moved: [] });
+    expect(told()).toBe(1);
+    send(`cv-files:${HOME}/notes`, null);
+    expect(store.entry(`${HOME}/notes`)).toBe(null);
+    expect(store.get().last).toEqual({ source: 'tab', set: [], removed: [`${HOME}/notes`], moved: [] });
+    expect(told()).toBe(2);
+  });
+
+  test('a cleared storage empties the store; other keys and other storage areas are ignored', () => {
+    const { store, send, kept, told } = tabbed();
+    send('cv-playground', '{}');
+    send(`cv-files:${HOME}/todo.txt`, kept('file', 9, 'elsewhere'), {} as Storage);
+    expect(told()).toBe(0);
+    expect(store.entry(`${HOME}/todo.txt`)?.text).toBe('old');
+    send(null, null);
+    expect([...store.get().entries.keys()]).toEqual([]);
+    expect(told()).toBe(1);
+  });
+
+  test('two events for the same path leave the later one', () => {
+    const { store, send, kept } = tabbed();
+    send(`cv-files:${HOME}/todo.txt`, kept('file', 10, 'first'));
+    send(`cv-files:${HOME}/todo.txt`, kept('file', 11, 'second'));
+    expect(store.entry(`${HOME}/todo.txt`)?.text).toBe('second');
   });
 });
