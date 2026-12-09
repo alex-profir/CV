@@ -3,11 +3,15 @@
 // words; Save and Cmd+S on a Mac (Ctrl+S elsewhere) write it, say so and
 // announce it; Tab leaves; a save past 1 MB is refused and keeps the text;
 // every move away from unsaved text asks first, and each answer does what it
-// says; a reload shows the saved text only.
+// says; a reload shows the saved text only. With the Terminal beside it
+// (FR-017), the open file follows what the Terminal writes, moves and deletes,
+// as it does a reset, and the folder shown follows `rm -r`.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { settle, waitForReady } from '../helpers/shell.ts';
+import { openTerminal, typeLine } from '../helpers/terminal.ts';
+import type { Seed } from '../helpers/files.ts';
 import { act, DESKTOP, DIALOG, EDITOR, FILES, FILES_WINDOW, heard, HOME, kept, nameIt, NOTICE, openEntry, openFilesPage, place, PREVIEW, recording, row, seeded } from '../helpers/files.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -164,5 +168,135 @@ describe('012-files-app-FR-016: leaving unsaved text asks first; Save, Don\'t sa
     await page.waitForSelector(row(`${HOME}/todo.txt`));
     await openEntry(page, `${HOME}/todo.txt`);
     expect(await page.locator(EDITOR).inputValue()).toBe('saved');
+  });
+});
+
+// Files and the Terminal open on a desktop, seeded; the Terminal in front.
+async function besideTerminal(seeds: readonly Seed[]): Promise<Page> {
+  const page = await openFilesPage(seeded(DESKTOP, seeds));
+  await openTerminal(page, 'desktop');
+  return page;
+}
+
+// A line run in the Terminal, then Files brought back to the front.
+async function inTerminal(page: Page, line: string): Promise<void> {
+  await typeLine(page, line);
+  await page.locator('#os .dock-item[data-app="files"]').click();
+  await settle(page);
+}
+
+const NAME = `${PREVIEW} .files-preview-name`;
+const SAVE_AS = `${FILES} .files-save-as[role="dialog"]`;
+const noticeText = (page: Page) => page.locator(`${NOTICE} .files-notice-text`).textContent();
+
+describe('012-files-app-FR-017: the open file follows changes made elsewhere', () => {
+  test('with nothing unsaved, the editor takes the text `echo` writes in the Terminal, with no notice', async () => {
+    const page = await besideTerminal([{ path: `${HOME}/todo.txt`, kind: 'file', text: 'old' }]);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await openEntry(page, `${HOME}/todo.txt`);
+    await inTerminal(page, 'echo new > todo.txt');
+    await expect.poll(() => page.locator(EDITOR).inputValue()).toBe('new\n');
+    expect(await page.locator(STATE).textContent()).toBe(filesText.saved);
+    expect(await page.locator(NOTICE).count()).toBe(0);
+  });
+
+  test('with unsaved text, the draft stays with D12; Show their version asks D09\'s question, then shows the Terminal\'s text', async () => {
+    const page = await besideTerminal([{ path: `${HOME}/todo.txt`, kind: 'file', text: 'old' }]);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await openEntry(page, `${HOME}/todo.txt`);
+    await type(page, '!');
+    await inTerminal(page, 'echo new > todo.txt');
+    await expect.poll(() => noticeText(page)).toBe('todo.txt changed elsewhere. Your text is kept; saving replaces that change.');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-017');
+    expect(await page.locator(EDITOR).inputValue()).toBe('old!');
+    expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);
+    await page.locator(NOTICE).getByRole('button', { name: 'Show their version' }).click();
+    await settle(page);
+    expect(await question(page)).toBe('Save changes to todo.txt?');
+    await answer(page, filesText.dontSave);
+    expect(await page.locator(EDITOR).inputValue()).toBe('new\n');
+    expect(await page.locator(STATE).textContent()).toBe(filesText.saved);
+    expect(await page.locator(NOTICE).count()).toBe(0);
+  });
+
+  test('`mv` in the Terminal renames the preview with the file', async () => {
+    const page = await besideTerminal([{ path: `${HOME}/todo.txt`, kind: 'file', text: 'old' }]);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await openEntry(page, `${HOME}/todo.txt`);
+    await type(page, '!');
+    await inTerminal(page, 'mv todo.txt done.txt');
+    await expect.poll(() => page.locator(NAME).textContent()).toBe('done.txt');
+    expect(await page.locator(EDITOR).inputValue()).toBe('old!');
+    await page.locator(SAVE).click();
+    await settle(page);
+    expect((await kept(page))[`${HOME}/done.txt`]?.text).toBe('old!');
+    expect((await kept(page))[`${HOME}/todo.txt`]).toBe(undefined);
+  });
+
+  test('`rm` keeps the text unsaved with no file and D11; Save asks a name and a folder, refusing a taken name and a site folder', async () => {
+    const page = await besideTerminal([
+      { path: `${HOME}/todo.txt`, kind: 'file', text: 'old' },
+      { path: `${HOME}/other.txt`, kind: 'file', text: 'other' },
+    ]);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await openEntry(page, `${HOME}/todo.txt`);
+    await type(page, '!');
+    await inTerminal(page, 'rm todo.txt');
+    await expect.poll(() => noticeText(page)).toBe('todo.txt was deleted. Your text is still here, unsaved. Save to make a new file.');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-017');
+    expect(await page.locator(NAME).textContent()).toBe('(no name)');
+    expect(await page.locator(EDITOR).inputValue()).toBe('old!');
+    expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);
+
+    await page.locator(SAVE).click();
+    await settle(page);
+    expect(await page.locator(`${SAVE_AS} h2`).textContent()).toBe('Save As');
+    expect(await page.locator(`${SAVE_AS} .files-save-as-place`).textContent()).toBe('~');
+    const field = page.locator(`${SAVE_AS} .files-name-field`);
+    expect(await field.inputValue()).toBe('todo.txt');
+    await field.fill('other.txt');
+    await field.press('Enter');
+    expect(await page.locator(`${SAVE_AS} .files-refusal`).textContent()).toBe('A file named other.txt is already in this folder. Pick another name.');
+    await page.locator(`${SAVE_AS} .files-save-as-row`, { hasText: 'work/' }).dispatchEvent('click');
+    expect(await page.locator(`${SAVE_AS} .files-refusal`).textContent()).toBe("work is part of the site and can't be changed.");
+    expect(await page.locator(`${SAVE_AS} .files-save-as-place`).textContent()).toBe('~');
+    expect((await kept(page))[`${HOME}/other.txt`]?.text).toBe('other');
+
+    await field.fill('kept.txt');
+    await page.locator(SAVE_AS).getByRole('button', { name: filesText.save, exact: true }).click();
+    await settle(page);
+    expect(await page.locator(SAVE_AS).count()).toBe(0);
+    expect((await kept(page))[`${HOME}/kept.txt`]?.text).toBe('old!');
+    expect(await page.locator(NAME).textContent()).toBe('kept.txt');
+    expect(await page.locator(STATE).textContent()).toBe(filesText.saved);
+  });
+
+  test('Reset my files with a file open does what `rm` does', async () => {
+    const page = await openFilesPage(seeded(DESKTOP, [{ path: `${HOME}/todo.txt`, kind: 'file', text: 'old' }]));
+    await openEntry(page, `${HOME}/todo.txt`);
+    await act(page, 'reset');
+    await page.locator(DIALOG).getByRole('button', { name: filesText.reset, exact: true }).click();
+    await settle(page);
+    expect(await noticeText(page)).toBe('todo.txt was deleted. Your text is still here, unsaved. Save to make a new file.');
+    expect(await page.locator(NAME).textContent()).toBe('(no name)');
+    expect(await page.locator(EDITOR).inputValue()).toBe('old');
+    expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);
+    expect(await kept(page)).toEqual({});
+  });
+
+  test('Files showing a folder that `rm -r` deletes goes to the nearest folder above and says so', async () => {
+    const page = await besideTerminal([
+      { path: `${HOME}/notes`, kind: 'folder' },
+      { path: `${HOME}/notes/deep`, kind: 'folder' },
+      { path: `${HOME}/notes/deep/a.txt`, kind: 'file', text: 'a' },
+    ]);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await openEntry(page, `${HOME}/notes`);
+    await openEntry(page, `${HOME}/notes/deep`);
+    expect(await place(page)).toBe('~/notes/deep');
+    await inTerminal(page, 'rm -r notes');
+    await expect.poll(() => place(page)).toBe('~');
+    expect(await noticeText(page)).toBe('deep was deleted elsewhere. Files went up to ~.');
+    expect(await page.locator(row(`${HOME}/notes`)).count()).toBe(0);
   });
 });

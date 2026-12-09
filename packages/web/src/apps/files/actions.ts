@@ -181,10 +181,13 @@ export const askReset = () => guard(() => view.set({ dialog: { kind: 'reset' } }
 
 export function confirmReset(): void {
   store().reset();
-  // A visitor's folder shown is gone with the rest: Files goes home.
-  const { folder } = view.get();
+  // A visitor's folder shown is gone with the rest: Files goes home. A
+  // visitor's file open is followed as any deletion is (FR-017): its text
+  // stays, unsaved with no file, with D11.
+  const { folder, preview, notice } = view.get();
   const stays = siteNode(folder, siteTree()) !== null;
-  view.set({ dialog: null, preview: null, naming: null, selected: null, folder: stays ? folder : HOME, notice: null });
+  const gone = preview?.gone === true;
+  view.set({ dialog: null, preview: gone ? preview : null, naming: null, selected: null, folder: stays ? folder : HOME, notice: gone ? notice : null });
   say(filesText.announce.reset);
 }
 
