@@ -36,6 +36,8 @@ Desktop, 1440 × 900:
 | D18 · The Playground, Save As | `desktop-18-playground-save-as-1440.png` |
 | D19 · The Playground, Open | `desktop-19-playground-open-1440.png` |
 | D20 · Unsaved changes in the Playground | `desktop-20-playground-unsaved-1440.png` |
+| D21 · The folder shown was deleted elsewhere (T104) | `desktop-21-folder-gone-1440.png` |
+| D22 · Files couldn't load (T104) | `desktop-22-load-failed-1440.png` |
 
 Phone, 375 × 812 unless the name says otherwise:
 
@@ -53,6 +55,8 @@ Phone, 375 × 812 unless the name says otherwise:
 | P10 · Files can't be kept | `phone-10-not-kept-375.png` |
 | P11 · Leaving a file with unsaved changes | `phone-11-unsaved-question-375.png` |
 | P12 · The Actions menu | `phone-12-actions-375.png` |
+| P13 · The folder shown was deleted elsewhere (T104) | `phone-13-folder-gone-375.png` |
+| P14 · Files couldn't load (T104) | `phone-14-load-failed-375.png` |
 
 States the wireframes describe that share a board's layout with another one are shown once:
 the notices of D10 to D15 appear in full on the desktop and, as P10, on the phone; D14 and D15

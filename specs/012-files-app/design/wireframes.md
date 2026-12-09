@@ -226,12 +226,12 @@ Only the site's files are listed, so the list is never blank.
 ```
 Files   Window
 +-------------------------------+
-| New Folder         Option+Shift+N |
+| New Folder                        |
 | New File                          |
-| Rename                    Enter   |
+| Rename                      F2    |
 | Delete                  Delete    |
 | ---------------------------------|
-| Up                         ⌘↑     |
+| Up                       Cmd+↑    |
 | Home                              |
 | ---------------------------------|
 | Reset my files…                   |
@@ -241,7 +241,36 @@ Files   Window
 +-----------------------------------+
 ```
 
-The keys shown are the ones 005's rule allows; the plan sets the exact keys.
+The keys are research R13's: Rename `F2` (Enter opens, FR-035), Delete `Delete`, and the Up key
+(`Cmd+↑` on a Mac, `Alt+↑` elsewhere). New Folder has no key: `Option+Shift+N` is the shell's
+next-window shortcut (005 FR-025, FR-007). Updated by T104.
+
+### D21 · The folder shown was deleted elsewhere
+
+```
+| (↑ Up disabled)  ~                           [ New Folder ] [ New File ]  [ ⋯ ] |
+| ⓘ notes was deleted elsewhere. Files went up to ~.                          [x] |
+| ▤ cv.json · ▤ about · … · 📁 specs/                                             |
+| ------------------------------------------------------------------------------- |
+| ▤ todo.txt                Text         142 B       Dec 9                        |
+```
+
+When the folder Files shows is deleted, in the Terminal or another tab, Files goes to the nearest
+folder above that still exists and says so in an informing notice (the spec's edge case). Added by
+T104.
+
+### D22 · Files couldn't load
+
+```
++-- Files --------------------------------------------------------- [Show specs] --+
+| ✕ Files couldn't load.                                           [ Try again ] |
+|                                                                                   |
++-----------------------------------------------------------------------------------+
+```
+
+When Files' interface can't be fetched (a first visit that went offline before it was kept), the
+window shows one line in D15's notice form, with Try again and no dismiss. The rest of the shell is
+untouched (contracts/files-app.md, The bundle). Added by T104.
 
 ### The Playground's files (desktop only)
 
@@ -367,7 +396,7 @@ The dialogs of D07 and D08, 320 px wide with 44 px buttons stacked.
 ```
 ‹ ~/notes       fizzbuzz.ts       [Specs]
 🔒 Read only here
-ⓘ This runs in the Playground on a desktop, or in the Terminal with ts-node.
+ⓘ This runs in the Playground on a desktop, or in the Terminal with node or ts-node.
 const total = ...
 ```
 
@@ -375,6 +404,9 @@ const total = ...
 
 The notices of D10 to D15 sit under the header as one line that wraps, with the same glyphs and
 edges.
+
+P13 is D21 on a phone: the informing notice under the header, the nearest folder above listed.
+P14 is D22 on a phone: the one line under the header and nothing else. Added by T104.
 
 ## Site text
 
@@ -400,13 +432,16 @@ edges.
 | Files not kept | This browser can't keep your files. They stay until you close this page. |
 | Names changed | The site now has a `[name]` folder. Yours is now called `[new name]`. |
 | Unreadable | Your files couldn't be read. The site's own files are still here. |
-| Code file on a phone | This runs in the Playground on a desktop, or in the Terminal with `ts-node`. |
+| Code file on a phone | This runs in the Playground on a desktop, or in the Terminal with `node` or `ts-node`. |
+| Folder gone | `[name]` was deleted elsewhere. Files went up to `[place]`. |
+| Files couldn't load | Files couldn't load. |
+| Try again | Try again |
 | Space used | `[x]` of 1 MB used |
 
 ## Accessibility
 
 - The list is one list with the roles of a list box: arrow keys move, Enter opens, `Delete`
-  deletes after the dialog, `F2` or Enter on a selected visitor's file renames, and Backspace goes up.
+  deletes after the dialog, `F2` on a selected visitor's file renames (Enter opens), and Backspace goes up.
 - Every dialog moves focus to its safe button, returns it to where it came from and can be left
   with Escape. Focus is never trapped; Tab leaves the editor.
 - A screen reader hears the place and the count when a folder opens, each entry's name, kind and

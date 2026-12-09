@@ -56,3 +56,27 @@ site's three fonts, with a mint-to-teal icon.
 - Approved by: Alex Profir (project owner)
 - Notes: Approved in review of the Penpot page and its 35 exports. The Penpot link is still to be
   added: the file lives on the owner's local Penpot (Constitution II asks for the link).
+
+## Design update (T104): awaiting sign-off
+
+**Status**: Draft, for the owner's sign-off. Until it is signed, the parts of the code it names stay
+out (tasks.md T104).
+
+The plan departs from the signed design in four places, so the design changes before the code
+(Constitution II: Files hasn't shipped). Each change is made in the Penpot page **012 Files —
+Graphite** and in [wireframes.md](wireframes.md):
+
+| Change | Why | Exports |
+|--------|-----|---------|
+| D16: no key on New Folder; Rename `F2`, Delete `Delete`, Up `Cmd+↑` (the board already showed these three); the Accessibility notes' "`F2` or Enter … renames" becomes `F2` only | `Option+Shift+N` is the shell's next-window shortcut (005 FR-025, FR-007); Enter opens (FR-035); research R13 | `desktop-16-files-menu-1440.png` (re-exported); `phone-12-actions-375.png` (re-exported, unchanged: the phone's Actions menu shows no keys) |
+| P08 and the Site text row "Code file on a phone" name both `node` and `ts-node` | FR-012 | `phone-08-code-file-375.png` (re-exported) |
+| New D21 and P13: the folder shown was deleted elsewhere; Files goes to the nearest folder above and says so in an informing notice; Site text row "Folder gone" | The spec's edge case "Files at a folder that is deleted from the Terminal" | `desktop-21-folder-gone-1440.png`, `phone-13-folder-gone-375.png` (new) |
+| New D22 and P14: Files' interface couldn't load; one line in D15's form with Try again; Site text rows "Files couldn't load" and "Try again" | contracts/files-app.md, The bundle (research R1) | `desktop-22-load-failed-1440.png`, `phone-14-load-failed-375.png` (new) |
+
+### Sign-off of the update
+
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
+  the commit that adds this section
+- Date:
+- Approved by:
+- Notes:
