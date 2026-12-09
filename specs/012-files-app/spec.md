@@ -557,8 +557,8 @@ notice shows only inside Files (FR-022).
   unsaved-changes question
 - [x] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
   the constitution's interim provision), including Files' icon in the dock and on the home screen
-- [ ] Penpot file link: [URL] (not needed for an interim local mockup until the provision ends)
-- [ ] `review.md` sign-off by the project owner, naming the mockup version and date
+- [x] Penpot file link: [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51) (not needed for an interim local mockup until the provision ends)
+- [x] `review.md` sign-off by the project owner, naming the mockup version and date
 
 The Terminal's changes add no screen or state: `open` and the shared files print what the
 Terminal already prints.

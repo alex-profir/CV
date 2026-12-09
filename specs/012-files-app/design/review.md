@@ -20,7 +20,7 @@ site's three fonts, with a mint-to-teal icon.
 | Exports: desktop at 1440 × 900, 20 states (16 for Files, 4 for the Playground's files) | `exports/desktop-*-1440.png` |
 | Exports: phone at 375 × 812 (12 states), 320 × 568 (the home folder and a text file) and 812 × 375 in landscape (the home folder) | `exports/phone-*.png` |
 | Notes, sample data and proposed tokens | [README.md](README.md) |
-| Penpot file | The Penpot page **012 Files — Graphite** (link to be added by the owner: the file lives on the owner's local Penpot, whose address isn't in the repository) |
+| Penpot file | [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51), on the owner's local Penpot, so only the owner can open it |
 
 ## Design decisions
 
@@ -54,13 +54,12 @@ site's three fonts, with a mint-to-teal icon.
   commit `dea6da0`
 - Date: 2026-12-09
 - Approved by: Alex Profir (project owner)
-- Notes: Approved in review of the Penpot page and its 35 exports. The Penpot link is still to be
-  added: the file lives on the owner's local Penpot (Constitution II asks for the link).
+- Notes: Approved in review of the Penpot page and its 35 exports. The Penpot link was added on
+  2026-12-09; it points at the owner's local Penpot.
 
-## Design update (T104): awaiting sign-off
+## Design update (T104)
 
-**Status**: Draft, for the owner's sign-off. Until it is signed, the parts of the code it names stay
-out (tasks.md T104).
+**Status**: Approved (2026-12-09).
 
 The plan departs from the signed design in four places, so the design changes before the code
 (Constitution II: Files hasn't shipped). Each change is made in the Penpot page **012 Files —
@@ -76,7 +75,8 @@ Graphite** and in [wireframes.md](wireframes.md):
 ### Sign-off of the update
 
 - Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
-  the commit that adds this section
-- Date:
-- Approved by:
-- Notes:
+  commit `384d6c9`
+- Date: 2026-12-09
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in chat after a summary of the four changes. The new and changed exports were
+  checked; P14 is mostly empty on purpose, as the interface failed to load.
