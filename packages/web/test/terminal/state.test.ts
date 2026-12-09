@@ -216,7 +216,9 @@ describe('006-terminal-FR-021: the shell’s variables, functions, files and wor
     await expectShellKept(page, '1440 → 375 → 1440');
   });
 
-  test('closing and opening again keeps none of them', async () => {
+  // The visitor's files under home outlast the Terminal since 012-files-app
+  // FR-061 amended 006 FR-021: `notes` is still there; the rest goes.
+  test('closing and opening again keeps none of them but the files under home', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, SET_UP);
     await page.getByRole('button', { name: 'Close Terminal' }).click();
@@ -225,7 +227,7 @@ describe('006-terminal-FR-021: the shell’s variables, functions, files and wor
     await openTerminal(page, 'desktop');
     expect(await printed(page, 'echo "[$X]"')).toEqual(['[]']);
     expect((await printed(page, 'f'))[0]).toMatch(/^f: command not found\./);
-    expect(await printed(page, 'ls notes')).toEqual(['ls: notes: No such file or directory']);
+    expect(await printed(page, 'ls -d notes')).toEqual(['notes']);
     expect(await printed(page, 'pwd')).toEqual(['/home/guest']);
   });
 });

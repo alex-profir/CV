@@ -4,7 +4,7 @@
 // The program's code comes later, as a message, and only `eval` runs it.
 import { inspect } from 'node-inspect-extracted';
 import { mapPosition } from '../../../playground/engine/source-map.ts';
-import type { Compiled, ProgramRequest } from '../messages.ts';
+import type { Compiled, FileChange, ProgramRequest } from '../messages.ts';
 import { createConsole, createOutput } from './console.ts';
 import { createErrors } from './errors.ts';
 import type { Source } from './errors.ts';
@@ -60,6 +60,8 @@ const halt = (): never => {
 };
 
 let signal: (() => void) | null = null;
+// The page's changes, applied to the program's files (012-files-app research R7).
+let take: ((changes: readonly FileChange[]) => void) | null = null;
 
 function run(request: ProgramRequest, compiled: Compiled | undefined): void {
   const channel = new RealChannel();
@@ -140,6 +142,7 @@ function run(request: ProgramRequest, compiled: Compiled | undefined): void {
   });
 
   const files = createFiles(request.files, { send, now: () => Date.now() });
+  take = files.take;
   const path = createPath(() => proc.cwd());
   const proc = createProcess({
     request,
@@ -309,7 +312,7 @@ function removeLeft(from: object): void {
   }
 }
 
-type FromPage = { nonce?: unknown; run?: unknown; request?: unknown; compiled?: unknown; signal?: unknown };
+type FromPage = { nonce?: unknown; run?: unknown; request?: unknown; compiled?: unknown; signal?: unknown; files?: unknown };
 
 let running = false;
 
@@ -320,6 +323,7 @@ function onPage(event: MessageEvent): void {
     running = true;
     run(data.request as ProgramRequest, data.compiled as Compiled | undefined);
   } else if (data.signal === 'SIGINT') signal?.();
+  else if (Array.isArray(data.files)) take?.(data.files as FileChange[]);
 }
 
 // The bootstrap's first message gives the port and the nonce; the frame is told

@@ -125,8 +125,9 @@
 
 .files-tool-name {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: var(--token-border-thin);
+  block-size: var(--token-border-thin);
+  margin: calc(-1 * var(--token-border-thin));
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

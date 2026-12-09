@@ -6,6 +6,10 @@
 // order (FR-070). It lives in memory only; nothing is written to storage
 // (FR-022). Components read it with useSyncExternalStore.
 import type { OpenTarget } from '../../files/kinds.ts';
+import { HOME } from '../../files/kinds.ts';
+import { pageFiles } from '../../files/page.ts';
+import type { Change, FilesStore, VisitorEntry } from '../../files/store.ts';
+import { changeBetween, homeFiles, homeOf, isEmptyChange, joined, NO_HOME, siteNamesFrom, tmpOf } from './files-sync.ts';
 import { counted, siteText, fill } from '../../site-text.ts';
 import { TERMINAL } from '../../os/metrics.ts';
 import type { Announcement, Block, Node } from './engine/block.ts';
@@ -18,7 +22,7 @@ import type { ShellClient } from './shell-client.ts';
 import { INITIAL_STATE, NO_FILES } from './shell/protocol.ts';
 import type { Completion, CompletionMatch, Effect, RunResult, ShellState, VisitorFiles, WriteOutcome } from './shell/protocol.ts';
 import { NO_CHANGES } from './program/messages.ts';
-import type { ProgramEnd, ProgramEvents, ProgramHandle, ProgramRequest } from './program/messages.ts';
+import type { FileChange, FileChanges, ProgramEnd, ProgramEvents, ProgramHandle, ProgramRequest } from './program/messages.ts';
 
 export type Shell = 'desktop' | 'mobile';
 
@@ -163,7 +167,8 @@ export function messageText(message: Message, state: VimState, shell: Shell = 'd
   }
 }
 
-export function createSession(client: ShellClient = createShellClient(), openHost: () => Promise<ProgramHost> = openProgramHost, bytes: () => number = () => Number(document.getElementById('os')?.dataset['playgroundBytes'] ?? 0)) {
+// `files`: the page's store, made when first needed (012-files-app research R6).
+export function createSession(client: ShellClient = createShellClient(), openHost: () => Promise<ProgramHost> = openProgramHost, bytes: () => number = () => Number(document.getElementById('os')?.dataset['playgroundBytes'] ?? 0), files: () => FilesStore = pageFiles) {
   let state: Session = EMPTY;
   let ids = 0;
   let spoken = 0;
@@ -173,6 +178,81 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   const listeners = new Set<() => void>();
 
   const statusOf = (running: Entry | null): ShellStatus => (running !== null ? 'running' : client.status());
+
+  // ---- The page's files (012-files-app research R6) ----------------------------
+  // The store's version the worker has, -1 when it may have anything else, and
+  // the home files it had before the request now answered: an answer's
+  // differences from them are what the Terminal changed.
+  let store: FilesStore | null = null;
+  let synced = -1;
+  let base = NO_HOME;
+
+  const tmpBytes = () => tmpOf(state.files).bytes;
+
+  // The store, linked when a ready worker first needs it: no storage is read
+  // before the Terminal asks (FR-006), and the site's names, from the worker,
+  // are known before it is read (FR-027).
+  function linked(site: readonly string[]): FilesStore {
+    if (store !== null) return store;
+    const made = files();
+    store = made;
+    made.configure({ tmpBytes, site: siteNamesFrom(site) });
+    let seen: Change | null = null;
+    made.subscribe(() => {
+      const { last } = made.get();
+      if (last === null || last === seen) return;
+      seen = last;
+      // A running program sees the store's changes at once (research R7).
+      if (handle !== null && last.source !== 'program') handle.files([...last.removed.map((path) => ({ path, removed: true as const })), ...last.set.map((entry): FileChange => (entry.kind === 'folder' ? { path: entry.path, made: true } : { path: entry.path, text: entry.text ?? '', time: entry.time, ...(entry.binary === true ? { binary: true as const } : {}) }))]);
+      if (last.source === 'reset') afterReset(last.removed);
+    });
+    client.setRestore(() => joined(homeFiles(made.get()), tmpOf(state.files)));
+    return made;
+  }
+
+  // Before a request: the worker gets the store's home when it has anything else.
+  // Only a worker that said it is ready, with the site's names, takes them.
+  function syncFiles(): void {
+    const site = client.site();
+    if (site === null) return;
+    const now = linked(site).get();
+    if (now.version === synced) return;
+    const home = homeFiles(now);
+    if (!client.sync(home, false)) return;
+    synced = now.version;
+    base = home;
+    set({ ...state, files: joined(home, tmpOf(state.files)) });
+  }
+
+  // An answer's files: what changed under home since the base reaches the
+  // store as one change. Files' own changes made meanwhile stay; the line's
+  // land on top of them.
+  function tookFiles(answer: VisitorFiles | undefined): void {
+    if (answer === undefined || store === null) return;
+    const change = changeBetween(base, answer);
+    base = homeOf(answer);
+    if (isEmptyChange(change)) return;
+    const outside = store.get().version !== synced;
+    store.apply(change, 'terminal');
+    synced = outside ? -1 : store.get().version;
+  }
+
+  // Reset my files (FR-026): the worker's home and /tmp emptied; the output,
+  // history and variables stay; a working folder that is gone becomes home.
+  function afterReset(removed: readonly string[]): void {
+    client.sync(NO_HOME, true);
+    programTmp = [];
+    synced = -1;
+    const { cwd } = state.state;
+    const gone = cwd === '/tmp' || cwd.startsWith('/tmp/') || removed.some((path) => cwd === path || cwd.startsWith(`${path}/`));
+    if (!gone) {
+      set({ ...state, files: NO_HOME });
+      return;
+    }
+    const shellState = { ...state.state, cwd: HOME };
+    client.setStatus(shellState);
+    set({ ...state, files: NO_HOME, state: shellState, cwd: HOME });
+  }
 
   const set = (next: Session) => {
     if (next === state) return;
@@ -185,6 +265,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   // The output after a line, with its effects applied in order (data-model
   // Session additions).
   function finish(waiting: Waiting, result: RunResult) {
+    tookFiles(result.files);
     const { block, announce } = mapOutput(result, waiting.entry.line, { text: siteText, columns: TERMINAL.columns, cwd: waiting.entry.cwd });
     const cancelled = state.running?.id === waiting.entry.id && state.running.cancelled === true;
     const done: Entry = { ...waiting.entry, block, ...(cancelled ? { cancelled } : {}) };
@@ -241,11 +322,31 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   // the program ends, so later lines wait for it.
   let handle: ProgramHandle | null = null;
   let stopPressed = false;
+  // A program's changes under /tmp, for the worker at its end; and whether the
+  // page is going, when nothing more is kept (009 FR-034).
+  let programTmp: FileChange[] = [];
+  let leaving = false;
+
+  // A program's changes as they come (012-files-app research R7): those under
+  // home reach the store at once, even as it closes; /tmp's wait for its end.
+  function tookProgram(changes: FileChanges = NO_CHANGES, at = generation): void {
+    if (leaving) return;
+    const set: VisitorEntry[] = [];
+    const removed: string[] = [];
+    for (const change of changes) {
+      if (!change.path.startsWith(`${HOME}/`)) {
+        if (at === generation) programTmp.push(change);
+      } else if ('removed' in change || ('made' in change && !change.made)) removed.push(change.path);
+      else set.push('made' in change ? { path: change.path, kind: 'folder', time: Date.now() } : { path: change.path, kind: 'file', text: change.text, time: change.time ?? Date.now(), ...(change.binary === true ? { binary: true as const } : {}) });
+    }
+    if (store !== null && set.length + removed.length > 0) store.apply({ set, removed, moved: [] }, 'program');
+  }
   let stillTimer: ReturnType<typeof setTimeout> | null = null;
   // Leaving the page ends the program. The page may come back from the browser's
   // cache, so the line ends here too, or it would run for ever (009 FR-034).
   const closeOnLeave = () => {
     const { running } = state;
+    leaving = true;
     session.closeProgram();
     if (running === null) return;
     const shellState: ShellState = { ...state.state, status: 130, pipes: [130] };
@@ -262,6 +363,8 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     const at = generation;
     const words = siteText.terminal.program;
     stopPressed = false;
+    leaving = false;
+    programTmp = [];
     const { block } = next.entries.at(-1)!;
     set({ ...next, entries: next.entries.slice(0, -1), running: { ...waiting.entry, block }, program: { interrupts: 0, stillShown: false }, shell: 'running', announcement: state.announcement });
     addEventListener('pagehide', closeOnLeave);
@@ -278,6 +381,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     };
     noteOutput();
     const ended = (end: ProgramEnd) => {
+      tookProgram(end.changes, at);
       if (at !== generation) return;
       const unsaid = spoken.stop();
       if (stillTimer !== null) clearTimeout(stillTimer);
@@ -286,8 +390,9 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       finishProgram(end, unsaid);
     };
     const events: ProgramEvents = {
-      onOutput(chunks) {
-        if (at !== generation) return;
+      onOutput(chunks, changes) {
+        tookProgram(changes, at);
+        if (at !== generation || chunks.length === 0) return;
         grow(chunks.map(({ stream, text }): Node => (stream === 'stderr' ? { kind: 'text', text, stream, tone: 'error' } : { kind: 'text', text, stream })));
         spoken.add(chunks.map(({ text }) => text).join(''));
         noteOutput();
@@ -308,7 +413,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     );
   }
 
-  function finishProgram({ status, reason, changes }: ProgramEnd, unsaid: string): void {
+  function finishProgram({ status, reason }: ProgramEnd, unsaid: string): void {
     const words = siteText.terminal;
     const closing: Node[] = [];
     if (reason === 'interrupted') {
@@ -321,14 +426,21 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     const shellState: ShellState = { ...state.state, status, pipes: [status] };
     client.setStatus(shellState);
     set({ ...state, running: null, program: null, entries: [...state.entries, done], state: shellState, waiting: queue.map((each) => each.entry), shell: statusOf(null), announcement: say(`${unsaid === '' ? '' : `${unsaid.trimEnd()}\n`}${fill(words.program.ended, { n: status })}`) });
+    // Home's changes are in the store, and reach the worker before its next
+    // request; /tmp's go to the worker now.
     const at = generation;
-    if (changes.length === 0) {
+    const tmp = programTmp;
+    programTmp = [];
+    if (tmp.length === 0) {
       pump();
       return;
     }
-    void client.apply((ids += 1), changes).then((files) => {
+    void client.apply((ids += 1), tmp).then((files) => {
       if (at !== generation) return;
-      if (files !== null) set({ ...state, files });
+      if (files !== null) {
+        tookFiles(files);
+        set({ ...state, files });
+      }
       pump();
     });
   }
@@ -351,6 +463,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     const started = { ...waiting, entry: running };
     set({ ...state, running, waiting: queue.map((each) => each.entry), shell: 'running' });
     const at = generation;
+    syncFiles();
     void client.run({ id: running.id, line: running.line, state: state.state, history: waiting.history, shell: waiting.shell }).then((result) => {
       if (at !== generation) return;
       finish(started, result);
@@ -360,6 +473,8 @@ export function createSession(client: ShellClient = createShellClient(), openHos
 
   // The shell loading, then failing, is announced once each (FR-070).
   client.subscribe(() => {
+    // A new worker has only what `restore` gave it, if anything.
+    if (client.status() === 'loading' || client.status() === 'failed') synced = -1;
     const shell = statusOf(state.running);
     const words = siteText.terminal;
     const announcement = shell === state.shell ? state.announcement : shell === 'loading' && state.shell === 'idle' ? say(words.announce.loading) : shell === 'failed' ? say(words.shellFailed) : state.announcement;
@@ -457,8 +572,12 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   // files it answers with are the session's, for a restarted worker.
   async function write(path: string, text: string, force: boolean, own?: string): Promise<WriteOutcome> {
     const at = generation;
+    syncFiles();
     const outcome = await client.write({ id: (ids += 1), path, text, force, cwd: state.cwd, ...(own === undefined ? {} : { own }) });
-    if (outcome.ok && at === generation) set({ ...state, files: outcome.files });
+    if (outcome.ok && at === generation) {
+      tookFiles(outcome.files);
+      set({ ...state, files: outcome.files });
+    }
     return outcome;
   }
 
@@ -508,7 +627,13 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     vim,
     write,
     // Tab: nothing while a line runs; the client drops a late answer.
-    complete: (line: string, cursor: number): Promise<Completion | null> => (state.running !== null ? Promise.resolve(null) : client.complete(line, cursor)),
+    complete: (line: string, cursor: number): Promise<Completion | null> => {
+      if (state.running !== null) return Promise.resolve(null);
+      syncFiles();
+      return client.complete(line, cursor);
+    },
+    // The session's /tmp, for the space Files shows (FR-023).
+    tmpBytes,
     showList,
     askList,
     answerList,
@@ -518,10 +643,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     },
     // Where a shell's output was scrolled to, or the last place in the other.
     scrollFor: (shell: Shell) => state.shellScroll[shell] ?? state.scrollTop,
-    // On close: as on first open, and the shell's state and the visitor's
-    // files emptied (FR-021).
-    // Leaving the page, or a reset: the program ends with `closed`, and nothing it
-    // changed is kept, as closing empties the visitor's files (009 FR-034).
+    // Leaving the page, or a close: the program ends with `closed` (009 FR-034).
     closeProgram() {
       generation += 1;
       if (stillTimer !== null) clearTimeout(stillTimer);
@@ -529,10 +651,15 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       handle = null;
       if (state.program !== null) removeEventListener('pagehide', closeOnLeave);
     },
+    // On close: as on first open, and the shell's state and /tmp emptied; the
+    // visitor's files under home stay in the store (FR-021 as 012-files-app
+    // FR-061 amends it), and the next request gives them to the worker.
     reset: () => {
       session.closeProgram();
       queue = [];
       client.reset();
+      synced = -1;
+      base = NO_HOME;
       set({ ...EMPTY, shell: statusOf(null) });
     },
   };

@@ -9,12 +9,16 @@ import { INITIAL_STATE, NO_FILES } from '../../../../src/apps/terminal/shell/pro
 import type { FileChanges, ProgramEnd, ProgramEvents, ProgramRequest } from '../../../../src/apps/terminal/program/messages.ts';
 import { fill, siteText } from '../../../../src/site-text.ts';
 import { flatten } from './helpers/nodes.ts';
+import { createFilesStore } from '../../../../src/files/store.ts';
+import type { FilesStore } from '../../../../src/files/store.ts';
 
 const REQUEST: ProgramRequest = { command: 'node', script: '/home/guest/a.js', code: null, print: false, args: [], cwd: '/home/guest', env: {}, files: { entries: [], bytes: 0 } };
 const NONE: FileChanges = [];
 const words = siteText.terminal;
 
-function fakeClient() {
+// `linked`: a worker that said it is ready with the site's names, so the
+// session works on the page's store (012-files-app research R6).
+function fakeClient(linked = false) {
   const lines: string[] = [];
   const statuses: number[] = [];
   const applied: FileChanges[] = [];
@@ -29,6 +33,9 @@ function fakeClient() {
     write: async (request) => ({ id: request.id, ok: false, error: 'cant-open', path: request.path }),
     complete: async () => null,
     setStatus: (state) => void statuses.push(state.status),
+    sync: () => linked,
+    setRestore: () => undefined,
+    site: () => (linked ? [] : null),
     apply: async (_, changes) => {
       applied.push(changes);
       return answer;
@@ -46,7 +53,7 @@ function fakeClient() {
 function fakeHost() {
   const started: ProgramRequest[] = [];
   let events: ProgramEvents | null = null;
-  const handle = { interrupt: vi.fn(), close: vi.fn() };
+  const handle = { interrupt: vi.fn(), close: vi.fn(), files: vi.fn() };
   const host: ProgramHost = {
     start(request, given) {
       started.push(request);
@@ -57,10 +64,10 @@ function fakeHost() {
   return { host, started, handle, events: () => events!, end: (end: Partial<ProgramEnd> = {}) => events!.onEnded({ status: 0, reason: 'exit', changes: NONE, ...end }) };
 }
 
-async function setUp(options: { open?: () => Promise<ProgramHost>; bytes?: number } = {}) {
-  const shell = fakeClient();
+async function setUp(options: { open?: () => Promise<ProgramHost>; bytes?: number; store?: FilesStore } = {}) {
+  const shell = fakeClient(options.store !== undefined);
   const program = fakeHost();
-  const session = createSession(shell.client, options.open ?? (async () => program.host), () => options.bytes ?? 0);
+  const session = createSession(shell.client, options.open ?? (async () => program.host), () => options.bytes ?? 0, () => options.store ?? createFilesStore());
   const flush = async () => {
     for (let at = 0; at < 10; at += 1) await Promise.resolve();
   };
@@ -282,6 +289,8 @@ describe('009-terminal-node-FR-027 and 006-terminal-FR-069: no time limit, and o
 });
 
 describe('009-terminal-node-FR-034: closing, resetting and leaving end the program', () => {
+  // With no store linked: 012-files-app FR-063 keeps a closed program's home
+  // changes in the store (tested below), which this session has none of.
   test('reset closes the host, and a late end or output changes nothing', async () => {
     const { session, shell, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -321,7 +330,9 @@ describe('009-terminal-node-FR-034: closing, resetting and leaving end the progr
 });
 
 describe('009-terminal-node-FR-030: what a program changed', () => {
-  const CHANGES: FileChanges = [{ path: '/home/guest/out.txt', text: 'x' }];
+  // Under /tmp: 012-files-app FR-063 sends home's changes to the store as they
+  // come, so only /tmp's still go to the worker with `apply` at the end.
+  const CHANGES: FileChanges = [{ path: '/tmp/out.txt', text: 'x' }];
   const FILES: VisitorFiles = { folders: [], files: { 'out.txt': 'x' }, bytes: 1 };
 
   test('is sent with apply when it ends, and the session takes the files from the answer', async () => {
@@ -427,5 +438,64 @@ describe('009-terminal-node-FR-040: what the live region says of a program', () 
     expect(text).toBe(fill(siteText.terminal.program.ended, { n: 3 }));
     await vi.advanceTimersByTimeAsync(1100);
     expect(session.get().announcement!.id).toBe(id);
+  });
+});
+
+describe('012-files-app-FR-024 and 012-files-app-FR-040: a program on the page’s files', () => {
+  const HOME = '/home/guest';
+  const run = async (store: FilesStore) => {
+    const parts = await setUp({ store });
+    parts.session.run('node a.js', 'desktop');
+    await parts.flush();
+    return parts;
+  };
+
+  test('changes with an output batch reach the store at once, with their time; /tmp’s wait for the end', async () => {
+    const store = createFilesStore();
+    const { shell, program, flush } = await run(store);
+    program.events().onOutput([], [{ path: `${HOME}/out.txt`, text: 'x', time: 9 }, { path: `${HOME}/d`, made: true }, { path: '/tmp/t', text: 't' }]);
+    expect(store.entry(`${HOME}/out.txt`)).toEqual({ path: `${HOME}/out.txt`, kind: 'file', text: 'x', time: 9 });
+    expect(store.entry(`${HOME}/d`)?.kind).toBe('folder');
+    expect(store.get().last?.source).toBe('program');
+    expect(shell.applied).toEqual([]);
+    program.end({ changes: [{ path: `${HOME}/out.txt`, removed: true }] });
+    await flush();
+    expect(store.entry(`${HOME}/out.txt`)).toBeNull();
+    expect(shell.applied).toEqual([[{ path: '/tmp/t', text: 't' }]]);
+  });
+
+  test('the store’s changes made while it runs are sent to it; its own are not sent back', async () => {
+    const store = createFilesStore();
+    const { program } = await run(store);
+    store.makeFile(HOME, 'page.txt', 'p');
+    program.events().onOutput([], [{ path: `${HOME}/mine.txt`, text: 'm', time: 3 }]);
+    expect(program.handle.files).toHaveBeenCalledTimes(1);
+    expect(program.handle.files).toHaveBeenCalledWith([{ path: `${HOME}/page.txt`, text: 'p', time: store.entry(`${HOME}/page.txt`)!.time }]);
+  });
+
+  test('closed, its changes under home are kept and those under /tmp are not', async () => {
+    const store = createFilesStore();
+    const { session, shell, program, flush } = await run(store);
+    program.events().onOutput([], [{ path: '/tmp/early', text: 'e' }]);
+    // The host ends a closed program at once, with what no batch carried.
+    program.handle.close.mockImplementation(() => program.end({ reason: 'closed', status: 130, changes: [{ path: `${HOME}/late.txt`, text: 'l', time: 4 }, { path: '/tmp/late', text: 'l' }] }));
+    session.reset();
+    await flush();
+    expect(store.entry(`${HOME}/late.txt`)?.text).toBe('l');
+    expect(shell.applied).toEqual([]);
+  });
+
+  test('a reset while it runs sends it every removal, and keeps nothing it wrote before', async () => {
+    const store = createFilesStore();
+    const { session, shell, program, flush } = await run(store);
+    program.events().onOutput([], [{ path: `${HOME}/before.txt`, text: 'b', time: 1 }, { path: '/tmp/before', text: 'b' }]);
+    store.reset();
+    expect(program.handle.files).toHaveBeenLastCalledWith([{ path: `${HOME}/before.txt`, removed: true }]);
+    program.events().onOutput([], [{ path: `${HOME}/after.txt`, text: 'a', time: 2 }]);
+    program.end();
+    await flush();
+    expect([...store.get().entries.keys()]).toEqual([`${HOME}/after.txt`]);
+    expect(shell.applied).toEqual([]);
+    expect(session.get().running).toBeNull();
   });
 });

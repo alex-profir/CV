@@ -27,6 +27,7 @@ file. Tab completion offers the app names and paths after `open`.
 | `restore` | page → worker | `files` now holds the store's home and the session's `/tmp` |
 | `reset` | page → worker | Unchanged in the worker; the session no longer clears the store with it |
 | `result`, `wrote`, `applied` | worker → page | `files.times` added |
+| `ready` | worker → page | After `start`, `site` lists the protected paths under home, so the session tells the store the site's names before its first read (FR-027), whether or not Files has loaded |
 
 The session sends `files` before `run`, `complete`, `write` or a program when the store's `version`
 isn't the one the worker last had, and compares every answer's `files` with its `base` (research R6).

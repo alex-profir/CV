@@ -22,10 +22,12 @@ export type ProgramRequest = {
   files: FileSnapshot;
 };
 
-export type FileChange = { path: string; text: string; binary?: true } | { path: string; removed: true } | { path: string; made: boolean };
+// `time`: when the program wrote it (012-files-app research R7).
+export type FileChange = { path: string; text: string; binary?: true; time?: number } | { path: string; removed: true } | { path: string; made: boolean };
 
 // The latest of a path's file and of its folder, in the order they happened, so
-// applying them in turn ends where the program did. Applied once, at the end.
+// applying them in turn ends where the program did. Sent with each output batch,
+// and at the end what no batch carried (012-files-app research R7).
 export type FileChanges = readonly FileChange[];
 
 // The most a program prints: 1 MB (FR-026, 006 FR-069).
@@ -42,19 +44,21 @@ export type OutputChunk = { stream: Stream; text: string };
 export type ProgramEnd = { status: number; reason: EndReason; changes: FileChanges };
 
 export type ProgramEvents = {
-  onOutput(chunks: readonly OutputChunk[]): void;
+  // `changes`: what the program changed since the last batch.
+  onOutput(chunks: readonly OutputChunk[], changes?: FileChanges): void;
   onProgress(step: 0 | 1 | 2 | 3 | 4): void;
   onEnded(end: ProgramEnd): void;
 };
 
-export type ProgramHandle = { interrupt(): void; close(): void };
+// `files`: the store's changes made while it runs (012-files-app research R7).
+export type ProgramHandle = { interrupt(): void; close(): void; files(changes: FileChanges): void };
 
 export type Compiled = Readonly<Record<string, { js: string; map: string; syntax?: { line: number; column: number; message: string } }>>;
 
 export type WorkerMessage =
   | { out: Stream; text: string }
   | { sigint: boolean }
-  | { file: string; text: string; binary?: true }
+  | { file: string; text: string; binary?: true; time?: number }
   | { file: string; removed: true }
   | { folder: string; made: boolean }
   | { exit: number; uncaught?: true }
@@ -84,7 +88,8 @@ export function workerMessage(value: unknown): WorkerMessage | null {
   if (typeof value['file'] === 'string') {
     if (value['removed'] === true) return { file: value['file'], removed: true };
     if (typeof value['text'] !== 'string') return null;
-    return value['binary'] === true ? { file: value['file'], text: value['text'], binary: true } : { file: value['file'], text: value['text'] };
+    const time = typeof value['time'] === 'number' && Number.isFinite(value['time']) ? { time: value['time'] } : {};
+    return value['binary'] === true ? { file: value['file'], text: value['text'], binary: true, ...time } : { file: value['file'], text: value['text'], ...time };
   }
   if (typeof value['folder'] === 'string') return typeof value['made'] === 'boolean' ? { folder: value['folder'], made: value['made'] } : null;
   if (typeof value['exit'] === 'number' && Number.isFinite(value['exit'])) return value['uncaught'] === true ? { exit: value['exit'], uncaught: true } : { exit: value['exit'] };

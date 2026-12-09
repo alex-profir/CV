@@ -11,6 +11,7 @@ import type { AppOs, AppProps } from '../index.ts';
 import { subscribeTargets, takeTarget, targetFor } from '../targets.ts';
 import { announce } from '../../os/announce.ts';
 import { pageFiles } from '../../files/page.ts';
+import { session } from '../terminal/session.ts';
 import type { OpenTarget } from '../../files/kinds.ts';
 import type { FilesBundle, FilesController, FilesHost, FilesProps } from './host.ts';
 
@@ -62,13 +63,15 @@ function load(props: AppProps): Promise<Mounted> {
     if (script === undefined || style === undefined) throw new Error("#os doesn't name Files' bundle");
     const [bundle] = await Promise.all([import(/* @vite-ignore */ script) as Promise<FilesBundle>, addStyle(style)]);
     const store = pageFiles();
+    // The Terminal's /tmp counts toward the visitor's space (FR-023).
+    store.configure({ tmpBytes: session.tmpBytes });
     const host: FilesHost = {
       react: React,
       jsx: jsxRuntime,
       store,
       announce,
       open: (view: ViewId, target?: OpenTarget) => currentOs?.open(view as Parameters<AppOs['open']>[0], target),
-      tmpBytes: () => 0,
+      tmpBytes: session.tmpBytes,
       specText,
       mac: onMac(),
       resume: props.resume,

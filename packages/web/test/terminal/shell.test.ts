@@ -119,7 +119,9 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'PATH=/usr/bin:/bin; wc -c < keep'))).toEqual(['0']);
   });
 
-  test('006-terminal-FR-073 and 006-terminal-FR-021: US3 scenario 10, the visitor’s folder, gone after closing', async () => {
+  // Since 012-files-app FR-061 amended 006 FR-021, the visitor's folder under
+  // home stays after closing; /tmp is still emptied.
+  test('006-terminal-FR-073 and 006-terminal-FR-021: US3 scenario 10, the visitor’s folder kept after closing, /tmp emptied', async () => {
     const page = await openTerminalPage(shell);
     expect(await shownLines(await runGroup(page, 'mkdir notes && echo hi > notes/a && mv notes/a notes/b && cat notes/b'))).toEqual(['hi']);
     const listed = await runGroup(page, 'ls');
@@ -138,7 +140,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     await settle(page);
     await openTerminal(page, shell);
     const after = await runGroup(page, 'ls');
-    expect(await after.locator('.out-columns button').evaluateAll((list) => list.map((control) => (control.textContent ?? '').trim()))).not.toContain('notes/');
+    expect(await after.locator('.out-columns button').evaluateAll((list) => list.map((control) => (control.textContent ?? '').trim()))).toContain('notes/');
     expect(await shownLines(await runGroup(page, 'ls /tmp'))).toEqual([]);
   });
 
