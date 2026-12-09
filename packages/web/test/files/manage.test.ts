@@ -167,8 +167,12 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
         for (const tool of ['.files-new-folder', '.files-new-file']) expect(await page.locator(`${FILES} ${tool}`).getAttribute('aria-disabled')).toBe('true');
         await page.locator(row(`${HOME}/work/moredevs`)).click();
         await page.click('#menu-title-app');
-        const disabled = await page.locator('#os .menu[role="menu"]:visible .menu-item').evaluateAll((list) => list.filter((item) => item.getAttribute('aria-disabled') === 'true').map((item) => item.textContent?.trim()));
-        expect(disabled).toEqual(expect.arrayContaining(['New Folder', 'New File', 'Rename', 'Delete']));
+        const items = await page.locator('#os .menu[role="menu"]:visible .menu-item').evaluateAll((list) => list.map((item) => [item.querySelector('.label')?.textContent?.trim(), item.querySelector('.keys')?.textContent ?? '', item.getAttribute('aria-disabled') === 'true'] as const));
+        expect(items.filter(([, , off]) => off).map(([label]) => label)).toEqual(expect.arrayContaining(['New Folder', 'New File', 'Rename', 'Delete']));
+        // D16's keys (research R13), shown beside their items.
+        const keys = new Map(items.map(([label, shown]) => [label, shown]));
+        expect([keys.get('New Folder'), keys.get('Rename'), keys.get('Delete')]).toEqual(['', 'F2', 'Delete']);
+        expect(keys.get('Up')).toMatch(/^(Cmd|Alt)\+↑$/);
         await page.keyboard.press('Escape');
         await page.locator(`${FILES} .files-new-folder`).dispatchEvent('click');
       }

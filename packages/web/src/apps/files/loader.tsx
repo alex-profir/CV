@@ -10,6 +10,7 @@ import type { ViewId } from '@cv/os-core';
 import type { AppOs, AppProps } from '../index.ts';
 import { subscribeTargets, takeTarget, targetFor } from '../targets.ts';
 import { announce } from '../../os/announce.ts';
+import { siteText } from '../../site-text.ts';
 import { pageFiles } from '../../files/page.ts';
 import { session } from '../terminal/session.ts';
 import type { OpenTarget } from '../../files/kinds.ts';
@@ -20,7 +21,7 @@ type Mounted = ReturnType<FilesBundle['mount']>;
 const osData = (name: string) => document.getElementById('os')?.dataset[name];
 
 // Whether shortcut labels are a Mac's.
-function onMac(): boolean {
+export function onMac(): boolean {
   const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform;
   return /mac/i.test(platform);
 }
@@ -94,18 +95,32 @@ const FILES: ViewId = 'files';
 export function FilesLoader(props: AppProps) {
   currentOs = props.os;
   const [ready, setReady] = useState<Mounted | null>(mounted);
+  // A failed load shows D22 until Try again starts another (contracts/files-app.md).
+  const [failed, setFailed] = useState(false);
   const target = useSyncExternalStore(subscribeTargets, () => targetFor(FILES), () => null);
   useEffect(() => {
-    if (ready !== null) return undefined;
+    if (ready !== null || failed) return undefined;
     let live = true;
     load(props).then(
       (value) => live && setReady(value),
-      () => undefined,
+      () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, [ready, props]);
+  }, [ready, failed, props]);
+  if (failed)
+    return (
+      <div className="files">
+        <div className="files-failed">
+          <span aria-hidden="true">✕</span>
+          <p>{siteText.files.failed}</p>
+          <button type="button" className="button" onClick={() => setFailed(false)}>
+            {siteText.files.tryAgain}
+          </button>
+        </div>
+      </div>
+    );
   if (ready === null) return <div className="files" />;
   const Files = ready.Files as (props: FilesProps) => React.ReactNode;
   return <Files shell={props.os.shell} target={target} takeTarget={(id) => takeTarget(FILES, id)} exit={props.os.exit} />;

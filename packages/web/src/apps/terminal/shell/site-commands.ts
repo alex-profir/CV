@@ -17,6 +17,7 @@ import { runJq } from './jq.ts';
 import { fill } from '../../../site-text.ts';
 import { CLEARED, fileText, HOME, MARK } from './fs.ts';
 import { GNU } from './gnu.ts';
+import { openTarget } from '../../../files/kinds.ts';
 import type { TerminalFs } from './fs.ts';
 import type { Limit, Recorded } from './protocol.ts';
 import { BUILTIN_HELP, helpText, MISSING_HELP, SHELL_BUILTINS, STANDARD_COMMANDS } from './standard.ts';
@@ -28,6 +29,9 @@ type Output = Awaited<ReturnType<ShellCommand['execute']>>;
 // The names the site's commands run under in the shell where a builtin of
 // the same name would win: the adapter renames the typed word (research R29).
 export const RENAMED: Readonly<Record<string, string>> = { help: `${MARK}help` };
+
+// The names `open` takes before a path (012-files-app FR-041).
+export const OPEN_APPS: ReadonlySet<string> = new Set(['cv', 'playground', 'about', 'files']);
 
 // What one line's run collects, and what it was sent with.
 export type RunRecord = {
@@ -259,6 +263,25 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     return null;
   };
 
+  // `open` with a path (012-files-app FR-041, contracts/terminal.md): an app's
+  // name wins; a path under home opens where kinds.ts says; one with nothing
+  // there names it, then the names `open` takes. Null leaves it to the
+  // command's own run: an app's name, or a path outside home.
+  const openPath = async (args: readonly string[], ctx: Context, typed: string): Promise<Output | null> => {
+    const given = args[0];
+    if (args.length !== 1 || given === undefined || OPEN_APPS.has(given.toLowerCase())) return null;
+    const path = shell.fs.canonical(ctx.fs.resolvePath(ctx.cwd, given));
+    if (path !== HOME && !path.startsWith(`${HOME}/`)) return null;
+    const stat = await shell.fs.stat(path).catch(() => null);
+    if (stat === null) {
+      const names = emit(ctx, COMMANDS.find((row) => row.name === 'open')!.run!([given], runContext(ctx), typed));
+      return { ...names, stderr: `${typed}: ${given}: No such file or directory\n${names.stderr}` };
+    }
+    const target = openTarget(path, shell.context.fs, shell.run().shell, stat.isDirectory ? 'folder' : 'file');
+    shell.run().effects.push({ kind: 'open', view: target.app, target });
+    return ok();
+  };
+
   const rows = COMMANDS.filter((row) => row.run !== undefined).flatMap((row) =>
     [row.name, ...row.aliases].map((word) =>
       defineCommand(RENAMED[word] ?? word, async (args, ctx) => {
@@ -268,6 +291,10 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
         if (answered !== null) return answered;
         const wrong = row.name === 'history' ? args.find((arg) => /^-./.test(arg) && arg !== '-c') : undefined;
         if (wrong !== undefined) return ok('', `bash: history: ${wrong.slice(0, 2)}: invalid option\nhistory: usage: history [-c] [-d offset] [n] or history -anrw [filename] or history -ps arg [arg...]\n`, 2);
+        if (row.name === 'open') {
+          const opened = await openPath(args, ctx, typed);
+          if (opened !== null) return opened;
+        }
         return (row.name === 'help' ? standardHelp(args, ctx) : null) ?? emit(ctx, row.run!(args, runContext(ctx), typed));
       }),
     ),

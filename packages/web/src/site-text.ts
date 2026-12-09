@@ -665,6 +665,9 @@ export const siteText = deepFreeze({
       home: 'Home',
       reset: 'Reset my files…',
     },
+    // Files' bundle didn't load (design D22, P14).
+    failed: "Files couldn't load.",
+    tryAgain: 'Try again',
     // The open file changed or went elsewhere (FR-017, FR-054).
     fileGone: '{name} was deleted. Your text is still here, unsaved. Save to make a new file.',
     fileChanged: '{name} changed elsewhere. Your text is kept; saving replaces that change.',

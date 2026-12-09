@@ -5,7 +5,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { openShell, settle } from '../helpers/shell.ts';
-import { HOME, isPhone, openEntry, openFiles, SHELLS } from '../helpers/files.ts';
+import { FILES, HOME, isPhone, LIST, openEntry, openFiles, SHELLS } from '../helpers/files.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -33,6 +33,24 @@ const storageReads = (page: Page) => page.evaluate(() => (window as unknown as {
 
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
+
+  describe('012-files-app-FR-006: a bundle that doesn’t load (design D22, P14)', () => {
+    test("Files says it couldn't load, with Try again, which loads it; the rest of the shell still works", async () => {
+      const page = await openShell(shell);
+      await settle(page);
+      await page.route(/\/assets\/files-[\da-f]+\.js$/, (route) => route.abort());
+      if (phone) await page.locator('#os .home .app-icon[data-view="files"]').tap();
+      else await page.locator('#os .dock-item[data-app="files"]').click();
+      const failed = page.locator(`${FILES} .files-failed`);
+      await failed.waitFor();
+      expect((await failed.locator('p').textContent())?.trim()).toBe("Files couldn't load.");
+      expect(await page.locator(`${FILES} .files-list`).count()).toBe(0);
+      await page.unroute(/\/assets\/files-[\da-f]+\.js$/);
+      await failed.getByRole('button', { name: 'Try again' }).click();
+      await page.waitForSelector(LIST);
+      expect(await failed.count()).toBe(0);
+    });
+  });
 
   describe('012-files-app-FR-006: nothing of Files loads before it is opened', () => {
     test("the root requests nothing of Files' and reads no kept file; Files' bundle loads once on opening; the spec text once in the visit", async () => {

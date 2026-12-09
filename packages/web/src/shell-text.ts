@@ -9,7 +9,7 @@ const shellText = deepFreeze({
     ...siteText.terminal.replies,
     helpUnknown: 'help: no command is named {name}. Run {help} to see them all.',
     usage: '{command} takes {what}. Usage: {usage}',
-    open: 'open takes {cv}, {playground} or {about}.',
+    open: 'open takes {cv}, {playground}, {about} or {files}.',
     emptySection: 'The CV lists no {section}.',
   },
   // By command name, in `help`'s order: the arguments `help` shows after

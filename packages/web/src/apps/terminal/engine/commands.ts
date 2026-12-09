@@ -17,6 +17,7 @@ import type { Block, Effect, Node, Tone } from './block.ts';
 import { aboutBlock, contactBlock, entriesBlock, listBlock } from './cv.ts';
 import type { CvInput, Formatters } from './cv.ts';
 import { buildFileSystem } from './files.ts';
+import { HOME } from '../../../files/kinds.ts';
 import type { Folder } from './files.ts';
 
 export type { ArgKind, CommandName } from './command-table.ts';
@@ -150,7 +151,10 @@ function open(args: readonly string[], context: RunContext, word: string): SiteR
   if (args.length !== 1) return usage(word, context, 'open');
   const name = args[0]!.toLowerCase();
   if (name === 'cv' || name === 'playground' || name === 'about') return nothing({ kind: 'open', view: name });
-  const block = pattern(context.text.terminal.replies.open, { cv: command('open cv', 'inline', { label: 'cv' }), playground: command('open playground', 'inline', { label: 'playground' }), about: command('open about', 'inline', { label: 'about' }) });
+  // Files at home (012-files-app FR-041); any other word is a path, which the
+  // shell resolves before it gets here.
+  if (name === 'files') return nothing({ kind: 'open', view: 'files', target: { app: 'files', folder: HOME } });
+  const block = pattern(context.text.terminal.replies.open, { cv: command('open cv', 'inline', { label: 'cv' }), playground: command('open playground', 'inline', { label: 'playground' }), about: command('open about', 'inline', { label: 'about' }), files: command('open files', 'inline', { label: 'files' }) });
   return { ...printed(block), status: 1 };
 }
 

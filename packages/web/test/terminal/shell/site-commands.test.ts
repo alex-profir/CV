@@ -207,10 +207,45 @@ describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return the
     expect((await runLine(shell, 'clear; open cv')).effects).toEqual([{ kind: 'clear' }, { kind: 'open', view: 'cv' }]);
   });
 
-  test('open settings replies listing cv, playground and about as controls', async () => {
+  // `files` since 012-files-app FR-041 amended 006 FR-014.
+  test('open settings replies listing cv, playground, about and files as controls', async () => {
     const result = await runLine(shellFor('every-field'), 'open settings');
     expect(result.effects).toEqual([]);
-    expect(nodes(result.recorded[0]!.block).flatMap((node) => (node.kind === 'command' ? [node.line] : []))).toEqual(['open cv', 'open playground', 'open about']);
+    expect(nodes(result.recorded[0]!.block).flatMap((node) => (node.kind === 'command' ? [node.line] : []))).toEqual(['open cv', 'open playground', 'open about', 'open files']);
+  });
+});
+
+describe('012-files-app-FR-041: open takes files and paths', () => {
+  const HOME = '/home/guest';
+  const names = (result: Awaited<ReturnType<typeof runLine>>) => nodes(result.recorded[0]!.block).flatMap((node) => (node.kind === 'command' ? [node.line] : []));
+
+  test('`open files` is Files at home; `open .` in ~/work is Files at ~/work; an app’s name wins over a file', async () => {
+    const shell = shellFor('every-field');
+    expect((await runLine(shell, 'open files')).effects).toEqual([{ kind: 'open', view: 'files', target: { app: 'files', folder: HOME } }]);
+    expect((await runLine(shell, 'open about')).effects).toEqual([{ kind: 'open', view: 'about' }]);
+    expect((await runLine(shell, 'open ./about')).effects).toEqual([{ kind: 'open', view: 'cv', target: { app: 'cv', section: 'basics' } }]);
+    expect((await runLine(shell, 'cd work; open .')).effects).toEqual([{ kind: 'open', view: 'files', target: { app: 'files', folder: `${HOME}/work` } }]);
+  });
+
+  test('a visitor’s text file opens in Files’ preview; a code file in the Playground on desktop and the preview on a phone', async () => {
+    const shell = shellFor('every-field');
+    await runLine(shell, 'mkdir notes; echo hi > notes/todo.txt; echo 1 > a.ts');
+    expect((await runLine(shell, 'open ~/notes/todo.txt')).effects).toEqual([{ kind: 'open', view: 'files', target: { app: 'files', folder: `${HOME}/notes`, file: `${HOME}/notes/todo.txt` } }]);
+    expect((await runLine(shell, 'open a.ts')).effects).toEqual([{ kind: 'open', view: 'playground', target: { app: 'playground', path: `${HOME}/a.ts` } }]);
+    expect((await runLine(shell, 'open a.ts', undefined, { shell: 'mobile' })).effects).toEqual([{ kind: 'open', view: 'files', target: { app: 'files', folder: HOME, file: `${HOME}/a.ts` } }]);
+  });
+
+  test('a missing path is named, then the names; /tmp and /etc get the names only', async () => {
+    const shell = shellFor('every-field');
+    const missing = await runLine(shell, 'open nope');
+    expect(missing.effects).toEqual([]);
+    expect(missing.stderr).toBe('open: nope: No such file or directory\n');
+    expect(missing.status).toBe(1);
+    expect(names(missing)).toEqual(['open cv', 'open playground', 'open about', 'open files']);
+    for (const line of ['open /tmp', 'open /etc']) {
+      const outside = await runLine(shell, line);
+      expect([outside.effects, outside.stderr, names(outside)]).toEqual([[], '', ['open cv', 'open playground', 'open about', 'open files']]);
+    }
   });
 });
 
