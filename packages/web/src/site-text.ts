@@ -59,7 +59,7 @@ export const siteText = deepFreeze({
   // Patterns hold `{key}` placeholders, filled by `fill`.
   os: {
     // Window, app and view names.
-    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site' },
+    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site', files: 'Files' },
     // Between the app's name and the site name in the title (FR-042).
     titleSeparator: ' – ',
     // The CV app's link to /cv (FR-007).
@@ -631,7 +631,14 @@ export const siteText = deepFreeze({
       palette: 'Command palette',
       keys: 'Keys…',
       reset: 'Reset…',
+      // The open file (012-files-app FR-050, design D17).
+      open: 'Open…',
+      save: 'Save',
+      saveAs: 'Save As…',
     },
+    // After the open file's path in the title while its text is unsaved
+    // (012-files-app FR-053, design D17).
+    unsavedTitle: ' · Unsaved changes',
     announce: {
       downloadStarted: 'Downloading TypeScript.',
       downloadStep: 'TypeScript download {percent}% done.',
@@ -643,6 +650,24 @@ export const siteText = deepFreeze({
       runningAgain: 'The code is running again.',
       timers: { none: 'No timers left.', one: '{n} timer left.', other: '{n} timers left.' },
     },
+  },
+  // Files (012-files-app design/wireframes.md Site text). Only the words the
+  // `os` script shows: the menu, and what the Playground shares with Files;
+  // every other word is in the bundle's files-text.ts.
+  files: {
+    // The window's menu items (design D16).
+    menu: {
+      newFolder: 'New Folder',
+      newFile: 'New File',
+      rename: 'Rename',
+      delete: 'Delete',
+      up: 'Up',
+      home: 'Home',
+      reset: 'Reset my files…',
+    },
+    // The open file changed or went elsewhere (FR-017, FR-054).
+    fileGone: '{name} was deleted. Your text is still here, unsaved. Save to make a new file.',
+    fileChanged: '{name} changed elsewhere. Your text is kept; saving replaces that change.',
   },
   // The root without scripts (FR-049).
   noScript: {
