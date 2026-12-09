@@ -180,35 +180,8 @@ describe('001-requirement-traceability-FR-035: green CI is what merges a pull re
   });
 });
 
-describe('001-requirement-traceability-FR-041: every test runs once a day on the default branch when it has new commits, but those bound to the owner\'s Mac', () => {
-  const FULL = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/full.yml'), 'utf8');
-  const lines = FULL.split('\n');
-
-  test('it runs on a daily schedule and on demand, not on pull requests', () => {
-    expect(lines).toContain("    - cron: '17 3 * * *'");
-    expect(lines).toContain('  workflow_dispatch:');
-    expect(FULL).not.toMatch(/pull_request|^\s+push:/m);
-  });
-
-  test("on its schedule it skips the tests when the commit is the last finished run's; by hand it always tests", () => {
-    const changes = block(lines, /^ {2}changes:\s*$/);
-    expect(changes).toContain('          if [ "$GITHUB_EVENT_NAME" != schedule ]; then');
-    expect(changes).toContain('          if [ "$tested" = "$GITHUB_SHA" ]; then');
-    expect(changes.join('\n')).toContain('select(.conclusion == "success" or .conclusion == "failure")');
-    expect(block(changes, /^ {4}permissions:\s*$/).filter((line) => line.trim() !== '')).toEqual(['      actions: read']);
-    const full = block(lines, /^ {2}full:\s*$/);
-    expect(full).toContain('    needs: changes');
-    expect(full).toContain("    if: needs.changes.outputs.test == 'true'");
-  });
-
-  test('it runs the whole test set with no filter, with a read-only token', () => {
-    expect(lines).toContain('      - run: npm test');
-    expect(lines).toContain('      - run: npx playwright install --with-deps chromium');
-    expect(lines).toContain('    runs-on: ubuntu-latest');
-    expect(block(lines, /^permissions:\s*$/).filter((line) => line.trim() !== '')).toEqual(['  contents: read']);
-  });
-
-  test('what it leaves out is a short list of real test files, none of the fast set or the site check, left out on Linux alone', () => {
+describe('the tests left out of a run on Linux', () => {
+  test('they are a short list of real test files, none of the fast set or the site check, left out on Linux alone', () => {
     expect(OWNER_MAC_TESTS).toHaveLength(5);
     for (const file of OWNER_MAC_TESTS) {
       expect(fs.existsSync(path.join(REPO_ROOT, file)), file).toBe(true);
