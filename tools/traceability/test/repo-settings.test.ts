@@ -180,23 +180,8 @@ describe('001-requirement-traceability-FR-035: green CI is what merges a pull re
   });
 });
 
-describe('001-requirement-traceability-FR-041: every test can be run by hand in CI, never on a schedule, but those bound to the owner\'s Mac', () => {
-  const FULL = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/full.yml'), 'utf8');
-  const lines = FULL.split('\n');
-
-  test('it runs on demand only: no schedule, no pull request, no push', () => {
-    expect(lines).toContain('  workflow_dispatch:');
-    expect(FULL).not.toMatch(/^\s+(schedule|pull_request|push):|cron:/m);
-  });
-
-  test('it runs the whole test set with no filter, with a read-only token', () => {
-    expect(lines).toContain('      - run: npm test');
-    expect(lines).toContain('      - run: npx playwright install --with-deps chromium');
-    expect(lines).toContain('    runs-on: ubuntu-latest');
-    expect(block(lines, /^permissions:\s*$/).filter((line) => line.trim() !== '')).toEqual(['  contents: read']);
-  });
-
-  test('what it leaves out is a short list of real test files, none of the fast set or the site check, left out on Linux alone', () => {
+describe('the tests left out of a run on Linux', () => {
+  test('they are a short list of real test files, none of the fast set or the site check, left out on Linux alone', () => {
     expect(OWNER_MAC_TESTS).toHaveLength(5);
     for (const file of OWNER_MAC_TESTS) {
       expect(fs.existsSync(path.join(REPO_ROOT, file)), file).toBe(true);
