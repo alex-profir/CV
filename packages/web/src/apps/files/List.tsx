@@ -3,24 +3,88 @@
 // `aria-activedescendant`. Each option shows its kind's glyph, its name (a
 // folder's with a trailing slash), its kind and "Read only" in words, and a
 // visitor's entry's size and time; the visitor's entries follow a hairline.
-import { useId, useRef } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
+import { cancelName, confirmName, typeName } from './actions.ts';
 import { filesText } from './files-text.ts';
 import { Glyph } from './Glyphs.tsx';
 import type { Row } from './listing.ts';
-import { itemsText, optionName, placeOf, sizeText, timeText } from './words.ts';
+import type { Naming } from './view.ts';
+import { itemsText, optionName, placeOf, refusalText, sizeText, timeText } from './words.ts';
+
+// Focus back in the list, or in a new file's editor, once a name is settled.
+function settle(from: HTMLElement, editor: boolean): void {
+  const files = from.closest('.files');
+  requestAnimationFrame(() => (files?.querySelector<HTMLElement>(editor ? '.files-editor' : '[data-focus-home]') ?? null)?.focus());
+}
+
+// The name field (D05, D06): the whole name selected, Enter confirms,
+// Escape keeps the name it had, and a refusal shows under it in words with
+// the typed name kept.
+function NameField({ naming, refusalId }: { naming: Naming; refusalId: string }) {
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // After the shell's menu has given focus back, so the field keeps it.
+    const frame = requestAnimationFrame(() => {
+      field.current?.focus();
+      field.current?.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [naming.path]);
+  // A refusal under the field is brought into view with it.
+  useEffect(() => {
+    if (naming.refusal !== null) field.current?.closest('[role="option"]')?.scrollIntoView({ block: 'nearest' });
+  }, [naming.refusal]);
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (confirmName()) settle(event.currentTarget, naming.made);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelName();
+      settle(event.currentTarget, naming.made);
+    }
+  };
+  // Leaving the field for somewhere else in Files settles the name, or keeps
+  // the old one when the typed name is refused.
+  const onBlur = (event: FocusEvent<HTMLInputElement>) => {
+    const to = event.relatedTarget;
+    if (!(to instanceof Node) || event.currentTarget.closest('.files')?.contains(to) !== true) return;
+    if (!confirmName()) cancelName();
+  };
+  const refused = naming.refusal === null ? '' : refusalText(naming.refusal, naming.typed);
+  return (
+    <input
+      ref={field}
+      className="files-name-field"
+      type="text"
+      value={naming.typed}
+      aria-label={filesText.nameField}
+      aria-invalid={refused === '' ? undefined : true}
+      aria-describedby={refused === '' ? undefined : refusalId}
+      spellCheck={false}
+      autoCapitalize="off"
+      autoComplete="off"
+      data-req="012-files-app-FR-031 012-files-app-FR-033"
+      onChange={(event) => typeName(event.currentTarget.value)}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+    />
+  );
+}
 
 type ListProps = {
   folder: string;
   rows: readonly Row[];
   active: string | null;
+  naming: Naming | null;
   narrow: boolean;
   touch: boolean;
   onSelect: (path: string) => void;
   onOpen: (row: Row) => void;
 };
 
-export function List({ folder, rows, active, narrow, touch, onSelect, onOpen }: ListProps) {
+export function List({ folder, rows, active, naming, narrow, touch, onSelect, onOpen }: ListProps) {
   const id = useId();
   const optionId = (index: number) => `${id}-${index}`;
   const list = useRef<HTMLDivElement>(null);
@@ -35,6 +99,8 @@ export function List({ folder, rows, active, narrow, touch, onSelect, onOpen }: 
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The name field's keys are its own.
+    if (event.target !== event.currentTarget) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const keys: Record<string, () => void> = {
       ArrowDown: () => move(at + 1),
@@ -77,6 +143,8 @@ export function List({ folder, rows, active, narrow, touch, onSelect, onOpen }: 
         {rows.map((row, index) => {
           const kind = filesText.kinds[row.kind];
           const shown = row.kind === 'folder' ? `${row.name}/` : row.name;
+          const named = naming !== null && naming.path === row.path ? naming : null;
+          const refusalId = `${optionId(index)}-refusal`;
           return (
             <div
               key={row.path}
@@ -89,11 +157,12 @@ export function List({ folder, rows, active, narrow, touch, onSelect, onOpen }: 
               data-path={row.path}
               data-kind={row.kind}
               data-first-visitor={index === firstVisitor && index > 0 ? '' : undefined}
-              onClick={() => (touch ? onOpen(row) : onSelect(row.path))}
-              onDoubleClick={() => !touch && onOpen(row)}
+              data-naming={named === null ? undefined : ''}
+              onClick={(event) => (named !== null && event.target instanceof HTMLInputElement ? undefined : touch ? onOpen(row) : onSelect(row.path))}
+              onDoubleClick={() => !touch && named === null && onOpen(row)}
             >
               <Glyph name={row.kind} className="files-kind-glyph" />
-              <span className="files-name">{shown}</span>
+              {named === null ? <span className="files-name">{shown}</span> : <NameField naming={named} refusalId={refusalId} />}
               <span className="files-kind" data-req="012-files-app-FR-004">
                 {kind}
               </span>
@@ -107,6 +176,12 @@ export function List({ folder, rows, active, narrow, touch, onSelect, onOpen }: 
               </span>
               <span className="files-size">{row.items !== undefined ? itemsText(row.items) : row.size !== undefined ? sizeText(row.size) : ''}</span>
               <span className="files-time">{row.time === undefined ? '' : timeText(row.time)}</span>
+              {named?.refusal != null && (
+                <p id={refusalId} className="files-refusal">
+                  <Glyph name="error" />
+                  <span>{refusalText(named.refusal, named.typed)}</span>
+                </p>
+              )}
             </div>
           );
         })}

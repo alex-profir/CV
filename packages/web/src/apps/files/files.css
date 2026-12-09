@@ -3,6 +3,7 @@
    at a time: the preview takes the list's place (design, Narrow window). */
 .files {
   container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   block-size: 100%;
@@ -48,6 +49,24 @@
   stroke-linejoin: round;
 }
 
+/* Filled buttons: the window's main action, and the one that deletes. */
+.files .files-button[data-tone="primary"] {
+  border-color: var(--token-color-playground-primary);
+  background: var(--token-color-playground-primary);
+  color: var(--token-color-playground-primary-text);
+}
+
+.files .files-button[data-tone="danger"] {
+  border-color: var(--token-color-playground-danger);
+  background: var(--token-color-playground-danger);
+  color: var(--token-color-playground-danger-text);
+}
+
+.files :is(.files-button, .files-tool, .files-actions-item, .files-place-level, .files-name-field):focus-visible {
+  outline: var(--token-border-thick) solid var(--token-color-focus-shell);
+  outline-offset: var(--token-border-thin);
+}
+
 /* ---- The toolbar and the place ----------------------------------------- */
 
 .files-toolbar {
@@ -61,7 +80,131 @@
 }
 
 .files-place {
+  flex: 1;
   min-inline-size: 0;
+}
+
+.files-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  flex: none;
+}
+
+/* Tool buttons: a glyph and a name; in a narrow window only the glyph, the
+   name kept for screen readers (design, Narrow window). */
+.files .files-tool {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1-5);
+  min-block-size: var(--token-space-7);
+  min-inline-size: var(--token-space-7);
+  padding-inline: var(--token-space-2);
+  border: var(--token-border-thin) solid transparent;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.files .files-glyph-more {
+  stroke-width: var(--token-border-thick);
+}
+
+.files .files-tool[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files .files-tool[aria-expanded="true"] {
+  border-color: var(--token-color-chrome-border);
+  background: var(--token-color-base-wash);
+}
+
+.files-tool-name {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The Actions menu (D01's ⋯, P12) ----------------------------------- */
+
+.files-actions {
+  position: relative;
+}
+
+.files-actions-layer {
+  position: absolute;
+  inset-block-start: calc(100% + var(--token-space-1));
+  inset-inline-end: 0;
+  z-index: 4;
+}
+
+.files-actions-menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: calc(var(--token-size-files-dialog) / 2);
+  padding: var(--token-space-1);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-menu);
+  background: var(--token-color-playground-raised);
+  box-shadow: var(--token-shadow-menu);
+}
+
+.files .files-actions-item {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  min-block-size: var(--token-size-files-row);
+  padding-inline: var(--token-space-2);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  text-align: start;
+  cursor: default;
+}
+
+.files .files-actions-item:hover,
+.files .files-actions-item:focus-visible {
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files .files-actions-item[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* On a phone, a sheet from the bottom of Files with full-width rows. */
+.files-actions-layer[data-touch] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: var(--token-color-playground-scrim);
+}
+
+.files-actions-layer[data-touch] .files-actions-menu {
+  inline-size: 100%;
+  padding: var(--token-space-2) var(--token-space-4) var(--token-space-4);
+  border-radius: var(--token-radius-window) var(--token-radius-window) 0 0;
+}
+
+.files-actions-layer[data-touch] .files-actions-item {
+  min-block-size: var(--token-size-files-row-touch);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  border-radius: 0;
+  font-size: var(--token-font-size-body);
+}
+
+.files .files-actions-cancel {
+  justify-content: center;
+  margin-block-start: var(--token-space-2);
 }
 
 .files-place ol {
@@ -218,6 +361,38 @@
   color: var(--token-color-shell-text-secondary);
 }
 
+/* ---- The name field (D05, D06) ----------------------------------------- */
+
+.files-row[data-naming] {
+  grid-template-rows: auto auto;
+}
+
+.files .files-name-field {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--token-space-7);
+  padding-inline: var(--token-space-1);
+  border: var(--token-border-thin) solid var(--token-color-base-periwinkle);
+  border-radius: var(--token-radius-small);
+  background: var(--token-color-code-surface);
+  color: var(--token-color-shell-text);
+  font: inherit;
+  font-weight: var(--token-font-weight-medium);
+}
+
+.files .files-name-field[aria-invalid="true"] {
+  border-color: var(--token-color-base-rose);
+}
+
+.files-refusal {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  margin: 0 0 var(--token-space-1);
+  color: var(--token-color-base-rose);
+}
+
 /* ---- The preview -------------------------------------------------------- */
 
 .files-preview {
@@ -294,6 +469,149 @@
   user-select: text;
 }
 
+/* ---- The editor and its saved state (D04) ------------------------------ */
+
+.files-save-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-3);
+  margin-inline-start: auto;
+}
+
+.files-save-state {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-save-state[data-unsaved] {
+  color: var(--token-color-base-amber);
+}
+
+.files .files-editor {
+  inline-size: 100%;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  caret-color: var(--token-color-base-mint);
+}
+
+.files .files-editor:focus-visible {
+  outline: var(--token-border-thin) solid var(--token-color-shell-accent);
+  outline-offset: calc(-1 * var(--token-space-0-5));
+}
+
+/* ---- Notices (D10 to D15, P10) ----------------------------------------- */
+
+.files-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-2) var(--token-space-3);
+  flex: none;
+  padding: var(--token-space-2) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  border-inline-start: var(--token-space-1) solid var(--files-tone);
+  background: var(--token-color-base-wash);
+}
+
+.files-notice[data-tone="done"] {
+  --files-tone: var(--token-color-base-mint);
+}
+
+.files-notice[data-tone="warn"] {
+  --files-tone: var(--token-color-base-amber);
+  background: var(--token-color-base-amber-wash);
+}
+
+.files-notice[data-tone="error"] {
+  --files-tone: var(--token-color-base-rose);
+  background: var(--token-color-base-rose-wash);
+}
+
+.files-notice[data-tone="info"] {
+  --files-tone: var(--token-color-base-periwinkle);
+}
+
+.files-notice .files-notice-glyph {
+  color: var(--files-tone);
+}
+
+.files-notice-text {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.files .files-dismiss {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--token-size-target);
+  min-inline-size: var(--token-size-target);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* ---- Dialogs, over Files only (D07 to D09, P07, P09, P11) -------------- */
+
+.files-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: var(--token-space-4);
+  background: var(--token-color-playground-scrim);
+}
+
+.files-dialog {
+  inline-size: var(--token-size-files-dialog);
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  overflow: auto;
+  padding: var(--token-space-5);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-window);
+  background: var(--token-color-playground-raised);
+  box-shadow: var(--token-shadow-window-focused);
+}
+
+.files-dialog h2 {
+  margin: 0 0 var(--token-space-2);
+  font-family: var(--token-font-family-display);
+  font-size: var(--token-font-size-h4);
+  font-weight: var(--token-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.files-dialog p {
+  margin: 0;
+  color: var(--token-color-shell-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.files-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--token-space-2);
+  margin-block-start: var(--token-space-4);
+}
+
+.files-dialog-buttons .files-button {
+  min-block-size: var(--token-space-8);
+  padding-inline: var(--token-space-4);
+}
+
+.files[data-shell="mobile"] .files-dialog-buttons {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+.files[data-shell="mobile"] .files-dialog-buttons .files-button {
+  justify-content: center;
+}
+
 /* ---- The status bar ----------------------------------------------------- */
 
 .files-status {
@@ -306,6 +624,47 @@
   padding-inline: var(--token-space-4);
   border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
   color: var(--token-color-shell-text-secondary);
+}
+
+.files-space {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  --files-meter: var(--token-color-base-periwinkle);
+}
+
+.files-space[data-level="high"] {
+  --files-meter: var(--token-color-base-amber);
+}
+
+.files-space[data-level="full"] {
+  --files-meter: var(--token-color-base-rose);
+  color: var(--token-color-base-rose);
+}
+
+.files-space-bar {
+  display: block;
+  inline-size: var(--token-size-files-space-bar);
+  block-size: var(--token-space-1-5);
+  overflow: hidden;
+  border-radius: var(--token-radius-pill);
+  background: var(--token-color-base-wash);
+}
+
+.files-space-used {
+  display: block;
+  block-size: 100%;
+  background: var(--files-meter);
+}
+
+/* A name being typed shows the list in place of the preview below the
+   `files-split` width, so the field is in view. */
+.files[data-preview][data-naming] .files-list-frame {
+  display: flex;
+}
+
+.files[data-preview][data-naming] .files-preview {
+  display: none;
 }
 
 /* ---- Side by side from the `files-split` width ------------------------ */
@@ -347,6 +706,18 @@
     display: none;
   }
 
+  .files[data-preview][data-naming] .files-preview {
+    display: flex;
+  }
+
+  .files-tool-name {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
   .files .files-close-preview {
     display: inline-flex;
   }
@@ -373,5 +744,13 @@
   .files-row[aria-selected="true"] {
     border-inline-start-color: Highlight;
     outline: var(--token-border-thin) solid Highlight;
+  }
+
+  .files-space-bar {
+    border: var(--token-border-thin) solid CanvasText;
+  }
+
+  .files-space-used {
+    background: Highlight;
   }
 }

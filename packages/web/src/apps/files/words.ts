@@ -3,6 +3,7 @@
 import { counted, fill } from '../../site-text.ts';
 import { HOME } from '../../files/kinds.ts';
 import { filesText } from './files-text.ts';
+import { SPACE } from '../../files/store.ts';
 import type { Refusal } from '../../files/store.ts';
 
 export { fill };
@@ -31,7 +32,8 @@ export function refusalText(refusal: Refusal, name: string): string {
   return fill(filesText.refusals[refusal], { name });
 }
 
-// `38 KB of 1 MB used` (FR-023).
-export const spaceText = (bytes: number): string => fill(filesText.spaceUsed, { used: sizeText(bytes) });
+// `38 KB of 1 MB used`, and `1 MB of 1 MB used` once the kilobytes round
+// to 1,024 (FR-023, D10).
+export const spaceText = (bytes: number): string => fill(filesText.spaceUsed, { used: Math.round(bytes / 1024) >= SPACE / 1024 ? filesText.megabyte : sizeText(bytes) });
 
 export { counted };

@@ -3,8 +3,10 @@
 // renaming, deleting and saving through the store, Reset my files, and the
 // unsaved question before anything leaves a draft. Each says what it did
 // through the shell's announcer (contracts/files-app.md Announcements).
+import { folded } from '../terminal/engine/files.ts';
 import { HOME, nameOf, openTarget, parentOf, siteNode } from '../../files/kinds.ts';
 import { newName } from '../../files/names.ts';
+import type { Moved } from '../../files/store.ts';
 import { filesText } from './files-text.ts';
 import { listFolder } from './listing.ts';
 import type { Row } from './listing.ts';
@@ -59,6 +61,22 @@ export const goHome = () => showFolder(HOME);
 
 export const closePreview = () => guard(() => view.closePreview());
 
+// Opened at a folder, or a file in its preview, from elsewhere (`open` in the
+// Terminal, research R11).
+export function openAt(folder: string, file?: string): void {
+  if (file === undefined) return showFolder(folder);
+  if (view.get().preview?.path === file) return;
+  guard(() => view.open(folder, file));
+}
+
+// D14: a kept entry moved aside for a new site entry of the same name.
+export function sayRenamed(moved: Moved): void {
+  const mine = nameOf(moved.from);
+  const parent = siteNode(parentOf(moved.from), siteTree());
+  const theirs = parent?.kind === 'folder' ? (parent.children.find((child) => folded(child.name) === folded(mine))?.name ?? mine) : mine;
+  view.notify({ kind: 'renamed', name: theirs, newName: nameOf(moved.to) });
+}
+
 // Opens an entry where it opens (FR-010 to FR-014): a folder in Files, a CV
 // file in the CV app, every other file in the preview.
 export function openRow(row: Row, shell: 'desktop' | 'mobile'): void {
@@ -89,7 +107,7 @@ export function make(kind: 'file' | 'folder'): void {
       return;
     }
     const path = `${folder}/${name}`;
-    view.set({ selected: path, naming: { path, typed: name, refusal: null }, preview: kind === 'file' ? { path, draft: null } : view.get().preview });
+    view.set({ selected: path, naming: { path, typed: name, refusal: null, made: kind === 'file' }, preview: kind === 'file' ? { path, draft: null } : view.get().preview });
     say(fill(filesText.announce.made, { name }));
   });
 }
@@ -98,7 +116,7 @@ export function make(kind: 'file' | 'folder'): void {
 export function startRename(path: string | null = view.get().selected): void {
   if (path === null) return;
   if (!isVisitor(path)) return refuseSite(path);
-  view.set({ selected: path, naming: { path, typed: nameOf(path), refusal: null } });
+  view.set({ selected: path, naming: { path, typed: nameOf(path), refusal: null, made: false } });
 }
 
 // The name field's Enter: renamed at once, or the refusal said under the
@@ -125,6 +143,11 @@ export function confirmName(): boolean {
 
 export const cancelName = () => view.set({ naming: null });
 
+export function typeName(typed: string): void {
+  const { naming } = view.get();
+  if (naming !== null) view.set({ naming: { ...naming, typed, refusal: null } });
+}
+
 // Delete (FR-032): asks first, naming the entry and counting all it holds.
 export function askDelete(path: string | null = view.get().selected): void {
   if (path === null) return;
@@ -146,6 +169,8 @@ export function confirmDelete(path: string): void {
   view.set({ selected: next, ...(gone ? { preview: null } : {}) });
   say(fill(filesText.announce.deleted, { name: nameOf(path) }));
 }
+
+export const isFolder = (path: string) => store().entry(path)?.kind === 'folder';
 
 // Everything a folder holds, for the delete question.
 export const holds = (path: string) => [...store().get().entries.keys()].filter((other) => other.startsWith(`${path}/`)).length;

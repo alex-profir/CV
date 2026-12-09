@@ -60,6 +60,8 @@ export const filesText = Object.freeze({
   savedNotice: 'Saved {name}.',
   openSpec: 'Open the spec',
   editor: 'Text of {name}',
+  // A visitor's file's facts under its name in the preview (D04).
+  previewFacts: '{kind} · {size} · changed {time}',
   closePreview: 'Close',
   // Notices (D10 to D15).
   notSavedSpace: 'Not saved. Your files would pass the 1 MB limit. Make room, then save again.',
@@ -71,6 +73,7 @@ export const filesText = Object.freeze({
   dismiss: 'Dismiss',
   // The space (FR-023).
   spaceUsed: '{used} of 1 MB used',
+  megabyte: '1 MB',
   // Save As and Open (D18, D19), the picker and Files' gone file.
   saveAs: 'Save As',
   open: 'Open',

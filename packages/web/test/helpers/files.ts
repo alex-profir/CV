@@ -84,3 +84,72 @@ export const RECORD = () => {
 export const recording = (options: Partial<ShellOptions>): Partial<ShellOptions> => ({ ...options, beforeGoto: async (page) => void (await page.addInitScript(RECORD)) });
 
 export const heard = async (page: Page) => (await page.evaluate(() => (window as unknown as { heard: string[] }).heard.slice())).join(' ');
+
+export const NAME_FIELD = `${FILES} .files-name-field`;
+export const DIALOG = `${FILES} .files-dialog[role="dialog"]`;
+export const NOTICE = `${FILES} .files-notice`;
+export const EDITOR = `${FILES} .files-editor`;
+
+// A visitor's entry as the page keeps it (012-files-app research R4).
+export type Seed = { path: string; kind: 'file' | 'folder'; text?: string; time?: number };
+
+// Options that put `seeds` in the page's storage before its first script,
+// once per tab, so a reload finds what the page kept rather than the seeds.
+// `extra` keys are stored as given.
+export function seeded(options: Partial<ShellOptions>, seeds: readonly Seed[], extra: Readonly<Record<string, string>> = {}): Partial<ShellOptions> {
+  const values: Record<string, string> = { ...extra };
+  for (const seed of seeds) values[`cv-files:${seed.path}`] = JSON.stringify({ format: 1, kind: seed.kind, time: seed.time ?? Date.UTC(2026, 11, 9), ...(seed.kind === 'file' ? { text: seed.text ?? '' } : {}) });
+  return {
+    ...options,
+    beforeGoto: async (page) => {
+      await options.beforeGoto?.(page);
+      await page.addInitScript((kept) => {
+        if (sessionStorage.getItem('seeded') !== null) return;
+        sessionStorage.setItem('seeded', '1');
+        for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, value);
+      }, values);
+    },
+  };
+}
+
+// Every `cv-files:` key the page keeps, by path, with its parsed value.
+export const kept = (page: Page) =>
+  page.evaluate(() => {
+    const found: Record<string, { kind: string; text?: string }> = {};
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index)!;
+      if (key.startsWith('cv-files:')) found[key.slice('cv-files:'.length)] = JSON.parse(localStorage.getItem(key)!);
+    }
+    return found;
+  });
+
+// One of Files' actions, as the visitor reaches it: the toolbar's tools on a
+// desktop for New Folder and New File, the window's menu for the rest, and
+// Actions on a phone.
+const ACTIONS = { newFolder: 'New Folder', newFile: 'New File', rename: 'Rename', delete: 'Delete', reset: 'Reset my files…' } as const;
+export async function act(page: Page, action: keyof typeof ACTIONS, phone = false): Promise<void> {
+  if (phone) {
+    await page.locator(`${FILES} .files-actions-button`).tap();
+    await page.locator(`${FILES} .files-actions-item[data-action="${action}"]`).tap();
+  } else if (action === 'newFolder' || action === 'newFile') {
+    await page.locator(`${FILES} .files-new-${action === 'newFolder' ? 'folder' : 'file'}`).click();
+  } else {
+    await page.click('#menu-title-app');
+    await page.locator('#os .menu[role="menu"]:visible .menu-item', { hasText: ACTIONS[action] }).click();
+  }
+  await settle(page);
+}
+
+// Types a name in the open name field and confirms it with Enter.
+export async function nameIt(page: Page, name: string): Promise<void> {
+  await page.locator(NAME_FIELD).fill(name);
+  await page.locator(NAME_FIELD).press('Enter');
+  await settle(page);
+}
+
+// A new entry in the folder shown, named.
+export async function makeNamed(page: Page, kind: 'file' | 'folder', name: string, phone = false): Promise<void> {
+  await act(page, kind === 'file' ? 'newFile' : 'newFolder', phone);
+  await page.waitForSelector(NAME_FIELD);
+  await nameIt(page, name);
+}

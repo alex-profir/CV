@@ -3,16 +3,22 @@
 // markup. A site file is read only. A spec shows the heading `cat` shows for
 // it (number, name, status, active requirements, the repository's link),
 // then the spec's full text from the build's spec text, fetched once.
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { SpecEntry } from '../../../scripts/spec-list.ts';
 import { blockText } from '../terminal/engine/block.ts';
 import { counted, fill } from '../../site-text.ts';
 import { kindOf, nameOf, siteNode } from '../../files/kinds.ts';
+import { entryBytes } from '../../files/store.ts';
+import { save, unsaved } from './actions.ts';
+import { Editor, SaveButton, SaveState } from './Editor.tsx';
 import { filesText } from './files-text.ts';
 import { Glyph } from './Glyphs.tsx';
 import { host, siteContext, siteTree, specList } from './site.ts';
+import type { Preview as PreviewState } from './view.ts';
+import { sizeText, timeText } from './words.ts';
 
-type PreviewProps = { path: string; onClose: () => void };
+type PreviewProps = { preview: PreviewState; shell: 'desktop' | 'mobile'; onClose: () => void };
 
 // A site file's text as `cat` prints it (006 FR-047).
 function siteText(path: string): string | null {
@@ -66,27 +72,43 @@ function SpecText({ folder }: { folder: string }) {
   );
 }
 
-export function Preview({ path, onClose }: PreviewProps) {
+export function Preview({ preview, onClose }: PreviewProps) {
+  const { path } = preview;
   const tree = siteTree();
   const entry = host().store.entry(path);
+  const stateId = useId();
   const kind = kindOf(path, tree, entry?.kind);
   const site = siteText(path);
   const readOnly = site !== null;
   const spec = kind === 'spec' ? specList.find((candidate) => candidate.folder === nameOf(path)) : undefined;
   const name = nameOf(path);
+  const editable = entry !== null && entry.kind === 'file' && kind === 'text';
+  const changed = editable && unsaved();
+  // Cmd+S on a Mac, Ctrl+S elsewhere, while focus is in the preview (R12).
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!editable || event.key.toLowerCase() !== 's' || event.shiftKey || event.altKey || !(host().mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) return;
+    event.preventDefault();
+    save();
+  };
   return (
-    <section className="files-preview" aria-label={name} data-req="012-files-app-FR-013">
+    <section className="files-preview" aria-label={name} data-req="012-files-app-FR-013" onKeyDown={onKeyDown}>
       <header className="files-preview-head">
         <button type="button" className="files-button files-back" onClick={onClose}>
           <Glyph name="back" />
           <span>{filesText.back}</span>
         </button>
         <span className="files-preview-name">{name}</span>
-        <span className="files-preview-kind">{filesText.kinds[kind]}</span>
+        <span className="files-preview-kind">{entry === null || entry.kind === 'folder' ? filesText.kinds[kind] : fill(filesText.previewFacts, { kind: filesText.kinds[kind], size: sizeText(entryBytes(entry)), time: timeText(entry.time) })}</span>
         {readOnly && (
           <span className="files-mark files-preview-mark">
             <Glyph name="lock" />
             <span>{filesText.readOnly}</span>
+          </span>
+        )}
+        {editable && (
+          <span className="files-save-bar">
+            <SaveState unsaved={changed} id={stateId} />
+            <SaveButton />
           </span>
         )}
         <button type="button" className="files-button files-close-preview" onClick={onClose}>
@@ -96,6 +118,8 @@ export function Preview({ path, onClose }: PreviewProps) {
       {spec !== undefined && <SpecHeading entry={spec} />}
       {spec !== undefined ? (
         <SpecText folder={spec.folder} />
+      ) : editable ? (
+        <Editor preview={preview} entry={entry} name={name} stateId={stateId} />
       ) : (
         <pre className="files-text" tabIndex={0}>
           {site ?? entry?.text ?? ''}

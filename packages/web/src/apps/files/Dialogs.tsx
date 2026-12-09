@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { nameOf } from '../../files/kinds.ts';
-import { answer, confirmDelete, confirmReset, holds, isVisitor, made } from './actions.ts';
+import { answer, confirmDelete, confirmReset, holds, isFolder, isVisitor, made } from './actions.ts';
 import { filesText } from './files-text.ts';
 import type { Dialog as DialogState, Preview } from './view.ts';
 import { view } from './view.ts';
@@ -53,8 +53,8 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
   if (dialog.kind === 'delete') {
     const name = nameOf(dialog.path);
     if (!isVisitor(dialog.path)) return null;
-    const folder = holds(dialog.path);
-    const text = folder > 0 || dialog.path.endsWith('/') ? fill(counted(filesText.deleteFolder, folder), { name, n: folder }) : filesText.deleteFile;
+    const inside = holds(dialog.path);
+    const text = isFolder(dialog.path) ? fill(counted(filesText.deleteFolder, inside), { name, n: inside }) : filesText.deleteFile;
     return (
       <Frame
         heading={fill(filesText.deleteHeading, { name })}

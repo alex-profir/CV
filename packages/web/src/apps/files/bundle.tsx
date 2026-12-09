@@ -4,7 +4,8 @@
 // menu's controller. Nothing here runs React before `mount`.
 import { fillReact } from './host-react.ts';
 import type { FilesController, FilesHost, FilesProps } from './host.ts';
-import { Files, goHome, goUp } from './Files.tsx';
+import { Files } from './Files.tsx';
+import { askDelete, askReset, canClose, canMakeIn, goHome, goUp, isVisitor, make, startRename } from './actions.ts';
 import { siteNamesOf } from './listing.ts';
 import { setHost, siteTree } from './site.ts';
 import { view } from './view.ts';
@@ -16,15 +17,22 @@ export function mount(host: FilesHost): { Files: (props: FilesProps) => unknown;
   setHost(host);
   host.store.configure({ site: siteNamesOf(siteTree()) });
   const controller: FilesController = {
-    newFolder: () => undefined,
-    newFile: () => undefined,
-    rename: () => undefined,
-    remove: () => undefined,
+    newFolder: () => make('folder'),
+    newFile: () => make('file'),
+    rename: () => startRename(),
+    remove: () => askDelete(),
     up: goUp,
     home: goHome,
-    reset: () => undefined,
-    can: (action) => action === 'up' && view.get().folder !== HOME,
-    canClose: () => true,
+    reset: askReset,
+    can(action) {
+      const { folder, selected, dialog } = view.get();
+      if (dialog !== null) return false;
+      if (action === 'newFolder' || action === 'newFile') return canMakeIn(folder);
+      if (action === 'rename' || action === 'remove') return isVisitor(selected);
+      if (action === 'up') return folder !== HOME;
+      return true;
+    },
+    canClose,
     closed: view.reset,
   };
   return { Files, controller };

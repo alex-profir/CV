@@ -9,7 +9,9 @@ import type { Refusal } from '../../files/store.ts';
 // file's, null otherwise (FR-016).
 export type Preview = { readonly path: string; readonly draft: string | null };
 
-export type Naming = { readonly path: string; readonly typed: string; readonly refusal: Refusal | null };
+// The name field: the entry named, the name typed, why it was refused, and
+// whether it is a new file, whose editor takes focus once it is named.
+export type Naming = { readonly path: string; readonly typed: string; readonly refusal: Refusal | null; readonly made: boolean };
 
 export type Dialog = { readonly kind: 'delete'; readonly path: string } | { readonly kind: 'reset' } | { readonly kind: 'unsaved' };
 

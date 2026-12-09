@@ -34,10 +34,10 @@ function words(notice: NoticeState): string {
   }
 }
 
-export function Notice({ notice, onDismiss, onReset }: { notice: NoticeState; onDismiss: () => void; onReset: () => void }) {
+export function Notice({ notice, onDismiss, onReset, inert }: { notice: NoticeState; onDismiss: () => void; onReset: () => void; inert?: boolean }) {
   const { tone, req } = SHOWN[notice.kind];
   return (
-    <div className="files-notice" data-tone={tone} data-kind={notice.kind} data-req={req}>
+    <div className="files-notice" data-tone={tone} data-kind={notice.kind} data-req={req} inert={inert}>
       <Glyph name={tone} className="files-notice-glyph" />
       <p className="files-notice-text">{words(notice)}</p>
       {notice.kind === 'unreadable' && (
