@@ -547,7 +547,7 @@ notice shows only inside Files (FR-022).
 
 **UI change**: design artifacts live in `specs/012-files-app/design/`:
 
-- [ ] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
+- [x] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
   folder, the preview (a spec's full text read only, a text file in the editor with Save and its
   unsaved mark, a read-only code file), New Folder and New File with their name being typed, a
   refused name, the delete, reset and unsaved-changes confirmations, a refused save (FR-015), the
@@ -555,7 +555,7 @@ notice shows only inside Files (FR-022).
   notice (FR-027), the unreadable-files state (FR-028); and on desktop
   the Playground's Open and Save As dialogs, its title with a file and the unsaved mark, and the
   unsaved-changes question
-- [ ] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
+- [x] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
   the constitution's interim provision), including Files' icon in the dock and on the home screen
 - [ ] Penpot file link: [URL] (not needed for an interim local mockup until the provision ends)
 - [ ] `review.md` sign-off by the project owner, naming the mockup version and date

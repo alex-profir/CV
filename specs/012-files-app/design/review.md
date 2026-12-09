@@ -1,0 +1,57 @@
+# Design Review: Files
+
+**Status**: Draft
+
+<!--
+  Status moves from Draft to Approved only when the project owner signs off the design
+  (Constitution II). Until then, no code is written for this feature.
+-->
+
+**Design**: the Penpot page **012 Files — Graphite**, in the site's Penpot file (file id
+`b035a999-a5cc-811a-8009-11e33aed4b39`). Files sits in 005's Graphite shell, beside the CV app, the
+Terminal and the Playground. Its own look is the Playground's: the shell's dark surfaces and the
+site's three fonts, with a mint-to-teal icon.
+
+## What is reviewed
+
+| Artifact | File |
+|----------|------|
+| Wireframes: every desktop and mobile state, the design values the spec leaves to the design, accessibility and site text | [wireframes.md](wireframes.md) |
+| Exports: desktop at 1440 × 900, 20 states (16 for Files, 4 for the Playground's files) | `exports/desktop-*-1440.png` |
+| Exports: phone at 375 × 812 (12 states), 320 × 568 (the home folder and a text file) and 812 × 375 in landscape (the home folder) | `exports/phone-*.png` |
+| Notes, sample data and proposed tokens | [README.md](README.md) |
+| Penpot file | The Penpot page **012 Files — Graphite** (link to be added by the owner: the file lives on the owner's local Penpot, whose address isn't in the repository) |
+
+## Design decisions
+
+- **Name and icon**: **Files**, after the CV app, the Terminal and the Playground. The icon is a
+  folder with a tab in night on a mint-to-teal tile with the shell's 14 px corners. It is drawn for
+  this site and copies no Finder, Windows or other folder logo.
+- **Window**: 880 × 580 px, opened 64 px below the window in front and 40 px inside the right edge.
+- **Layout**: a toolbar (Up, the place, New Folder, New File, the window's menu), any notice under
+  it, the list on the left and the preview on the right when a file is open, and a status bar with
+  the entry count and the space used.
+- **The list**: the site's own entries first, then the visitor's after a hairline. Folders and
+  files are told apart by their glyph and a trailing slash; read only is a lock and the words.
+- **The preview**: a spec shows its full text read only; a visitor's text file is an editor with
+  Save and a saved or unsaved state, in words; code files stay read only.
+- **Dialogs and notices**: inside Files' window only, with the safe button focused. Notices are one
+  line under the toolbar with a glyph and a colored edge.
+- **Phone**: one view at a time, with a 44 px row and the actions in an Actions sheet, so no action
+  needs a swipe or a long press.
+- **The Playground's files**: Open, Save and Save As in its menu, two dialogs, and the file's path
+  and an unsaved mark in the window's title.
+- **New tokens**: listed in [README.md](README.md#proposed-tokens).
+
+## Original look
+
+- [x] The folder icon, the glyphs and the layout are drawn for this site in its own tokens and
+  fonts. Nothing comes from or traces an Apple, Microsoft or other product's file manager.
+
+## Sign-off
+
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/`
+  (commit to be named when signed)
+- Date:
+- Approved by:
+- Notes:
