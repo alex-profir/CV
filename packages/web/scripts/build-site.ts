@@ -43,7 +43,7 @@ import { bundleProgram, bundleRunner, programPlugin, runnerPlugin } from './runn
 import type { RunnerScripts } from './runner-scripts.ts';
 import { buildRequirementData } from './requirements/index.ts';
 import { licensesText, packageDirs } from './shell-licenses.ts';
-import { checkSpecList } from './spec-list.ts';
+import { checkSpecList, specListPlugin } from './spec-list.ts';
 import type { SiteManifest } from '../src/routes.ts';
 import viteConfig from '../vite.config.ts';
 
@@ -93,6 +93,15 @@ const SHELL_MARK = "is not available in the Terminal's shell";
 const PROGRAM_ENTRY = path.join(WEB_ROOT, 'src/apps/terminal/program/entry.ts');
 const PROGRAM_SCRIPT = /^program-[\w-]+\.js$/;
 
+// Files' bundle (012-files-app research R1, contracts/site.md): one ES module
+// file and its style sheet, its React imports resolved to the shim the loader
+// fills from the os script's React, so it carries no React of its own.
+const FILES_ENTRY = path.join(WEB_ROOT, 'src/apps/files/bundle.tsx');
+const HOST_REACT = path.join(WEB_ROOT, 'src/apps/files/host-react.ts');
+const BUNDLE_SCRIPT = /^(?:files|picker)-[\da-f]+\.js$/;
+// The symbol text React's own element code holds.
+const REACT_MARK = 'react.transitional.element';
+
 // The service worker's source, and where its built copy is served.
 const WORKER_SOURCE = path.join(WEB_ROOT, 'src/sw/service-worker.ts');
 
@@ -124,7 +133,9 @@ export const ENGINE_DIR = 'playground';
 
 export type EngineAssets = { manifest: string; bytes: number };
 
-type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string };
+type BundleAssets = { script: string; style: string };
+
+type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string; files?: BundleAssets; picker?: BundleAssets; specText?: string };
 
 type RenderModule = {
   renderShell(input: { resume: Resume; siteData: SiteData; assets: PageAssets }): string;
@@ -302,6 +313,57 @@ function placeProgram(program: BuiltProgram, siteDir: string): string {
   return `/${file}`;
 }
 
+// `react` and `react/jsx-runtime` as the shim, in a bundle's build only.
+function hostReact(): Plugin {
+  return {
+    name: 'cv:host-react',
+    enforce: 'pre',
+    resolveId: (source) => (source === 'react' || source === 'react/jsx-runtime' ? HOST_REACT : null),
+  };
+}
+
+type BuiltBundle = { code: string; css: string };
+
+// A bundle loaded on first use (012-files-app research R1, R2), before the
+// client build empties the site: one ES module file with no import and no
+// React code of its own, and one style sheet.
+async function buildBundle(name: 'files' | 'picker', entry: string): Promise<BuiltBundle> {
+  const result = await build({
+    root: WEB_ROOT,
+    configFile: false,
+    publicDir: false,
+    logLevel: 'warn',
+    plugins: [hostReact(), specListPlugin()],
+    oxc: viteConfig.oxc,
+    css: viteConfig.css,
+    build: {
+      write: false,
+      emptyOutDir: false,
+      reportCompressedSize: false,
+      cssMinify: 'lightningcss',
+      chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
+      rolldownOptions: { input: { [name]: entry }, preserveEntrySignatures: 'strict', output: { format: 'es', codeSplitting: false }, checks: { pluginTimings: false } },
+    },
+  });
+  const outputs = (Array.isArray(result) ? result : [result]) as { output: { type: string; fileName: string; code?: string; source?: string | Uint8Array }[] }[];
+  const items = outputs.flatMap((output) => output.output);
+  const chunks = items.filter((item) => item.type === 'chunk');
+  const styles = items.filter((item) => item.type === 'asset' && item.fileName.endsWith('.css'));
+  if (chunks.length !== 1 || styles.length !== 1 || importsOf(`${name}.js`, chunks[0]!.code!) > 0) throw new Error(`the ${name} bundle is not one file`);
+  if (chunks[0]!.code!.includes(REACT_MARK)) throw new Error(`the ${name} bundle holds React's own code`);
+  const source = styles[0]!.source!;
+  return { code: chunks[0]!.code!, css: typeof source === 'string' ? source : Buffer.from(source).toString('utf8') };
+}
+
+// `assets/<name>-<hash>.js` and `assets/<name>-<hash>.css`.
+function placeBundle(name: 'files' | 'picker', bundle: BuiltBundle, siteDir: string): BundleAssets {
+  const script = `assets/${name}-${sha256(bundle.code).slice(0, 8)}.js`;
+  const style = `assets/${name}-${sha256(bundle.css).slice(0, 8)}.css`;
+  fs.writeFileSync(path.join(siteDir, script), bundle.code);
+  fs.writeFileSync(path.join(siteDir, style), bundle.css);
+  return { script: `/${script}`, style: `/${style}` };
+}
+
 function ssrConfig(ssrDir: string): UserConfig {
   return mergeConfig(viteConfig, {
     configFile: false,
@@ -367,7 +429,9 @@ function checkScripts(siteDir: string, manifest: Manifest): void {
   const known = new Set(Object.values(manifest).map((entry) => path.basename(entry.file)));
   const programs = scripts.filter((name) => PROGRAM_SCRIPT.test(name));
   if (programs.length !== 1 || staticImports(programs[0]!, assets) > 0) throw new Error('the program bundle is not one file');
-  const workers = scripts.filter((name) => !known.has(name) && !PROGRAM_SCRIPT.test(name));
+  const bundles = scripts.filter((name) => BUNDLE_SCRIPT.test(name));
+  if (bundles.some((name) => staticImports(name, assets) > 0)) throw new Error('a bundle is not one file');
+  const workers = scripts.filter((name) => !known.has(name) && !PROGRAM_SCRIPT.test(name) && !BUNDLE_SCRIPT.test(name));
   if (workers.length !== 1 || !WORKER_SCRIPT.test(workers[0]!)) throw new Error('the shell worker is not one file');
   const worker = fs.readFileSync(path.join(assets, workers[0]!), 'utf8');
   if (importsOf(workers[0]!, worker) > 0 || /\bimportScripts\s*\(/.test(worker)) throw new Error('the shell worker is not one file');
@@ -487,11 +551,14 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   // 1. Client build.
   let playground: EngineAssets;
   let program: string;
+  let files: BundleAssets;
   try {
     const builtProgram = await buildProgram();
+    const builtFiles = await buildBundle('files', FILES_ENTRY);
     await build(clientConfig(siteDir));
     playground = placeEngine(engine, siteDir);
     program = placeProgram(builtProgram, siteDir);
+    files = placeBundle('files', builtFiles, siteDir);
   } finally {
     fs.rmSync(engine.dir, { recursive: true, force: true });
   }
@@ -512,7 +579,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
     // 3. Every route's page, each by its own render function. A route with
     // none fails the build, rather than getting a copy of another page.
     const renderers: Record<string, () => string> = {
-      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program } }),
+      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files } }),
       '/cv': () => render.renderCv({ resume, siteData, assets }),
     };
     const pages: Record<string, string> = {};

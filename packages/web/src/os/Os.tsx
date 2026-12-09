@@ -36,7 +36,7 @@ export type OsProps = { resume: Resume; siteData: SiteData; apps: readonly App[]
 
 const TEXT: OsText = { aboutName: siteText.os.views.about, ...siteText.os.announce };
 
-const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'about';
+const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'files' || value === 'about';
 
 // The first app in the shell that says this address is its own.
 export function appFromAddress(apps: readonly App[], href: string, shell: 'desktop' | 'mobile'): App | undefined {

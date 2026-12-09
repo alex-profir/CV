@@ -1,0 +1,9 @@
+/* Files (012-files-app design D01 to D22, P01 to P14), in its bundle's style
+   sheet: tokens only. */
+.files {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  background: var(--token-color-playground-panel);
+  color: var(--token-color-shell-text);
+}

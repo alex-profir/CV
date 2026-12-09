@@ -4,14 +4,18 @@
 import type { ReactNode } from 'react';
 import type { AppDeclaration, ShellName } from '@cv/os-core';
 import type { Resume, SiteData } from '@cv/content';
+import type { OpenTarget } from '../files/kinds.ts';
 import { cvApp } from './cv/app.tsx';
 import { playgroundApp } from './playground/app.tsx';
 import { terminalApp } from './terminal/app.tsx';
 
 // What an app's content may ask of the shell (006 contracts/shell.md): the
-// shell it is rendered in, to open the CV, the Playground or About this site as the dock or
-// home screen does, and to leave as its window's close control or Home does.
-export type AppOs = { shell: ShellName; open: (view: 'cv' | 'playground' | 'about') => void; exit: () => void };
+// shell it is rendered in, to open the CV, the Playground, Files or About this
+// site as the dock or home screen does, with a target where it opens
+// (012-files-app research R11), and to leave as its window's close control or
+// Home does.
+export type OpenView = 'cv' | 'playground' | 'about' | 'files';
+export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
 
 // What every app's content is given.
 export type AppProps = { resume: Resume; siteData: SiteData; os: AppOs };

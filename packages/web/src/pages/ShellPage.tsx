@@ -74,6 +74,8 @@ export function ShellPage({
           data-playground={assets.playground?.manifest}
           data-playground-bytes={assets.playground?.bytes}
           data-program={assets.program}
+          data-files={assets.files?.script}
+          data-files-style={assets.files?.style}
           dangerouslySetInnerHTML={{ __html: osHtml }}
         />
       </body>

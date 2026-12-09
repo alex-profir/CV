@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { initialState } from '../src/index.ts';
 import { APPS, AREA, METRICS, THREE_APPS, THREE_CONTEXT, desktop, mobile, run } from './helpers.ts';
-import { FOUR_APPS, FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
+import { FIVE_CONTEXT, FOUR_APPS, FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
 
 describe('005-os-shell-FR-005: the CV window is open and focused on first load, and the phone starts on its home screen', () => {
   test('initialState has the CV window open, placed by CSS until measured, focused, with no effect', () => {
@@ -610,5 +610,40 @@ describe('008-typescript-playground-FR-003: the Playground window works as every
     const widened = run(narrowed, [{ type: 'shellChanged', shell: 'desktop', area: AREA }], FOUR_CONTEXT);
     expect(widened.windows.map((window) => window.view)).toContain('playground');
     expect(FOUR_APPS.slice(0, THREE_APPS.length)).toEqual(THREE_APPS);
+  });
+});
+
+describe("012-files-app-FR-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
+  const five = (actions: Parameters<typeof run>[1], area = AREA) => run(desktop(area, FIVE_CONTEXT), actions, FIVE_CONTEXT);
+
+  test('880 × 580, its right edge 40 px inside the area and its top 64 px below the window in front', () => {
+    const state = five([{ type: 'open', view: 'files' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['files', 'cv']);
+    expect(state.windows[0]!.geometry).toEqual({ x: 520, y: 88, width: 880, height: 580 });
+    expect(state.focused).toBe('files');
+  });
+
+  test('centered with no window open', () => {
+    const state = five([{ type: 'close', view: 'cv' }, { type: 'open', view: 'files' }]);
+    expect(state.windows[0]!.geometry).toEqual({ x: 280, y: 92, width: 880, height: 580 });
+  });
+
+  test("fitted to a small area as the Playground's window is", () => {
+    const area = { width: 1024, height: 504 };
+    const state = five([{ type: 'open', view: 'files' }], area);
+    const box = state.windows[0]!.geometry;
+    expect(box).toEqual({ x: 104, y: 88, width: 880, height: 392 });
+  });
+
+  test('opening it again brings the same window to the front', () => {
+    const state = five([{ type: 'open', view: 'files' }, { type: 'effectsDone' }, { type: 'open', view: 'terminal' }, { type: 'effectsDone' }, { type: 'open', view: 'files' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['files', 'terminal', 'cv']);
+    expect(state.focused).toBe('files');
+  });
+
+  test('on a phone it opens full screen', () => {
+    const phone = run(mobile(FIVE_CONTEXT), [{ type: 'mobileOpen', view: 'files' }], FIVE_CONTEXT);
+    expect(phone.mobile.open).toBe('files');
+    expect(phone.effects).toEqual([{ kind: 'focus', target: { kind: 'mobile-title', view: 'files' } }]);
   });
 });

@@ -5,6 +5,7 @@
 // a time; lines entered before it is ready wait after their prompts, in
 // order (FR-070). It lives in memory only; nothing is written to storage
 // (FR-022). Components read it with useSyncExternalStore.
+import type { OpenTarget } from '../../files/kinds.ts';
 import { counted, siteText, fill } from '../../site-text.ts';
 import { TERMINAL } from '../../os/metrics.ts';
 import type { Announcement, Block, Node } from './engine/block.ts';
@@ -39,7 +40,7 @@ export type ShellStatus = 'idle' | 'loading' | 'ready' | 'running' | 'failed';
 
 // What a line asks of the desktop or phone shell around the Terminal
 // (FR-008, FR-014).
-export type OsActions = { open(view: 'cv' | 'playground' | 'about'): void; exit(): void };
+export type OsActions = { open(view: 'cv' | 'playground' | 'about' | 'files', target?: OpenTarget): void; exit(): void };
 
 // A line waiting for the shell, with what it runs with.
 type Waiting = { entry: Entry; shell: Shell; actions: OsActions | null; history: readonly string[] };
@@ -223,7 +224,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
         else next = { ...next, vimQueue: [...next.vimQueue, { source, entry: owner }] };
       } else if (effect.kind === 'open' && waiting.actions !== null) {
         const { actions } = waiting;
-        acts.push(() => actions.open(effect.view));
+        acts.push(() => (effect.target === undefined ? actions.open(effect.view) : actions.open(effect.view, effect.target)));
       }
     }
     if (result.end === 'exited' && waiting.actions !== null) acts.push(waiting.actions.exit);
