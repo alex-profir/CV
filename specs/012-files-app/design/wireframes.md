@@ -328,6 +328,20 @@ Only code files and folders are listed.
 +------------------------------------------------------+
 ```
 
+#### D23 · Save As would replace a file
+
+```
++-- Replace fizzbuzz.ts? ------------------------------+
+| A file with that name is already in notes.           |
+| Replacing it puts your code in its place.            |
+|                        (Cancel)  [ Replace ]         |
++------------------------------------------------------+
+```
+
+Shown over Save As when the name is taken in that folder (FR-052). Cancel is focused and returns
+to Save As with the name still typed; Replace writes the editor's text to that file and opens it.
+Same form as D07's dialog.
+
 ## Mobile shell
 
 Files is a full-screen app: header with Home, the app's title and Specs, as every app has. There is
@@ -437,6 +451,7 @@ P14 is D22 on a phone: the one line under the header and nothing else. Added by 
 | Files couldn't load | Files couldn't load. |
 | Try again | Try again |
 | Space used | `[x]` of 1 MB used |
+| Replace a file (Save As) | Replace `[name]`? A file with that name is already in `[folder]`. Replacing it puts your code in its place. Buttons: Cancel, Replace |
 
 ## Accessibility
 

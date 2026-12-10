@@ -38,6 +38,7 @@ Desktop, 1440 × 900:
 | D20 · Unsaved changes in the Playground | `desktop-20-playground-unsaved-1440.png` |
 | D21 · The folder shown was deleted elsewhere (T104) | `desktop-21-folder-gone-1440.png` |
 | D22 · Files couldn't load (T104) | `desktop-22-load-failed-1440.png` |
+| D23 · Save As would replace a file (T071) | `desktop-23-playground-replace-1440.png` |
 
 Phone, 375 × 812 unless the name says otherwise:
 

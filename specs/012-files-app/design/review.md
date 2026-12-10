@@ -80,3 +80,24 @@ Graphite** and in [wireframes.md](wireframes.md):
 - Approved by: Alex Profir (project owner)
 - Notes: Approved in chat after a summary of the four changes. The new and changed exports were
   checked; P14 is mostly empty on purpose, as the interface failed to load.
+
+## Design update (T071): awaiting sign-off
+
+**Status**: Draft, for the owner's sign-off. Until it is signed, T071's replace question and that
+part of T067 stay `BLOCKED:`.
+
+D18 and FR-052 ask before Save As replaces an existing file, but the signed design gave that
+question no words or board. This update adds them, in the Penpot page **012 Files — Graphite**
+and [wireframes.md](wireframes.md):
+
+| Change | Why | Exports |
+|--------|-----|---------|
+| New D23: Save As would replace a file. A dialog over Save As in D07's form: "Replace `[name]`?", "A file with that name is already in `[folder]`. Replacing it puts your code in its place.", Cancel (focused) and Replace (rose); Site text row "Replace a file (Save As)" | FR-052, tasks.md T071 | `desktop-23-playground-replace-1440.png` (new) |
+
+### Sign-off of the update
+
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
+  the commit that adds this section
+- Date:
+- Approved by:
+- Notes:
