@@ -8,7 +8,8 @@ export const KEPT_KEY = 'cv-playground';
 
 export const KEEP_DELAY_MS = 300;
 
-export type KeptRead = { kind: 'none' } | { kind: 'code'; code: string; options: ChangedOptions; unknown: string[] } | { kind: 'no-storage' };
+// `file`, the open file's path (012-files-app FR-053), where one was open.
+export type KeptRead = { kind: 'none' } | { kind: 'code'; code: string; options: ChangedOptions; unknown: string[]; file?: string } | { kind: 'no-storage' };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -35,10 +36,10 @@ export function readKept(storage: StorageLike | null = pageStorage()): KeptRead 
   try {
     const value = JSON.parse(text) as unknown;
     if (value === null || typeof value !== 'object') return { kind: 'none' };
-    const kept = value as { format?: unknown; code?: unknown; options?: unknown };
+    const kept = value as { format?: unknown; code?: unknown; options?: unknown; file?: unknown };
     if (kept.format !== 1 || typeof kept.code !== 'string') return { kind: 'none' };
     const { options, unknown } = readOptions(kept.options ?? {});
-    return { kind: 'code', code: kept.code, options, unknown };
+    return { kind: 'code', code: kept.code, options, unknown, ...(typeof kept.file === 'string' ? { file: kept.file } : {}) };
   } catch {
     return { kind: 'none' };
   }
@@ -50,10 +51,11 @@ export function worthKeeping(code: string, options: ChangedOptions, starting: st
   return code !== starting || Object.keys(changedOptions(settle(options))).length > 0;
 }
 
-export function writeKept(code: string, options: ChangedOptions, storage: StorageLike | null = pageStorage()): 'kept' | 'no-storage' {
+// With no open file, `file` is left out (012-files-app contracts/playground.md).
+export function writeKept(code: string, options: ChangedOptions, storage: StorageLike | null = pageStorage(), file?: string): 'kept' | 'no-storage' {
   if (storage === null) return 'no-storage';
   try {
-    storage.setItem(KEPT_KEY, JSON.stringify({ format: 1, code, options: changedOptions(settle(options)) }));
+    storage.setItem(KEPT_KEY, JSON.stringify({ format: 1, code, options: changedOptions(settle(options)), file }));
     return 'kept';
   } catch {
     return 'no-storage';

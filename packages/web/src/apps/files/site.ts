@@ -33,3 +33,16 @@ export function siteContext(): RunContext {
 }
 
 export { specList };
+
+// Every spec's text, fetched once in a visit from `#os`'s `data-spec-text`,
+// the first time a spec opens. Here, not in the `os` script, which has no
+// room to spare (research R1).
+let specs: Promise<Readonly<Record<string, string>>> | null = null;
+export function specText(): Promise<Readonly<Record<string, string>>> {
+  specs ??= fetch(document.getElementById('os')?.dataset['specText'] ?? '').then((response) => {
+    if (!response.ok) throw new Error(`the specs' text didn't load: ${response.status}`);
+    return response.json() as Promise<Readonly<Record<string, string>>>;
+  });
+  specs.catch(() => (specs = null));
+  return specs;
+}

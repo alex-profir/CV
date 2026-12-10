@@ -17,8 +17,6 @@ export type FilesHost = {
   open(view: ViewId, target?: OpenTarget): void;
   // The Terminal session's /tmp, counted in the space (FR-023).
   tmpBytes(): number;
-  // Every spec's text, fetched once from `data-spec-text`.
-  specText(): Promise<Readonly<Record<string, string>>>;
   mac: boolean;
   // The CV and the site's data, for the site's own files (research R9).
   resume: Resume;
@@ -50,3 +48,49 @@ export type FilesProps = { shell: 'desktop' | 'mobile'; target: FilesTarget | nu
 export type FilesBundle = {
   mount(host: FilesHost): { Files: (props: FilesProps) => React.ReactNode; controller: FilesController };
 };
+
+// What the Playground lends the picker (research R2, R14): its session, which
+// holds the open file and the title, and the editor's code. Short names: the
+// `os` script carries each.
+export type PickerLink = {
+  // The Playground's session store.
+  s: {
+    get(): { file?: PlaygroundFile | null; title?: string | null };
+    update(patch: { file?: PlaygroundFile | null; title?: string | null; fileDialog?: React.ReactNode }): void;
+    subscribe(listener: () => void): () => void;
+  };
+  // The engine, or null before it is ready: its code, and replacing it as
+  // one undoable edit.
+  e(): { getCode(): string; replaceCode(code: string): void } | null;
+  // Shows a message under the toolbar: FR-054's, the open file changed or
+  // went elsewhere.
+  m(kind: 'warn', text: 'fileGone' | 'fileChanged', actions: [], values: { name: string }): void;
+  // The kept record changed: write it.
+  k(): void;
+  // Focus back in the editor.
+  f(): void;
+};
+
+// The Playground's open file (research R14): its path, the text it held when
+// last opened or saved, and whether it is the site's.
+export type PlaygroundFile = { path: string; saved: string; readOnly: boolean };
+
+export type FileAction = 'open' | 'save' | 'saveAs';
+
+// The picker's handle for the Playground.
+export type PickerFiles = {
+  run(action: FileAction): void;
+  // D20 (FR-055): true when it asks first, `go` running after Save or Don't
+  // save; false when nothing unsaved stands in the way.
+  ask(go: () => void): boolean;
+  // A code file opened from Files or the Terminal (FR-012).
+  openPath(path: string): void;
+  // The kept file on reload (FR-053).
+  start(path: string): void;
+  // A shared link or Reset: no file, nothing written (FR-056).
+  close(): void;
+  // The editor's code changed.
+  changed(): void;
+};
+
+export type PickerBundle = { mount(host: FilesHost, link: PickerLink): PickerFiles };

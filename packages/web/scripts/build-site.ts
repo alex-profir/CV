@@ -97,6 +97,8 @@ const PROGRAM_SCRIPT = /^program-[\w-]+\.js$/;
 // file and its style sheet, its React imports resolved to the shim the loader
 // fills from the os script's React, so it carries no React of its own.
 const FILES_ENTRY = path.join(WEB_ROOT, 'src/apps/files/bundle.tsx');
+// The Playground's Open and Save As (research R2), built the same way.
+const PICKER_ENTRY = path.join(WEB_ROOT, 'src/apps/files/picker.tsx');
 const HOST_REACT = path.join(WEB_ROOT, 'src/apps/files/host-react.ts');
 const BUNDLE_SCRIPT = /^(?:files|picker)-[\da-f]+\.js$/;
 // The symbol text React's own element code holds.
@@ -563,13 +565,16 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   let playground: EngineAssets;
   let program: string;
   let files: BundleAssets;
+  let picker: BundleAssets;
   try {
     const builtProgram = await buildProgram();
     const builtFiles = await buildBundle('files', FILES_ENTRY);
+    const builtPicker = await buildBundle('picker', PICKER_ENTRY);
     await build(clientConfig(siteDir));
     playground = placeEngine(engine, siteDir);
     program = placeProgram(builtProgram, siteDir);
     files = placeBundle('files', builtFiles, siteDir);
+    picker = placeBundle('picker', builtPicker, siteDir);
   } finally {
     fs.rmSync(engine.dir, { recursive: true, force: true });
   }
@@ -591,7 +596,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
     // 3. Every route's page, each by its own render function. A route with
     // none fails the build, rather than getting a copy of another page.
     const renderers: Record<string, () => string> = {
-      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, specText } }),
+      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, picker, specText } }),
       '/cv': () => render.renderCv({ resume, siteData, assets }),
     };
     const pages: Record<string, string> = {};

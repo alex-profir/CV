@@ -1,0 +1,44 @@
+// A question inside an app's window (012-files-app design D07 to D09, D20,
+// P07, P09, P11): the scrim over that window's content only, focus on the
+// safe button, Escape for it, and focus back where it was after, or on
+// `home` when that has gone. Focus is never trapped (005 FR-030). Files' and
+// the picker's bundles each compile it.
+import { useEffect, useId, useRef } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+
+export type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean };
+
+export function Frame({ heading, text, buttons, req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; req?: string; home?: string }) {
+  const id = useId();
+  const safe = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    safe.current?.focus();
+    return () => {
+      if (before?.isConnected === true) before.focus();
+      else document.querySelector<HTMLElement>(home)?.focus();
+    };
+  }, []);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    buttons.find((button) => button.safe)?.run();
+  };
+  return (
+    <div className="files-scrim">
+      <div className="files-dialog" role="dialog" aria-labelledby={`${id}-heading`} aria-describedby={`${id}-text`} data-req={req} onKeyDown={onKeyDown}>
+        <h2 id={`${id}-heading`}>{heading}</h2>
+        <p id={`${id}-text`}>{text}</p>
+        <div className="files-dialog-buttons">
+          {buttons.map((button) => (
+            <button key={button.label} ref={button.safe === true ? safe : undefined} type="button" className="files-button" data-tone={button.tone} onClick={button.run}>
+              {button.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+

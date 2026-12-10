@@ -2,51 +2,14 @@
 // dialog inside Files' window, the scrim over Files only, focus on the safe
 // button, Escape for it, and focus back where it was after. Focus is never
 // trapped (005 FR-030).
-import { useEffect, useId, useRef } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
 import { HOME, nameOf, parentOf } from '../../files/kinds.ts';
 import { answer, cancelSaveAs, confirmDelete, confirmReset, holds, isFolder, isVisitor, made, saveGone } from './actions.ts';
+import { Frame } from './Frame.tsx';
 import { SaveAs } from './SaveAs.tsx';
 import { filesText } from './files-text.ts';
 import type { Dialog as DialogState, Preview } from './view.ts';
 import { view } from './view.ts';
 import { counted, fill } from './words.ts';
-
-type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean };
-
-function Frame({ heading, text, buttons, req }: { heading: string; text: ReactNode; buttons: readonly Button[]; req?: string }) {
-  const id = useId();
-  const safe = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    safe.current?.focus();
-    return () => {
-      if (before?.isConnected === true) before.focus();
-      else document.querySelector<HTMLElement>('.files [data-focus-home]')?.focus();
-    };
-  }, []);
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    buttons.find((button) => button.safe)?.run();
-  };
-  return (
-    <div className="files-scrim">
-      <div className="files-dialog" role="dialog" aria-labelledby={`${id}-heading`} aria-describedby={`${id}-text`} data-req={req} onKeyDown={onKeyDown}>
-        <h2 id={`${id}-heading`}>{heading}</h2>
-        <p id={`${id}-text`}>{text}</p>
-        <div className="files-dialog-buttons">
-          {buttons.map((button) => (
-            <button key={button.label} ref={button.safe === true ? safe : undefined} type="button" className="files-button" data-tone={button.tone} onClick={button.run}>
-              {button.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const close = () => view.set({ dialog: null });
 

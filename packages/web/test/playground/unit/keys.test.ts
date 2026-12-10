@@ -45,3 +45,15 @@ describe('008-typescript-playground-FR-085: a key that differs from VS Code says
     }
   });
 });
+
+describe('012-files-app-FR-050: Open, Save and Save As have VS Code\'s keys, in the list of keys', () => {
+  test('the list holds Open Cmd+O/Ctrl+O, Save Cmd+S/Ctrl+S and Save As Shift+Cmd+S/Ctrl+Shift+S, each as VS Code has it', () => {
+    const rows = ['playground.open', 'playground.save', 'playground.saveAs'].map((id) => KEY_COMMANDS.find((command) => command.id === id));
+    expect(rows.map((row) => [keysFor(row!, true), keysFor(row!, false), row!.differs])).toEqual([
+      [['Cmd+O'], ['Ctrl+O'], undefined],
+      [['Cmd+S'], ['Ctrl+S'], undefined],
+      [['Shift+Cmd+S'], ['Ctrl+Shift+S'], undefined],
+    ]);
+    for (const row of rows) expect([vsCodeKeysFor(row!, true), vsCodeKeysFor(row!, false)]).toEqual([keysFor(row!, true), keysFor(row!, false)]);
+  });
+});

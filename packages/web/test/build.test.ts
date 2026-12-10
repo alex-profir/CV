@@ -51,8 +51,9 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     };
     expect(read(workers[0]!).dynamicImports).toEqual([]);
     const { code, dynamicImports } = read(os[0]!);
-    // The Playground's engine, the program bundle and Files' bundle (012),
-    // each by a computed address.
+    // The Playground's engine, the program bundle, and Files' and the
+    // picker's bundles (012) through the loader's one import, each by a
+    // computed address.
     expect(dynamicImports).toHaveLength(3);
     for (const { moduleRequest: { start, end } } of dynamicImports) {
       expect(code.slice(start - 7, start)).toBe('import(');
@@ -145,6 +146,34 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(osCode).not.toContain(scripts[0]!);
     expect(osCode).not.toContain(styles[0]!);
     expect(parseSync(os[0]!, osCode, { sourceType: 'module' }).module.staticImports).toEqual([]);
+  });
+
+  test("012-files-app-FR-006 and 012-files-app-FR-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const scripts = assets.filter((name) => /^picker-[\da-f]+\.js$/.test(name));
+    const styles = assets.filter((name) => /^picker-[\da-f]+\.css$/.test(name));
+    expect(scripts).toHaveLength(1);
+    expect(styles).toHaveLength(1);
+    const code = fs.readFileSync(path.join(dir, 'assets', scripts[0]!), 'utf8');
+    const { module: record } = parseSync(scripts[0]!, code, { sourceType: 'module' });
+    expect(record.staticImports).toEqual([]);
+    expect(record.dynamicImports).toEqual([]);
+    expect(code).not.toContain('react.transitional.element');
+    // Its own words: the unsaved question and the Open dialog's.
+    expect(code).toContain("Your changes will be lost if you don't save them.");
+    const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    expect(index).toContain(`data-picker="/assets/${scripts[0]}"`);
+    expect(index).toContain(`data-picker-style="/assets/${styles[0]}"`);
+    const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+    expect(sw).toContain(`"/assets/${scripts[0]}"`);
+    expect(sw).toContain(`"/assets/${styles[0]}"`);
+    // The os script names neither file and imports it through the loader's one
+    // computed address, counted with the others above.
+    const os = assets.find((name) => /^os-[\w-]+\.js$/.test(name))!;
+    const osCode = fs.readFileSync(path.join(dir, 'assets', os), 'utf8');
+    expect(osCode).not.toContain(scripts[0]!);
+    expect(osCode).not.toContain("Your changes will be lost if you don't save them.");
   });
 
   test("012-files-app-FR-006: a Files bundle that carries React's own code fails the build", () => {

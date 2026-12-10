@@ -39,7 +39,7 @@ const lsNames = async (page: Page, path = '') => (await output(page, `ls ${path}
 
 const listed = (page: Page, path: string) => page.locator(row(path)).count();
 
-describe('012-files-app-FR-020 and 012-files-app-FR-024: the Terminal and Files show one set of files, each change in the other at once', () => {
+describe('012-files-app-FR-020, 012-files-app-FR-024 and 012-files-app-FR-031: the Terminal and Files show one set of files, each change in the other at once', () => {
   test('`echo` is listed in Files without a refresh; a file saved in Files shows in `ls` and `cat`; renamed in Files, `cat` reads it by its new name', async () => {
     const page = await bothOpen();
     await typeLine(page, 'echo hi > hello.txt');
@@ -128,7 +128,7 @@ describe('012-files-app-FR-040: the visitor\'s home outlives the Terminal; /tmp,
   });
 });
 
-describe('012-files-app-FR-031: Reset my files with the Terminal in a visitor\'s folder', () => {
+describe('012-files-app-FR-024: Reset my files with the Terminal in a visitor\'s folder', () => {
   test('leaves `ls ~` with the site\'s entries only and the prompt at ~', async () => {
     const page = await bothOpen();
     await typeLine(page, 'mkdir mine');

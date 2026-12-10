@@ -14,7 +14,7 @@ import { save, unsaved } from './actions.ts';
 import { Editor, SaveButton, SaveState } from './Editor.tsx';
 import { filesText } from './files-text.ts';
 import { Glyph } from './Glyphs.tsx';
-import { host, siteContext, siteTree, specList } from './site.ts';
+import { host, siteContext, siteTree, specList, specText } from './site.ts';
 import type { Preview as PreviewState } from './view.ts';
 import { sizeText, timeText } from './words.ts';
 
@@ -55,9 +55,7 @@ function SpecText({ folder }: { folder: string }) {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    host()
-      .specText()
-      .then(
+    specText().then(
         (texts) => live && setText(texts[folder] ?? ''),
         () => undefined,
       );

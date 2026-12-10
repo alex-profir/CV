@@ -6,6 +6,8 @@
 import { useSyncExternalStore } from 'react';
 import { emptyLogBook } from './logbook.ts';
 import type { ChangedOptions } from './compiler-options.ts';
+import type { ReactNode } from 'react';
+import type { PlaygroundFile } from '../files/host.ts';
 import type { CheckResult, DownloadState, LogBook, Message, Pane, Panel, Popup, ReadLink, Run } from './types.ts';
 
 export type PlaygroundSession = {
@@ -26,6 +28,11 @@ export type PlaygroundSession = {
   tabMovesFocus: boolean;
   // The editor's cursor, for the status bar.
   cursor: { line: number; column: number };
+  // The open file, the window's title for it, and the picker's dialog, all
+  // set by the picker bundle (012-files-app research R14); none before it loads.
+  file?: PlaygroundFile | null;
+  title?: string | null;
+  fileDialog?: ReactNode;
 };
 
 export const initialSession = (): PlaygroundSession => ({

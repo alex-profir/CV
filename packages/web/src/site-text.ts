@@ -4,6 +4,11 @@
 // site file.
 import { deepFreeze } from './freeze.ts';
 
+// The open file changed or went elsewhere (012-files-app FR-017, FR-054):
+// Files' notice and the Playground's message, written once.
+const FILE_GONE = '{name} was deleted. Your text is still here, unsaved. Save to make a new file.';
+const FILE_CHANGED = '{name} changed elsewhere. Your text is kept; saving replaces that change.';
+
 export const siteText = deepFreeze({
   // The h1 and the title when the CV document has no name (FR-023, FR-037).
   siteHeading: 'CV',
@@ -438,6 +443,9 @@ export const siteText = deepFreeze({
       actions: { undo: 'Undo', run: 'Run', 'share-with': 'Share with…', 'copy-code': 'Copy the code', retry: 'Retry' },
       codeCopied: 'Code copied.',
       codeRefused: "This code is too long to share as a link, and it couldn't be copied.",
+      // The open file changed or went elsewhere (012-files-app FR-054).
+      fileGone: FILE_GONE,
+      fileChanged: FILE_CHANGED,
       dismiss: 'Dismiss',
     },
     popups: {
@@ -540,6 +548,10 @@ export const siteText = deepFreeze({
     // The commands in the list of keys, by the editor's command id (FR-085).
     keyLabels: {
       'playground.run': 'Run the code',
+      // The open file (012-files-app FR-050), as the menu names them (design D17).
+      'playground.open': 'Open…',
+      'playground.save': 'Save',
+      'playground.saveAs': 'Save As…',
       'editor.action.quickCommand': 'Command palette',
       'editor.action.triggerSuggest': 'Suggestions',
       'editor.action.triggerParameterHints': 'Parameter hints',
@@ -669,8 +681,8 @@ export const siteText = deepFreeze({
     failed: "Files couldn't load.",
     tryAgain: 'Try again',
     // The open file changed or went elsewhere (FR-017, FR-054).
-    fileGone: '{name} was deleted. Your text is still here, unsaved. Save to make a new file.',
-    fileChanged: '{name} changed elsewhere. Your text is kept; saving replaces that change.',
+    fileGone: FILE_GONE,
+    fileChanged: FILE_CHANGED,
   },
   // The root without scripts (FR-049).
   noScript: {

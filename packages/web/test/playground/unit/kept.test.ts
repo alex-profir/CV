@@ -1,6 +1,7 @@
 // Kept code (data-model.md Kept code, research R15).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { KEEP_DELAY_MS, KEPT_KEY, createKeeper, readKept, removeKept, worthKeeping, writeKept } from '../../../src/apps/playground/kept.ts';
+import { HOME, pickerAt } from '../../helpers/picker.ts';
 
 function memoryStorage(start: Record<string, string> = {}) {
   const items = new Map(Object.entries(start));
@@ -106,5 +107,52 @@ describe('008-typescript-playground-FR-026: a kept option this version does not 
     const read = readKept(storage);
     expect(read).toMatchObject({ kind: 'code', options: { strict: false } });
     expect(read.kind === 'code' && read.unknown).toContain('madeUp');
+  });
+});
+
+describe('012-files-app-FR-053 and 012-files-app-FR-056: the kept record keeps the open file, and a reload opens it as it was left', () => {
+  test("the record's `file` is the open file's path, read back; with no file there is no `file`, and the record reads as 008's", () => {
+    const storage = memoryStorage();
+    writeKept('x', {}, storage, `${HOME}/fizzbuzz.ts`);
+    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 1, code: 'x', options: {}, file: `${HOME}/fizzbuzz.ts` });
+    expect(readKept(storage)).toEqual({ kind: 'code', code: 'x', options: {}, unknown: [], file: `${HOME}/fizzbuzz.ts` });
+    writeKept('y', {}, storage);
+    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 1, code: 'y', options: {} });
+    expect(readKept(storage)).toEqual({ kind: 'code', code: 'y', options: {}, unknown: [] });
+  });
+
+  test('a kept file that exists opens with its text as saved: the title is its path, marked unsaved when the kept code differs', () => {
+    const saved = pickerAt('console.log(1);\n');
+    saved.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
+    saved.picker.start(`${HOME}/fizzbuzz.ts`);
+    expect(saved.session.get().file).toEqual({ path: `${HOME}/fizzbuzz.ts`, saved: 'console.log(1);\n', readOnly: false });
+    expect(saved.session.get().title).toBe('~/fizzbuzz.ts');
+
+    const changed = pickerAt('console.log(2);\n');
+    changed.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
+    changed.picker.start(`${HOME}/fizzbuzz.ts`);
+    expect(changed.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
+    expect(changed.code()).toBe('console.log(2);\n');
+  });
+
+  test("a kept file that is gone gives no file, the code kept and unsaved, with FR-054's deleted message, and the record rewritten", () => {
+    const gone = pickerAt('kept code');
+    gone.picker.start(`${HOME}/fizzbuzz.ts`);
+    expect(gone.session.get().file ?? null).toBeNull();
+    expect(gone.code()).toBe('kept code');
+    expect(gone.session.get().title).toBe('Playground · Unsaved changes');
+    expect(gone.messages).toEqual([{ text: 'fileGone', name: 'fizzbuzz.ts' }]);
+    expect(gone.kept()).toBe(1);
+  });
+
+  test('a shared link and Reset close the file without writing it, so the next record has no `file`', () => {
+    const open = pickerAt('a');
+    open.store.makeFile(HOME, 'a.ts', 'a');
+    open.picker.start(`${HOME}/a.ts`);
+    open.type('changed');
+    open.picker.close();
+    expect(open.session.get().file).toBeNull();
+    expect(open.session.get().title).toBeNull();
+    expect(open.store.entry(`${HOME}/a.ts`)?.text).toBe('a');
   });
 });

@@ -76,6 +76,8 @@ export function ShellPage({
           data-program={assets.program}
           data-files={assets.files?.script}
           data-files-style={assets.files?.style}
+          data-picker={assets.picker?.script}
+          data-picker-style={assets.picker?.style}
           data-spec-text={assets.specText}
           dangerouslySetInnerHTML={{ __html: osHtml }}
         />

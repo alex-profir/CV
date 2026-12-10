@@ -15,13 +15,16 @@ import { host, siteTree } from './site.ts';
 import { placeOf, refusalText } from './words.ts';
 import { nameOf } from '../../files/kinds.ts';
 
-type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void };
+// `home` takes focus after when what had it has gone; `refused` starts the
+// field's message, as Save's refusal for want of space does in the
+// Playground; `req` names the requirements the dialog shows.
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; home?: string; refused?: string; req?: string };
 
-export function SaveAs({ start, name, onSave, onCancel }: SaveAsProps) {
+export function SaveAs({ start, name, onSave, onCancel, home = '.files [data-focus-home]', refused: first = '', req }: SaveAsProps) {
   const id = useId();
   const [folder, setFolder] = useState(start);
   const [typed, setTyped] = useState(name);
-  const [refused, setRefused] = useState('');
+  const [refused, setRefused] = useState(first);
   const field = useRef<HTMLInputElement>(null);
   const rows = listFolder(folder, siteTree(), host().store);
   useEffect(() => {
@@ -30,7 +33,7 @@ export function SaveAs({ start, name, onSave, onCancel }: SaveAsProps) {
     field.current?.select();
     return () => {
       if (before?.isConnected === true) before.focus();
-      else document.querySelector<HTMLElement>('.files [data-focus-home]')?.focus();
+      else document.querySelector<HTMLElement>(home)?.focus();
     };
   }, []);
   const go = (to: string) => {
@@ -51,7 +54,7 @@ export function SaveAs({ start, name, onSave, onCancel }: SaveAsProps) {
   };
   return (
     <div className="files-scrim">
-      <div className="files-dialog files-save-as" role="dialog" aria-labelledby={`${id}-heading`} onKeyDown={onKeyDown}>
+      <div className="files-dialog files-save-as" role="dialog" aria-labelledby={`${id}-heading`} data-req={req} onKeyDown={onKeyDown}>
         <h2 id={`${id}-heading`}>{filesText.saveAs}</h2>
         <p className="files-save-as-place">{placeOf(folder)}</p>
         <ul className="files-save-as-list" aria-label={placeOf(folder)}>

@@ -45,13 +45,14 @@ type FilesHost = {
   announce(text: string): void;                 // the shell's announcer
   open(view: ViewId, target?: OpenTarget): void;
   tmpBytes(): number;                           // the Terminal session's /tmp, for the space (FR-023)
-  specText(): Promise<Readonly<Record<string, string>>>; // fetches data-spec-text once
   mac: boolean;
 };
 ```
 
 - The loader imports the address in `#os`'s `data-files`, adds the `<link>` named in
   `data-files-style` and waits for it, calls `mount` once per page and renders `Files`.
+- The bundle fetches the specs' text itself, once, from `#os`'s `data-spec-text` (moved out of the
+  host to save `os` bytes for the Playground's files, 012 T070).
 - The bundle's `react` and `react/jsx-runtime` resolve to `src/apps/files/host-react.ts`, whose
   exports are live bindings filled by `mount` before the first render. The build fails if the bundle
   holds React's own code (it would carry `react.transitional.element`'s symbol text).

@@ -27,7 +27,7 @@ export function onMac(): boolean {
 }
 
 // The style sheet, added once and waited for, so Files never shows unstyled.
-function addStyle(href: string): Promise<void> {
+export function addStyle(href: string): Promise<void> {
   const existing = document.querySelector<HTMLLinkElement>(`link[data-files-style="${href}"]`);
   if (existing !== null) existing.remove();
   return new Promise((resolve, reject) => {
@@ -41,50 +41,44 @@ function addStyle(href: string): Promise<void> {
   });
 }
 
-// Every spec's text, fetched once in a visit, the first time a spec opens.
-let specs: Promise<Readonly<Record<string, string>>> | null = null;
-function specText(): Promise<Readonly<Record<string, string>>> {
-  specs ??= fetch(osData('specText') ?? '').then((response) => {
-    if (!response.ok) throw new Error(`the specs' text didn't load: ${response.status}`);
-    return response.json() as Promise<Readonly<Record<string, string>>>;
-  });
-  specs.catch(() => (specs = null));
-  return specs;
-}
-
-// The shell's handle as last rendered: the bundle opens apps through it.
+// The shell's handle as last rendered: the bundles open apps through it.
 let currentOs: AppOs | null = null;
 let mounted: Mounted | null = null;
-let loading: Promise<Mounted> | null = null;
+const loads: Partial<Record<'files' | 'picker', Promise<unknown>>> = {};
 
-function load(props: AppProps): Promise<Mounted> {
-  loading ??= (async () => {
-    const script = osData('files');
-    const style = osData('filesStyle');
-    if (script === undefined || style === undefined) throw new Error("#os doesn't name Files' bundle");
-    const [bundle] = await Promise.all([import(/* @vite-ignore */ script) as Promise<FilesBundle>, addStyle(style)]);
+// A bundle by its name on `#os` (`files` or `picker`, research R1, R2),
+// imported, styled and mounted once a page with what the shell lends it and
+// `more`; one `import()` serves both. A failed load is tried again at the
+// next use.
+export function loadBundle<T>(name: 'files' | 'picker', props: Pick<AppProps, 'resume' | 'siteData'>, more?: unknown): Promise<T> {
+  const loading = (loads[name] ??= (async () => {
+    const script = osData(name);
+    const style = osData(`${name}Style`);
+    if (script === undefined || style === undefined) throw new Error(`#os doesn't name the ${name} bundle`);
+    const [bundle] = await Promise.all([import(/* @vite-ignore */ script) as Promise<{ mount(host: FilesHost, more?: unknown): unknown }>, addStyle(style)]);
     const store = pageFiles();
     // The Terminal's /tmp counts toward the visitor's space (FR-023).
     store.configure({ tmpBytes: session.tmpBytes });
-    const host: FilesHost = {
-      react: React,
-      jsx: jsxRuntime,
-      store,
-      announce,
-      open: (view: ViewId, target?: OpenTarget) => currentOs?.open(view as Parameters<AppOs['open']>[0], target),
-      tmpBytes: session.tmpBytes,
-      specText,
-      mac: onMac(),
-      resume: props.resume,
-      siteData: props.siteData,
-    };
-    mounted = bundle.mount(host);
-    return mounted;
-  })();
-  // A failed load is tried again at the next open.
-  loading.catch(() => (loading = null));
-  return loading;
+    return bundle.mount(
+      {
+        react: React,
+        jsx: jsxRuntime,
+        store,
+        announce,
+        open: (view: ViewId, target?: OpenTarget) => currentOs?.open(view as Parameters<AppOs['open']>[0], target),
+        tmpBytes: session.tmpBytes,
+        mac: onMac(),
+        resume: props.resume,
+        siteData: props.siteData,
+      },
+      more,
+    );
+  })());
+  loading.catch(() => delete loads[name]);
+  return loading as Promise<T>;
 }
+
+const load = (props: AppProps) => loadBundle<Mounted>('files', props).then((value) => (mounted = value));
 
 // The menu's actions, once the bundle has loaded; before that Files isn't
 // open and its menu isn't shown.
