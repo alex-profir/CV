@@ -6,6 +6,10 @@
 
 **Status**: Approved
 
+**Revised**: 2026-12-10 (Session 2026-12-10): the Playground opens each file in a window of its
+own, FR-022's private-window notice and FR-023's brief overshoot. Approved by the owner 2026-12-10,
+with a budget of up to 1 KB gzipped more for the `os` script for the shell's windows.
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -31,6 +35,25 @@
   build and kept for offline reading (FR-014).
 - Q: Does Files' preview edit the text of the visitor's own non-code files, or only show them? →
   A: It edits them, with a plain text editor and Save (FR-015 to FR-017).
+
+### Session 2026-12-10
+
+- Q: Browsers give no reliable sign of a private window, which keeps site storage but drops it when
+  the window closes. Does Files promise its "won't be kept" notice there? → A: No. The notice is
+  promised only when storage is off, full or refuses a write (FR-022, User Story 2 scenario 7).
+- Q: Two writers at the same moment, such as two tabs or a program and Files, can each pass the
+  1 MB check and leave the total just over it. Is that allowed? → A: Yes, briefly: every later
+  write that adds to the total is then refused until it is back under 1 MB (FR-023, Edge Cases).
+- Q: How does a visitor leave a file they opened in the Playground and go back to plain code? →
+  A: The Playground stays a scratch pad, and each file opens in a Playground window of its own,
+  as in a desktop OS; closing that window closes the file (FR-050 to FR-057, User Story 4).
+- Q: What does Save As do in the scratch Playground? → A: The window becomes the file's window;
+  the dock then opens a new scratch Playground (FR-052).
+- Q: After a reload, which Playground windows come back? → A: None, as the shell keeps no
+  windows (005); each file's unsaved text is kept and comes back, still marked, when the file is
+  opened again (FR-053).
+- Q: May the `os` script grow past its budget for the shell's windows? → A: Yes, by up to 1 KB
+  gzipped; the plan records the new budget and why.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,8 +128,8 @@ left; then reset and confirm only the site's files remain.
 6. **Given** a name that is empty, `.`, `..`, holds `/`, is longer than 255 characters or is
    already taken in that folder, **When** the visitor confirms it, **Then** Files says why in
    site text and keeps the name for them to change.
-7. **Given** a private window, or a browser with site storage turned off or full, **When** the
-   visitor makes a file, **Then** it is kept while the page stays open, and Files says in site
+7. **Given** a browser with site storage turned off or full, or one that refuses a write, **When**
+   the visitor makes a file, **Then** it is kept while the page stays open, and Files says in site
    text that files won't be kept after the page closes.
 8. **Given** a new, empty text file opened in Files, **When** the visitor types text, **Then** the
    preview marks it unsaved; **When** they choose Save, **Then** the file holds the text, the mark
@@ -159,30 +182,40 @@ visitor's files remain; run `open` with a folder path and a file path and confir
 ### User Story 4 - Save and open code in the Playground (Priority: P4)
 
 On desktop, an engineer writes TypeScript in the Playground and chooses Save As, naming it
-`fizzbuzz.ts` in the home folder. The title shows `~/fizzbuzz.ts`. They edit, and the title marks
-unsaved changes until they save. In the Terminal they run `ts-node fizzbuzz.ts`. Later, in Files,
-they open `fizzbuzz.ts` and it opens in the Playground.
+`fizzbuzz.ts` in the home folder. That window becomes the file's window, titled `~/fizzbuzz.ts`.
+They edit, and the title marks unsaved changes until they save. In the Terminal they run
+`ts-node fizzbuzz.ts`. Later, in Files, they open `fizzbuzz.ts` and `sort.ts`: each opens in a
+Playground window of its own, beside the plain Playground, which still holds its own code. They
+close `sort.ts`'s window and the file is closed, as a document window closes in a desktop OS.
 
 **Why this priority**: the vision lists it, and it joins the Playground to the rest of the site.
 It depends on Stories 2 and 3, and affects one app on one shell.
 
 **Independent Test**: at 1440 px wide, save code from the Playground as a file, change it, save
-again, open it from Files, run it in the Terminal, and confirm each step shows the same text.
+again, open it and a second file from Files, confirm each has its own window and the plain
+Playground keeps its code, close one window, run the file in the Terminal, and confirm each step
+shows the same text.
 
 **Acceptance Scenarios**:
 
-1. **Given** code in the Playground with no file, **When** the visitor chooses Save As and names
-   it `fizzbuzz.ts` in the home folder, **Then** the file holds the editor's text, the Playground's
-   title names `~/fizzbuzz.ts`, and Files and the Terminal list it.
-2. **Given** an open file with changes, **When** the visitor looks at the title, **Then** it shows
-   that there are unsaved changes, and **When** they choose Save, **Then** the file holds the new
-   text and the mark goes.
-3. **Given** Files on desktop, **When** the visitor opens a `.ts` or `.js` file, **Then** the
-   Playground opens, or comes to the front, holding that file.
-4. **Given** unsaved changes in the Playground, **When** the visitor opens another file, **Then**
-   the Playground asks whether to save, discard or cancel first.
-5. **Given** an open file with unsaved changes, **When** the visitor reloads the page, **Then** the
-   Playground opens the same file with the unsaved changes still there and still marked.
+1. **Given** code in the plain Playground, **When** the visitor chooses Save As and names it
+   `fizzbuzz.ts` in the home folder, **Then** the file holds the editor's text, that window's
+   title names `~/fizzbuzz.ts`, and Files and the Terminal list it; **When** they then activate
+   the Playground's dock item, **Then** a new plain Playground opens with the starting code.
+2. **Given** a file's window with changes, **When** the visitor looks at the title, **Then** it
+   shows that there are unsaved changes, and **When** they choose Save, **Then** the file holds the
+   new text and the mark goes.
+3. **Given** Files on desktop and the plain Playground holding code, **When** the visitor opens a
+   `.ts` or `.js` file, **Then** a Playground window of its own opens, in front and focused,
+   holding that file, and the plain Playground keeps its code; **When** they open the same file
+   again, from Files, the Terminal or Open, **Then** its window comes to the front and no second
+   one opens.
+4. **Given** a file's window with unsaved changes, **When** the visitor closes it, **Then** the
+   Playground asks whether to save, discard or cancel; save and discard close the window and the
+   file, cancel leaves both open.
+5. **Given** a file's window with unsaved changes, **When** the visitor reloads the page, **Then**
+   no Playground window is open; **When** they open that file again, **Then** its window shows the
+   unsaved changes, still marked.
 6. **Given** the mobile shell, **When** the visitor opens a `.ts` file in Files, **Then** Files
    shows its text read only, and says it runs in the Playground on desktop or in the Terminal with
    `ts-node`.
@@ -228,10 +261,11 @@ rename and delete.
 - **A file is deleted or renamed elsewhere while open**: in Files' preview, the preview follows a
   rename; a deletion keeps the editor's text, marks it unsaved with no file, and says so, and Save
   then asks for a name and a folder (FR-017). In the Playground, a rename keeps the file open
-  under its new name; a deletion keeps the editor's text, marks it unsaved with no file, and says
-  so (FR-054).
+  under its new name in its window; a deletion keeps the window and its text, marked unsaved with
+  no file, and says so; Save then asks for a name and a folder (FR-054).
 - **Unsaved text when the page closes or reloads**: Files' editor doesn't keep it (FR-016); the
-  file holds what was last saved. The Playground's unsaved text is kept (FR-053).
+  file holds what was last saved. The Playground's unsaved text is kept, the plain Playground's
+  and each file's, and its windows are not (FR-053).
 - **A spec's text is missing from the build**: the build fails, so no listed spec ever opens empty
   (FR-014).
 - **The same file changes in another tab**: each tab sees the other's change (FR-025). When both
@@ -244,6 +278,10 @@ rename and delete.
   as before (FR-028).
 - **The 1 MB space is full**: Files refuses the change with a message naming the limit, and changes
   nothing; the Terminal and programs give their own errors as before (FR-023).
+- **Two writers pass the 1 MB check at the same moment**, such as two tabs, or a program and
+  Files: the total can end up just over 1 MB. Every later write that adds to it is then refused,
+  as FR-023 sets, until the total is back under 1 MB; nothing already written is lost (Session
+  2026-12-10).
 - **Files at a folder that is deleted from the Terminal**: Files goes to the nearest folder above
   that still exists and says so.
 - **`/tmp`**: it stays the Terminal's scratch space, emptied each time the Terminal opens and never
@@ -252,8 +290,9 @@ rename and delete.
   files, so both apps show the same files.
 - **Names that differ only in capitals**: a name taken in a folder is matched as the Terminal
   matches names (006 FR-045), so Files never makes two entries the Terminal can't tell apart.
-- **Reset while the Playground holds a file**: the Playground keeps its text, unsaved with no file.
-  Its own Reset (008 FR-080) is separate and untouched.
+- **Reset my files while a file's Playground window is open**: the window keeps its text, unsaved
+  with no file, and kept unsaved text of other files is dropped. The Playground's own Reset (008
+  FR-080) is separate (FR-056).
 - **Reset while a program runs in the Terminal**: the program's later writes follow the rules of
   FR-023 and 009 FR-029 on the emptied file system; nothing it wrote before the reset is kept.
 - **A long name or many entries**: names wrap or are shortened with the full name available to
@@ -261,8 +300,13 @@ rename and delete.
   page, from 320 px wide.
 - **The CV document lacks a section**: its file or folder is absent from Files as from the
   Terminal (006 FR-043), and nothing shows empty.
-- **A shared Playground link while a file is open**: the shared code opens with no file; the file
-  is left as it was last saved (FR-056).
+- **A shared Playground link while files are open**: the shared code opens in the plain
+  Playground, as 008 sets; the files' windows are left as they are (FR-056).
+- **Save As onto a file open in another Playground window**: after the question before replacing
+  (FR-052), that other window closes and the saving window becomes the file's; if the other
+  window has unsaved changes, Save As is refused and says the file is open with unsaved changes.
+- **Too many Playground windows**: opening a file when 5 Playground windows are open opens none
+  and says to close one first (FR-050).
 
 ## Requirements *(mandatory)*
 
@@ -312,7 +356,8 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
   app, or bring it to the front, with that section or entry in view and its heading announced.
   Opening `cv.json` MUST open the CV app at its start.
 - **FR-012**: On desktop, opening a file whose name ends in `.ts`, `.mts`, `.cts`, `.js`, `.mjs`
-  or `.cjs` MUST open the Playground (008), or bring it to the front, holding that file (FR-051).
+  or `.cjs` MUST open it in a Playground window of its own (008), or bring that window to the
+  front (FR-050, FR-051).
   On mobile, where the Playground shows its "best on desktop" screen (008 FR-058), such a file
   MUST open in Files' preview (FR-013), which MUST say in site text that it runs in the Playground
   on desktop or in the Terminal with `node` or `ts-node`.
@@ -359,10 +404,12 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
 - **FR-021**: The visitor's files MUST never leave their browser. The site MUST make no request
   that carries them or their names (005 FR-054, 006 FR-022). A program run with `node` reaches
   them only as 009 FR-029 sets, and Playground code runs apart from them (008 FR-039).
-- **FR-022**: When the browser can't keep files, such as in a private window or with site storage
-  turned off or full, the visitor's files MUST be kept while the page stays open, and Files MUST
+- **FR-022**: When the browser can't keep files, because site storage is turned off or full or a
+  write to it is refused, the visitor's files MUST be kept while the page stays open, and Files MUST
   say in site text that they won't be kept after the page closes. The notice is shown in Files
-  only, never in front of the CV or as a banner over the shell (Constitution VII).
+  only, never in front of the CV or as a banner over the shell (Constitution VII). A private
+  window that accepts writes and drops them when it closes gives no reliable sign, so it gets no
+  notice (Session 2026-12-10).
 - **FR-023**: The visitor's files, in every app, MUST together hold at most 1 MB, as 006 FR-073
   sets. Files MUST show how much of it is used. A change in Files that would pass it MUST be
   refused with a message in site text naming the limit, and change nothing. The Terminal, vim and
@@ -436,36 +483,58 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
 
 **The Playground saves and opens files**
 
-- **FR-050**: The Playground's menu MUST hold Open, Save and Save As, each with VS Code's default
-  key for the visitor's system where 008 FR-084 lets the editor take it.
-- **FR-051**: Open MUST let the visitor choose a file ending in `.ts`, `.mts`, `.cts`, `.js`,
-  `.mjs` or `.cjs` from the shared files, browsing folders from the home folder. The editor MUST
-  then hold that file's text, and the Playground's title MUST name its path, such as
-  `~/fizzbuzz.ts`. A file built from the site is opened read only.
-- **FR-052**: Save MUST write the editor's text to the open file. With no open file, or a read-only
-  one, it MUST act as Save As. Save As MUST ask for a name and a folder, starting in the home
-  folder with a `.ts` name, MUST refuse names as FR-033 does and protected folders as FR-034 does,
-  and MUST ask before replacing an existing file.
-- **FR-053**: While the editor's text differs from its file, the title MUST mark it unsaved, in
-  text and not by color alone. The open file's path and its unsaved text MUST be kept as 008
-  FR-019 keeps code, so a reload opens them as they were left.
-- **FR-054**: When the open file changes elsewhere, the editor MUST take the new text if it has no
-  unsaved changes, and otherwise keep the visitor's text and say the file changed. When the file is
-  renamed, the Playground MUST follow its new name. When it is deleted, the editor MUST keep its
+- **FR-050**: On desktop, the Playground MUST open files in windows of their own: at most one
+  plain Playground window, which holds no file, and at most one window per file, with at most 5
+  Playground windows in all. Opening a file that is open MUST bring its window to the front and
+  focus it. Opening a file with 5 Playground windows open MUST open none and say in site text to
+  close one first. Activating the Playground's dock item MUST bring the plain Playground to the
+  front, or open it when none is open, holding its kept code (008 FR-019), which is the starting
+  code only after Save As has made the plain Playground a file's window (FR-052). Every Playground window MUST
+  hold Open, Save and Save As in its menu, each with VS Code's default key for the visitor's
+  system where 008 FR-084 lets the editor take it.
+- **FR-051**: Open, and opening a code file from Files (FR-012) or the Terminal (FR-041), MUST let
+  the visitor choose or name a file ending in `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` from
+  the shared files, browsing folders from the home folder, and MUST open it in its own window as
+  FR-050 sets. A file's window MUST hold that file's text, and its title MUST name its path, such
+  as `~/fizzbuzz.ts`. A file built from the site is opened read only.
+- **FR-052**: Save MUST write the editor's text to the window's file. With no file, or a
+  read-only one, it MUST act as Save As. Save As MUST ask for a name and a folder, starting in the
+  home folder with a `.ts` name, MUST refuse names as FR-033 does and protected folders as FR-034
+  does, and MUST ask before replacing an existing file. After Save As the window MUST hold the new
+  file; Save As in the plain Playground makes it that file's window and sets the plain
+  Playground's kept code back to the starting code, so the dock next opens a plain Playground with
+  the starting code (FR-050).
+- **FR-053**: While a window's text differs from its file, its title MUST mark it unsaved, in
+  text and not by color alone. The plain Playground's code and each file's unsaved text MUST be
+  kept as 008 FR-019 keeps code; closing the plain Playground keeps its code, and opening it again
+  shows it. After a reload no Playground window is open (005); opening a file
+  with kept unsaved text MUST show that text, still marked unsaved. Kept unsaved text of a file
+  that no longer exists MUST be dropped.
+- **FR-054**: When a window's file changes elsewhere, the window MUST take the new text if it has
+  no unsaved changes, and otherwise keep the visitor's text and say the file changed. When the file
+  is renamed, the window MUST follow its new name. When it is deleted, the window MUST keep its
   text, marked unsaved with no file, and say so.
-- **FR-055**: Before Open, or anything else that would replace unsaved text, the Playground MUST
-  ask whether to save, discard or cancel.
-- **FR-056**: A shared link (008 FR-053) MUST open its code with no file, leaving any open file as
-  last saved. Reset (008 FR-080) MUST close the file without changing it.
-- **FR-057**: The Playground MUST still compile and run one file of code at a time: imports of the
-  visitor's other files are not resolved (008's scope).
+- **FR-055**: Closing a file's window MUST close the file. With unsaved changes it MUST first ask
+  whether to save, discard or cancel; cancel MUST leave the window open, and discard MUST also
+  drop the file's kept unsaved text. Opening a file never replaces another window's text.
+- **FR-056**: A shared link (008 FR-053) MUST open its code in the plain Playground, as 008 sets,
+  leaving every file's window as it is. Reset (008 FR-080) in the plain Playground MUST work as
+  008 sets; in a file's window it MUST reset the Playground's settings and leave the file's text
+  as it is. Reset my files (FR-026) MUST keep each open file's window with its text, marked
+  unsaved with no file, and drop the kept unsaved text of files with no window.
+- **FR-057**: Each Playground window MUST still compile and run one file of code at a time:
+  imports of the visitor's other files are not resolved (008's scope). The Playground's settings
+  are shared by all its windows.
 
 **Amendments to older specs** (approved with this spec, Constitution XI)
 
 - **FR-060**: This feature MUST amend 005-os-shell: its assumption "Nothing is remembered between
   visits" becomes "No window, position or scroll position is remembered between visits. The
-  visitor's files are kept as 010-files-app sets (its FR-020)." The amendment is recorded in 005
-  with this feature named, as Constitution XI sets.
+  visitor's files are kept as 010-files-app sets (its FR-020)."; FR-012, so an app that opens
+  files in windows of their own, as the Playground does (010 FR-050), has one window per open
+  file beside its own, and its dock item brings its own window forward or opens it; and the
+  assumption "One window per app", to match. Each amendment is recorded in 005 with this feature
+  named, as Constitution XI sets.
 - **FR-061**: This feature MUST amend 006-terminal, recording each change with this feature named:
   FR-021, so closing the Terminal clears `/tmp` but no longer the visitor's other files; FR-022, so
   files the visitor writes are kept in their browser, on their device, as 010 FR-020 sets; FR-073,
@@ -475,8 +544,8 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
   is remembered between visits" and "File system", and the out-of-scope lines "A file system shared
   with other apps, or a Files app" and "keeping the visitor's files after the Terminal closes".
 - **FR-062**: This feature MUST amend 008-typescript-playground, recording each change with this
-  feature named: FR-019, so the kept code includes the open file's path and unsaved text (010
-  FR-053); FR-080, so Reset closes the open file without changing it (010 FR-056); its
+  feature named: FR-019, so the kept code includes each file's unsaved text (010 FR-053); FR-080,
+  so Reset in a file's window resets only the settings (010 FR-056); its
   assumption "What the Playground remembers"; and the out-of-scope line "A shared file system and
   saving code as files (Files)", which this feature brings into scope.
 - **FR-063**: This feature MUST amend 009-terminal-node's assumption "The Terminal's files last
@@ -509,8 +578,9 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
   text, its size and when it last changed. Kept in the visitor's browser between visits, outside
   `/tmp`, until reset.
 - **Space**: the 1 MB the visitor's files share across every app (006 FR-073).
-- **Open file** (Playground): the visitor's file the editor holds, its path and whether the editor
-  has unsaved changes. Kept with the Playground's code (008 FR-019).
+- **File window** (Playground): a Playground window holding one of the visitor's files: its path,
+  its text and whether that text is unsaved. The window isn't kept between visits; its unsaved
+  text is, with the Playground's code (008 FR-019, FR-053).
 - **File kind**: what decides where a file opens: folder, CV (a CV section or entry, or
   `cv.json`), spec, code (by its ending) or text.
 
@@ -547,18 +617,19 @@ notice shows only inside Files (FR-022).
 
 **UI change**: design artifacts live in `specs/010-files-app/design/`:
 
-- [x] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
+- [ ] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
   folder, the preview (a spec's full text read only, a text file in the editor with Save and its
   unsaved mark, a read-only code file), New Folder and New File with their name being typed, a
   refused name, the delete, reset and unsaved-changes confirmations, a refused save (FR-015), the
   file-changed and file-gone notices (FR-017), the storage notice (FR-022), the names-changed
   notice (FR-027), the unreadable-files state (FR-028); and on desktop
   the Playground's Open and Save As dialogs, its title with a file and the unsaved mark, and the
-  unsaved-changes question
-- [x] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
+  unsaved-changes question; and, added 2026-12-10, the plain Playground beside two file windows,
+  the dock with them, the close question, and the too-many-windows message (FR-050 to FR-055)
+- [ ] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
   the constitution's interim provision), including Files' icon in the dock and on the home screen
-- [x] Penpot file link: [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51) (not needed for an interim local mockup until the provision ends)
-- [x] `review.md` sign-off by the project owner, naming the mockup version and date
+- [ ] Penpot file link: [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51) (not needed for an interim local mockup until the provision ends)
+- [ ] `review.md` sign-off by the project owner, naming the mockup version and date
 
 The Terminal's changes add no screen or state: `open` and the shared files print what the
 Terminal already prints.
@@ -637,7 +708,8 @@ Terminal already prints.
     (highlighting, find and replace, indenting with Tab).
   - A spec's full text in the Terminal's file system, and editing a spec.
   - Keeping the Terminal's history, output or variables, or the shell's windows, between visits.
-  - Imports between the visitor's files in the Playground, and more than one open file there.
+  - Imports between the visitor's files in the Playground, and tabs in a Playground window.
+  - Keeping the Playground's windows between visits (their unsaved text is kept, FR-053).
   - Changing the site's own files, in any app.
   - Sharing files with other people or devices (Handoff, after the first release).
 - **Depends on**: Constitution II to IX and the interim provisions on local mockups and deferred
