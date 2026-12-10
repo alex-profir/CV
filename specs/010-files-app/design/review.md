@@ -124,7 +124,7 @@ prints its text). The close question keeps D20's signed "Don't save".
 ### Sign-off of the update
 
 - Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
-  commit (this commit; to fill at sign-off)
+  commit `ab2302a`
 - Date:
 - Approved by:
 - Notes:
