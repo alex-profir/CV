@@ -232,13 +232,50 @@ Terminal's file system sits in its app, not in `os-core`, which holds window and
 Everything Files shows lives in its bundle; the `os` script keeps the store, the declaration and the
 loader.
 
+## Revision 2026-12-10: Playground file windows
+
+The spec's Session 2026-12-10 replaces "the Playground holds one open file" with a window per file
+(FR-050 to FR-057), amends 005 FR-012 and its assumption "One window per app" (FR-060), and changes
+008's FR-019 and FR-080 amendments (FR-062). Decisions for the build:
+
+- **Shell (`os-core`)**: `WindowState` gains an `id`. A one-window app's window keeps its view id as
+  its id, so every existing selector, data attribute, focus target and test still holds; a file
+  window's id is `playground:<path>`. `focused`, `Session`, `FocusTarget` and `specs` key on the
+  window id. `AppDeclaration` gains an optional `documents` flag; only the Playground sets it. The
+  dock item activates the app's own window (id = view id), opening it if closed (amended FR-012).
+  A new file window cascades from the front Playground window by `playgroundOffset`. The window
+  cycle shortcut (005 FR-026), minimize, maximize and close work on window ids unchanged. Mobile
+  is untouched: `mobile.open` stays a view id, and the Playground isn't a phone app.
+- **`os` budget**: the owner allows up to 1,024 B gzipped more than `OS_BUDGET`'s 154,378 B
+  (Session 2026-12-10). Raise it once, to the measured size plus at most the margin the last
+  raise used, and record the size, the new budget and this session in `build-site.ts`'s comment.
+  Past 155,402 B the task stops `BLOCKED:` for the owner.
+- **Playground instances**: the controller, session store, file picker state and title move from
+  module singletons to one instance per window, created when the window opens and disposed when
+  it closes. Monaco and the TypeScript worker load once and are shared; each window has its own
+  model. FR-057 needs each window checked as its own program: keep a window's model from seeing
+  the others' top-level declarations (research must settle how, such as forcing module detection
+  or giving the worker only the checked window's model) and add a test that a `const x` in one
+  window is not a redeclaration in another. Settings stay one shared store (FR-057). Runs are per
+  window: each run gets its own sandbox, and Stop stops that window's run.
+- **Kept state** (`cv-playground`): format 2 is `{ format: 2, code, options, drafts }`, where
+  `drafts` maps a file's path to its unsaved text (FR-053). Format 1's `file` and `code` are read
+  once: when `file` is set, `code` becomes that file's draft if it differs from the file, and the
+  plain Playground starts from the starting code. A draft of a file that no longer exists is
+  dropped when the Playground next reads the files (FR-053). Saving, discarding or Reset my files
+  removes drafts as FR-055 and FR-056 set. A failed write is handled as 008 handles one today.
+- **Opening**: Files' code files, the Terminal's `open <path>` and Open all go through one
+  `openFile(path)` that focuses an open window, refuses past 5 windows with the site text message,
+  or opens a new window with the target (research R11's `sendTarget`, now per window id).
+- **Design**: the Penpot page and `design/wireframes.md` gain the plain Playground beside two
+  file windows, the dock with them, the close question and the too-many-windows message, as the
+  spec's Design checklist lists; exports and a `review.md` entry go to the owner before any UI
+  task that shows them (Constitution II).
+
 ## Open for the owner
 
-- **The 1 MB limit under a race** (FR-023, research R15): two writers changing files at the same
-  moment, in two tabs or a program and Files, can each pass their check and leave the total over
-  1 MB until files are removed. FR-023 says the files MUST hold at most 1 MB. This plan keeps R15's
-  choice until the owner either accepts the overshoot in the spec or asks for a lock across tabs and
-  workers (see `.specify/analysis.md`, I2).
+None. The 1 MB race (FR-023, research R15) is settled by Session 2026-12-10: a brief overshoot is
+accepted, and later writes are refused until the total is back under 1 MB.
 
 ## Complexity Tracking
 
