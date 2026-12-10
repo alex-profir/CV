@@ -291,6 +291,16 @@
   text-align: end;
 }
 
+/* The gutter holds the list's focus ring, where no row ever scrolls. */
+.files-list-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  padding: var(--token-border-thick);
+}
+
 .files-list {
   flex: 1;
   min-block-size: 0;
@@ -299,9 +309,24 @@
   padding-block: var(--token-space-1);
 }
 
-.files-list:focus-visible {
-  outline: var(--token-border-thin) solid var(--token-color-shell-accent);
-  outline-offset: calc(-1 * var(--token-space-0-5));
+/* The shell's focus ring, drawn in the gutter around the list rather than
+   as the list's own outline, which the window's edges would clip and the
+   rows would scroll over. */
+#os .files-list:focus-visible {
+  outline: none;
+}
+
+.files-list-ring {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.files-list:focus-visible + .files-list-ring {
+  display: block;
+  outline: var(--token-border-thick) solid var(--token-color-focus-shell);
+  outline-offset: calc(-1 * var(--token-border-thick));
 }
 
 .files-row {
@@ -488,16 +513,17 @@
 }
 
 .files .files-editor {
-  inline-size: 100%;
+  /* The margin holds the focus ring, which the window's edge would clip. */
+  inline-size: calc(100% - 2 * var(--token-border-thick));
+  margin: var(--token-border-thick);
   border: 0;
   border-radius: 0;
   resize: none;
   caret-color: var(--token-color-base-mint);
 }
 
-.files .files-editor:focus-visible {
-  outline: var(--token-border-thin) solid var(--token-color-shell-accent);
-  outline-offset: calc(-1 * var(--token-space-0-5));
+#os .files .files-editor:focus-visible {
+  outline-offset: 0;
 }
 
 /* ---- Notices (D10 to D15, P10) ----------------------------------------- */
@@ -729,7 +755,9 @@
 }
 
 .files[data-shell="mobile"] .files-button,
-.files[data-shell="mobile"] .files-place-level {
+.files[data-shell="mobile"] .files-place-level,
+.files[data-shell="mobile"] .files-icon-button,
+.files[data-shell="mobile"] .files-name-field {
   min-block-size: var(--token-size-files-row-touch);
   min-inline-size: var(--token-size-files-row-touch);
 }
