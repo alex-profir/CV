@@ -81,10 +81,9 @@ Graphite** and in [wireframes.md](wireframes.md):
 - Notes: Approved in chat after a summary of the four changes. The new and changed exports were
   checked; P14 is mostly empty on purpose, as the interface failed to load.
 
-## Design update (T071): awaiting sign-off
+## Design update (T071)
 
-**Status**: Draft, for the owner's sign-off. Until it is signed, T071's replace question and that
-part of T067 stay `BLOCKED:`.
+**Status**: Approved (2026-12-10).
 
 D18 and FR-052 ask before Save As replaces an existing file, but the signed design gave that
 question no words or board. This update adds them, in the Penpot page **012 Files — Graphite**
@@ -97,7 +96,7 @@ and [wireframes.md](wireframes.md):
 ### Sign-off of the update
 
 - Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
-  the commit that adds this section
-- Date:
-- Approved by:
-- Notes:
+  commit `6dac479`
+- Date: 2026-12-10
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in chat after reviewing the D23 text and export.
