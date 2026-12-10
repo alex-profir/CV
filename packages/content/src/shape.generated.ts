@@ -224,4 +224,6 @@ export interface SiteData {
   '$schema'?: string;
   /** The address of the site's source repository, for the footer link. */
   repository?: string;
+  /** The site's public address, with no trailing slash: each page's canonical address and the sitemap's addresses start with it. */
+  origin?: string;
 }

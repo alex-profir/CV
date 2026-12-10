@@ -1,4 +1,5 @@
 {
   "$schema": "./schemas/site.schema.json",
-  "repository": "https://github.com/alex-profir/CV"
+  "repository": "https://github.com/alex-profir/CV",
+  "origin": "https://alexprofir.dev"
 }
