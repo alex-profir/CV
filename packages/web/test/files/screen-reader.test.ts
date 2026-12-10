@@ -1,4 +1,4 @@
-// Files with a screen reader (012-files-app US5, FR-036; research R16) at
+// Files with a screen reader (010-files-app US5, FR-036; research R16) at
 // 1440 px: one list box with one Tab stop and `aria-activedescendant`; each
 // option named by its name, kind and "read only"; a folder opening says its
 // place and count; making, renaming, deleting, saving and resetting say what
@@ -32,7 +32,7 @@ async function select(page: Page, path: string): Promise<void> {
 // The text the shell's status region showed last.
 const last = async (page: Page) => (await page.evaluate(() => (window as unknown as { heard: string[] }).heard.slice())).at(-1);
 
-describe('012-files-app-FR-036: Files is read as one list, and says what it does', () => {
+describe('010-files-app-FR-036: Files is read as one list, and says what it does', () => {
   test('one list box, one Tab stop, its active option named; names with kind and read only', async () => {
     const page = await open();
     const list = page.locator(LIST);

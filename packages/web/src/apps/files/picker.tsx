@@ -1,4 +1,4 @@
-// The picker bundle (012-files-app research R2, R14): the Playground's Open
+// The picker bundle (010-files-app research R2, R14): the Playground's Open
 // and Save As dialogs, the unsaved question (D20), and the rules of its open
 // file, loaded the first time the Playground needs them. Its one export,
 // `mount`, fills the React shim from the `os` script's React as Files'
@@ -72,7 +72,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
       <Frame
         heading={fill(filesText.unsavedHeading, { name: open === null ? filesText.noName : nameOf(open.path) })}
         text={filesText.unsavedText}
-        data-req="012-files-app-FR-055"
+        data-req="010-files-app-FR-055"
         home={EDITOR}
         buttons={[
           { label: filesText.save, tone: 'primary', run: () => save(then) },
@@ -116,7 +116,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
         name={open === null || open.readOnly ? filesText.untitledCode : nameOf(open.path)}
         refused={refused}
         home={EDITOR}
-        data-req="012-files-app-FR-050 012-files-app-FR-052"
+        data-req="010-files-app-FR-050 010-files-app-FR-052"
         onCancel={shut}
         onSave={(folder, name) => {
           const path = `${folder}/${name}`;

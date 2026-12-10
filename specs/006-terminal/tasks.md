@@ -1088,7 +1088,7 @@ then `f`, `jq '.work[0].name' cv.json`, `help` and a name in its standard group,
   - Done 2026-10-29: cases added to `output.test.ts` (FR-005), `open-command.test.ts` (FR-014, `true && echo before && open cv`), `history.test.ts` (FR-020) and `vim.test.ts` (FR-056).
 - [X] T167 [P] [US1] Update `packages/web/test/terminal/state.test.ts`, `requests.test.ts`, `site-text.test.ts` and `performance.test.ts`:
   - covers 006-terminal-FR-021: minimize and restore, mobile Home and reopen, and a 1440 → 375 → 1440 resize also keep a variable, a function, a visitor's file and the working folder; closing and reopening shows nothing of them (`echo $X`, `f`, `ls notes`);
-    - Superseded 2026-12-10 by 012-files-app FR-061: in part, `ls notes`. The visitor's files under home stay after closing (006 FR-021 as amended), so `state.test.ts` now finds `notes` there; the variable, the function and the working folder still go.
+    - Superseded 2026-12-10 by 010-files-app FR-061: in part, `ls notes`. The visitor's files under home stay after closing (006 FR-021 as amended), so `state.test.ts` now finds `notes` there; the variable, the function and the working folder still go.
   - covers 006-terminal-FR-022: running every command `help` lists and T160's lines requests only `127.0.0.1`, and storage stays empty;
   - covers 006-terminal-FR-030: every value T132 added is English and holds no key fact of the real CV;
   - SC-002: Enter to output stays under 100 ms at 1440 px and 300 ms with 4× CPU throttling, through the worker, for every command `help` lists.
@@ -1142,7 +1142,7 @@ commands search the CV's files (US3 scenarios 9 to 11).
 - [X] T177 [P] [US3] Extend `packages/web/test/terminal/shell.test.ts` in both shells (`describe.each` over 1440 × 900 and 375 × 812 with touch):
   - covers 006-terminal-FR-049: US3 scenario 9 as written, with `cat about`, `ls work` and `cat cv.json` unchanged after;
   - covers 006-terminal-FR-073 and 006-terminal-FR-021: US3 scenario 10 as written; after closing and opening the Terminal, `ls` has no `notes`, and `ls /tmp` is empty;
-    - Superseded 2026-12-10 by 012-files-app FR-061: in part, after closing and opening the Terminal, `ls` lists `notes/`, kept under home (006 FR-021, FR-073 and US3 scenario 10 as amended); `ls /tmp` is still empty.
+    - Superseded 2026-12-10 by 010-files-app FR-061: in part, after closing and opening the Terminal, `ls` lists `notes/`, kept under home (006 FR-021, FR-073 and US3 scenario 10 as amended); `ls /tmp` is still empty.
   - covers 006-terminal-FR-012 and 006-terminal-FR-068: US3 scenario 11, `grep -ril {a word of the first role's summary, read from resume} ~/work` lists exactly the work files whose text holds it; `find ~ -name '*.json'` lists `/home/guest/cv.json`; `tree ~/work` lists every work file.
   - Done 2026-10-29: in both shells. The phone shell has no close and `exit` there goes home keeping the session (FR-021), so the mobile case closes the Terminal as a desktop window after a resize, and opens it again at 375 px.
 

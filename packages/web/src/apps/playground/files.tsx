@@ -1,4 +1,4 @@
-// The Playground's files, the `os` script's part (012-files-app research R2,
+// The Playground's files, the `os` script's part (010-files-app research R2,
 // R14): the picker bundle, loaded the first time a file action needs it,
 // holds Open, Save, Save As, the unsaved question and the open file's rules.
 // Unsaved text exists only with a file open, so where the picker isn't loaded
@@ -37,7 +37,7 @@ export function fileKeys(event: KeyboardEvent): void {
   fileAction(action);
 }
 
-// A code file opened from Files or the Terminal (012-files-app FR-012): the
+// A code file opened from Files or the Terminal (010-files-app FR-012): the
 // shell has opened the window; the picker opens the file once the editor is.
 subscribeTargets(() => {
   const sent = targetFor('playground');
@@ -48,7 +48,7 @@ subscribeTargets(() => {
 
 // `~/fizzbuzz.ts`, with ` · Unsaved changes` while unsaved, as the picker
 // sets it; the app's name with no file (FR-051, FR-053).
-export const FileTitle = () => <span data-req="012-files-app-FR-051 012-files-app-FR-053">{useSession((state) => state.title) ?? siteText.os.views.playground}</span>;
+export const FileTitle = () => <span data-req="010-files-app-FR-051 010-files-app-FR-053">{useSession((state) => state.title) ?? siteText.os.views.playground}</span>;
 
 // The picker's dialog, in the Playground's window.
 export const FileDialog = () => useSession((state) => state.fileDialog);

@@ -1,4 +1,4 @@
-// The visitor's files never leave the browser (012-files-app US2, FR-021):
+// The visitor's files never leave the browser (010-files-app US2, FR-021):
 // in both shells on the real build, making, saving, renaming, deleting and
 // resetting files with distinctive names and text, then reloading, sends no
 // request whose address, headers or body holds any of them.
@@ -13,7 +13,7 @@ const SECRETS = ['zebraFolder7', 'quokkaNote9', 'marmotText3', 'quokkaRenamed9']
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
 
-  test('012-files-app-FR-021: no request carries the names or text of the visitor\'s files', async () => {
+  test('010-files-app-FR-021: no request carries the names or text of the visitor\'s files', async () => {
     const page = await openFilesPage(shell);
     const sent: string[] = [];
     page.context().on('request', (request) => sent.push([request.url(), JSON.stringify(request.headers()), request.postData() ?? ''].join('\n')));

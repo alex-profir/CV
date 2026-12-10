@@ -1,4 +1,4 @@
-// Files' content in the `os` script (012-files-app research R1,
+// Files' content in the `os` script (010-files-app research R1,
 // contracts/files-app.md The bundle): on first render it adds the bundle's
 // style sheet named in `#os`'s `data-files-style`, imports the bundle named in
 // `data-files`, mounts it once per page with the os script's React and what

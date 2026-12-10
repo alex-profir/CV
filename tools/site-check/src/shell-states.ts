@@ -104,7 +104,7 @@ export const PLAYGROUND_MOBILE_STATES = ['playground-best-on-desktop', 'playgrou
 
 const PLAYGROUND_STATES = new Set<string>([...PLAYGROUND_DESKTOP_STATES, ...PLAYGROUND_MOBILE_STATES]);
 
-// Files' states (012-files-app FR-071, research R17): its home folder, a
+// Files' states (010-files-app FR-071, research R17): its home folder, a
 // folder, a spec in the preview, a new file in the editor with unsaved text,
 // the name field, and each dialog; on a phone, the Actions menu too.
 export const FILES_DESKTOP_STATES = ['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'] as const;
@@ -1029,7 +1029,7 @@ async function drivePlayground(page: Page, shell: Shell, state: string): Promise
   throw new Error(`no way to reach ${shell}/${state}`);
 }
 
-// ---- Files (012-files-app contracts/files-app.md) ---------------------------
+// ---- Files (010-files-app contracts/files-app.md) ---------------------------
 
 // The home folder, `~`.
 export const FILES_HOME = '/home/guest';
@@ -1067,7 +1067,7 @@ export const FILES = Object.freeze({
 
 export type FilesAction = 'newFolder' | 'newFile' | 'rename' | 'delete' | 'reset';
 
-// The key a visitor's file is kept under (012-files-app research R4).
+// The key a visitor's file is kept under (010-files-app research R4).
 export const filesKey = (path: string) => `cv-files:${path}`;
 
 // Opens Files as a visitor does, from the dock or its home screen icon,
@@ -1138,7 +1138,7 @@ export async function openFilesSpec(page: Page, shell: Shell): Promise<string> {
 }
 
 // A visitor's file in another tab of the same browser, as when the visitor
-// deletes it there (012-files-app FR-025).
+// deletes it there (010-files-app FR-025).
 async function removeInOtherTab(page: Page, path: string): Promise<void> {
   const other = await page.context().newPage();
   try {

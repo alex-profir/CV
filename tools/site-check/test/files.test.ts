@@ -1,4 +1,4 @@
-// The part `files` (012-files-app FR-072, tasks.md T055): on the real build it
+// The part `files` (010-files-app FR-072, tasks.md T055): on the real build it
 // does the round trip between Files and the Terminal and passes; a copy with one
 // fault fails the step it breaks, saying what failed. Broken cases are copies of
 // the repository with one change, built, as `program`'s are.
@@ -43,7 +43,7 @@ const FAULTS: readonly { what: string; file: string; from: string; to: string; l
   },
 ];
 
-describe('012-files-app-FR-072: the part `files` makes, shares, keeps and resets a file each way', () => {
+describe('010-files-app-FR-072: the part `files` makes, shares, keeps and resets a file each way', () => {
   test('on the real build the part passes, with its one round trip', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['files'] });
     expect(report.problems.map(renderProblem)).toEqual([]);

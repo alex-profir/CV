@@ -1,4 +1,4 @@
-// Files' layout (012-files-app US5, FR-038): no horizontal scroll at 320 px
+// Files' layout (010-files-app US5, FR-038): no horizontal scroll at 320 px
 // or at 200% text size; a 255-character name wraps or is shortened with its
 // full name kept for screen readers and in `title`; 500 entries scroll inside
 // Files with no long task; nothing moves with reduced motion; a desktop window
@@ -42,7 +42,7 @@ async function everyState(page: Page, phone: boolean): Promise<string[]> {
   return found;
 }
 
-describe('012-files-app-FR-038: Files fits narrow screens and large text', () => {
+describe('010-files-app-FR-038: Files fits narrow screens and large text', () => {
   test('at 320 px wide, nothing scrolls sideways in the list, the preview, the editor or a dialog', async () => {
     const page = await openFilesPage(seeded({ ...PHONE, width: 320 }, SEEDS));
     expect(await everyState(page, true)).toEqual([]);

@@ -1,4 +1,4 @@
-// Keeping the visitor's files (012-files-app research R4, data-model.md Kept
+// Keeping the visitor's files (010-files-app research R4, data-model.md Kept
 // entry and the `keeping` transitions), with a fake Storage: nothing read
 // before the first `get()`, one key per entry, writes whole or put back,
 // storage that can't keep, kept keys that can't be read, and FR-027's moves.
@@ -64,7 +64,7 @@ function storeOver(storage: FakeStorage, now = () => T): FilesStore {
 const kept = (storage: FakeStorage) => Object.fromEntries([...storage.items].filter(([key]) => key.startsWith('cv-files:')).map(([key, value]) => [key, JSON.parse(value) as unknown]));
 const writes = (storage: FakeStorage) => storage.calls.filter((call) => call.startsWith('set ') || call.startsWith('remove '));
 
-describe('012-files-app-FR-020: the visitor’s files are kept one key per entry, and read back', () => {
+describe('010-files-app-FR-020: the visitor’s files are kept one key per entry, and read back', () => {
   test('nothing is read before the first get()', () => {
     const storage = new FakeStorage();
     storage.items.set(`cv-files:${HOME}/a`, JSON.stringify({ format: 1, kind: 'file', time: T, text: 'a' }));
@@ -113,7 +113,7 @@ describe('012-files-app-FR-020: the visitor’s files are kept one key per entry
   });
 });
 
-describe('012-files-app-FR-022: storage that can’t keep leaves the files in memory for the visit', () => {
+describe('010-files-app-FR-022: storage that can’t keep leaves the files in memory for the visit', () => {
   test('a setItem that throws mid-change puts back what it wrote, goes to memory, keeps the change and writes nothing more', () => {
     const storage = new FakeStorage();
     const store = storeOver(storage);
@@ -144,7 +144,7 @@ describe('012-files-app-FR-022: storage that can’t keep leaves the files in me
   });
 });
 
-describe('012-files-app-FR-028: kept files that can’t be read leave only the site’s files, until Reset my files', () => {
+describe('010-files-app-FR-028: kept files that can’t be read leave only the site’s files, until Reset my files', () => {
   test.each([
     ['a value that doesn’t parse', `cv-files:${HOME}/a`, '{not json'],
     ['format 2', `cv-files:${HOME}/a`, JSON.stringify({ format: 2, kind: 'file', time: T, text: 'a' })],
@@ -171,7 +171,7 @@ describe('012-files-app-FR-028: kept files that can’t be read leave only the s
   });
 });
 
-describe('012-files-app-FR-026: Reset my files removes every kept entry', () => {
+describe('010-files-app-FR-026: Reset my files removes every kept entry', () => {
   test('every cv-files: key goes, and nothing else', () => {
     const storage = new FakeStorage();
     const store = storeOver(storage);
@@ -184,7 +184,7 @@ describe('012-files-app-FR-026: Reset my files removes every kept entry', () => 
   });
 });
 
-describe('012-files-app-FR-027: a kept entry whose name the site now holds moves, and says so once', () => {
+describe('010-files-app-FR-027: a kept entry whose name the site now holds moves, and says so once', () => {
   test('a kept ~/Work folder and its file move to ~/Work-2; the move is kept until seenRenamed()', () => {
     const storage = new FakeStorage();
     storage.items.set(`cv-files:${HOME}/Work`, JSON.stringify({ format: 1, kind: 'folder', time: T }));

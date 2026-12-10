@@ -64,10 +64,10 @@ describe('008-typescript-playground-FR-087: open also takes playground, and help
     expect(await run('open Playground', context)).toMatchObject({ kind: 'os', action: { open: 'playground' } });
   });
 
-  // `files` since 012-files-app FR-041 amended 006 FR-014.
+  // `files` since 010-files-app FR-041 amended 006 FR-014.
   test('open with another name lists cv, playground, about and files, as controls', async () => {
     const block = output(await run('open settings', contextFor('every-field')));
-    // `settings` is now a path, and nothing is there (012-files-app FR-041).
+    // `settings` is now a path, and nothing is there (010-files-app FR-041).
     expect(await textOf('open settings', contextFor('every-field'))).toBe('open takes cv, playground, about or files.\nopen: settings: No such file or directory');
     expect(controls(block)).toEqual(['open cv', 'open playground', 'open about', 'open files']);
   });

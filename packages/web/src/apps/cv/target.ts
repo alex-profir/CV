@@ -1,4 +1,4 @@
-// The CV app's open target (012-files-app research R11, FR-011): a section,
+// The CV app's open target (010-files-app research R11, FR-011): a section,
 // or an entry by its index among the section's entries, scrolled into view,
 // its heading focused and announced; with no section, the start. The heading
 // takes `tabindex="-1"` only while it holds focus.

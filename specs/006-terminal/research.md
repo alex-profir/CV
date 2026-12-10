@@ -83,9 +83,9 @@ page's, not lines of mono text, and the Terminal's look is set by its own design
 > **Extended by R26 and R27 (2026-10-29).** The session also holds the shell's state and the
 > visitor's files between lines, and closing clears them too.
 >
-> **Amended 2026-12-10 by 012-files-app** (its FR-061 and research R6): the visitor's files under
+> **Amended 2026-12-10 by 010-files-app** (its FR-061 and research R6): the visitor's files under
 > the home folder now live in the page's shared files store, which keeps them between visits
-> (012 FR-020) and which every app reads. Closing the Terminal still empties the session and resets
+> (010 FR-020) and which every app reads. Closing the Terminal still empties the session and resets
 > its worker, `/tmp` included, but no longer touches the store: the next open syncs the store's files
 > into the fresh worker. Before, closing cleared the visitor's files too, and nothing was written
 > to storage.
@@ -102,7 +102,7 @@ Close in its menu, `Alt+Shift+W` or `exit` on desktop. 005's `Os` root calls the
 `onClose`, a new optional field of the app declaration (R6). A window that a shell switch drops
 isn't closed by the visitor and keeps its session. Nothing of the session is written to storage,
 so a new visit starts with no output, history or state (FR-022); the visitor's files are kept by
-012-files-app's store (amended 2026-12-10; it said "Nothing is written to storage, so a new visit
+010-files-app's store (amended 2026-12-10; it said "Nothing is written to storage, so a new visit
 starts empty").
 
 **Alternatives considered**: component state (lost on mobile Home and on a shell switch); the OS
@@ -796,8 +796,8 @@ it whole; just-bash is pinned exactly (T305).
   capitals. So `cat ABOUT` reads `about`, and `touch About` names the protected `about` and gets
   "Permission denied" (edge cases). The visitor's own names are case-sensitive, as on Linux.
 - **The visitor's files** (FR-073): anywhere outside the protected set. Their bytes, with `/tmp`'s,
-  are counted. Since 012-files-app (amended 2026-12-10), those under home are synced from the page's
-  shared files store, which keeps them between visits, with the `files` message (012
+  are counted. Since 010-files-app (amended 2026-12-10), those under home are synced from the page's
+  shared files store, which keeps them between visits, with the `files` message (010
   contracts/terminal.md); `/tmp`'s stay in the worker and the session only. A write that would pass **1 MB** (1,048,576 bytes) rejects with
   `No space left on device` and leaves what was there. A write into a folder that doesn't exist
   rejects with `No such file or directory` (G6).
@@ -1589,8 +1589,8 @@ for the current line (Enter, Backspace at a line start and `J` cross lines).
   `color.terminal-error` (rose). A message longer than the line wraps to a second line, and the
   text above gives up a row (design decision 5).
 - **Closing the Terminal** with changes unwritten ends the view with them, with no question
-  (FR-021, FR-080). Amended 2026-12-10 by 012-files-app: it said "as the visitor's files end"; a
-  file already written under home is now kept (012 FR-020).
+  (FR-021, FR-080). Amended 2026-12-10 by 010-files-app: it said "as the visitor's files end"; a
+  file already written under home is now kept (010 FR-020).
 
 **Alternatives considered**: writing through a hidden shell line such as `printf … > path` (the
 redirect guard and G1 would word the errors as bash, not vim, and the line would enter the
@@ -1755,7 +1755,7 @@ R53 supersedes it.
     Noted 2026-11-02: `c20w` was fixed by T398, and `mkdir` onto a protected name by T396.
 - New in Phase 39:
   - Decided for the run: `exec ls` closes the Terminal, so the visitor's files go, as T343 says. Amended 2026-12-10 by
-    012-files-app: closing now empties only `/tmp`, and the files under home stay (006 FR-021 as amended). `select` and `coproc` left
+    010-files-app: closing now empties only `/tmp`, and the files under home stay (006 FR-021 as amended). `select` and `coproc` left
     `type` and Tab's words because just-bash can't parse them (T336).
   - `type` of a function prints it again from the text typed, on the screen only: `type f | wc -l` and `type f > x` still read
     the adapter's commands for a body that holds a rewritten one. `i=1` in a body still prints empty (G10).

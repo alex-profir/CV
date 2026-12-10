@@ -48,7 +48,7 @@ export type ShellClient = {
   setStatus(state: ShellState): void;
   // What it changed; the files after, or null with no shell to answer.
   apply(id: number, changes: FileChanges): Promise<VisitorFiles | null>;
-  // The page's files under home in place of the worker's (012-files-app
+  // The page's files under home in place of the worker's (010-files-app
   // research R6), `/tmp` kept unless `emptyTmp`. False when no worker is
   // ready to take them: nothing was sent.
   sync(files: VisitorFiles, emptyTmp: boolean): boolean;

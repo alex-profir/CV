@@ -117,7 +117,7 @@ export type Metrics = {
   playgroundHeight: number;
   playgroundMargin: number;
   playgroundOffset: number;
-  // Files' window (012 contracts/files-app.md).
+  // Files' window (010 contracts/files-app.md).
   filesWidth: number;
   filesHeight: number;
   filesMargin: number;

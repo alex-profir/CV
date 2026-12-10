@@ -1,4 +1,4 @@
-// Nothing of Files at first load (012-files-app FR-006, SC-008): at 1440 and
+// Nothing of Files at first load (010-files-app FR-006, SC-008): at 1440 and
 // 375 px the root requests no `files-`, `picker-` or `specs-` file and reads
 // no `cv-files:` key; opening Files requests its bundle and style sheet once;
 // opening a spec's file requests the spec text once in the visit.
@@ -34,7 +34,7 @@ const storageReads = (page: Page) => page.evaluate(() => (window as unknown as {
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
 
-  describe('012-files-app-FR-006: a bundle that doesn’t load (design D22, P14)', () => {
+  describe('010-files-app-FR-006: a bundle that doesn’t load (design D22, P14)', () => {
     test("Files says it couldn't load, with Try again, which loads it; the rest of the shell still works", async () => {
       const page = await openShell(shell);
       await settle(page);
@@ -52,7 +52,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-006: nothing of Files loads before it is opened', () => {
+  describe('010-files-app-FR-006: nothing of Files loads before it is opened', () => {
     test("the root requests nothing of Files' and reads no kept file; Files' bundle loads once on opening; the spec text once in the visit", async () => {
       const page = await openShell({ ...shell, beforeGoto: async (target) => void (await target.addInitScript(RECORD_READS)) });
       await settle(page);

@@ -9,7 +9,7 @@ export const FOUR_APPS: AppDeclaration[] = [...THREE_APPS, { id: 'playground', n
 
 export const FOUR_CONTEXT: ReducerContext = { apps: FOUR_APPS, metrics: METRICS, text: TEXT };
 
-// Five views (012): Files joins the apps.
+// Five views (010): Files joins the apps.
 export const FIVE_APPS: AppDeclaration[] = [...FOUR_APPS, { id: 'files', name: 'Files', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
 
 export const FIVE_CONTEXT: ReducerContext = { apps: FIVE_APPS, metrics: METRICS, text: TEXT };

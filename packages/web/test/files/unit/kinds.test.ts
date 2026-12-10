@@ -12,7 +12,7 @@ const many = contextFor('partial-dates').fs;
 const work = many.children.find((child) => child.name === 'work');
 const secondJob = work?.kind === 'folder' ? work.children[1]!.name : '';
 
-describe('012-files-app-FR-010: any folder opens in Files at that folder', () => {
+describe('010-files-app-FR-010: any folder opens in Files at that folder', () => {
   test("the site's folders and the visitor's", () => {
     for (const path of [`${HOME}/work`, `${HOME}/specs`, `${HOME}/notes`]) {
       const kind = path.endsWith('notes') ? 'folder' : undefined;
@@ -22,7 +22,7 @@ describe('012-files-app-FR-010: any folder opens in Files at that folder', () =>
   });
 });
 
-describe('012-files-app-FR-011: the CV\'s files open the CV app at their section or entry', () => {
+describe('010-files-app-FR-011: the CV\'s files open the CV app at their section or entry', () => {
   test('cv.json at the start, the section files at their section, the basics for about and contact', () => {
     expect(kindOf(`${HOME}/cv.json`, tree)).toBe('cv');
     expect(openTarget(`${HOME}/cv.json`, tree, 'desktop')).toEqual({ app: 'cv' });
@@ -41,7 +41,7 @@ describe('012-files-app-FR-011: the CV\'s files open the CV app at their section
   });
 });
 
-describe('012-files-app-FR-012: code files open the Playground on desktop and the preview on a phone', () => {
+describe('010-files-app-FR-012: code files open the Playground on desktop and the preview on a phone', () => {
   test('every code extension, and only in lower case', () => {
     for (const name of ['x.ts', 'x.mts', 'x.cts', 'x.js', 'x.mjs', 'x.cjs']) {
       const path = `${HOME}/notes/${name}`;
@@ -53,7 +53,7 @@ describe('012-files-app-FR-012: code files open the Playground on desktop and th
   });
 });
 
-describe('012-files-app-FR-013: specs and every other file open in the preview', () => {
+describe('010-files-app-FR-013: specs and every other file open in the preview', () => {
   test("a spec, readme, a JSON file and a visitor's text file", () => {
     const spec = `${HOME}/specs/001-first-thing`;
     expect(kindOf(spec, tree)).toBe('spec');

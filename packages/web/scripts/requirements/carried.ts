@@ -28,7 +28,7 @@ const APPS_FILE = `${SRC}/apps/index.ts`;
 export const SHELL_ROOTS = [`${SRC}/client/os.tsx`, `${SRC}/pages/ShellPage.tsx`, `${SRC}/os/NoScript.tsx`];
 
 // The bundles an app loads on first use, by the app that shows them
-// (012-files-app research R1, R2): the build emits each as its own script,
+// (010-files-app research R1, R2): the build emits each as its own script,
 // which no static import reaches, so each is part of its app's content.
 export const LOADED_BUNDLES: Readonly<Record<string, readonly string[]>> = {
   files: [`${SRC}/apps/files/bundle.tsx`],

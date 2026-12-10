@@ -37,7 +37,7 @@ export const KEY_COMMANDS: readonly KeyCommand[] = Object.freeze<KeyCommand[]>([
   { id: 'editor.action.quickCommand', group: 'run', keys: { mac: ['F1'], other: ['F1'] }, vsCode: { mac: ['F1', 'Shift+Cmd+P'], other: ['F1', 'Ctrl+Shift+P'] }, differs: 'browser', kept: { mac: 'Shift+Cmd+P', other: 'Ctrl+Shift+P' } },
   { id: 'playground.keys', group: 'run', ...same(['Option+F1'], ['Alt+F1']) },
   { id: 'editor.action.showContextMenu', group: 'run', ...same(['Shift+F10'], ['Shift+F10']) },
-  // The open file (012-files-app FR-050): VS Code's keys.
+  // The open file (010-files-app FR-050): VS Code's keys.
   { id: 'playground.open', group: 'run', ...same(['Cmd+O'], ['Ctrl+O']) },
   { id: 'playground.save', group: 'run', ...same(['Cmd+S'], ['Ctrl+S']) },
   { id: 'playground.saveAs', group: 'run', ...same(['Shift+Cmd+S'], ['Ctrl+Shift+S']) },

@@ -119,7 +119,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'PATH=/usr/bin:/bin; wc -c < keep'))).toEqual(['0']);
   });
 
-  // Since 012-files-app FR-061 amended 006 FR-021, the visitor's folder under
+  // Since 010-files-app FR-061 amended 006 FR-021, the visitor's folder under
   // home stays after closing; /tmp is still emptied.
   test('006-terminal-FR-073 and 006-terminal-FR-021: US3 scenario 10, the visitor’s folder kept after closing, /tmp emptied', async () => {
     const page = await openTerminalPage(shell);

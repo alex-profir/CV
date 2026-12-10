@@ -1,4 +1,4 @@
-// Files' bundle (012-files-app research R1): its one export, `mount`, fills
+// Files' bundle (010-files-app research R1): its one export, `mount`, fills
 // the React shim from the `os` script's React, builds the site's tree, tells
 // the store which names are the site's, then gives the component and the
 // menu's controller. Nothing here runs React before `mount`.

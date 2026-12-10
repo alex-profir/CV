@@ -207,7 +207,7 @@ describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return the
     expect((await runLine(shell, 'clear; open cv')).effects).toEqual([{ kind: 'clear' }, { kind: 'open', view: 'cv' }]);
   });
 
-  // `files` since 012-files-app FR-041 amended 006 FR-014.
+  // `files` since 010-files-app FR-041 amended 006 FR-014.
   test('open settings replies listing cv, playground, about and files as controls', async () => {
     const result = await runLine(shellFor('every-field'), 'open settings');
     expect(result.effects).toEqual([]);
@@ -215,7 +215,7 @@ describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return the
   });
 });
 
-describe('012-files-app-FR-041: open takes files and paths', () => {
+describe('010-files-app-FR-041: open takes files and paths', () => {
   const HOME = '/home/guest';
   const names = (result: Awaited<ReturnType<typeof runLine>>) => nodes(result.recorded[0]!.block).flatMap((node) => (node.kind === 'command' ? [node.line] : []));
 

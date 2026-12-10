@@ -151,7 +151,7 @@ function open(args: readonly string[], context: RunContext, word: string): SiteR
   if (args.length !== 1) return usage(word, context, 'open');
   const name = args[0]!.toLowerCase();
   if (name === 'cv' || name === 'playground' || name === 'about') return nothing({ kind: 'open', view: name });
-  // Files at home (012-files-app FR-041); any other word is a path, which the
+  // Files at home (010-files-app FR-041); any other word is a path, which the
   // shell resolves before it gets here.
   if (name === 'files') return nothing({ kind: 'open', view: 'files', target: { app: 'files', folder: HOME } });
   const block = pattern(context.text.terminal.replies.open, { cv: command('open cv', 'inline', { label: 'cv' }), playground: command('open playground', 'inline', { label: 'playground' }), about: command('open about', 'inline', { label: 'about' }), files: command('open files', 'inline', { label: 'files' }) });

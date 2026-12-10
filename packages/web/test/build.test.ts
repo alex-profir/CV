@@ -52,7 +52,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(read(workers[0]!).dynamicImports).toEqual([]);
     const { code, dynamicImports } = read(os[0]!);
     // The Playground's engine, the program bundle, and Files' and the
-    // picker's bundles (012) through the loader's one import, each by a
+    // picker's bundles (010) through the loader's one import, each by a
     // computed address.
     expect(dynamicImports).toHaveLength(3);
     for (const { moduleRequest: { start, end } } of dynamicImports) {
@@ -121,7 +121,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${named}"`);
   });
 
-  test("012-files-app-FR-006: Files' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
+  test("010-files-app-FR-006: Files' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^files-[\da-f]+\.js$/.test(name));
@@ -148,7 +148,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(parseSync(os[0]!, osCode, { sourceType: 'module' }).module.staticImports).toEqual([]);
   });
 
-  test("012-files-app-FR-006 and 012-files-app-FR-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
+  test("010-files-app-FR-006 and 010-files-app-FR-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^picker-[\da-f]+\.js$/.test(name));
@@ -176,14 +176,14 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(osCode).not.toContain("Your changes will be lost if you don't save them.");
   });
 
-  test("012-files-app-FR-006: a Files bundle that carries React's own code fails the build", () => {
+  test("010-files-app-FR-006: a Files bundle that carries React's own code fails the build", () => {
     const root = repoCopy();
     const file = path.join(root, 'packages/web/src/apps/files/bundle.tsx');
     fs.writeFileSync(file, `import 'react-dom/client';\n${fs.readFileSync(file, 'utf8')}`);
     expect(failure(buildCopy(root))).toBe("site build failed: the files bundle holds React's own code");
   });
 
-  test("012-files-app-FR-014: every listed spec's text is one precached file, named on #os, equal to its spec.md", () => {
+  test("010-files-app-FR-014: every listed spec's text is one precached file, named on #os, equal to its spec.md", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const files = assets.filter((name) => /^specs-[\da-f]+\.json$/.test(name));
@@ -197,7 +197,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${files[0]}"`);
   });
 
-  test('012-files-app-FR-014: a listed spec with empty text fails the build, naming the spec', () => {
+  test('010-files-app-FR-014: a listed spec with empty text fails the build, naming the spec', () => {
     const root = repoCopy();
     fs.writeFileSync(path.join(root, 'specs/011-cv-pdf/spec.md'), '');
     expect(failure(buildCopy(root))).toBe('site build failed: the spec 011-cv-pdf has no text');

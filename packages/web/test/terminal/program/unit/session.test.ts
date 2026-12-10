@@ -17,7 +17,7 @@ const NONE: FileChanges = [];
 const words = siteText.terminal;
 
 // `linked`: a worker that said it is ready with the site's names, so the
-// session works on the page's store (012-files-app research R6).
+// session works on the page's store (010-files-app research R6).
 function fakeClient(linked = false) {
   const lines: string[] = [];
   const statuses: number[] = [];
@@ -289,7 +289,7 @@ describe('009-terminal-node-FR-027 and 006-terminal-FR-069: no time limit, and o
 });
 
 describe('009-terminal-node-FR-034: closing, resetting and leaving end the program', () => {
-  // With no store linked: 012-files-app FR-063 keeps a closed program's home
+  // With no store linked: 010-files-app FR-063 keeps a closed program's home
   // changes in the store (tested below), which this session has none of.
   test('reset closes the host, and a late end or output changes nothing', async () => {
     const { session, shell, program, flush } = await setUp();
@@ -330,7 +330,7 @@ describe('009-terminal-node-FR-034: closing, resetting and leaving end the progr
 });
 
 describe('009-terminal-node-FR-030: what a program changed', () => {
-  // Under /tmp: 012-files-app FR-063 sends home's changes to the store as they
+  // Under /tmp: 010-files-app FR-063 sends home's changes to the store as they
   // come, so only /tmp's still go to the worker with `apply` at the end.
   const CHANGES: FileChanges = [{ path: '/tmp/out.txt', text: 'x' }];
   const FILES: VisitorFiles = { folders: [], files: { 'out.txt': 'x' }, bytes: 1 };
@@ -441,7 +441,7 @@ describe('009-terminal-node-FR-040: what the live region says of a program', () 
   });
 });
 
-describe('012-files-app-FR-024 and 012-files-app-FR-040: a program on the page’s files', () => {
+describe('010-files-app-FR-024 and 010-files-app-FR-040: a program on the page’s files', () => {
   const HOME = '/home/guest';
   const run = async (store: FilesStore) => {
     const parts = await setUp({ store });

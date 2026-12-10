@@ -108,7 +108,7 @@ describe("the site root's first load leaves TypeScript alone (008 SC-009)", () =
   }, 900_000);
 });
 
-describe("012-files-app-FR-071: with Files open, a snapshot scores 90 or more in Accessibility, Best Practices and SEO, and a timespan around opening a folder, a spec and a text file passes its performance audits, on each profile", () => {
+describe("010-files-app-FR-071: with Files open, a snapshot scores 90 or more in Accessibility, Best Practices and SEO, and a timespan around opening a folder, a spec and a text file passes its performance audits, on each profile", () => {
   test('on the real build, both profiles pass, every audit measured', { timeout: 900_000 }, async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));

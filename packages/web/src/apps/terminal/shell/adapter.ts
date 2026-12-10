@@ -1480,9 +1480,9 @@ export type Shell = {
   run(request: RunRequest): Promise<RunResult>;
   reset(): Promise<void>;
   restore(state: ShellState, files: VisitorFiles): Promise<void>;
-  // The page's files under home (012-files-app research R6).
+  // The page's files under home (010-files-app research R6).
   sync(files: VisitorFiles, emptyTmp: boolean): Promise<void>;
-  // The protected paths under home (012-files-app FR-027).
+  // The protected paths under home (010-files-app FR-027).
   site(): readonly string[];
   // `:w` and its kin (research R49): through TerminalFs, so its rules and
   // the 1 MB limit hold.

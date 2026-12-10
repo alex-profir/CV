@@ -1,4 +1,4 @@
-// The editor (012-files-app US2, FR-015, FR-016, FR-023) at 1440 px on the
+// The editor (010-files-app US2, FR-015, FR-016, FR-023) at 1440 px on the
 // real build: a new file opens empty in it; typing marks the text unsaved in
 // words; Save and Cmd+S on a Mac (Ctrl+S elsewhere) write it, say so and
 // announce it; Tab leaves; a save past 1 MB is refused and keeps the text;
@@ -32,7 +32,7 @@ const answer = async (page: Page, label: string) => {
   await settle(page);
 };
 
-describe('012-files-app-FR-015: a visitor\'s text file is edited in Files and saved with Save, Cmd+S or Ctrl+S', () => {
+describe('010-files-app-FR-015: a visitor\'s text file is edited in Files and saved with Save, Cmd+S or Ctrl+S', () => {
   test('a new file opens empty in the editor, which takes focus once it is named', async () => {
     const page = await openFilesPage(DESKTOP);
     await act(page, 'newFile');
@@ -80,7 +80,7 @@ describe('012-files-app-FR-015: a visitor\'s text file is edited in Files and sa
   });
 });
 
-describe('012-files-app-FR-023: a save past 1 MB is refused, the text kept', () => {
+describe('010-files-app-FR-023: a save past 1 MB is refused, the text kept', () => {
   test('D10 shows, the editor keeps its text and the file stays as it was', async () => {
     const big = 'x'.repeat(1_048_576 - 4);
     const page = await openFilesPage(seeded(DESKTOP, [{ path: `${HOME}/big.txt`, kind: 'file', text: big }, { path: `${HOME}/todo.txt`, kind: 'file', text: 'ab' }]));
@@ -89,7 +89,7 @@ describe('012-files-app-FR-023: a save past 1 MB is refused, the text kept', () 
     await page.locator(SAVE).click();
     await settle(page);
     expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe(filesText.notSavedSpace);
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-023');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-023');
     expect(await page.locator(EDITOR).inputValue()).toBe('abcdef');
     expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);
     expect((await kept(page))[`${HOME}/todo.txt`]?.text).toBe('ab');
@@ -98,7 +98,7 @@ describe('012-files-app-FR-023: a save past 1 MB is refused, the text kept', () 
   });
 });
 
-describe('012-files-app-FR-016: leaving unsaved text asks first; Save, Don\'t save and Cancel each do what they say', () => {
+describe('010-files-app-FR-016: leaving unsaved text asks first; Save, Don\'t save and Cancel each do what they say', () => {
   test('opening another entry, Up, Home, closing the preview and closing the window each ask', async () => {
     const seeds = [
       { path: `${HOME}/notes`, kind: 'folder' as const },
@@ -189,7 +189,7 @@ const NAME = `${PREVIEW} .files-preview-name`;
 const SAVE_AS = `${FILES} .files-save-as[role="dialog"]`;
 const noticeText = (page: Page) => page.locator(`${NOTICE} .files-notice-text`).textContent();
 
-describe('012-files-app-FR-017: the open file follows changes made elsewhere', () => {
+describe('010-files-app-FR-017: the open file follows changes made elsewhere', () => {
   test('with nothing unsaved, the editor takes the text `echo` writes in the Terminal, with no notice', async () => {
     const page = await besideTerminal([{ path: `${HOME}/todo.txt`, kind: 'file', text: 'old' }]);
     await page.locator('#os .dock-item[data-app="files"]').click();
@@ -207,7 +207,7 @@ describe('012-files-app-FR-017: the open file follows changes made elsewhere', (
     await type(page, '!');
     await inTerminal(page, 'echo new > todo.txt');
     await expect.poll(() => noticeText(page)).toBe('todo.txt changed elsewhere. Your text is kept; saving replaces that change.');
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-017');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-017');
     expect(await page.locator(EDITOR).inputValue()).toBe('old!');
     expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);
     await page.locator(NOTICE).getByRole('button', { name: 'Show their version' }).click();
@@ -243,7 +243,7 @@ describe('012-files-app-FR-017: the open file follows changes made elsewhere', (
     await type(page, '!');
     await inTerminal(page, 'rm todo.txt');
     await expect.poll(() => noticeText(page)).toBe('todo.txt was deleted. Your text is still here, unsaved. Save to make a new file.');
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-017');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-017');
     expect(await page.locator(NAME).textContent()).toBe('(no name)');
     expect(await page.locator(EDITOR).inputValue()).toBe('old!');
     expect(await page.locator(STATE).textContent()).toBe(`● ${filesText.unsaved}`);

@@ -1,4 +1,4 @@
-// Where an app was asked to open (012-files-app research R11): `AppOs.open`
+// Where an app was asked to open (010-files-app research R11): `AppOs.open`
 // with a target leaves it here for the app, which reads it when it shows and
 // takes it once handled. One per view; a newer one replaces an older.
 import type { OpenTarget } from '../files/kinds.ts';

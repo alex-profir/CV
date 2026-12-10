@@ -1,4 +1,4 @@
-// What the `os` script lends Files' and the picker's bundles (012-files-app
+// What the `os` script lends Files' and the picker's bundles (010-files-app
 // contracts/files-app.md The bundle). Types only: the bundles and the loader
 // share them, and neither carries the other's code.
 import type * as React from 'react';

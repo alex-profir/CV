@@ -8,7 +8,7 @@ export const KEPT_KEY = 'cv-playground';
 
 export const KEEP_DELAY_MS = 300;
 
-// `file`, the open file's path (012-files-app FR-053), where one was open.
+// `file`, the open file's path (010-files-app FR-053), where one was open.
 export type KeptRead = { kind: 'none' } | { kind: 'code'; code: string; options: ChangedOptions; unknown: string[]; file?: string } | { kind: 'no-storage' };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -51,7 +51,7 @@ export function worthKeeping(code: string, options: ChangedOptions, starting: st
   return code !== starting || Object.keys(changedOptions(settle(options))).length > 0;
 }
 
-// With no open file, `file` is left out (012-files-app contracts/playground.md).
+// With no open file, `file` is left out (010-files-app contracts/playground.md).
 export function writeKept(code: string, options: ChangedOptions, storage: StorageLike | null = pageStorage(), file?: string): 'kept' | 'no-storage' {
   if (storage === null) return 'no-storage';
   try {

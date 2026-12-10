@@ -28,7 +28,7 @@
 // are `<shell>/<view>-specs/<width>px` after the visit to the root and
 // `<shell>/<view>-specs-after-cv/<width>px` after the visit to the CV page.
 //
-// Files (012 FR-070) is opened in the root's offline pages after the visit
+// Files (010 FR-070) is opened in the root's offline pages after the visit
 // to the root, in both shells: Files itself, a folder, a spec's file with its
 // full text (the build's spec text, compared with the file the site serves),
 // and a CV file in the CV app; then a visitor's file made, its text typed and
@@ -412,7 +412,7 @@ function noWorkerInspector(shell: Shell, after: '' | '-after-cv', page: string, 
   });
 }
 
-// ---- Files (012 FR-070) -------------------------------------------------------
+// ---- Files (010 FR-070) -------------------------------------------------------
 
 // How long a step in Files may take to show from the stored copy.
 const FILES_WAIT_MS = 10_000;

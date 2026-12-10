@@ -564,7 +564,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // The protected paths under home, for the page's names of the site
-  // (012-files-app FR-027).
+  // (010-files-app FR-027).
   siteHome(): string[] {
     return [...this.locked].filter((path) => path.startsWith(`${HOME}/`));
   }
@@ -603,7 +603,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // The page's files under home in place of these, `/tmp` kept unless
-  // `emptyTmp` (012-files-app research R6).
+  // `emptyTmp` (010-files-app research R6).
   async sync(files: VisitorFiles, emptyTmp: boolean): Promise<void> {
     await this.reset(emptyTmp);
     await this.put(files);

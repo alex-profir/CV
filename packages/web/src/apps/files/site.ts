@@ -1,4 +1,4 @@
-// What Files' bundle knows of the page (012-files-app research R9): the host
+// What Files' bundle knows of the page (010-files-app research R9): the host
 // `mount` was given, and the site's own tree, built once with the Terminal's
 // `buildFileSystem` from the CV document and site data the shell lends and
 // the spec list, so Files' names can't differ from `ls`.

@@ -1,4 +1,4 @@
-// The Playground's files (012-files-app US4, contracts/playground.md) on the
+// The Playground's files (010-files-app US4, contracts/playground.md) on the
 // built site at 1440 px: Open…, Save and Save As… in its menu with VS Code's
 // keys; Save As writes the shared files, which Files, `ls` and `ts-node` see;
 // the title names the file and marks unsaved text; a reload keeps both; Open
@@ -83,7 +83,7 @@ const pathFrom = (json: string) => new URL(`http://site${linkFrom('', json)}`).h
 
 const unsavedQuestion = (name: string) => fill(filesText.unsavedHeading, { name });
 
-describe('012-files-app-FR-050: Open…, Save and Save As… in the menu, with their keys', () => {
+describe('010-files-app-FR-050: Open…, Save and Save As… in the menu, with their keys', () => {
   test('after Stop and before Examples, each with its key, disabled until the engine is ready', async () => {
     const page = await freshProfile();
     const held = await holdEngine(page);
@@ -107,7 +107,7 @@ describe('012-files-app-FR-050: Open…, Save and Save As… in the menu, with t
   });
 });
 
-describe('012-files-app-FR-050: the keys reach the Playground from the editor (research R13\'s probe, in every engine)', () => {
+describe('010-files-app-FR-050: the keys reach the Playground from the editor (research R13\'s probe, in every engine)', () => {
   test('Open, Save with no file and Save As each open their dialog from the editor', async () => {
     const page = await openPlaygroundPage();
     const key = await primary(page);
@@ -122,7 +122,7 @@ describe('012-files-app-FR-050: the keys reach the Playground from the editor (r
   });
 });
 
-describe('012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053 and 012-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
+describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 010-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
   test('Save As `fizzbuzz.ts` in ~, the title, Save, a reload that keeps the file and the unsaved text; Files, `ls` and `ts-node` see the saved text', async () => {
     const page = await openPlaygroundPage();
     const first = 'console.log("fizz");';
@@ -244,7 +244,7 @@ describe('012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053 and 0
   });
 });
 
-describe('012-files-app-FR-054 and 012-files-app-FR-057: the Terminal\'s changes to the open file are followed, and imports stay unresolved', () => {
+describe('010-files-app-FR-054 and 010-files-app-FR-057: the Terminal\'s changes to the open file are followed, and imports stay unresolved', () => {
   test("`mv` renames the title; `rm` leaves the text unsaved with no file and says so; `import` of another saved file is the Playground's packages error", async () => {
     const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/other.ts`, kind: 'file', text: 'export const x = 1;' }]));
     const code = "import { x } from './other';\nconsole.log(x);";
@@ -269,7 +269,7 @@ describe('012-files-app-FR-054 and 012-files-app-FR-057: the Terminal\'s changes
   });
 });
 
-describe('012-files-app-FR-055 and 012-files-app-FR-056: unsaved text is asked about before it is replaced; a shared link and Reset leave no file', () => {
+describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked about before it is replaced; a shared link and Reset leave no file', () => {
   test('Open, an example and a shared link ask first; a shared link opens with no file; Reset closes the file without writing it', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, '// saved');

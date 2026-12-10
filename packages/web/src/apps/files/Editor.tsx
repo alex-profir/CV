@@ -1,4 +1,4 @@
-// The editor (012-files-app design D04, P05; research R12; FR-015, FR-016):
+// The editor (010-files-app design D04, P05; research R12; FR-015, FR-016):
 // a visitor's text file as plain text in a `textarea`, Save as a button and
 // Cmd+S on a Mac (Ctrl+S elsewhere) while focus is in the preview, and
 // whether the text is saved, in words. The draft lives in Files' view state,
@@ -30,7 +30,7 @@ export function SaveState({ unsaved, id }: { unsaved: boolean; id: string }) {
 
 export function SaveButton() {
   return (
-    <button type="button" className="files-button files-save" data-tone="primary" data-req="012-files-app-FR-015 012-files-app-FR-016" onClick={() => save()}>
+    <button type="button" className="files-button files-save" data-tone="primary" data-req="010-files-app-FR-015 010-files-app-FR-016" onClick={() => save()}>
       {filesText.save}
     </button>
   );
@@ -50,7 +50,7 @@ export function Editor({ preview, saved, name, stateId }: { preview: Preview; sa
       autoComplete="off"
       autoCorrect="off"
       wrap="soft"
-      data-req="012-files-app-FR-015 012-files-app-FR-016"
+      data-req="010-files-app-FR-015 010-files-app-FR-016"
       onChange={(event) => {
         const text = event.currentTarget.value;
         // A gone file's text is all unsaved, so it stays the draft.

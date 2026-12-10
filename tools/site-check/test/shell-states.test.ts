@@ -244,7 +244,7 @@ const PLAYGROUND_EXPECTED: Record<string, unknown> = Object.fromEntries(
   Object.keys(PLAYGROUND_SHOWN).map((name) => [name, { shown: true, running: name === 'desktop/playground-running' || name === 'desktop/playground-stuck', width: name === 'desktop/playground-narrow' ? 600 : null }]),
 );
 
-// Files' states (012-files-app FR-071): the place, and whether the preview,
+// Files' states (010-files-app FR-071): the place, and whether the preview,
 // a dialog, the name field and the phone's Actions menu show.
 const filesShows = async (page: Page) => ({
   place: (await page.locator(`${FILES.root} .files-place .files-place-level`).allTextContents()).join('/'),
@@ -542,7 +542,7 @@ describe('008-typescript-playground-FR-076: the checks measure the Playground in
   });
 });
 
-describe("012-files-app-FR-071: the checks measure Files' states in both shells", () => {
+describe("010-files-app-FR-071: the checks measure Files' states in both shells", () => {
   test("a copy whose list moves under reduced motion fails modes in each of Files' states, in both shells", { timeout: 900_000 }, async () => {
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/files/files.css', '.files-scrim {\n', '.files-list {\n  transition: opacity 300ms !important;\n}\n\n.files-scrim {\n'));
     const report = await runCheck(root, { parts: ['modes'] });

@@ -1,4 +1,4 @@
-// Files test helpers (012-files-app): opening Files in either shell on the
+// Files test helpers (010-files-app): opening Files in either shell on the
 // real build, reading its list and place as a visitor sees them, and what
 // `ls` prints on the real CV, from the same shell the Terminal's worker runs.
 import type { Page } from 'playwright';
@@ -98,7 +98,7 @@ export const DIALOG = `${FILES} .files-dialog[role="dialog"]`;
 export const NOTICE = `${FILES} .files-notice`;
 export const EDITOR = `${FILES} .files-editor`;
 
-// A visitor's entry as the page keeps it (012-files-app research R4).
+// A visitor's entry as the page keeps it (010-files-app research R4).
 export type Seed = { path: string; kind: 'file' | 'folder'; text?: string; time?: number };
 
 // Options that put `seeds` in the page's storage before its first script,

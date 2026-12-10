@@ -1,4 +1,4 @@
-// Files' notice (012-files-app design D10 to D15, P10): one line under the
+// Files' notice (010-files-app design D10 to D15, P10): one line under the
 // toolbar with a glyph and a colored edge, its words, its action and a
 // dismiss control; one at a time, and only inside Files (FR-022).
 import { siteText } from '../../site-text.ts';
@@ -11,15 +11,15 @@ import { fill } from './words.ts';
 type Tone = 'done' | 'warn' | 'error' | 'info';
 
 const SHOWN: Readonly<Record<NoticeState['kind'], { tone: Tone; 'data-req': string }>> = {
-  saved: { tone: 'done', 'data-req': '012-files-app-FR-015' },
-  full: { tone: 'error', 'data-req': '012-files-app-FR-023' },
-  site: { tone: 'info', 'data-req': '012-files-app-FR-034' },
-  renamed: { tone: 'info', 'data-req': '012-files-app-FR-027' },
-  notKept: { tone: 'warn', 'data-req': '012-files-app-FR-022' },
-  unreadable: { tone: 'error', 'data-req': '012-files-app-FR-028' },
-  changed: { tone: 'warn', 'data-req': '012-files-app-FR-017' },
-  gone: { tone: 'warn', 'data-req': '012-files-app-FR-017' },
-  folderGone: { tone: 'info', 'data-req': '012-files-app-FR-024' },
+  saved: { tone: 'done', 'data-req': '010-files-app-FR-015' },
+  full: { tone: 'error', 'data-req': '010-files-app-FR-023' },
+  site: { tone: 'info', 'data-req': '010-files-app-FR-034' },
+  renamed: { tone: 'info', 'data-req': '010-files-app-FR-027' },
+  notKept: { tone: 'warn', 'data-req': '010-files-app-FR-022' },
+  unreadable: { tone: 'error', 'data-req': '010-files-app-FR-028' },
+  changed: { tone: 'warn', 'data-req': '010-files-app-FR-017' },
+  gone: { tone: 'warn', 'data-req': '010-files-app-FR-017' },
+  folderGone: { tone: 'info', 'data-req': '010-files-app-FR-024' },
 };
 
 function words(notice: NoticeState): string {
@@ -57,7 +57,7 @@ export function Notice({ notice, onDismiss, onReset, inert }: { notice: NoticeSt
         </button>
       )}
       {notice.kind === 'unreadable' && (
-        <button type="button" className="files-button" data-req="012-files-app-FR-026" onClick={onReset}>
+        <button type="button" className="files-button" data-req="010-files-app-FR-026" onClick={onReset}>
           {filesText.resetAction}
         </button>
       )}

@@ -93,7 +93,7 @@ const SHELL_MARK = "is not available in the Terminal's shell";
 const PROGRAM_ENTRY = path.join(WEB_ROOT, 'src/apps/terminal/program/entry.ts');
 const PROGRAM_SCRIPT = /^program-[\w-]+\.js$/;
 
-// Files' bundle (012-files-app research R1, contracts/site.md): one ES module
+// Files' bundle (010-files-app research R1, contracts/site.md): one ES module
 // file and its style sheet, its React imports resolved to the shim the loader
 // fills from the os script's React, so it carries no React of its own.
 const FILES_ENTRY = path.join(WEB_ROOT, 'src/apps/files/bundle.tsx');
@@ -326,7 +326,7 @@ function hostReact(): Plugin {
 
 type BuiltBundle = { code: string; css: string };
 
-// A bundle loaded on first use (012-files-app research R1, R2), before the
+// A bundle loaded on first use (010-files-app research R1, R2), before the
 // client build empties the site: one ES module file with no import and no
 // React code of its own, and one style sheet.
 async function buildBundle(name: 'files' | 'picker', entry: string): Promise<BuiltBundle> {
@@ -465,7 +465,7 @@ const sha256 = (data: string | Buffer) => crypto.createHash('sha256').update(dat
 // Writes the requirement data as a hashed asset (007 research R9) and gives
 // its served path. It is a built file like any other, so the site manifest
 // and the service worker's precache list it.
-// Every listed spec's text as one hashed asset (012-files-app research R10),
+// Every listed spec's text as one hashed asset (010-files-app research R10),
 // fetched by Files the first time a spec opens, and precached like the rest.
 function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>): string {
   const text = JSON.stringify(texts);
@@ -554,7 +554,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   checkFonts();
   // The Terminal's spec list, read before both builds so an empty one fails
   // with its own message (006 contracts/site.md), and every listed spec's
-  // text (012-files-app FR-014).
+  // text (010-files-app FR-014).
   checkSpecList();
   const specTexts = checkSpecTexts();
 

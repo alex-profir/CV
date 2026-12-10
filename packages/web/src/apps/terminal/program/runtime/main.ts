@@ -60,7 +60,7 @@ const halt = (): never => {
 };
 
 let signal: (() => void) | null = null;
-// The page's changes, applied to the program's files (012-files-app research R7).
+// The page's changes, applied to the program's files (010-files-app research R7).
 let take: ((changes: readonly FileChange[]) => void) | null = null;
 
 function run(request: ProgramRequest, compiled: Compiled | undefined): void {

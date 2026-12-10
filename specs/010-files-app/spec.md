@@ -1,6 +1,6 @@
 # Feature Specification: Files
 
-**Feature Branch**: `012-files-app`
+**Feature Branch**: `010-files-app`
 
 **Created**: 2026-12-09
 
@@ -273,8 +273,8 @@ rename and delete.
 -->
 
 **Traceability**: Every requirement below MUST be covered by at least one automated test that
-references `012-files-app-FR-###`. UI implementing a requirement carries
-`data-req="012-files-app-FR-###"` (Constitution III).
+references `010-files-app-FR-###`. UI implementing a requirement carries
+`data-req="010-files-app-FR-###"` (Constitution III).
 
 ### Functional Requirements
 
@@ -464,23 +464,23 @@ references `012-files-app-FR-###`. UI implementing a requirement carries
 
 - **FR-060**: This feature MUST amend 005-os-shell: its assumption "Nothing is remembered between
   visits" becomes "No window, position or scroll position is remembered between visits. The
-  visitor's files are kept as 012-files-app sets (its FR-020)." The amendment is recorded in 005
+  visitor's files are kept as 010-files-app sets (its FR-020)." The amendment is recorded in 005
   with this feature named, as Constitution XI sets.
 - **FR-061**: This feature MUST amend 006-terminal, recording each change with this feature named:
   FR-021, so closing the Terminal clears `/tmp` but no longer the visitor's other files; FR-022, so
-  files the visitor writes are kept in their browser, on their device, as 012 FR-020 sets; FR-073,
+  files the visitor writes are kept in their browser, on their device, as 010 FR-020 sets; FR-073,
   so the visitor's files outside `/tmp` are kept between visits and shared with every app
-  (012 FR-020, FR-040), while `/tmp` is still emptied each time the Terminal opens; FR-014, for
-  `open files` and paths (012 FR-041); its **Visitor's file** entity; and its assumptions "Nothing
+  (010 FR-020, FR-040), while `/tmp` is still emptied each time the Terminal opens; FR-014, for
+  `open files` and paths (010 FR-041); its **Visitor's file** entity; and its assumptions "Nothing
   is remembered between visits" and "File system", and the out-of-scope lines "A file system shared
   with other apps, or a Files app" and "keeping the visitor's files after the Terminal closes".
 - **FR-062**: This feature MUST amend 008-typescript-playground, recording each change with this
-  feature named: FR-019, so the kept code includes the open file's path and unsaved text (012
-  FR-053); FR-080, so Reset closes the open file without changing it (012 FR-056); its
+  feature named: FR-019, so the kept code includes the open file's path and unsaved text (010
+  FR-053); FR-080, so Reset closes the open file without changing it (010 FR-056); its
   assumption "What the Playground remembers"; and the out-of-scope line "A shared file system and
   saving code as files (Files)", which this feature brings into scope.
 - **FR-063**: This feature MUST amend 009-terminal-node's assumption "The Terminal's files last
-  for the visit, as they do today", so they are kept as 012 FR-020 sets. 009 FR-029 is unchanged,
+  for the visit, as they do today", so they are kept as 010 FR-020 sets. 009 FR-029 is unchanged,
   as it refers to 006's rules.
 
 **The checks**
@@ -545,7 +545,7 @@ notice shows only inside Files (FR-022).
 
 ## Design *(mandatory)*
 
-**UI change**: design artifacts live in `specs/012-files-app/design/`:
+**UI change**: design artifacts live in `specs/010-files-app/design/`:
 
 - [x] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
   folder, the preview (a spec's full text read only, a text file in the editor with Save and its

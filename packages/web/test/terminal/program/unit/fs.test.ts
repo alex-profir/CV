@@ -175,7 +175,7 @@ describe('009-terminal-node-FR-029: the Terminal\'s rules', () => {
     const entries: SnapshotEntry[] = [{ path: HOME, kind: 'folder', owner: 'guest', protected: false }, { path: `${HOME}/b.bin`, kind: 'file', owner: 'guest', protected: false, text: 'ÿ\u0000þ', binary: true }];
     const run = await runProgram({ ...request({}), script: `${HOME}/main.js`, files: { entries: [...entries, { path: `${HOME}/main.js`, kind: 'file', owner: 'guest', protected: false, text: `${EACH}console.log(fs.readFileSync('b.bin'));\nfs.writeFileSync('c.bin', Buffer.from([0xff, 0x01]));\nconsole.log(fs.readFileSync('c.bin'));\n` }], bytes: 0 } });
     expect(run.stdout).toBe('<Buffer ff 00 fe>\n<Buffer ff 01>\n');
-    // `time` since 012-files-app FR-063 (research R7).
+    // `time` since 010-files-app FR-063 (research R7).
     expect(run.messages).toContainEqual({ file: `${HOME}/c.bin`, text: 'ÿ\u0001', binary: true, time: expect.any(Number) });
   });
 });
@@ -183,7 +183,7 @@ describe('009-terminal-node-FR-029: the Terminal\'s rules', () => {
 describe('009-terminal-node-FR-030: each change is sent at once, as a whole', () => {
   test('files as their whole new text or a removal, folders as made or removed', async () => {
     const run = await output(`${EACH}fs.writeFileSync('a', 'one');\nfs.appendFileSync('a', ' two');\nfs.mkdirSync('d');\nfs.unlinkSync('a');\nfs.rmdirSync('d');\n`);
-    // A written file's `time` since 012-files-app FR-063 (research R7).
+    // A written file's `time` since 010-files-app FR-063 (research R7).
     expect(run.messages.filter((each) => 'file' in each || 'folder' in each)).toEqual([
       { file: `${HOME}/a`, text: 'one', time: expect.any(Number) },
       { file: `${HOME}/a`, text: 'one two', time: expect.any(Number) },
@@ -236,7 +236,7 @@ describe('009-terminal-node-FR-029: outside the home and temporary folders', () 
   });
 });
 
-describe('012-files-app-FR-024: the page’s changes reach a running program', () => {
+describe('010-files-app-FR-024: the page’s changes reach a running program', () => {
   test('a `files` message is applied before its next file call, and nothing of it is sent back', async () => {
     const source = `const fs = require('fs');
 console.log('ready');

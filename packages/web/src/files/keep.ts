@@ -1,4 +1,4 @@
-// Keeping the visitor's files in the browser (012-files-app research R4,
+// Keeping the visitor's files in the browser (010-files-app research R4,
 // data-model.md Kept entry and the `keeping` transitions): one
 // `localStorage` key per entry, `cv-files:<path>`, written as each change
 // lands, whole or put back. Storage that throws leaves the files in memory

@@ -6,10 +6,10 @@
 
 **Status**: Approved
 
-**Amended**: 2026-12-10 by 012-files-app: the Playground opens and saves code as the visitor's
+**Amended**: 2026-12-10 by 010-files-app: the Playground opens and saves code as the visitor's
 files, keeps the open file's path with its code, and Reset closes the file (FR-019, FR-080 and
-the Assumptions; see Clarifications, Session 2026-12-10 (amended by 012-files-app)). Approved with
-012-files-app's spec (Constitution XI).
+the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-app)). Approved with
+010-files-app's spec (Constitution XI).
 
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
@@ -120,14 +120,14 @@ the Assumptions; see Clarifications, Session 2026-12-10 (amended by 012-files-ap
   was when 007 merged: 142,646 bytes, so 149,778 (006's contract and research). FR-088 keeps
   1,020 s and drops "007's plus 3 minutes".
 
-### Session 2026-12-10 (amended by 012-files-app)
+### Session 2026-12-10 (amended by 010-files-app)
 
-- Q: 012-files-app lets the Playground open and save code as the visitor's files, which this spec
+- Q: 010-files-app lets the Playground open and save code as the visitor's files, which this spec
   left out of scope. What does the Playground keep, and what does Reset do with an open file? → A:
   The kept code also holds the open file's path and its unsaved text, so a reload opens them as
-  they were left (FR-019, 012 FR-053). Reset closes the file without changing it (FR-080, 012
+  they were left (FR-019, 010 FR-053). Reset closes the file without changing it (FR-080, 010
   FR-056). More than one file of code stays out of scope: imports of the visitor's other files
-  aren't resolved (012 FR-057). Approving 012's spec approved it (012-files-app FR-062).
+  aren't resolved (010 FR-057). Approving 010's spec approved it (010-files-app FR-062).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -696,18 +696,18 @@ references `008-typescript-playground-FR-###`. UI implementing a requirement car
   MUST show the function's parameters and which one the cursor is on.
 - **FR-019**: The first time the Playground opens in a browser, the editor MUST hold the starting
   example (FR-028) with the default options. After that, the visitor's code and compiler options,
-  and the path of the file open in the editor with its unsaved text (012-files-app FR-053), MUST be
+  and the path of the file open in the editor with its unsaved text (010-files-app FR-053), MUST be
   kept in the browser, on their device, as they change, so closing the window, reloading the page or
   a later visit opens them as they were left. They MUST be kept only in this browser and
   sent nowhere. When the browser can't keep them, such as in a private window or with storage turned
   off or full, they MUST be kept while the page stays open, and the Playground MUST say so in site
   text. An option kept from an older version of the site that the Playground no longer offers MUST
-  be left out, and the Playground MUST say so. Amended 2026-12-10 (012-files-app): it said "After
+  be left out, and the Playground MUST say so. Amended 2026-12-10 (010-files-app): it said "After
   that, the visitor's code and compiler options MUST be kept in the browser".
 - **FR-080**: The Playground's menu MUST hold Reset. After the visitor confirms, it MUST end any run,
-  close any open file without changing it (012-files-app FR-056), put the starting example and the
+  close any open file without changing it (010-files-app FR-056), put the starting example and the
   default options back, and stop keeping the visitor's code and options. Until the visitor edits
-  again, undo MUST bring their code back. Amended 2026-12-10 (012-files-app): it said "After the
+  again, undo MUST bring their code back. Amended 2026-12-10 (010-files-app): it said "After the
   visitor confirms, it MUST end any run, put the starting example and the default options back".
 - **FR-081**: The editor MUST let the visitor go to where a name is defined, look at its definition
   in place without leaving where they are, list every use of it, and rename it everywhere in the
@@ -1167,12 +1167,12 @@ server-rendered page, unchanged by this feature.
   Terminal is out of scope.
 - **Show specs**: the Playground follows 007's per-app pattern, now merged.
 - **What the Playground remembers**: the visitor's code and compiler options, and the path of the
-  file open in the editor (012-files-app FR-053), in their browser, on their device, until they
+  file open in the editor (010-files-app FR-053), in their browser, on their device, until they
   reset them or clear the site's data, as the vision allows for what the visitor makes. The run, the
   logs and the open pane aren't kept between visits. The files the visitor saves are kept with their
-  other files, as 012-files-app FR-020 sets; 005 and 006 remember nothing else. Saving the whole
+  other files, as 010-files-app FR-020 sets; 005 and 006 remember nothing else. Saving the whole
   state of the OS, such as open windows and their positions, may come in later work. Amended
-  2026-12-10 (012-files-app): it said "the visitor's code and compiler options, in their browser"
+  2026-12-10 (010-files-app): it said "the visitor's code and compiler options, in their browser"
   and "005 and 006 still remember nothing".
 - **Network from code**: code can reach other sites as in the official Playground, so examples and
   visitors can call public services. It runs apart from the site, so its requests carry nothing of
@@ -1180,9 +1180,9 @@ server-rendered page, unchanged by this feature.
 - **Manual checks**: the screen-reader pass of SC-010 is done by hand, and may be deferred to the
   final testing phase under the constitution's interim provision on deferred manual checks.
 - **Out of scope**:
-  - More than one file of code: imports of the visitor's other files aren't resolved (012-files-app
-    FR-057). Amended 2026-12-10 (012-files-app): it said "A shared file system and saving code as
-    files (Files), and more than one file of code", and 012-files-app brings the first two into
+  - More than one file of code: imports of the visitor's other files aren't resolved (010-files-app
+    FR-057). Amended 2026-12-10 (010-files-app): it said "A shared file system and saving code as
+    files (Files), and more than one file of code", and 010-files-app brings the first two into
     scope.
   - Searching the Playground (Spotlight).
   - Running code from the Terminal.

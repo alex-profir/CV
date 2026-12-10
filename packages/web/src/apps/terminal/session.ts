@@ -167,7 +167,7 @@ export function messageText(message: Message, state: VimState, shell: Shell = 'd
   }
 }
 
-// `files`: the page's store, made when first needed (012-files-app research R6).
+// `files`: the page's store, made when first needed (010-files-app research R6).
 export function createSession(client: ShellClient = createShellClient(), openHost: () => Promise<ProgramHost> = openProgramHost, bytes: () => number = () => Number(document.getElementById('os')?.dataset['playgroundBytes'] ?? 0), files: () => FilesStore = pageFiles) {
   let state: Session = EMPTY;
   let ids = 0;
@@ -179,7 +179,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
 
   const statusOf = (running: Entry | null): ShellStatus => (running !== null ? 'running' : client.status());
 
-  // ---- The page's files (012-files-app research R6) ----------------------------
+  // ---- The page's files (010-files-app research R6) ----------------------------
   // The store's version the worker has, -1 when it may have anything else, and
   // the home files it had before the request now answered: an answer's
   // differences from them are what the Terminal changed.
@@ -327,7 +327,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   let programTmp: FileChange[] = [];
   let leaving = false;
 
-  // A program's changes as they come (012-files-app research R7): those under
+  // A program's changes as they come (010-files-app research R7): those under
   // home reach the store at once, even as it closes; /tmp's wait for its end.
   function tookProgram(changes: FileChanges = NO_CHANGES, at = generation): void {
     if (leaving) return;
@@ -652,7 +652,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       if (state.program !== null) removeEventListener('pagehide', closeOnLeave);
     },
     // On close: as on first open, and the shell's state and /tmp emptied; the
-    // visitor's files under home stay in the store (FR-021 as 012-files-app
+    // visitor's files under home stay in the store (FR-021 as 010-files-app
     // FR-061 amends it), and the next request gives them to the worker.
     reset: () => {
       session.closeProgram();

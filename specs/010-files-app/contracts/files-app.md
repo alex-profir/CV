@@ -52,7 +52,7 @@ type FilesHost = {
 - The loader imports the address in `#os`'s `data-files`, adds the `<link>` named in
   `data-files-style` and waits for it, calls `mount` once per page and renders `Files`.
 - The bundle fetches the specs' text itself, once, from `#os`'s `data-spec-text` (moved out of the
-  host to save `os` bytes for the Playground's files, 012 T070).
+  host to save `os` bytes for the Playground's files, 010 T070).
 - The bundle's `react` and `react/jsx-runtime` resolve to `src/apps/files/host-react.ts`, whose
   exports are live bindings filled by `mount` before the first render. The build fails if the bundle
   holds React's own code (it would carry `react.transitional.element`'s symbol text).
@@ -84,27 +84,27 @@ and the Up key.
 
 | Element | `data-req` |
 |---------|------------|
-| Files' root in the window or full-screen view | `012-files-app-FR-001 012-files-app-FR-003` |
-| The list | `012-files-app-FR-002 012-files-app-FR-035 012-files-app-FR-036` |
-| Each row's kind and read-only text | `012-files-app-FR-004` |
-| The place | `012-files-app-FR-003` |
-| The preview | `012-files-app-FR-013` |
-| A spec's heading and text | `012-files-app-FR-014` |
-| The editor and Save | `012-files-app-FR-015 012-files-app-FR-016` |
-| The changed and gone notices | `012-files-app-FR-017` |
-| The not-kept notice | `012-files-app-FR-022` |
-| The space meter | `012-files-app-FR-023` |
-| Reset my files (menu, dialog) | `012-files-app-FR-026` |
-| The names-changed notice | `012-files-app-FR-027` |
-| The unreadable notice | `012-files-app-FR-028` |
-| New Folder, New File | `012-files-app-FR-030` |
-| Rename, the name field | `012-files-app-FR-031 012-files-app-FR-033` |
-| Delete and its dialog | `012-files-app-FR-032` |
-| The site entry's read-only message | `012-files-app-FR-034` |
-| The phone's Actions menu | `012-files-app-FR-037` |
-| The code file's line on a phone | `012-files-app-FR-012` |
-| The Playground's Open, Save, Save As items and dialogs | `012-files-app-FR-050`, `-FR-051`, `-FR-052` |
-| The Playground's title | `012-files-app-FR-051 012-files-app-FR-053` |
+| Files' root in the window or full-screen view | `010-files-app-FR-001 010-files-app-FR-003` |
+| The list | `010-files-app-FR-002 010-files-app-FR-035 010-files-app-FR-036` |
+| Each row's kind and read-only text | `010-files-app-FR-004` |
+| The place | `010-files-app-FR-003` |
+| The preview | `010-files-app-FR-013` |
+| A spec's heading and text | `010-files-app-FR-014` |
+| The editor and Save | `010-files-app-FR-015 010-files-app-FR-016` |
+| The changed and gone notices | `010-files-app-FR-017` |
+| The not-kept notice | `010-files-app-FR-022` |
+| The space meter | `010-files-app-FR-023` |
+| Reset my files (menu, dialog) | `010-files-app-FR-026` |
+| The names-changed notice | `010-files-app-FR-027` |
+| The unreadable notice | `010-files-app-FR-028` |
+| New Folder, New File | `010-files-app-FR-030` |
+| Rename, the name field | `010-files-app-FR-031 010-files-app-FR-033` |
+| Delete and its dialog | `010-files-app-FR-032` |
+| The site entry's read-only message | `010-files-app-FR-034` |
+| The phone's Actions menu | `010-files-app-FR-037` |
+| The code file's line on a phone | `010-files-app-FR-012` |
+| The Playground's Open, Save, Save As items and dialogs | `010-files-app-FR-050`, `-FR-051`, `-FR-052` |
+| The Playground's title | `010-files-app-FR-051 010-files-app-FR-053` |
 
 ## Announcements (FR-036)
 

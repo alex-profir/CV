@@ -1,4 +1,4 @@
-// Files on a phone (012-files-app US5, FR-037) at 375 × 812 with touch only:
+// Files on a phone (010-files-app US5, FR-037) at 375 × 812 with touch only:
 // every action of Stories 1 and 2 is done with taps through the list, Back
 // and Actions, and every control and row is at least 44 × 44 CSS px. Taps
 // alone get through it all, so nothing needs a swipe, a long press or a drag.
@@ -24,7 +24,7 @@ const back = async (page: Page) => {
   await page.waitForSelector(PREVIEW, { state: 'detached' });
 };
 
-describe('012-files-app-FR-037: every action is a tap away on a phone, on 44 × 44 targets', () => {
+describe('010-files-app-FR-037: every action is a tap away on a phone, on 44 × 44 targets', () => {
   test('browse, open, make, edit and save, rename, delete and reset by taps, each state with no small target', async () => {
     const page = await openFilesPage(seeded(PHONE, [{ path: `${HOME}/notes.txt`, kind: 'file', text: 'Buy bread' }]));
     const sizes: Record<string, string[]> = { list: await small(page) };

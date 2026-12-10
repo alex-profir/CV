@@ -1,4 +1,4 @@
-// A folder's rows in Files (012-files-app research R9, FR-002, FR-004): the
+// A folder's rows in Files (010-files-app research R9, FR-002, FR-004): the
 // site's own entries from the Terminal's tree, then the visitor's from the
 // store, in the order `ls` lists them: at home the tree's order (006 FR-043),
 // in the site's other folders their names' order, as TerminalFs reads them.

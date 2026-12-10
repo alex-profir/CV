@@ -30,7 +30,7 @@ type Output = Awaited<ReturnType<ShellCommand['execute']>>;
 // the same name would win: the adapter renames the typed word (research R29).
 export const RENAMED: Readonly<Record<string, string>> = { help: `${MARK}help` };
 
-// The names `open` takes before a path (012-files-app FR-041).
+// The names `open` takes before a path (010-files-app FR-041).
 export const OPEN_APPS: ReadonlySet<string> = new Set(['cv', 'playground', 'about', 'files']);
 
 // What one line's run collects, and what it was sent with.
@@ -263,7 +263,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     return null;
   };
 
-  // `open` with a path (012-files-app FR-041, contracts/terminal.md): an app's
+  // `open` with a path (010-files-app FR-041, contracts/terminal.md): an app's
   // name wins; a path under home opens where kinds.ts says; one with nothing
   // there names it, then the names `open` takes. Null leaves it to the
   // command's own run: an app's name, or a path outside home.

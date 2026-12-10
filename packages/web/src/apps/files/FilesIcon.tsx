@@ -1,4 +1,4 @@
-// Files' icon in the dock and on the home screen (012-files-app design,
+// Files' icon in the dock and on the home screen (010-files-app design,
 // FR-001): an original glyph, a folder with a tab in night on a mint-to-teal
 // tile with the shell's corners. Its colors come from the style sheet,
 // through classes. Like every app icon it is one of the shell's own SVG
@@ -10,7 +10,7 @@ export function FilesIcon() {
   // gradient id.
   const gradient = `files-tile-${useId().replace(/[^\w-]/g, '')}`;
   return (
-    <svg className="app-glyph files-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 012-files-app-FR-001">
+    <svg className="app-glyph files-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 010-files-app-FR-001">
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="files-tile-top" />

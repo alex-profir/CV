@@ -20,7 +20,7 @@ export function View({ view, apps, resume, siteData, shell, mac, dispatch, onHom
     () => ({
       shell,
       open: (opened, target) => {
-        // With a target the app shows itself, not its specs (012 research R11).
+        // With a target the app shows itself, not its specs (010 research R11).
         if (target !== undefined) {
           sendTarget(opened, target);
           dispatch({ type: 'showApp', view: opened });

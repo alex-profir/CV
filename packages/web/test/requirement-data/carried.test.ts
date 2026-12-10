@@ -115,13 +115,13 @@ describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011 007-
   });
 
   // Files' bundle and the picker load by URL, so no import reaches them.
-  test("Files carries its bundle's 012 IDs and the Playground its picker's, and the shell neither", () => {
+  test("Files carries its bundle's 010 IDs and the Playground its picker's, and the shell neither", () => {
     const files = carried.views.get('files')!;
     for (const reference of [...reachable(REPO_ROOT, [`${SRC}/apps/files/bundle.tsx`])].flatMap(referencesIn)) expect(files.has(reference), reference).toBe(true);
     // The list, a notice from its table, and the phone's Actions button.
-    for (const reference of ['012-files-app-FR-002', '012-files-app-FR-017', '012-files-app-FR-037']) expect(files.has(reference), reference).toBe(true);
-    expect(carried.views.get('playground')!.has('012-files-app-FR-055')).toBe(true);
-    expect(carried.views.get('shell')!.has('012-files-app-FR-002')).toBe(false);
+    for (const reference of ['010-files-app-FR-002', '010-files-app-FR-017', '010-files-app-FR-037']) expect(files.has(reference), reference).toBe(true);
+    expect(carried.views.get('playground')!.has('010-files-app-FR-055')).toBe(true);
+    expect(carried.views.get('shell')!.has('010-files-app-FR-002')).toBe(false);
   });
 
   test('every data-req in every module the shell reaches is in at least one view', () => {

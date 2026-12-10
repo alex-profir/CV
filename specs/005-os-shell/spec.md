@@ -19,9 +19,9 @@ the latest feature's budget (see Clarifications, Session 2026-10-30). Approved b
 front of the CV window on first load (FR-005; see Clarifications, Session 2026-11-02). Approved with
 008's spec (Constitution XI).
 
-**Amended**: 2026-12-10 by 012-files-app: the visitor's files are kept between visits, as 012 sets,
+**Amended**: 2026-12-10 by 010-files-app: the visitor's files are kept between visits, as 010 sets,
 while no window, position or scroll position is kept, as before (Assumptions; see Clarifications,
-Session 2026-12-10). Approved with 012-files-app's spec (Constitution XI).
+Session 2026-12-10). Approved with 010-files-app's spec (Constitution XI).
 
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
@@ -106,12 +106,12 @@ Session 2026-12-10). Approved with 012-files-app's spec (Constitution XI).
   while FR-005 keeps the CV in front with focus unmoved. Which holds? → A: 008's, for a shared link
   only, as the visitor followed that link to reach the Playground. Approving 008's spec approved it.
 
-### Session 2026-12-10 (amended by 012-files-app)
+### Session 2026-12-10 (amended by 010-files-app)
 
-- Q: 012-files-app keeps the visitor's files in their browser between visits, where this spec
-  assumes nothing is remembered between visits. Which holds? → A: 012's, for the visitor's files
+- Q: 010-files-app keeps the visitor's files in their browser between visits, where this spec
+  assumes nothing is remembered between visits. Which holds? → A: 010's, for the visitor's files
   only (its FR-020). No window, position or scroll position is remembered between visits, as before
-  (Assumptions). Approving 012's spec approved it (012-files-app FR-060).
+  (Assumptions). Approving 010's spec approved it (010-files-app FR-060).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -919,8 +919,8 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
   desktop. On mobile, the visitor goes home to open another app.
 - **No window, position or scroll position is remembered between visits**: each visit starts at
   first load, with no windows restored and no positions kept. Mobile keeps an app's scroll position
-  only within a visit. The visitor's files are kept as 012-files-app sets (its FR-020). Remembering
-  preferences belongs to the Settings feature. Amended 2026-12-10 (012-files-app): it said "Nothing
+  only within a visit. The visitor's files are kept as 010-files-app sets (its FR-020). Remembering
+  preferences belongs to the Settings feature. Amended 2026-12-10 (010-files-app): it said "Nothing
   is remembered between visits".
 - **Shortcuts, keyboard moves and resizes**: the exact keys, the step sizes of a keyboard move
   and a keyboard resize, a window's minimum size, and the non-dragging pointer alternatives for

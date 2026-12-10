@@ -1,4 +1,4 @@
-// A question inside an app's window (012-files-app design D07 to D09, D20,
+// A question inside an app's window (010-files-app design D07 to D09, D20,
 // P07, P09, P11): the scrim over that window's content only, focus on the
 // safe button, Escape for it, and focus back where it was after, or on
 // `home` when that has gone. Focus is never trapped (005 FR-030). Files' and

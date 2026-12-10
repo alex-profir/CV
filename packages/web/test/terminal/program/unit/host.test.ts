@@ -367,7 +367,7 @@ describe('009-terminal-node-FR-021 and 009-terminal-node-FR-037: a TypeScript pr
   });
 });
 
-describe('012-files-app-FR-024 and 012-files-app-FR-040: changes ride with the output batches', () => {
+describe('010-files-app-FR-024 and 010-files-app-FR-040: changes ride with the output batches', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 

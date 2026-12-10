@@ -1,5 +1,5 @@
 // What Files' and the picker's bundles import as `react` and
-// `react/jsx-runtime` (012-files-app research R1, contracts/files-app.md The
+// `react/jsx-runtime` (010-files-app research R1, contracts/files-app.md The
 // bundle): live bindings, filled by `mount` from the `os` script's own React
 // before the bundle renders anything, so the page has one React, one root and
 // one set of hooks. The bundles' build resolves both names here; nothing else

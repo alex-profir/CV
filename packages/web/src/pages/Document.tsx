@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 // contracts/site.md step 4).
 export type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: { manifest: string; bytes: number }; program?: string; files?: BundleAssets; picker?: BundleAssets; specText?: string };
 
-// A bundle loaded on first use: its script and its style sheet (012-files-app
+// A bundle loaded on first use: its script and its style sheet (010-files-app
 // contracts/site.md).
 export type BundleAssets = { script: string; style: string };
 

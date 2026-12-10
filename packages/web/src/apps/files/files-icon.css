@@ -1,4 +1,4 @@
-/* Files' icon (012-files-app design, FR-001), in the os script's style sheet:
+/* Files' icon (010-files-app design, FR-001), in the os script's style sheet:
    the dock and the home screen show it before Files' bundle has loaded. */
 .files-glyph .files-tile {
   rx: var(--token-radius-icon);

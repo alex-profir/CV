@@ -1,4 +1,4 @@
-// Files as an app of both shells (012-files-app US1, FR-001): after the CV,
+// Files as an app of both shells (010-files-app US1, FR-001): after the CV,
 // the Terminal and the Playground in the dock and on the home screen; one
 // window on desktop, opened at home with focus in the list, brought to the
 // front, minimized and closed as every app; full screen on a phone.
@@ -11,7 +11,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const DOCK_ITEM = '#os .dock-item[data-app="files"]';
 
-describe('012-files-app-FR-001: Files is an app of both shells, opening, closing and coming to the front as every app does', () => {
+describe('010-files-app-FR-001: Files is an app of both shells, opening, closing and coming to the front as every app does', () => {
   test('the dock and the home screen read CV, Terminal, Playground, Files', async () => {
     const desktop = await openShell(DESKTOP);
     expect(await desktop.locator('#os .dock .dock-item').evaluateAll((items) => items.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground', 'files']);

@@ -1,4 +1,4 @@
-// Files' words filled in (012-files-app design Site text): the place as the
+// Files' words filled in (010-files-app design Site text): the place as the
 // Terminal's prompt writes it, counts, sizes and times.
 import { counted, fill } from '../../site-text.ts';
 import { HOME } from '../../files/kinds.ts';

@@ -119,7 +119,7 @@ describe('005-os-shell-FR-036: the phone shell works with an external keyboard',
     await page.keyboard.press('Enter');
     await expect.poll(() => focusIs(page, '#os .app-icon[data-view="cv"]')).toBe(true);
     await expectIndicator(page, 'back home');
-    // The Terminal's icon comes after the CV's (006), then the Playground's (008), then Files' (012).
+    // The Terminal's icon comes after the CV's (006), then the Playground's (008), then Files' (010).
     await page.keyboard.press('Tab');
     expect(await focusIs(page, '#os .app-icon[data-view="terminal"]')).toBe(true);
     await page.keyboard.press('Tab');

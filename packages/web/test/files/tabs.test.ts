@@ -1,4 +1,4 @@
-// Other tabs (012-files-app FR-025, research R5) on the built site: two pages
+// Other tabs (010-files-app FR-025, research R5) on the built site: two pages
 // in one browser context, at 1440 px. What one makes, renames, deletes and
 // saves shows in the other's open Files within 2 seconds; both saving one file
 // leaves both with the later text; the other's Terminal reads it at its next
@@ -37,7 +37,7 @@ const save = async (page: Page) => {
   await settle(page);
 };
 
-describe('012-files-app-FR-025: a change in one tab shows in another\'s open Files', () => {
+describe('010-files-app-FR-025: a change in one tab shows in another\'s open Files', () => {
   test('making, saving, renaming and deleting in one tab each show in the other within 2 seconds', async () => {
     const [one, other] = await twoTabs();
     await makeNamed(one, 'file', 'shared.txt');

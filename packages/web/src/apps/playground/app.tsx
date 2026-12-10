@@ -42,10 +42,10 @@ export const playgroundApp: App = {
   menuItems: [
     { key: 'run', label: words.run, shortcut: keyOf('playground.run'), disabled: noEngine, run: runCode, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-032' },
     { key: 'stop', label: words.stop, disabled: () => !canStop(), run: stopCode, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-038' },
-    // The open file (012-files-app FR-050 to FR-052, design D17).
-    { key: 'open', label: words.open, shortcut: keyOf('playground.open'), separatorBefore: true, disabled: noEngine, run: () => fileAction('open'), 'data-req': '012-files-app-FR-050 012-files-app-FR-051' },
-    { key: 'save', label: words.save, shortcut: keyOf('playground.save'), disabled: noEngine, run: () => fileAction('save'), 'data-req': '012-files-app-FR-050 012-files-app-FR-052' },
-    { key: 'saveAs', label: words.saveAs, shortcut: keyOf('playground.saveAs'), disabled: noEngine, run: () => fileAction('saveAs'), 'data-req': '012-files-app-FR-050 012-files-app-FR-052' },
+    // The open file (010-files-app FR-050 to FR-052, design D17).
+    { key: 'open', label: words.open, shortcut: keyOf('playground.open'), separatorBefore: true, disabled: noEngine, run: () => fileAction('open'), 'data-req': '010-files-app-FR-050 010-files-app-FR-051' },
+    { key: 'save', label: words.save, shortcut: keyOf('playground.save'), disabled: noEngine, run: () => fileAction('save'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
+    { key: 'saveAs', label: words.saveAs, shortcut: keyOf('playground.saveAs'), disabled: noEngine, run: () => fileAction('saveAs'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
     { key: 'examples', label: words.examples, separatorBefore: true, disabled: () => !canOpenPanel(), run: openExamplesPanel, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-027' },
     { key: 'options', label: words.options, disabled: () => !canOpenPanel(), run: openOptionsPanel, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-024' },
     { key: 'share', label: words.share, disabled: noEngine, run: () => void shareCode(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-052' },

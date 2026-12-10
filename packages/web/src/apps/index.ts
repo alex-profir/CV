@@ -13,7 +13,7 @@ import { terminalApp } from './terminal/app.tsx';
 // What an app's content may ask of the shell (006 contracts/shell.md): the
 // shell it is rendered in, to open the CV, the Playground, Files or About this
 // site as the dock or home screen does, with a target where it opens
-// (012-files-app research R11), and to leave as its window's close control or
+// (010-files-app research R11), and to leave as its window's close control or
 // Home does.
 export type OpenView = 'cv' | 'playground' | 'about' | 'files';
 export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
@@ -44,7 +44,7 @@ export type AppMenuItem = {
 // its title; `WindowTitle`, its title bar's text in place of its name;
 // `menuItems`; `beforeClose`, asked before its window closes, which may hold
 // the close by answering 'wait' and calling `close` once the visitor has
-// answered (012-files-app contracts/files-app.md); `onClose`, called once its
+// answered (010-files-app contracts/files-app.md); `onClose`, called once its
 // window has closed; and, for an app
 // an address can open, `opensFromAddress`, which says whether this address is
 // one of its own, and `onOpenFromAddress`, called just before it opens so

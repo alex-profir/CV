@@ -124,7 +124,7 @@ function withdrawNotice(text: MessageKey): void {
 // and held until an engine has it, so a start that fails and is tried again
 // doesn't lose it.
 let keptStart: { code: string; options: ChangedOptions } | null = null;
-// The kept open file's path (012-files-app FR-053), opened once the editor is.
+// The kept open file's path (010-files-app FR-053), opened once the editor is.
 let keptFile: string | undefined;
 
 function readKeptOnce(): { code: string; options: ChangedOptions } {
@@ -172,7 +172,7 @@ function keepNow(): void {
 
 const keeper = createKeeper(keepNow);
 
-// What the picker bundle may do with the Playground (012-files-app research R14).
+// What the picker bundle may do with the Playground (010-files-app research R14).
 linkPicker({ s: session, e: currentEngine, m: showMessage, k: () => keeper.changed(), f: focusEditor });
 
 // FR-064: the error count, once typing has paused.
@@ -372,7 +372,7 @@ export function chooseExample(example: Example): void {
 }
 
 // Reset (FR-080): Welcome and the defaults come back; the code is no longer kept.
-// The open file closes unwritten (012-files-app FR-056).
+// The open file closes unwritten (010-files-app FR-056).
 export function resetPlayground(): void {
   if (asks(resetPlayground)) return;
   pickerFiles()?.close();
@@ -449,7 +449,7 @@ export async function copyCode(): Promise<void> {
 function openPendingLink(): void {
   const link = session.get().pendingLink;
   if (engine === null || link.kind === 'none' || asks(openPendingLink)) return;
-  // The link's code has no file (012-files-app FR-056).
+  // The link's code has no file (010-files-app FR-056).
   pickerFiles()?.close();
   session.update({ pendingLink: { kind: 'none' } });
   if (link.kind === 'code') {

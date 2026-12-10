@@ -1,4 +1,4 @@
-// The Terminal on the page's files (012-files-app research R6, contracts/terminal.md
+// The Terminal on the page's files (010-files-app research R6, contracts/terminal.md
 // Worker messages): the real session and shell client, the store in memory, and
 // a worker in Node that answers each message as the shell worker does, through
 // the real adapter. Lines named `hang` are never answered.
@@ -73,7 +73,7 @@ async function setUp(store: FilesStore = createFilesStore()) {
   return { session, store, posted, types, run };
 }
 
-describe('012-files-app-FR-040: the worker gets the store’s files before each request', () => {
+describe('010-files-app-FR-040: the worker gets the store’s files before each request', () => {
   test('`files` goes before `run`, `complete` and `write` when the store changed since, and not when it didn’t', async () => {
     const { session, store, types, run } = await setUp();
     store.makeFile(HOME, 'a.txt', 'from files\n');
@@ -93,7 +93,7 @@ describe('012-files-app-FR-040: the worker gets the store’s files before each 
     expect(types().slice(-2)).toEqual(['files', 'write']);
   });
 
-  test('a kept ~/Work moves to ~/Work-2 when the Terminal reads the store before Files has (012-files-app-FR-027)', async () => {
+  test('a kept ~/Work moves to ~/Work-2 when the Terminal reads the store before Files has (010-files-app-FR-027)', async () => {
     const items = new Map([[`cv-files:${HOME}/Work`, JSON.stringify({ format: 1, kind: 'folder', time: 1 })]]);
     const storage = {
       get length() {
@@ -111,7 +111,7 @@ describe('012-files-app-FR-040: the worker gets the store’s files before each 
   });
 });
 
-describe('012-files-app-FR-024: what a line changes reaches the store', () => {
+describe('010-files-app-FR-024: what a line changes reaches the store', () => {
   test('only the differences under home, as one `terminal` change; a move is a move', async () => {
     const { store, run } = await setUp();
     store.makeFile(HOME, 'old.txt', 'kept\n');
@@ -142,7 +142,7 @@ describe('012-files-app-FR-024: what a line changes reaches the store', () => {
   });
 });
 
-describe('012-files-app-FR-026: closing the Terminal, a restart and Reset my files', () => {
+describe('010-files-app-FR-026: closing the Terminal, a restart and Reset my files', () => {
   test('closing leaves the store as it is and empties the session’s /tmp', async () => {
     const { session, store, run } = await setUp();
     await run('echo a > a.txt; echo t > /tmp/t');

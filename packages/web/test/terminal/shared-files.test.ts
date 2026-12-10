@@ -1,4 +1,4 @@
-// One set of files for the Terminal and Files (012-files-app US3, FR-020,
+// One set of files for the Terminal and Files (010-files-app US3, FR-020,
 // FR-024, FR-031, FR-040) on the built site, at 1440 px with both open: what
 // a line, vim or a running program changes shows in Files without a refresh;
 // what Files makes, saves and renames, the Terminal reads; closing the
@@ -39,7 +39,7 @@ const lsNames = async (page: Page, path = '') => (await output(page, `ls ${path}
 
 const listed = (page: Page, path: string) => page.locator(row(path)).count();
 
-describe('012-files-app-FR-020, 012-files-app-FR-024 and 012-files-app-FR-031: the Terminal and Files show one set of files, each change in the other at once', () => {
+describe('010-files-app-FR-020, 010-files-app-FR-024 and 010-files-app-FR-031: the Terminal and Files show one set of files, each change in the other at once', () => {
   test('`echo` is listed in Files without a refresh; a file saved in Files shows in `ls` and `cat`; renamed in Files, `cat` reads it by its new name', async () => {
     const page = await bothOpen();
     await typeLine(page, 'echo hi > hello.txt');
@@ -99,7 +99,7 @@ describe('012-files-app-FR-020, 012-files-app-FR-024 and 012-files-app-FR-031: t
   });
 });
 
-describe('012-files-app-FR-040: the visitor\'s home outlives the Terminal; /tmp, the output and the history don\'t', () => {
+describe('010-files-app-FR-040: the visitor\'s home outlives the Terminal; /tmp, the output and the history don\'t', () => {
   test('closing and reopening the Terminal keeps home\'s files and empties /tmp, the output and the history', async () => {
     const page = await bothOpen();
     await typeLine(page, 'echo kept > kept.txt');
@@ -128,7 +128,7 @@ describe('012-files-app-FR-040: the visitor\'s home outlives the Terminal; /tmp,
   });
 });
 
-describe('012-files-app-FR-024: Reset my files with the Terminal in a visitor\'s folder', () => {
+describe('010-files-app-FR-024: Reset my files with the Terminal in a visitor\'s folder', () => {
   test('leaves `ls ~` with the site\'s entries only and the prompt at ~', async () => {
     const page = await bothOpen();
     await typeLine(page, 'mkdir mine');

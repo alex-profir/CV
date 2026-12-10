@@ -1,4 +1,4 @@
-// `open` with files and paths on the built site (012-files-app FR-041,
+// `open` with files and paths on the built site (010-files-app FR-041,
 // contracts/terminal.md): `open files`, `open .` from ~/work, `open ./about`
 // and `open about` open what the table says, in both shells and the pocket
 // terminal, with Files or the CV app coming to the front.
@@ -41,7 +41,7 @@ const terminalAgain = async (page: Page, shell: TerminalShell) => {
   await settle(page);
 };
 
-describe.each(CASES)('012-files-app-FR-041 in the $name shell', ({ shell, size }) => {
+describe.each(CASES)('010-files-app-FR-041 in the $name shell', ({ shell, size }) => {
   const open = () => openTerminalPage(shell, size === undefined ? {} : { ...SHELL_PAGE[shell], ...size });
 
   test('`open files` opens Files at ~ in front; `open .` from ~/work shows ~/work', async () => {

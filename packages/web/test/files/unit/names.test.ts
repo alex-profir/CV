@@ -5,7 +5,7 @@ import { isTaken, newName, order, refuse, suffixed } from '../../../src/files/na
 
 const SITE = ['cv.json', 'about', 'work', 'specs'];
 
-describe('012-files-app-FR-033: a refused name, and why, in the order checked', () => {
+describe('010-files-app-FR-033: a refused name, and why, in the order checked', () => {
   test('empty, dots, slash and NUL, long, taken', () => {
     expect(refuse('', [], SITE)).toBe('empty');
     expect(refuse('.', [], SITE)).toBe('dots');
@@ -35,7 +35,7 @@ describe('012-files-app-FR-033: a refused name, and why, in the order checked', 
   });
 });
 
-describe('012-files-app-FR-030: the names New Folder and New File give, the first free', () => {
+describe('010-files-app-FR-030: the names New Folder and New File give, the first free', () => {
   test('untitled and untitled folder, then -2, -3', () => {
     const takenBy = (names: string[]) => (name: string) => isTaken(name, names, SITE);
     expect(newName('file', takenBy([]))).toBe('untitled');
@@ -47,7 +47,7 @@ describe('012-files-app-FR-030: the names New Folder and New File give, the firs
   });
 });
 
-describe("012-files-app-FR-002: the site's entries in the tree's order, then the visitor's in code unit order", () => {
+describe("010-files-app-FR-002: the site's entries in the tree's order, then the visitor's in code unit order", () => {
   test('B before a, and dot names first among the visitor\'s', () => {
     const site = [{ name: 'cv.json' }, { name: 'about' }, { name: 'work' }];
     const visitor = [{ name: 'a' }, { name: 'B' }, { name: '.env' }, { name: 'é' }, { name: 'Z' }];
@@ -55,7 +55,7 @@ describe("012-files-app-FR-002: the site's entries in the tree's order, then the
   });
 });
 
-describe('012-files-app-FR-027: a name the site takes moves to the first free name, -2 before the extension', () => {
+describe('010-files-app-FR-027: a name the site takes moves to the first free name, -2 before the extension', () => {
   test('folders, extensions, dot names and several dots', () => {
     const none = () => false;
     expect(suffixed('talks', none)).toBe('talks-2');

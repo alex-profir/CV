@@ -14,9 +14,10 @@ full without JavaScript.
 
 | Part | What it does |
 |------|--------------|
-| **CV** | The CV as an app, with the same content as `/cv` |
+| **CV** | The CV as an app, with the same content as `/cv`, and a download of it as a PDF |
 | **Terminal** | Explore the CV and the site through commands, and write and run JavaScript and TypeScript with `node` and `ts-node` in a sandbox, where Ctrl+C stops a runaway program |
 | **TypeScript playground** | Write and run TypeScript in a sandbox, with live type errors and the compiled output. Desktop only |
+| **Files** | Browse the site's files: the CV laid out as files, the specs, and your own files, which stay in your browser between visits. The Terminal and the Playground work on the same files |
 | **Requirement inspector** | Each app's "Show specs" control lists the requirements it implements, each linked to its spec in this repository |
 
 More apps are planned. [docs/vision.md](docs/vision.md) has the full picture and the order.
@@ -38,6 +39,8 @@ test. The rules for how features are built are in
 | The Requirement Inspector | [specs/007](specs/007-requirement-inspector/spec.md) |
 | The TypeScript playground | [specs/008](specs/008-typescript-playground/spec.md) |
 | Node in the Terminal | [specs/009](specs/009-terminal-node/spec.md) |
+| The Files app | [specs/010](specs/010-files-app/spec.md) |
+| The CV as a PDF | [specs/011](specs/011-cv-pdf/spec.md) |
 
 ## Repository layout
 

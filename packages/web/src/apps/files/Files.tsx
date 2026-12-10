@@ -1,4 +1,4 @@
-// Files (012-files-app design D01 to D15, P02 to P12; contracts/files-app.md):
+// Files (010-files-app design D01 to D15, P02 to P12; contracts/files-app.md):
 // the toolbar with Up, the place, New Folder, New File and Actions, any
 // notice under it, the list, the preview beside it when a file is open, and
 // the status bar. Below 640 px wide, and on a phone, one view at a time: the
@@ -80,7 +80,7 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   const asking = state.dialog !== null;
 
   return (
-    <div ref={root} className="files" data-shell={shell} data-preview={preview === null ? undefined : ''} data-naming={state.naming === null ? undefined : ''} data-req="012-files-app-FR-001 012-files-app-FR-003">
+    <div ref={root} className="files" data-shell={shell} data-preview={preview === null ? undefined : ''} data-naming={state.naming === null ? undefined : ''} data-req="010-files-app-FR-001 010-files-app-FR-003">
       <div className="files-toolbar" inert={asking}>
         <button type="button" className="files-button files-up" aria-disabled={state.folder === HOME} onClick={goUp}>
           <Glyph name="up" />
@@ -90,11 +90,11 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
         <div className="files-tools">
           {!touch && (
             <>
-              <button type="button" className="files-tool files-new-folder" aria-disabled={!makeable} data-req="012-files-app-FR-030" onClick={() => make('folder')}>
+              <button type="button" className="files-tool files-new-folder" aria-disabled={!makeable} data-req="010-files-app-FR-030" onClick={() => make('folder')}>
                 <Glyph name="newFolder" />
                 <span className="files-tool-name">{filesText.newFolder}</span>
               </button>
-              <button type="button" className="files-tool files-new-file" aria-disabled={!makeable} data-req="012-files-app-FR-030" onClick={() => make('file')}>
+              <button type="button" className="files-tool files-new-file" aria-disabled={!makeable} data-req="010-files-app-FR-030" onClick={() => make('file')}>
                 <Glyph name="newFile" />
                 <span className="files-tool-name">{filesText.newFile}</span>
               </button>

@@ -195,7 +195,7 @@ describe("008-typescript-playground-FR-077: the Playground's keyboard flow runs 
   });
 });
 
-describe("012-files-app-FR-071: Files' keyboard flow runs in each shell, checking focus and its indicator at each step", () => {
+describe("010-files-app-FR-071: Files' keyboard flow runs in each shell, checking focus and its indicator at each step", () => {
   // The real build passes it: 005-os-shell-FR-057's test in shell.test.ts
   // expects `desktop/files-keyboard/1440px pass` and `mobile/files-keyboard/375px pass`.
   test('a copy where closing the preview leaves focus on the page fails, naming the step, in each shell', async () => {

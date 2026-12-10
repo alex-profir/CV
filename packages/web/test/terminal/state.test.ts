@@ -216,7 +216,7 @@ describe('006-terminal-FR-021: the shell’s variables, functions, files and wor
     await expectShellKept(page, '1440 → 375 → 1440');
   });
 
-  // The visitor's files under home outlast the Terminal since 012-files-app
+  // The visitor's files under home outlast the Terminal since 010-files-app
   // FR-061 amended 006 FR-021: `notes` is still there; the rest goes.
   test('closing and opening again keeps none of them but the files under home', async () => {
     const page = await openTerminalPage('desktop');

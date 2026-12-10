@@ -1,4 +1,4 @@
-// The list (012-files-app design D01, D02, P02, P03; research R16): one
+// The list (010-files-app design D01, D02, P02, P03; research R16): one
 // list box with one Tab stop, its active option named by
 // `aria-activedescendant`. Each option shows its kind's glyph, its name (a
 // folder's with a trailing slash), its kind and "Read only" in words, and a
@@ -147,7 +147,7 @@ function NameField({
       spellCheck={false}
       autoCapitalize="off"
       autoComplete="off"
-      data-req="012-files-app-FR-031 012-files-app-FR-033"
+      data-req="010-files-app-FR-031 010-files-app-FR-033"
       onChange={(event) => typeName(event.currentTarget.value)}
       onKeyDown={onKeyDown}
       onBlur={onBlur}
@@ -254,7 +254,7 @@ export function List({
           aria-label={placeOf(folder)}
           aria-activedescendant={at < 0 ? undefined : optionId(at)}
           data-focus-home=""
-          data-req="012-files-app-FR-002 012-files-app-FR-035 012-files-app-FR-036"
+          data-req="010-files-app-FR-002 010-files-app-FR-035 010-files-app-FR-036"
           onKeyDown={onKeyDown}
         >
           {rows.map((row, index) => {
@@ -286,7 +286,7 @@ export function List({
                 </span>
                 <span
                   className="files-mark"
-                  {...(row.readOnly ? { 'data-req': '012-files-app-FR-004' } : {})}
+                  {...(row.readOnly ? { 'data-req': '010-files-app-FR-004' } : {})}
                 >
                   {row.readOnly && (
                     <>
@@ -305,7 +305,7 @@ export function List({
                 <span className="files-time">
                   {row.time === undefined ? "" : timeText(row.time)}
                 </span>
-                <span className="files-kind" data-req="012-files-app-FR-004">
+                <span className="files-kind" data-req="010-files-app-FR-004">
                   {kind}
                 </span>
                 {named?.refusal != null && (

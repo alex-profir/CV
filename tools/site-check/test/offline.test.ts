@@ -22,7 +22,7 @@ const SHELL_NOT_STORED = (copy: string) =>
 const DATA_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/requirements-[^/]*\\.json$/.test(path)).map(precacheEntry);");
 
-// The specs' text left out of the precache list (012 FR-070).
+// The specs' text left out of the precache list (010 FR-070).
 const SPEC_TEXT_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/specs-[^/]*\\.json$/.test(path)).map(precacheEntry);");
 
@@ -161,7 +161,7 @@ describe('008-typescript-playground-FR-078: offline, the Playground says why it 
   });
 });
 
-describe("012-files-app-FR-070: offline, Files opens in both shells after one visit, with a folder, a spec's full text and a CV file, and makes, saves, renames and deletes a visitor's file", () => {
+describe("010-files-app-FR-070: offline, Files opens in both shells after one visit, with a folder, a spec's full text and a CV file, and makes, saves, renames and deletes a visitor's file", () => {
   // The real build passes these steps: 005-os-shell-FR-059's test above
   // expects `/ mobile/files/375px pass` and `/ desktop/files/1440px pass`.
   test("a copy whose worker doesn't store the specs' text fails Files' spec step in both shells, naming the spec, and nothing else", async () => {

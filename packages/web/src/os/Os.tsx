@@ -253,7 +253,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (action.type === 'close') {
       const { view } = action;
       if (leaving.current.has(view)) return;
-      // An app may hold its close while it asks (012-files-app
+      // An app may hold its close while it asks (010-files-app
       // contracts/files-app.md): it closes once the app answers.
       const answered = allowed.current.delete(view);
       const app = apps.find((candidate) => candidate.id === view);

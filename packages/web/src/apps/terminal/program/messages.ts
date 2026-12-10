@@ -22,12 +22,12 @@ export type ProgramRequest = {
   files: FileSnapshot;
 };
 
-// `time`: when the program wrote it (012-files-app research R7).
+// `time`: when the program wrote it (010-files-app research R7).
 export type FileChange = { path: string; text: string; binary?: true; time?: number } | { path: string; removed: true } | { path: string; made: boolean };
 
 // The latest of a path's file and of its folder, in the order they happened, so
 // applying them in turn ends where the program did. Sent with each output batch,
-// and at the end what no batch carried (012-files-app research R7).
+// and at the end what no batch carried (010-files-app research R7).
 export type FileChanges = readonly FileChange[];
 
 // The most a program prints: 1 MB (FR-026, 006 FR-069).
@@ -50,7 +50,7 @@ export type ProgramEvents = {
   onEnded(end: ProgramEnd): void;
 };
 
-// `files`: the store's changes made while it runs (012-files-app research R7).
+// `files`: the store's changes made while it runs (010-files-app research R7).
 export type ProgramHandle = { interrupt(): void; close(): void; files(changes: FileChanges): void };
 
 export type Compiled = Readonly<Record<string, { js: string; map: string; syntax?: { line: number; column: number; message: string } }>>;

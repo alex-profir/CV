@@ -1,4 +1,4 @@
-// A file's kind and where it opens (012-files-app research R9, R11;
+// A file's kind and where it opens (010-files-app research R9, R11;
 // data-model.md File kind and Open target): one rule for Files, the picker
 // and the Terminal's `open`. Pure, with only the Terminal's own `folded`, so
 // the shell worker and both bundles can import it.

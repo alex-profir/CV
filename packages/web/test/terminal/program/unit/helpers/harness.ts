@@ -112,7 +112,7 @@ const SHIM = String.raw`(() => {
   };
 })()`;
 
-// `message`: sent from the page in place of SIGINT (012-files-app research R7).
+// `message`: sent from the page in place of SIGINT (010-files-app research R7).
 export type Signal = { afterMs?: number; afterOutput?: string; message?: Record<string, unknown> };
 
 export type ProgramRun = {

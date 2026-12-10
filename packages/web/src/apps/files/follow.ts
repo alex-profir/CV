@@ -1,4 +1,4 @@
-// Files following the store (012-files-app FR-017, FR-024, FR-025, data-model.md
+// Files following the store (010-files-app FR-017, FR-024, FR-025, data-model.md
 // Preview transitions): what the Terminal, a program, the Playground or another
 // tab changes. Files' own changes are settled where they are made. The list
 // follows by itself; the folder shown and the open file are settled here.

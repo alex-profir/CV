@@ -1,4 +1,4 @@
-// Following the store's changes (012-files-app FR-017, FR-024, FR-025, FR-054),
+// Following the store's changes (010-files-app FR-017, FR-024, FR-025, FR-054),
 // shared by Files' preview and the Playground's open file, so both follow
 // moves, and another tab's renames, alike.
 import { nameOf } from '../../files/kinds.ts';

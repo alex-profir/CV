@@ -1,4 +1,4 @@
-// Browsing the site's files (012-files-app US1, FR-002 to FR-004, FR-010):
+// Browsing the site's files (010-files-app US1, FR-002 to FR-004, FR-010):
 // in both shells, the list holds what `ls` prints, in its order; folders are
 // told apart by a glyph and a slash; every site entry says its kind and
 // "Read only" in words; folders open, Up selects the folder left, Home goes
@@ -15,7 +15,7 @@ const UP = `${FILES} .files-up`;
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
 
-  describe('012-files-app-FR-002: Files lists what `ls` lists, in its order, folders told apart by more than color', () => {
+  describe('010-files-app-FR-002: Files lists what `ls` lists, in its order, folders told apart by more than color', () => {
     test('~ and ~/work list the names `ls ~` and `ls ~/work` print, in order', async () => {
       const page = await openFilesPage(shell);
       expect(await names(page)).toEqual(await lsOf('~'));
@@ -34,7 +34,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-004: each entry says its kind in words, and every site entry "Read only"', () => {
+  describe('010-files-app-FR-004: each entry says its kind in words, and every site entry "Read only"', () => {
     test('kinds and read only in words, in every row at ~', async () => {
       const page = await openFilesPage(shell);
       const rows = await page.locator(ROW).evaluateAll((list) => list.map((item) => ({ name: item.querySelector('.files-name')?.textContent, kind: item.querySelector('.files-kind')?.textContent, mark: item.querySelector('.files-mark')?.textContent, path: item.getAttribute('data-path')! })));
@@ -49,7 +49,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-010: opening a folder shows it in Files', () => {
+  describe('010-files-app-FR-010: opening a folder shows it in Files', () => {
     test('Enter on work, or a tap on a phone, opens it', async () => {
       const page = await openFilesPage(shell);
       if (phone) await page.locator(row(`${HOME}/work`)).tap();
@@ -63,7 +63,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-003: the place reads as the prompt, Up selects the folder left, Home goes home, nothing above home', () => {
+  describe('010-files-app-FR-003: the place reads as the prompt, Up selects the folder left, Home goes home, nothing above home', () => {
     test('~/work has a path button per level; Up returns to ~ with work selected', async () => {
       const page = await openFilesPage(shell);
       await openEntry(page, `${HOME}/work`, phone);

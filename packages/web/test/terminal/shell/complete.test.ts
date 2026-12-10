@@ -123,7 +123,7 @@ describe('006-terminal-FR-076: the matches', () => {
   });
 });
 
-describe('012-files-app-FR-041: Tab after `open` offers the apps’ names and paths', () => {
+describe('010-files-app-FR-041: Tab after `open` offers the apps’ names and paths', () => {
   test('`open ` lists the names beside home’s entries, once each; `open f` completes files; `open w` the folder', async () => {
     const listed = await names('open ');
     expect(listed.filter((name) => ['cv', 'playground', 'about', 'files'].includes(name))).toEqual(['about', 'cv', 'files', 'playground']);

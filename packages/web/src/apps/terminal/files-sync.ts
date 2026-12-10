@@ -1,4 +1,4 @@
-// The Terminal on the page's files (012-files-app research R6): the store's
+// The Terminal on the page's files (010-files-app research R6): the store's
 // home as the shell worker takes it, and what a worker's answer changed under
 // home, compared with what it had before the request (its base), as one change
 // for the store. Pure, so the session and its tests share it.

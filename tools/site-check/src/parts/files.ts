@@ -1,4 +1,4 @@
-// The part `files` (012 FR-072, tasks.md T062): on the real build, in the
+// The part `files` (010 FR-072, tasks.md T062): on the real build, in the
 // desktop shell, the round trip between Files and the Terminal. A file made in
 // Files, its text typed and saved, is listed by `ls` and shown by `cat`; a file
 // made in the Terminal is listed and shown in Files; both are kept after a

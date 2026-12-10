@@ -1,7 +1,7 @@
 // The CV app (005 contracts/shell.md Shared): a link to /cv to print or
 // share, then the same CV document as /cv (FR-006 to FR-009), laid out by
 // its window or view through container queries (research R5). Opened with a
-// target, it shows that section or entry (012-files-app research R11).
+// target, it shows that section or entry (010-files-app research R11).
 import { useRef } from 'react';
 import type { AppProps } from '../index.ts';
 import { Arrow } from '../../cv/Arrow.tsx';

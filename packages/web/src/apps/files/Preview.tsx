@@ -1,4 +1,4 @@
-// The preview (012-files-app design D03, P04; FR-013, FR-014): a file's
+// The preview (010-files-app design D03, P04; FR-013, FR-014): a file's
 // name and kind, then its text as `cat` shows it, as text and never as
 // markup. A site file is read only. A spec shows the heading `cat` shows for
 // it (number, name, status, active requirements, the repository's link),
@@ -30,7 +30,7 @@ function SpecHeading({ entry }: { entry: SpecEntry }) {
   const { text, siteData } = siteContext();
   const href = fill(text.terminal.specs.link, { repository: siteData.repository ?? '', folder: entry.folder });
   return (
-    <div className="files-spec-heading" data-req="012-files-app-FR-014">
+    <div className="files-spec-heading" data-req="010-files-app-FR-014">
       <h2>
         <span className="files-spec-number">{entry.number}</span>
         <span aria-hidden="true">{' · '}</span>
@@ -64,7 +64,7 @@ function SpecText({ folder }: { folder: string }) {
     };
   }, [folder]);
   return (
-    <pre className="files-text files-code" tabIndex={0} data-req="012-files-app-FR-014" aria-busy={text === null}>
+    <pre className="files-text files-code" tabIndex={0} data-req="010-files-app-FR-014" aria-busy={text === null}>
       {text ?? ''}
     </pre>
   );
@@ -92,7 +92,7 @@ export function Preview({ preview, shell, onClose }: PreviewProps) {
     save();
   };
   return (
-    <section className="files-preview" aria-label={name} data-req="012-files-app-FR-013" onKeyDown={onKeyDown}>
+    <section className="files-preview" aria-label={name} data-req="010-files-app-FR-013" onKeyDown={onKeyDown}>
       <header className="files-preview-head">
         <button type="button" className="files-button files-back" onClick={onClose}>
           <Glyph name="back" />
@@ -123,7 +123,7 @@ export function Preview({ preview, shell, onClose }: PreviewProps) {
         </button>
       </header>
       {codeHere && (
-        <div className="files-notice" data-tone="info" data-req="012-files-app-FR-012">
+        <div className="files-notice" data-tone="info" data-req="010-files-app-FR-012">
           <Glyph name="info" className="files-notice-glyph" />
           <p className="files-notice-text">{filesText.codeOnPhone}</p>
         </div>

@@ -1,4 +1,4 @@
-// Files' listing against the Terminal's (012-files-app FR-002, FR-005,
+// Files' listing against the Terminal's (010-files-app FR-002, FR-005,
 // research R9): every folder lists the names `ls` lists there, in its order,
 // the site's own entries first and then the visitor's.
 import { describe, expect, test } from 'vitest';
@@ -44,7 +44,7 @@ function siteFolders(node: FsNode, path: string): string[] {
 
 const renamedEmployer = (resume: Resume): Resume => ({ ...resume, work: (resume.work ?? []).map((job, index) => (index === 0 ? { ...job, name: 'Renamed Company Ltd' } : job)) });
 
-describe('012-files-app-FR-002: Files lists every folder as the Terminal lists it', () => {
+describe('010-files-app-FR-002: Files lists every folder as the Terminal lists it', () => {
   test.each(['partial-dates', 'every-field'] as const)('every folder of the %s CV, with the visitor’s entries, in the names and order of TerminalFs', async (name) => {
     const { fs: tree } = contextOf(fixture(name));
     const store = visitorStore();
@@ -75,7 +75,7 @@ describe('012-files-app-FR-002: Files lists every folder as the Terminal lists i
   });
 });
 
-describe('012-files-app-FR-005: Files’ names come from the file system, so one CV edit changes them', () => {
+describe('010-files-app-FR-005: Files’ names come from the file system, so one CV edit changes them', () => {
   test('renaming the first employer in the CV document renames its file in `work`, with no other edit', () => {
     const resume = fixture('partial-dates');
     const before = listFolder(`${HOME}/work`, contextOf(resume).fs, createFilesStore()).map((row) => row.name);

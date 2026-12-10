@@ -344,7 +344,7 @@ Measurements are from a build of `f43190b` on 2026-12-09 (`npm run build`, Node 
 - **Decision**: in this feature's pull request, per Constitution XI: 005's assumption (FR-060); 006's
   FR-014, FR-021, FR-022, FR-073, its Visitor's file entity, two assumptions and two out-of-scope
   lines (FR-061); 008's FR-019, FR-080, one assumption and one out-of-scope line (FR-062); 009's one
-  assumption (FR-063). Each older spec gets a dated clarification session naming 012, the old words
+  assumption (FR-063). Each older spec gets a dated clarification session naming 010, the old words
   beside each `Amended` mark, and tasks it overturns marked superseded in its `tasks.md`. 009's R10
   correction ("a program ended by `close` applies nothing") is overturned by R7 and noted there.
   `docs/vision.md`'s "What the site remembers" and its planned order are updated once Files ships

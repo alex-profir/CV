@@ -1,4 +1,4 @@
-// The names rule for the visitor's files (012-files-app research R8,
+// The names rule for the visitor's files (010-files-app research R8,
 // data-model.md Names): what a name may be, the names new entries get, the
 // order of a folder, and the name a new site version moves an entry to. One
 // rule for every app that names files, with the Terminal's own folding

@@ -1,5 +1,5 @@
 // Making, renaming and deleting the visitor's own files, and Reset my files
-// (012-files-app US2, FR-004, FR-026, FR-030 to FR-034), in both shells on
+// (010-files-app US2, FR-004, FR-026, FR-030 to FR-034), in both shells on
 // the real build: new entries' names, the name field and its refusals, the
 // delete and reset questions with their counts, and the site's entries that
 // can't be changed.
@@ -23,7 +23,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     }
   };
 
-  describe('012-files-app-FR-030: New Folder and New File make untitled entries, selected, named in place', () => {
+  describe('010-files-app-FR-030: New Folder and New File make untitled entries, selected, named in place', () => {
     test('New Folder makes `untitled folder` with its whole name selected; `notes` and Enter lists notes/ after the site', async () => {
       const page = await openFilesPage(shell);
       await act(page, 'newFolder', phone);
@@ -59,7 +59,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-031: a rename applies at once', () => {
+  describe('010-files-app-FR-031: a rename applies at once', () => {
     test('a file renamed is listed and kept under its new name only', async () => {
       const page = await openFilesPage(seeded(shell, [{ path: `${HOME}/a.txt`, kind: 'file', text: 'hi' }]));
       await page.locator(row(`${HOME}/a.txt`)).click();
@@ -75,7 +75,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-033: a refused name says why under the field and keeps what was typed', () => {
+  describe('010-files-app-FR-033: a refused name says why under the field and keeps what was typed', () => {
     test('empty, dots, a slash, 256 characters and a taken name are each refused in words', async () => {
       const page = await openFilesPage(shell);
       await act(page, 'newFile', phone);
@@ -97,7 +97,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-032: delete asks first, counting all a folder holds, and removes all of it', () => {
+  describe('010-files-app-FR-032: delete asks first, counting all a folder holds, and removes all of it', () => {
     test('deleting notes, which holds a file and a folder with a file, asks with 3 items and removes them all', async () => {
       const seeds = [
         { path: `${HOME}/notes`, kind: 'folder' as const },
@@ -126,7 +126,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe('012-files-app-FR-026: Reset my files asks with what it removes, and leaves the site and the Playground', () => {
+  describe('010-files-app-FR-026: Reset my files asks with what it removes, and leaves the site and the Playground', () => {
     test('2 folders and 3 files are counted, then only the site is listed and cv-playground is untouched', async () => {
       const playground = JSON.stringify({ format: 1, code: 'console.log(1)', options: {} });
       const seeds = [
@@ -147,7 +147,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     });
   });
 
-  describe("012-files-app-FR-034 and 012-files-app-FR-004: the site's entries can't be changed, and say so", () => {
+  describe("010-files-app-FR-034 and 010-files-app-FR-004: the site's entries can't be changed, and say so", () => {
     test('in work New Folder and New File are disabled and say why; a site entry has no Rename, Delete or editor', async () => {
       const page = await openFilesPage(shell);
       await openEntry(page, `${HOME}/work`, phone);
@@ -178,7 +178,7 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
       }
       await settle(page);
       expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe(why);
-      expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-files-app-FR-034');
+      expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-034');
       expect(await page.locator(LIST).locator('[role="option"]').count()).toBe(2);
       await page.locator(`${FILES} .files-place-level[data-path="${HOME}"]`).click();
       await settle(page);

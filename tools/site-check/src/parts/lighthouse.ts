@@ -11,7 +11,7 @@ import * as chromeLauncher from 'chrome-launcher';
 import lighthouse, { startFlow } from 'lighthouse';
 import { screenEmulationMetrics } from 'lighthouse/core/config/constants.js';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
-// Lighthouse's own Puppeteer, for its user flows (012-files-app research R17):
+// Lighthouse's own Puppeteer, for its user flows (010-files-app research R17):
 // installed with it, no dependency of the site's own.
 import puppeteer from 'puppeteer-core';
 import { ISOLATION_ARGS, chromiumPath } from '../browser.ts';
@@ -81,7 +81,7 @@ export async function lighthouseProblems(url: string, pageLabel: string, profile
   return lighthouseResult(await lighthouseRuns(url, profile), pageLabel, profile);
 }
 
-// ---- Files (012-files-app FR-071, research R17) -----------------------------
+// ---- Files (010-files-app FR-071, research R17) -----------------------------
 //
 // On each profile, one user flow at the root, loaded at the profile's screen
 // size, which sets its shell (Lighthouse's own screen emulation is turned off

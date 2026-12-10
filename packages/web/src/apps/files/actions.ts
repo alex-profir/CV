@@ -1,4 +1,4 @@
-// What Files does (012-files-app FR-010 to FR-016, FR-026, FR-030 to FR-036):
+// What Files does (010-files-app FR-010 to FR-016, FR-026, FR-030 to FR-036):
 // moving between folders, opening entries where they open, making,
 // renaming, deleting and saving through the store, Reset my files, and the
 // unsaved question before anything leaves a draft. Each says what it did

@@ -1217,7 +1217,7 @@ export async function playgroundKeyboardProblems(page: Page, pageLabel: string, 
 }
 
 
-// ---- Files (012-files-app FR-035, FR-071) --------------------------------------
+// ---- Files (010-files-app FR-035, FR-071) --------------------------------------
 
 // Files' flow in each shell, by keys alone, through its states: home, a
 // folder, a spec in the preview, the name field, the editor, and the unsaved,

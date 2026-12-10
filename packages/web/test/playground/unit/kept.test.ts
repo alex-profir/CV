@@ -110,7 +110,7 @@ describe('008-typescript-playground-FR-026: a kept option this version does not 
   });
 });
 
-describe('012-files-app-FR-053 and 012-files-app-FR-056: the kept record keeps the open file, and a reload opens it as it was left', () => {
+describe('010-files-app-FR-053 and 010-files-app-FR-056: the kept record keeps the open file, and a reload opens it as it was left', () => {
   test("the record's `file` is the open file's path, read back; with no file there is no `file`, and the record reads as 008's", () => {
     const storage = memoryStorage();
     writeKept('x', {}, storage, `${HOME}/fizzbuzz.ts`);

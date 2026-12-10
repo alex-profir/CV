@@ -1,8 +1,8 @@
 # Implementation Plan: Files
 
-**Branch**: `012-files-app` | **Date**: 2026-12-09 | **Spec**: [spec.md](./spec.md)
+**Branch**: `010-files-app` | **Date**: 2026-12-09 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/012-files-app/spec.md`
+**Input**: Feature specification from `/specs/010-files-app/spec.md`
 
 **Design**: [design/review.md](./design/review.md): the Penpot page **012 Files — Graphite**, exported at
 `dea6da0`, approved by the owner 2026-12-09. Its Penpot link is still to be added, which the interim
@@ -96,60 +96,60 @@ store are the largest parts.
 
 Fast tests are under `packages/web/test/files/unit/`, browser tests under `packages/web/test/files/`
 unless a path says otherwise, site-check tests under `tools/site-check/test/`. Each test's name
-carries `012-files-app-FR-###`.
+carries `010-files-app-FR-###`.
 
 | Requirement | Test(s) | UI target (`data-req`) |
 |-------------|---------|------------------------|
-| 012-files-app-FR-001 | `app.test.ts`: dock and home-screen order, opens, front, minimize, close, one window | Files' root |
-| 012-files-app-FR-002 | `listing.test.ts` (fast): same names and order as `TerminalFs` at every folder; `browse.test.ts`: glyph and slash | The list |
-| 012-files-app-FR-003 | `browse.test.ts`: place, up selects the folder left, home, nothing above home | Files' root, the place |
-| 012-files-app-FR-004 | `browse.test.ts`: kind, size, time; read only in words | Each row |
-| 012-files-app-FR-005 | Content check over the build, no exception added; `listing.test.ts`: a changed CV fact changes Files' name | Non-UI |
-| 012-files-app-FR-006 | `first-load.test.ts`: no request for `files-`, `picker-`, `specs-` before opening, by resource timing; build check | Non-UI |
-| 012-files-app-FR-007 | `keyboard.test.ts`: every shell shortcut still works with Files focused | Non-UI |
-| 012-files-app-FR-010 | `browse.test.ts`: Enter on a folder | The list |
-| 012-files-app-FR-011 | `open.test.ts`: an entry, a section, `cv.json`; heading focused and announced | Non-UI |
-| 012-files-app-FR-012 | `open.test.ts`: desktop opens the Playground; phone shows the preview and the line | The code file's line |
-| 012-files-app-FR-013 | `preview.test.ts`: `readme` as `cat` shows it, as text, read only; a visitor's code file read only | The preview |
-| 012-files-app-FR-014 | `preview.test.ts`: heading as `cat`, full text; `build.test.ts`: text equals the repository's, missing text fails | The spec's heading and text |
-| 012-files-app-FR-015 | `edit.test.ts`: new file opens empty, Save writes, key, Tab leaves, refused save keeps text | The editor and Save |
-| 012-files-app-FR-016 | `edit.test.ts`: unsaved mark in words, the question before each move, nothing kept on reload | The editor and Save |
-| 012-files-app-FR-017 | `edit.test.ts`: changed with and without a draft, renamed, deleted, Save asks name and folder | The notices |
-| 012-files-app-FR-020 | `keep.test.ts` (fast): written as changed, read back; `keeping.test.ts`: reload, new context, `/tmp` gone | Non-UI |
-| 012-files-app-FR-021 | `requests.test.ts`: no request carries a name or text, both shells | Non-UI |
-| 012-files-app-FR-022 | `keep.test.ts` (fast): a throwing storage; `keeping.test.ts`: storage off, the notice in Files only | The not-kept notice |
-| 012-files-app-FR-023 | `store.test.ts` (fast): the limit with `/tmp` counted, nothing changed; `edit.test.ts`: D10 | The space meter |
-| 012-files-app-FR-024 | `store.test.ts` (fast): subscribers told at once; `shared-files.test.ts` (terminal): Files updates without a refresh | Non-UI |
-| 012-files-app-FR-025 | `store.test.ts` (fast): `storage` events, last write wins; `tabs.test.ts`: two tabs, within 2 s | Non-UI |
-| 012-files-app-FR-026 | `store.test.ts` (fast); `manage.test.ts`: the dialog's counts, every app, the Playground's code untouched | Reset my files |
-| 012-files-app-FR-027 | `names.test.ts` (fast): suffix before the extension; `keeping.test.ts`: moved and said once | The names-changed notice |
-| 012-files-app-FR-028 | `keep.test.ts` (fast); `keeping.test.ts`: D15, site files listed, CV, Terminal and Playground still work | The unreadable notice |
-| 012-files-app-FR-030 | `manage.test.ts`: names, selected, name field open | New Folder, New File |
-| 012-files-app-FR-031 | `manage.test.ts`: renamed in Files and the Terminal at once | Rename, the name field |
-| 012-files-app-FR-032 | `manage.test.ts`: the dialog names the entry and counts all it holds | Delete and its dialog |
-| 012-files-app-FR-033 | `names.test.ts` (fast): each refusal, case folding as the Terminal; `manage.test.ts`: message, name kept | The name field |
-| 012-files-app-FR-034 | `manage.test.ts`: no rename, delete, edit or new inside site entries; the message | The read-only message |
-| 012-files-app-FR-035 | `keyboard.test.ts`; site-check `keyboard` part | The list |
-| 012-files-app-FR-036 | `screen-reader.test.ts`: names, kinds, read only, announcements, focus after rename and delete | The list |
-| 012-files-app-FR-037 | `mobile.test.ts`: Actions, 44 px targets, taps only | The Actions menu |
-| 012-files-app-FR-038 | `layout.test.ts`: 320 px, 200% text, long names, reduced motion | Files' root |
-| 012-files-app-FR-040 | `shared-files.test.ts` (terminal): commands, redirects, vim and programs write what Files shows, and back; `sync.test.ts` (fast): base comparison | Non-UI |
-| 012-files-app-FR-041 | `open-path.test.ts` (terminal): `open files`, `open .`, `open ./about`, `open about`, missing, outside home | Non-UI |
-| 012-files-app-FR-050 | `files.test.ts` (playground): menu items and keys; `keys.test.ts` updated | The menu items |
-| 012-files-app-FR-051 | `files.test.ts` (playground): Open dialog, title | The title, Open |
-| 012-files-app-FR-052 | `files.test.ts` (playground): Save, Save As, refusals, replace question | Save As |
-| 012-files-app-FR-053 | `files.test.ts` (playground): unsaved mark, kept across reload; `unit/kept.test.ts` | The title |
-| 012-files-app-FR-054 | `files.test.ts` (playground): changed, renamed, deleted | The Playground's message |
-| 012-files-app-FR-055 | `files.test.ts` (playground): the question before Open, an example, a link, Reset | The question |
-| 012-files-app-FR-056 | `files.test.ts` (playground): a link opens with no file; Reset closes it unwritten | Non-UI |
-| 012-files-app-FR-057 | `files.test.ts` (playground): an import of another file isn't resolved | Non-UI |
-| 012-files-app-FR-060 | `amendments.test.ts`: 005's assumption, marked with 012 | Non-UI |
-| 012-files-app-FR-061 | `amendments.test.ts`: 006's requirements, entity, assumptions and scope lines | Non-UI |
-| 012-files-app-FR-062 | `amendments.test.ts`: 008's requirements, assumption and scope line | Non-UI |
-| 012-files-app-FR-063 | `amendments.test.ts`: 009's assumption | Non-UI |
-| 012-files-app-FR-070 | Site-check `offline` part and its test: Files' steps in each shell | Non-UI |
-| 012-files-app-FR-071 | Site-check `accessibility`, `keyboard` and `lighthouse` parts with Files' states; `lighthouse` adds a snapshot and a timespan with Files (Performance Goals) | Non-UI |
-| 012-files-app-FR-072 | Site-check `files` part and its test | Non-UI |
+| 010-files-app-FR-001 | `app.test.ts`: dock and home-screen order, opens, front, minimize, close, one window | Files' root |
+| 010-files-app-FR-002 | `listing.test.ts` (fast): same names and order as `TerminalFs` at every folder; `browse.test.ts`: glyph and slash | The list |
+| 010-files-app-FR-003 | `browse.test.ts`: place, up selects the folder left, home, nothing above home | Files' root, the place |
+| 010-files-app-FR-004 | `browse.test.ts`: kind, size, time; read only in words | Each row |
+| 010-files-app-FR-005 | Content check over the build, no exception added; `listing.test.ts`: a changed CV fact changes Files' name | Non-UI |
+| 010-files-app-FR-006 | `first-load.test.ts`: no request for `files-`, `picker-`, `specs-` before opening, by resource timing; build check | Non-UI |
+| 010-files-app-FR-007 | `keyboard.test.ts`: every shell shortcut still works with Files focused | Non-UI |
+| 010-files-app-FR-010 | `browse.test.ts`: Enter on a folder | The list |
+| 010-files-app-FR-011 | `open.test.ts`: an entry, a section, `cv.json`; heading focused and announced | Non-UI |
+| 010-files-app-FR-012 | `open.test.ts`: desktop opens the Playground; phone shows the preview and the line | The code file's line |
+| 010-files-app-FR-013 | `preview.test.ts`: `readme` as `cat` shows it, as text, read only; a visitor's code file read only | The preview |
+| 010-files-app-FR-014 | `preview.test.ts`: heading as `cat`, full text; `build.test.ts`: text equals the repository's, missing text fails | The spec's heading and text |
+| 010-files-app-FR-015 | `edit.test.ts`: new file opens empty, Save writes, key, Tab leaves, refused save keeps text | The editor and Save |
+| 010-files-app-FR-016 | `edit.test.ts`: unsaved mark in words, the question before each move, nothing kept on reload | The editor and Save |
+| 010-files-app-FR-017 | `edit.test.ts`: changed with and without a draft, renamed, deleted, Save asks name and folder | The notices |
+| 010-files-app-FR-020 | `keep.test.ts` (fast): written as changed, read back; `keeping.test.ts`: reload, new context, `/tmp` gone | Non-UI |
+| 010-files-app-FR-021 | `requests.test.ts`: no request carries a name or text, both shells | Non-UI |
+| 010-files-app-FR-022 | `keep.test.ts` (fast): a throwing storage; `keeping.test.ts`: storage off, the notice in Files only | The not-kept notice |
+| 010-files-app-FR-023 | `store.test.ts` (fast): the limit with `/tmp` counted, nothing changed; `edit.test.ts`: D10 | The space meter |
+| 010-files-app-FR-024 | `store.test.ts` (fast): subscribers told at once; `shared-files.test.ts` (terminal): Files updates without a refresh | Non-UI |
+| 010-files-app-FR-025 | `store.test.ts` (fast): `storage` events, last write wins; `tabs.test.ts`: two tabs, within 2 s | Non-UI |
+| 010-files-app-FR-026 | `store.test.ts` (fast); `manage.test.ts`: the dialog's counts, every app, the Playground's code untouched | Reset my files |
+| 010-files-app-FR-027 | `names.test.ts` (fast): suffix before the extension; `keeping.test.ts`: moved and said once | The names-changed notice |
+| 010-files-app-FR-028 | `keep.test.ts` (fast); `keeping.test.ts`: D15, site files listed, CV, Terminal and Playground still work | The unreadable notice |
+| 010-files-app-FR-030 | `manage.test.ts`: names, selected, name field open | New Folder, New File |
+| 010-files-app-FR-031 | `manage.test.ts`: renamed in Files and the Terminal at once | Rename, the name field |
+| 010-files-app-FR-032 | `manage.test.ts`: the dialog names the entry and counts all it holds | Delete and its dialog |
+| 010-files-app-FR-033 | `names.test.ts` (fast): each refusal, case folding as the Terminal; `manage.test.ts`: message, name kept | The name field |
+| 010-files-app-FR-034 | `manage.test.ts`: no rename, delete, edit or new inside site entries; the message | The read-only message |
+| 010-files-app-FR-035 | `keyboard.test.ts`; site-check `keyboard` part | The list |
+| 010-files-app-FR-036 | `screen-reader.test.ts`: names, kinds, read only, announcements, focus after rename and delete | The list |
+| 010-files-app-FR-037 | `mobile.test.ts`: Actions, 44 px targets, taps only | The Actions menu |
+| 010-files-app-FR-038 | `layout.test.ts`: 320 px, 200% text, long names, reduced motion | Files' root |
+| 010-files-app-FR-040 | `shared-files.test.ts` (terminal): commands, redirects, vim and programs write what Files shows, and back; `sync.test.ts` (fast): base comparison | Non-UI |
+| 010-files-app-FR-041 | `open-path.test.ts` (terminal): `open files`, `open .`, `open ./about`, `open about`, missing, outside home | Non-UI |
+| 010-files-app-FR-050 | `files.test.ts` (playground): menu items and keys; `keys.test.ts` updated | The menu items |
+| 010-files-app-FR-051 | `files.test.ts` (playground): Open dialog, title | The title, Open |
+| 010-files-app-FR-052 | `files.test.ts` (playground): Save, Save As, refusals, replace question | Save As |
+| 010-files-app-FR-053 | `files.test.ts` (playground): unsaved mark, kept across reload; `unit/kept.test.ts` | The title |
+| 010-files-app-FR-054 | `files.test.ts` (playground): changed, renamed, deleted | The Playground's message |
+| 010-files-app-FR-055 | `files.test.ts` (playground): the question before Open, an example, a link, Reset | The question |
+| 010-files-app-FR-056 | `files.test.ts` (playground): a link opens with no file; Reset closes it unwritten | Non-UI |
+| 010-files-app-FR-057 | `files.test.ts` (playground): an import of another file isn't resolved | Non-UI |
+| 010-files-app-FR-060 | `amendments.test.ts`: 005's assumption, marked with 010 | Non-UI |
+| 010-files-app-FR-061 | `amendments.test.ts`: 006's requirements, entity, assumptions and scope lines | Non-UI |
+| 010-files-app-FR-062 | `amendments.test.ts`: 008's requirements, assumption and scope line | Non-UI |
+| 010-files-app-FR-063 | `amendments.test.ts`: 009's assumption | Non-UI |
+| 010-files-app-FR-070 | Site-check `offline` part and its test: Files' steps in each shell | Non-UI |
+| 010-files-app-FR-071 | Site-check `accessibility`, `keyboard` and `lighthouse` parts with Files' states; `lighthouse` adds a snapshot and a timespan with Files (Performance Goals) | Non-UI |
+| 010-files-app-FR-072 | Site-check `files` part and its test | Non-UI |
 
 ## Dependencies, Skills & Abstractions
 
@@ -165,7 +165,7 @@ carries `012-files-app-FR-###`.
 ### Documentation (this feature)
 
 ```text
-specs/012-files-app/
+specs/010-files-app/
 ├── spec.md
 ├── checklists/requirements.md
 ├── design/              # Wireframes, Penpot exports, README, review.md (signed)

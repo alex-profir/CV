@@ -101,11 +101,11 @@ at that entry.
 
 ```
 | (↑ Up)  ~ › specs                                                               |
-| ▤ 011-cv-pdf   🔒    | 012 · Files                                 🔒 Read only  |
-| ░ ▤ 012-files-app 🔒 | Approved · 72 active requirements · Open the spec ↗       |
+| ▤ 011-cv-pdf   🔒    | 010 · Files                                 🔒 Read only  |
+| ░ ▤ 010-files-app 🔒 | Approved · 72 active requirements · Open the spec ↗       |
 |                       | ---------------------------------------------------------|
 |                       | # Feature Specification: Files                            |
-|                       | **Feature Branch**: `012-files-app`                       |
+|                       | **Feature Branch**: `010-files-app`                       |
 |                       | ...                                (scrolls)              |
 ```
 
@@ -380,7 +380,7 @@ Same as P02 at `~ › work`, with Up first.
 ### P04 · A spec's full text
 
 ```
-‹ ~/specs       012 · Files       [Specs]
+‹ ~/specs       010 · Files       [Specs]
 Approved · 72 requirements · Open the spec ↗
 🔒 Read only
 # Feature Specification: Files

@@ -49,7 +49,7 @@ function specFiles(root: string): { folder: string; file: string }[] {
 }
 
 // The list and every listed spec's text, read in one pass, so a spec can't
-// be listed without its text (012-files-app research R10).
+// be listed without its text (010-files-app research R10).
 export function readSpecs(root: string = REPOSITORY_ROOT): { list: SpecList; texts: Readonly<Record<string, string>> } {
   const list: SpecEntry[] = [];
   const texts: Record<string, string> = {};

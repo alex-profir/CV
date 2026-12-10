@@ -4,7 +4,7 @@
 // site file.
 import { deepFreeze } from './freeze.ts';
 
-// The open file changed or went elsewhere (012-files-app FR-017, FR-054):
+// The open file changed or went elsewhere (010-files-app FR-017, FR-054):
 // Files' notice and the Playground's message, written once.
 const FILE_GONE = '{name} was deleted. Your text is still here, unsaved. Save to make a new file.';
 const FILE_CHANGED = '{name} changed elsewhere. Your text is kept; saving replaces that change.';
@@ -443,7 +443,7 @@ export const siteText = deepFreeze({
       actions: { undo: 'Undo', run: 'Run', 'share-with': 'Share with…', 'copy-code': 'Copy the code', retry: 'Retry' },
       codeCopied: 'Code copied.',
       codeRefused: "This code is too long to share as a link, and it couldn't be copied.",
-      // The open file changed or went elsewhere (012-files-app FR-054).
+      // The open file changed or went elsewhere (010-files-app FR-054).
       fileGone: FILE_GONE,
       fileChanged: FILE_CHANGED,
       dismiss: 'Dismiss',
@@ -548,7 +548,7 @@ export const siteText = deepFreeze({
     // The commands in the list of keys, by the editor's command id (FR-085).
     keyLabels: {
       'playground.run': 'Run the code',
-      // The open file (012-files-app FR-050), as the menu names them (design D17).
+      // The open file (010-files-app FR-050), as the menu names them (design D17).
       'playground.open': 'Open…',
       'playground.save': 'Save',
       'playground.saveAs': 'Save As…',
@@ -643,7 +643,7 @@ export const siteText = deepFreeze({
       palette: 'Command palette',
       keys: 'Keys…',
       reset: 'Reset…',
-      // The open file (012-files-app FR-050, design D17).
+      // The open file (010-files-app FR-050, design D17).
       open: 'Open…',
       save: 'Save',
       saveAs: 'Save As…',
@@ -660,7 +660,7 @@ export const siteText = deepFreeze({
       timers: { none: 'No timers left.', one: '{n} timer left.', other: '{n} timers left.' },
     },
   },
-  // Files (012-files-app design/wireframes.md Site text). Only the words the
+  // Files (010-files-app design/wireframes.md Site text). Only the words the
   // `os` script shows: the menu, and what the Playground shares with Files;
   // every other word is in the bundle's files-text.ts.
   files: {

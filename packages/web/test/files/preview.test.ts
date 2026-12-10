@@ -1,4 +1,4 @@
-// The preview (012-files-app US1, FR-013, FR-014): `readme` shows what `cat`
+// The preview (010-files-app US1, FR-013, FR-014): `readme` shows what `cat`
 // prints, as selectable text with no editor; a spec shows the heading `cat`
 // shows for it, then its spec.md byte for byte, its comments as text; after
 // one online visit the same spec reads offline.
@@ -14,7 +14,7 @@ import { catOf, DESKTOP, HOME, openEntry, openFiles, openFilesPage, PREVIEW } fr
 
 vi.setConfig({ testTimeout: 180_000 });
 
-const SPEC = '012-files-app';
+const SPEC = '010-files-app';
 const specFile = () => fs.readFileSync(path.resolve(import.meta.dirname, `../../../../specs/${SPEC}/spec.md`), 'utf8');
 
 const textOf = (page: Page) => page.locator(`${PREVIEW} pre.files-text`).evaluate((pre) => pre.textContent ?? '');
@@ -25,7 +25,7 @@ async function openSpec(page: Page): Promise<void> {
   await expect.poll(async () => (await textOf(page)).length).toBeGreaterThan(1_000);
 }
 
-describe('012-files-app-FR-013: other files open in the preview as `cat` shows them, as text and read only', () => {
+describe('010-files-app-FR-013: other files open in the preview as `cat` shows them, as text and read only', () => {
   test('readme reads as `cat readme` prints it, selectable, with no editor and "Read only" in words', async () => {
     const page = await openFilesPage(DESKTOP);
     await openEntry(page, `${HOME}/readme`);
@@ -37,7 +37,7 @@ describe('012-files-app-FR-013: other files open in the preview as `cat` shows t
   });
 });
 
-describe("012-files-app-FR-014: a spec's file shows the heading `cat` shows, then its full text as written", () => {
+describe("010-files-app-FR-014: a spec's file shows the heading `cat` shows, then its full text as written", () => {
   test("the heading holds what `cat` prints for the spec and its repository link; the text is spec.md byte for byte, comments as text", async () => {
     const page = await openFilesPage(DESKTOP);
     await openSpec(page);

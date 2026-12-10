@@ -1,4 +1,4 @@
-// Files' view state (012-files-app data-model.md Files view): one per page,
+// Files' view state (010-files-app data-model.md Files view): one per page,
 // outside React, so minimizing, Show specs and a shell switch keep where the
 // visitor was, the name being typed, the draft and the question asked. In the
 // bundle, read with `useSyncExternalStore`.

@@ -1,4 +1,4 @@
-// Files' questions (012-files-app design D07, D08, D09, P07, P09, P11): a
+// Files' questions (010-files-app design D07, D08, D09, P07, P09, P11): a
 // dialog inside Files' window, the scrim over Files only, focus on the safe
 // button, Escape for it, and focus back where it was after. Focus is never
 // trapped (005 FR-030).
@@ -23,7 +23,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       <Frame
         heading={fill(filesText.deleteHeading, { name })}
         text={text}
-        data-req="012-files-app-FR-032"
+        data-req="010-files-app-FR-032"
         buttons={[
           { label: filesText.keepIt, run: close, safe: true },
           { label: filesText.delete, run: () => confirmDelete(dialog.path), tone: 'danger' },
@@ -39,7 +39,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       <Frame
         heading={filesText.resetHeading}
         text={fill(filesText.resetText, { folders: fill(counted(filesText.folders, folders), { n: folders }), files: fill(counted(filesText.files, files), { n: files }) })}
-        data-req="012-files-app-FR-026"
+        data-req="010-files-app-FR-026"
         buttons={[
           { label: filesText.keepThem, run: close, safe: true },
           { label: filesText.reset, run: confirmReset, tone: 'danger' },
@@ -51,7 +51,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
     <Frame
       heading={fill(filesText.unsavedHeading, { name: preview === null || preview.gone === true ? filesText.noName : nameOf(preview.path) })}
       text={filesText.unsavedText}
-      data-req="012-files-app-FR-016"
+      data-req="010-files-app-FR-016"
       buttons={[
         { label: filesText.save, run: () => answer('save'), tone: 'primary' },
         { label: filesText.dontSave, run: () => answer('discard') },

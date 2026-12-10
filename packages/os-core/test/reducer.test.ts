@@ -613,7 +613,7 @@ describe('008-typescript-playground-FR-003: the Playground window works as every
   });
 });
 
-describe("012-files-app-FR-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
+describe("010-files-app-FR-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
   const five = (actions: Parameters<typeof run>[1], area = AREA) => run(desktop(area, FIVE_CONTEXT), actions, FIVE_CONTEXT);
 
   test('880 × 580, its right edge 40 px inside the area and its top 64 px below the window in front', () => {

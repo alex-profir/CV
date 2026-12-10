@@ -399,7 +399,7 @@ describe('006-terminal-FR-073 and 006-terminal-FR-068: a file’s bytes as writt
   });
 });
 
-describe('012-files-app-FR-040: the page’s files reach the worker, with their times', () => {
+describe('010-files-app-FR-040: the page’s files reach the worker, with their times', () => {
   // 2026-01-02 and 2025-03-04, noon UTC: far from any test's clock.
   const JAN = Date.UTC(2026, 0, 2, 12);
   const MAR = Date.UTC(2025, 2, 4, 12);

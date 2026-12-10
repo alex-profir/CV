@@ -1,4 +1,4 @@
-// The words only Files' and the picker's bundles show (012-files-app
+// The words only Files' and the picker's bundles show (010-files-app
 // design/wireframes.md Site text and frames, contracts/files-app.md
 // Announcements). Patterns hold `{key}` placeholders, filled by `fill`. The
 // menu's words, and the ones the Playground shares, are in site-text.ts.

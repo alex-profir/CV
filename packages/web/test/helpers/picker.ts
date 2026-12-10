@@ -1,4 +1,4 @@
-// The picker bundle mounted for a fast test (012-files-app research R2, R14):
+// The picker bundle mounted for a fast test (010-files-app research R2, R14):
 // the real store with no storage, the Playground's real session store, and an
 // editor that holds text, as the engine's `getCode` and `replaceCode` do. The
 // dialogs aren't drawn: a test answers them through the props of the element

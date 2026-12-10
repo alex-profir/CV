@@ -389,7 +389,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
         // The root's first load leaves TypeScript alone (008 SC-009).
         if (!shellRoot) return;
         results.push(await run('lighthouse', ROOT, 'first-load', () => withShell(chromium, rootUrl, shellAt('mobile'), {}, (page) => firstLoadProblems(page, 'first-load'))));
-        // Files open, on each profile (012 FR-071): the snapshot's and the
+        // Files open, on each profile (010 FR-071): the snapshot's and the
         // timespan's lines, from the same flows.
         for (const profile of PROFILES) {
           const variants = [`${profile}/files-snapshot`, `${profile}/files-timespan`] as const;
@@ -462,7 +462,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
         // The Playground's flow (008 FR-077), on the desktop.
         const playgroundVariant = stateVariant('desktop', 'playground-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, playgroundVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => playgroundKeyboardProblems(page, ROOT, playgroundVariant))));
-        // Files' flow (012 FR-035, FR-071), in each shell.
+        // Files' flow (010 FR-035, FR-071), in each shell.
         for (const shell of SHELLS) {
           const target = shellAt(shell);
           const filesVariant = stateVariant(shell, 'files-keyboard', target.width);
@@ -784,7 +784,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             ),
           );
         }
-        // Files' states with forced colors and reduced motion at once (012
+        // Files' states with forced colors and reduced motion at once (010
         // Constitution VIII): nothing painted away, no motion.
         for (const state of FILES_SHELL_STATES) {
           const variant = stateVariant(state.shell, state.state, state.width);
