@@ -111,6 +111,18 @@ describe('010-files-app-FR-023: the 1 MB counts the visitor\'s bytes and /tmp\'s
     expect(store.write(`${HOME}/e`, 'a')).toMatchObject({ ok: true });
     expect(store.get().bytes).toBe(SPACE - 1);
   });
+
+  test('past 1 MB after two writers, a write that adds is refused and one that shrinks is allowed', () => {
+    const { store } = storeAt();
+    store.makeFile(HOME, 'a', 'a'.repeat(SPACE - 10));
+    // A second writer's change that passed its own check at the same moment.
+    store.apply({ set: [{ path: `${HOME}/b`, kind: 'file', text: 'b'.repeat(20), time: 5 }], removed: [], moved: [] }, 'program');
+    expect(store.get().bytes).toBe(SPACE + 10);
+    expect(store.write(`${HOME}/b`, 'b'.repeat(21))).toEqual({ ok: false, refusal: 'full' });
+    expect(store.entry(`${HOME}/b`)?.text).toBe('b'.repeat(20));
+    expect(store.write(`${HOME}/b`, 'b'.repeat(15))).toMatchObject({ ok: true });
+    expect(store.get().bytes).toBe(SPACE + 5);
+  });
 });
 
 describe('010-files-app-FR-026: Reset my files removes every entry as one change', () => {

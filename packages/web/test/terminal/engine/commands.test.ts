@@ -72,11 +72,14 @@ describe('008-typescript-playground-FR-087: open also takes playground, and help
     expect(controls(block)).toEqual(['open cv', 'open playground', 'open about', 'open files']);
   });
 
-  test("help's open <name> row and its own help name the Playground", async () => {
+  // `files` and a path since 010-files-app FR-041 amended 006 FR-008 and FR-014.
+  test("help's open row and its own help name the Playground, Files and a path", async () => {
     const context = contextFor('every-field');
     const row = (await textOf('help', context)).split('\n').find((line) => line.startsWith('open '));
-    expect(row).toMatch(/^open <name>\s+Open cv, playground or about in the shell$/);
-    expect(await textOf('help open', context)).toContain('Opens the CV app with open cv, the Playground with open playground, or About this site with open about.');
+    expect(row).toMatch(/^open <name \| path>\s+Open cv, playground, about, files or a path$/);
+    expect(await textOf('help open', context)).toContain(
+      'Opens the CV app with open cv, the Playground with open playground, About this site with open about, or Files with open files. Any other word is a path: a folder opens in Files, a file in its app.',
+    );
   });
 });
 

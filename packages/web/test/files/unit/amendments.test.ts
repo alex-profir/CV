@@ -53,6 +53,16 @@ describe('010-files-app-FR-061: 006’s Terminal works on the kept, shared files
     }
   });
 
+  test('the open row of help’s table names Files and a path, with its old words in a mark', () => {
+    expect(spec).toContain(
+      '| `open <name>`, `open <path>` | Opens the CV app (`open cv`), the Playground (`open playground`), About this site (`open about`) or Files (`open files`) in the shell; any other word is a path, opened as FR-014 sets. |',
+    );
+    // The mark follows the table, so it is read with the requirement's lines joined.
+    expect(spec.replace(/\n\s*/g, ' ')).toContain(
+      `${MARK} "| \`open <name>\` | Opens the CV app (\`open cv\`), the Playground (\`open playground\`) or About this site (\`open about\`) in the shell. |"`,
+    );
+  });
+
   test('the two assumptions and the two out-of-scope lines carry the new words and the old', () => {
     const remembered = bullet(spec, '- **What is remembered between visits**', '## Assumptions');
     expect(remembered).toContain("the visitor's files outside `/tmp`, kept as 010-files-app sets (its FR-020)");

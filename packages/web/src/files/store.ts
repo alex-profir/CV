@@ -157,7 +157,9 @@ export function createFilesStore(options: { keeper?: Keeper; tabs?: Listener; no
     return read().entries.get(folder)?.kind === 'folder' ? null : 'missing';
   };
 
-  const fits = (added: number) => read().bytes + tmpBytes() + added <= SPACE;
+  // Two writers can each pass this at once and leave the total just over 1 MB
+  // (FR-023, Session 2026-12-10); then only a change that adds is refused.
+  const fits = (added: number) => added <= 0 || read().bytes + tmpBytes() + added <= SPACE;
 
   function make(parent: string, name: string, entry: (path: string) => VisitorEntry, source: ChangeSource): Outcome {
     const closed = openFolder(parent);

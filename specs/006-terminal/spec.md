@@ -269,7 +269,8 @@ the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-ap
   `/tmp` is still emptied each time it opens (FR-021, FR-022, FR-073).
 - Q: Should `open` reach Files and the visitor's files? → A: Yes. `open files` opens Files at the
   home folder, and `open` with any other word takes it as a path, an app name winning over a file
-  of the same name (FR-014, 010 FR-041). Approving 010's spec approved both (010-files-app FR-061).
+  of the same name (FR-014, 010 FR-041), and `help`'s `open` row says so (FR-008). Approving 010's
+  spec approved both (010-files-app FR-061).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -838,7 +839,7 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   | `jq [filter] [path]` | Applies a filter and pretty-prints JSON from the path or from piped input (FR-056). Amended 2026-11-02: it read `jq [path]`, pretty-print only. |
   | `vim <path>`, `vim -` | Opens the file, the piped input, or a new file, in the vim view, to read or edit (FR-058, FR-079). |
   | `pwd` | The working folder's path. |
-  | `open <name>` | Opens the CV app (`open cv`), the Playground (`open playground`) or About this site (`open about`) in the shell. |
+  | `open <name>`, `open <path>` | Opens the CV app (`open cv`), the Playground (`open playground`), About this site (`open about`) or Files (`open files`) in the shell; any other word is a path, opened as FR-014 sets. |
   | `history` | The commands run since the Terminal opened, oldest first. |
   | `clear` | Clears the output. |
   | `exit` | Closes the Terminal on desktop, or returns to the home screen on mobile. |
@@ -852,7 +853,9 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   Amended 2026-10-29: commands could only be joined with `|`, the Terminal offered no standard
   commands, and `help` listed only the commands above and their aliases. Amended 2026-10-29
   (008-typescript-playground): the `open <name>` row said "Opens the CV app (`open cv`) or About
-  this site (`open about`) in the shell."
+  this site (`open about`) in the shell." Amended 2026-12-10 (010-files-app): it said "| `open <name>` |
+  Opens the CV app (`open cv`), the Playground (`open playground`) or About this site (`open about`)
+  in the shell. |"
 - **FR-009**: The output of every CV command other than `cv`, which shows the CV document's JSON
   (FR-055, FR-059), MUST show the same fields `/cv` shows for that section
   (004 Key Entities), in the CV document's order, and MUST follow 004's rules for them: an absent
