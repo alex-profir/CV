@@ -6,6 +6,11 @@
 
 **Status**: Approved
 
+**Amended**: 2026-12-10 by 012-files-app: the Terminal's files, which programs use, are kept as 012
+FR-020 sets rather than for the visit only (Assumptions; see Clarifications, Session 2026-12-10
+(amended by 012-files-app)). FR-029 is unchanged. Approved with 012-files-app's spec
+(Constitution XI).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -19,6 +24,17 @@
 >
 > It should just behave like node, no need for the actual node pipes or full commands, it can just
 > be a sandbox to be able to write some node, attempt to run it and see errors and code.
+
+## Clarifications
+
+### Session 2026-12-10 (amended by 012-files-app)
+
+- Q: 012-files-app keeps the visitor's files between visits and shares them with every app, while
+  this spec assumes the Terminal's files last for the visit. Which holds? → A: 012's. Programs see
+  the Terminal's files under 006's rules as before, so FR-029 is unchanged. What a program ended by
+  closing the Terminal wrote under the home folder is kept, as FR-030 asks of a stopped program;
+  what it wrote under `/tmp` goes (012 research R7). Approving 012's spec approved it
+  (012-files-app FR-063).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -461,6 +477,7 @@ so the design gate applies to that part (Constitution II). Design artifacts live
 - **Files**: programs use the Terminal's files as they are. When the Files feature moves the Terminal onto
   the shared files (docs/vision.md), programs move with it.
 - **Writing code**: the vim view and the shell's own commands are how a visitor writes a file. This
-  feature adds no editor. The Terminal's files last for the visit, as they do today.
+  feature adds no editor. The Terminal's files are kept as 012-files-app FR-020 sets. Amended
+  2026-12-10 (012-files-app): it said "The Terminal's files last for the visit, as they do today."
 - **Dependencies**: the Terminal (006), and the Playground (008) for its copy of TypeScript and its
   sandbox approach. `docs/vision.md`'s Terminal entry gains this in the feature's pull request.

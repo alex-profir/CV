@@ -54,21 +54,22 @@ needs the network shows its own offline state; the shell has no offline indicato
 
 ### Planned order
 
-The TypeScript playground has shipped.
+The TypeScript playground and Files, with the Terminal moved onto the shared files, have shipped.
 
-1. Files, with the Terminal moved onto the shared files
-2. Spotlight
-3. The CV as a PDF
-4. Settings
-5. React Native showcase
-6. Contact
+1. Spotlight
+2. The CV as a PDF
+3. Settings
+4. React Native showcase
+5. Contact
 
 ### What the site remembers
 
 Files the visitor makes and their settings are kept in their browser, on their device, and can
-be reset. The TypeScript playground (008) keeps the visitor's code and its options the same way.
-The OS shell (005) and the Terminal (006) remember nothing between visits today; the features that
-add files and settings amend their specs.
+be reset. The visitor's files are kept this way, as Files (012) sets: those made in Files, the
+Terminal or the Playground stay between visits until the visitor resets them, and every app sees
+the same ones. The TypeScript playground (008) keeps the visitor's code and its options the same
+way. The OS shell (005) and the Terminal (006) remember nothing else between visits today, such as
+open windows or the Terminal's output; the feature that adds settings amends their specs.
 
 ### Showing the process
 

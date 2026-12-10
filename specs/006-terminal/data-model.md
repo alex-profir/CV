@@ -474,8 +474,10 @@ const QUOTA = 1_048_576;                    // 1 MB (FR-073)
   nothing. A write into a folder that doesn't exist rejects with `No such file or directory`.
 - `readdir('/home/guest')` lists the built entries in the design's order, then the visitor's in
   name order (FR-043, FR-073).
-- Opening the Terminal, and closing it, give the table with no visitor file (FR-021). A restarted
-  worker restores `VisitorFiles` (research R26).
+- Opening the Terminal gives the table with the visitor's files under home from the page's shared
+  files store and an empty `/tmp`; closing it empties `/tmp` only (FR-021). A restarted worker
+  restores `VisitorFiles` (research R26). Amended 2026-12-10 by 012-files-app: it said "Opening the
+  Terminal, and closing it, give the table with no visitor file (FR-021)".
 
 ## Run request and result (contracts/shell-worker.md)
 
@@ -576,7 +578,7 @@ type Session = Session006 & {
 | `end: 'exited'` | As `exit` (FR-008): close on desktop, home on mobile |
 | Ctrl+C with a line running, or the worker 1 s past the deadline | Worker terminated and restarted from `state` and `files`; the entry shows `^C` or the "stopped" text (FR-069, FR-075) |
 | Ctrl+C with no line running | An entry with the typed text and `^C`, not added to `history`; `draft` empty |
-| Close (`onClose`) | As before, and `state` and `files` back to their initial values; the worker gets `reset` (FR-021) |
+| Close (`onClose`) | As before, and `state` and `files` back to their initial values; the worker gets `reset` (FR-021). Amended 2026-12-10 by 012-files-app: the visitor's files under home stay in the page's shared files store and are synced into the worker at the next open; only `/tmp` goes |
 | A vim write answered (added 2026-10-30) | `files` updated from the outcome, so a restarted worker has the written file (research R49) |
 | A second Tab's list (added 2026-10-30) | An entry like Ctrl+C's: the line as typed, not in `history`, then the list or the question (research R44) |
 

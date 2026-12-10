@@ -28,6 +28,8 @@ Found by `/speckit-analyze` on 2026-11-02. Where these differ from research.md o
   of the `eval` call, not of the mistake, so its place comes from `acorn` in every engine.
 - **R10, applying changes**: a program ended by `close` applies nothing, since closing the Terminal empties the
   visitor's files (006 FR-021). Every other ending applies them.
+  Overturned 2026-12-10 by 012-files-app's research R7: a program ended by `close` has its changes under home kept;
+  see research.md R10.
 - **R13, what "loads" means**: the page requests nothing of the program before a first program. The service worker's
   install still fetches the bundle on the first visit, which is how FR-036's offline copy comes to hold it.
 - **Data model, new lines**: a `text` node carries no `req`. Lines that need a `data-req` (FR-027, FR-037) are `line`

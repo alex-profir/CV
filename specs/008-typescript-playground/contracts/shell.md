@@ -43,7 +43,7 @@ Playground after the CV app and the Terminal (FR-001). The Playground's declarat
 | `Icon` | `PlaygroundIcon`: braces around a play mark, the design's tile |
 | `Content` | `PlaygroundApp`: the "best on desktop" screen when `os.shell` is `'mobile'`, else the Playground |
 | `focusOnOpen` | `'.playground [data-focus-home]'`, set on the editor once it is ready; before that, focus falls back to the title (FR-004) |
-| `menuItems` | Run (`Cmd+Enter`), Stop (disabled with no run), Examples…, Compiler options…, Share…, Command palette (`F1`), Keys…, Reset…, with the design's separators (FR-003, FR-085) |
+| `menuItems` | Run (`Cmd+Enter`), Stop (disabled with no run), Open… (`Cmd+O`), Save (`Cmd+S`), Save As… (`Shift+Cmd+S`), Examples…, Compiler options…, Share…, Command palette (`F1`), Keys…, Reset…, with the design's separators (FR-003, FR-085). Amended 2026-12-10 by 012-files-app (its FR-050, [contracts/playground.md](../../012-files-app/contracts/playground.md)): Open…, Save and Save As… come before Examples, each disabled until the engine is ready, with `Ctrl` for `Cmd` on other systems; it listed no file items |
 | `onClose` | Ends any run, closes popups and panels, empties the logs and stops a download in progress (FR-046) |
 | `opensFromAddress`, `onOpenFromAddress` | `holdsLink`; on the desktop, `readAddressLink` (FR-053, FR-060) |
 

@@ -105,6 +105,21 @@ describe('012-files-app-FR-050: Open…, Save and Save As… in the menu, with t
   });
 });
 
+describe('012-files-app-FR-050: the keys reach the Playground from the editor (research R13\'s probe, in every engine)', () => {
+  test('Open, Save with no file and Save As each open their dialog from the editor', async () => {
+    const page = await openPlaygroundPage();
+    const key = await primary(page);
+    const heading = page.locator(`${DIALOG} h2`);
+    for (const [keys, shown] of [[`${key}+O`, filesText.open], [`${key}+S`, filesText.saveAs], [`Shift+${key}+S`, filesText.saveAs]] as const) {
+      await page.locator(`${PLAYGROUND} .playground-editor textarea.inputarea`).focus();
+      await page.keyboard.press(keys);
+      await expect.poll(() => heading.innerText().catch(() => ''), { message: keys }).toBe(shown);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(DIALOG, { state: 'detached' });
+    }
+  });
+});
+
 describe('012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053 and 012-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
   test('Save As `fizzbuzz.ts` in ~, the title, Save, a reload that keeps the file and the unsaved text; Files, `ls` and `ts-node` see the saved text', async () => {
     const page = await openPlaygroundPage();
@@ -181,7 +196,7 @@ describe('012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053 and 0
 
   // A taken name is refused here, not asked about: D18's question before
   // replacing a file has no words in the Site text table yet (T071 BLOCKED).
-  test("Save As refuses a taken name, a name FR-033 refuses and a site folder, saying why, and writes nothing", async () => {
+  test("Save As refuses a taken name, a refused name and a site folder, saying why, and writes nothing", async () => {
     const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/taken.ts`, kind: 'file', text: 'theirs' }]));
     await setCode(page, '// mine');
     await waitForCode(page, '// mine');

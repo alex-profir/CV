@@ -135,7 +135,7 @@ describe('012-files-app-FR-053 and 012-files-app-FR-056: the kept record keeps t
     expect(changed.code()).toBe('console.log(2);\n');
   });
 
-  test("a kept file that is gone gives no file, the code kept and unsaved, with FR-054's deleted message, and the record rewritten", () => {
+  test("a kept file that is gone gives no file, the code kept and unsaved, with the deleted message, and the record rewritten", () => {
     const gone = pickerAt('kept code');
     gone.picker.start(`${HOME}/fizzbuzz.ts`);
     expect(gone.session.get().file ?? null).toBeNull();
