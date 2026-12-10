@@ -565,6 +565,16 @@
   outline-offset: 0;
 }
 
+/* A file's text scrolls by keys, so it takes focus; like the editor, its
+   margin holds the ring. */
+.files .files-text[tabindex] {
+  margin: var(--token-border-thick);
+}
+
+#os .files .files-text[tabindex]:focus-visible {
+  outline-offset: 0;
+}
+
 /* ---- Notices (D10 to D15, P10) ----------------------------------------- */
 
 .files-notice {
@@ -625,6 +635,8 @@
   inset: 0;
   z-index: 5;
   display: grid;
+  /* One column as wide as Files, so a dialog never runs past its edge. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: var(--token-space-4);
   background: var(--token-color-playground-scrim);

@@ -15,7 +15,8 @@ export function Frame({ heading, text, buttons, req, home = '.files [data-focus-
     const before = document.activeElement as HTMLElement | null;
     safe.current?.focus();
     return () => {
-      if (before?.isConnected === true) before.focus();
+      // A dialog opened from a menu that has closed finds focus on the page.
+      if (before?.isConnected === true && before !== document.body) before.focus();
       else document.querySelector<HTMLElement>(home)?.focus();
     };
   }, []);

@@ -45,6 +45,23 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
     if (focused === null || focused === document.body || (frame?.contains(focused) === true && !root.current!.contains(focused))) root.current?.querySelector<HTMLElement>('[data-focus-home]')?.focus();
   }, []);
 
+  // Focus stays in Files when the preview takes the list's place on a phone,
+  // or closes with focus in it (FR-035): into the opened file's text, or back
+  // to the list.
+  const previewPath = state.preview?.path ?? null;
+  const firstPreview = useRef(true);
+  useEffect(() => {
+    if (firstPreview.current) {
+      firstPreview.current = false;
+      return;
+    }
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused !== null && focused !== document.body && focused.isConnected && focused.checkVisibility()) return;
+    const box = root.current;
+    const into = previewPath === null ? null : (box?.querySelector<HTMLElement>('.files-preview :is(pre[tabindex], .files-editor)') ?? null);
+    (into ?? box?.querySelector<HTMLElement>('[data-focus-home]'))?.focus();
+  }, [previewPath]);
+
   // A new site version's renames are said once, the first time Files shows
   // them (FR-027, D14).
   const renamed = files.renamed[0];
