@@ -6,7 +6,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
-import { act, DESKTOP, DIALOG, EDITOR, FILES, HOME, LIST, openEntry, openFilesPage, PHONE, PREVIEW, row, seeded } from '../helpers/files.ts';
+import { act, DESKTOP, DIALOG, EDITOR, FILES, HOME, LIST, openEntry, openFilesPage, optionName, PHONE, PREVIEW, row, seeded } from '../helpers/files.ts';
 import type { Seed } from '../helpers/files.ts';
 import { resize, settle } from '../helpers/shell.ts';
 
@@ -59,7 +59,7 @@ describe('012-files-app-FR-038: Files fits narrow screens and large text', () =>
     const page = await openFilesPage(seeded(DESKTOP, SEEDS));
     const long = page.locator(row(`${HOME}/${LONG}`));
     expect(await long.getAttribute('title')).toBe(LONG);
-    expect((await long.getAttribute('aria-label'))?.startsWith(`${LONG}, `)).toBe(true);
+    expect((await optionName(page, row(`${HOME}/${LONG}`))).startsWith(`${LONG} `)).toBe(true);
     const fits = await long.evaluate((element) => {
       const name = element.querySelector<HTMLElement>('.files-name')!;
       return name.getBoundingClientRect().right <= element.getBoundingClientRect().right + 1 && element.scrollWidth <= element.clientWidth + 1;

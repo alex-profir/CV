@@ -24,6 +24,14 @@ export const PREVIEW = `${FILES} .files-preview`;
 export const isPhone = (options: Partial<ShellOptions>) => options.hasTouch === true;
 export const row = (path: string) => `${ROW}[data-path="${path}"]`;
 
+// An option's accessible name, as the browser computes it from its text.
+export async function optionName(page: Page, selector: string): Promise<string> {
+  const snapshot = await page.locator(selector).ariaSnapshot();
+  const name = /^- option "(.*)"/.exec(snapshot)?.[1];
+  if (name === undefined) throw new Error(`${selector} is not an option with a name: ${snapshot}`);
+  return name;
+}
+
 // Opens Files from the dock or the home screen and waits for its list.
 export async function openFiles(page: Page, phone = false): Promise<void> {
   if (phone) await page.locator('#os .home .app-icon[data-view="files"]').tap();

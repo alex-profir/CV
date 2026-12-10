@@ -19,12 +19,13 @@ export function Actions({ touch }: { touch: boolean }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return undefined;
     menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const away = (event: PointerEvent) => {
-      if (!menu.current?.contains(event.target as Node) && !button.current?.contains(event.target as Node)) setOpen(false);
+      if (!sheet.current?.contains(event.target as Node) && !button.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
@@ -79,14 +80,18 @@ export function Actions({ touch }: { touch: boolean }) {
         {touch && <span>{filesText.actions}</span>}
       </button>
       {open && (
-        <div className="files-actions-layer" data-touch={touch ? '' : undefined}>
-          <div ref={menu} className="files-actions-menu" role="menu" aria-label={filesText.actions} onKeyDown={onKeyDown}>
-            {items.map((item) => (
-              <button key={item.key} type="button" role="menuitem" className="files-actions-item" data-action={item.key} aria-disabled={item.off} data-req={item.req} onClick={run(item.act)}>
-                <Glyph name={item.glyph} />
-                <span>{item.label}</span>
-              </button>
-            ))}
+        // The phone's Cancel sits under the menu's items, outside the menu,
+        // which holds only menu items; the menu's keys work from it too.
+        <div className="files-actions-layer" data-touch={touch ? '' : undefined} onKeyDown={onKeyDown}>
+          <div ref={sheet} className="files-actions-sheet">
+            <div ref={menu} className="files-actions-menu" role="menu" aria-label={filesText.actions}>
+              {items.map((item) => (
+                <button key={item.key} type="button" role="menuitem" className="files-actions-item" data-action={item.key} aria-disabled={item.off} data-req={item.req} onClick={run(item.act)}>
+                  <Glyph name={item.glyph} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
             {touch && (
               <button type="button" className="files-button files-actions-cancel" onClick={() => close(true)}>
                 {filesText.cancel}

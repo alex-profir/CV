@@ -6,7 +6,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { settle } from '../helpers/shell.ts';
-import { FILES, HOME, isPhone, LIST, lsOf, names, openEntry, openFilesPage, place, row, ROW, SHELLS } from '../helpers/files.ts';
+import { FILES, HOME, isPhone, LIST, lsOf, names, openEntry, openFilesPage, optionName, place, row, ROW, SHELLS } from '../helpers/files.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -37,13 +37,14 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
   describe('012-files-app-FR-004: each entry says its kind in words, and every site entry "Read only"', () => {
     test('kinds and read only in words, in every row at ~', async () => {
       const page = await openFilesPage(shell);
-      const rows = await page.locator(ROW).evaluateAll((list) => list.map((item) => ({ name: item.querySelector('.files-name')?.textContent, kind: item.querySelector('.files-kind')?.textContent, mark: item.querySelector('.files-mark')?.textContent, label: item.getAttribute('aria-label') })));
+      const rows = await page.locator(ROW).evaluateAll((list) => list.map((item) => ({ name: item.querySelector('.files-name')?.textContent, kind: item.querySelector('.files-kind')?.textContent, mark: item.querySelector('.files-mark')?.textContent, path: item.getAttribute('data-path')! })));
       const expected: Record<string, string> = { 'cv.json': 'CV', about: 'CV', contact: 'CV', 'work/': 'Folder', 'projects/': 'Folder', skills: 'CV', 'education/': 'Folder', languages: 'CV', interests: 'CV', readme: 'Text', 'specs/': 'Folder' };
       expect(rows.map((item) => item.name)).toEqual(Object.keys(expected));
       for (const item of rows) {
         expect(item.kind, item.name!).toBe(expected[item.name!]);
         expect(item.mark, item.name!).toBe(filesText.readOnly);
-        expect(item.label, item.name!).toBe(`${item.name!.replace(/\/$/, '')}, ${expected[item.name!]}, read only`);
+        // The option's name is its text in order, the kind last (WCAG 2.5.3, FR-036).
+        expect(await optionName(page, row(item.path)), item.name!).toBe(`${item.name!.replace(/\/$/, '')} Read only ${expected[item.name!]}`);
       }
     });
   });

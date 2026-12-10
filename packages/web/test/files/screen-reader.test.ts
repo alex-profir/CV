@@ -8,12 +8,13 @@ import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { fill } from '../../src/site-text.ts';
-import { act, DESKTOP, DIALOG, EDITOR, heard, HOME, LIST, lsOf, makeNamed, NAME_FIELD, openEntry, openFilesPage, recording, row, seeded } from '../helpers/files.ts';
+import { act, DESKTOP, DIALOG, EDITOR, heard, HOME, LIST, lsOf, makeNamed, NAME_FIELD, openEntry, openFilesPage, optionName, recording, row, seeded } from '../helpers/files.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
 const SEEDS = [
-  { path: `${HOME}/a.txt`, kind: 'file' as const, text: 'one' },
+  // Changed on Jan 15 of this year, so its day shows without the year.
+  { path: `${HOME}/a.txt`, kind: 'file' as const, text: 'one', time: Date.UTC(new Date().getFullYear(), 0, 15, 12) },
   { path: `${HOME}/b.txt`, kind: 'file' as const, text: 'two' },
   { path: `${HOME}/c.txt`, kind: 'file' as const, text: 'three' },
 ];
@@ -41,8 +42,10 @@ describe('012-files-app-FR-036: Files is read as one list, and says what it does
     await select(page, `${HOME}/a.txt`);
     const active = await list.getAttribute('aria-activedescendant');
     expect(await page.locator(`#${active}`).getAttribute('data-path')).toBe(`${HOME}/a.txt`);
-    expect(await page.locator(row(`${HOME}/a.txt`)).getAttribute('aria-label')).toBe(`a.txt, ${filesText.kinds.text}`);
-    expect(await page.locator(row(`${HOME}/work`)).getAttribute('aria-label')).toBe(`work, ${filesText.kinds.folder}, read only`);
+    // An option's name is its text in order, the kind last, so what it shows
+    // is always in its name (WCAG 2.5.3): name, size and day, kind.
+    expect(await optionName(page, row(`${HOME}/a.txt`))).toBe(`a.txt 3 B Jan 15 ${filesText.kinds.text}`);
+    expect(await optionName(page, row(`${HOME}/work`))).toBe(`work ${filesText.readOnly} ${filesText.kinds.folder}`);
   });
 
   test('opening work says its place and count; making, renaming, deleting, saving and resetting say what they did', async () => {

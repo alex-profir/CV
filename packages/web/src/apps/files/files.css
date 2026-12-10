@@ -146,7 +146,13 @@
   z-index: 4;
 }
 
+/* The sheet holds the menu and, on a phone, Cancel under it. */
 .files-actions-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.files-actions-sheet {
   display: flex;
   flex-direction: column;
   min-inline-size: calc(var(--token-size-files-dialog) / 2);
@@ -190,7 +196,7 @@
   background: var(--token-color-playground-scrim);
 }
 
-.files-actions-layer[data-touch] .files-actions-menu {
+.files-actions-layer[data-touch] .files-actions-sheet {
   inline-size: 100%;
   padding: var(--token-space-2) var(--token-space-4) var(--token-space-4);
   border-radius: var(--token-radius-window) var(--token-radius-window) 0 0;
@@ -377,8 +383,26 @@
   block-size: var(--token-space-3);
 }
 
-.files-row :is(.files-kind, .files-time) {
+.files-row .files-time {
   display: none;
+}
+
+/* Where its column isn't shown, the kind stays in the option's name as
+   hidden text (FR-036). */
+.files-row .files-kind {
+  position: absolute;
+  inline-size: var(--token-border-thin);
+  block-size: var(--token-border-thin);
+  margin: calc(-1 * var(--token-border-thin));
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The selected row's band is lighter than the list: its quieter text takes
+   the main text color to keep its contrast. */
+.files-row[aria-selected="true"] :is(.files-kind, .files-mark, .files-size, .files-time) {
+  color: var(--token-color-shell-text);
 }
 
 .files-empty {
@@ -393,9 +417,24 @@
   grid-template-rows: auto auto;
 }
 
+/* The row keeps its name's place under the field. */
+.files-row[data-naming] .files-name {
+  visibility: hidden;
+}
+
+/* The name field's layer: over the list, clipped to it as its rows scroll. */
+.files-name-layer {
+  position: absolute;
+  inset: var(--token-border-thick);
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .files .files-name-field {
+  position: absolute;
+  translate: 0 -50%;
+  pointer-events: auto;
   min-inline-size: 0;
-  inline-size: 100%;
   min-block-size: var(--token-space-7);
   padding-inline: var(--token-space-1);
   border: var(--token-border-thin) solid var(--token-color-base-periwinkle);
@@ -706,8 +745,21 @@
     grid-template-columns: var(--token-size-control-dot) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .files-row :is(.files-kind, .files-size, .files-time) {
+  .files-row :is(.files-size, .files-time) {
     display: block;
+  }
+
+  /* The kind is last in the row's text, placed in its column here. */
+  .files:not([data-preview]) .files-row .files-kind {
+    position: static;
+    grid-row: 1;
+    grid-column: 3;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
   }
 
   .files[data-preview] .files-columns {
@@ -725,7 +777,7 @@
     grid-template-columns: var(--token-size-control-dot) minmax(0, 1fr) auto;
   }
 
-  .files[data-preview] .files-row :is(.files-kind, .files-size, .files-time) {
+  .files[data-preview] .files-row :is(.files-size, .files-time) {
     display: none;
   }
 

@@ -22,9 +22,6 @@ const DAY_YEAR = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric',
 // `Dec 9`, with the year when it isn't this one.
 export const timeText = (time: number, now = Date.now()): string => (new Date(time).getFullYear() === new Date(now).getFullYear() ? DAY : DAY_YEAR).format(time);
 
-// An option's accessible name: its name, kind, and read only (FR-036).
-export const optionName = (name: string, kind: string, readOnly: boolean): string => fill(readOnly ? filesText.optionNameReadOnly : filesText.optionName, { name, kind });
-
 // Why a name was refused, under the name field (FR-033, FR-034).
 export function refusalText(refusal: Refusal, name: string): string {
   if (refusal === 'full') return filesText.notSavedSpace;

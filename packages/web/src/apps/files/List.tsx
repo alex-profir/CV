@@ -3,8 +3,13 @@
 // `aria-activedescendant`. Each option shows its kind's glyph, its name (a
 // folder's with a trailing slash), its kind and "Read only" in words, and a
 // visitor's entry's size and time; the visitor's entries follow a hairline.
-import { useEffect, useId, useRef } from "react";
-import type { FocusEvent, KeyboardEvent } from "react";
+//
+// An option's accessible name is its text (R16), so what it shows is always
+// in its name in the same order (WCAG 2.5.3). The kind comes last in the
+// document and is placed in its column by the grid; where its column isn't
+// shown it stays as hidden text, so the name still holds it (FR-036).
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { FocusEvent, KeyboardEvent, RefObject } from "react";
 import {
   askDelete,
   cancelName,
@@ -20,7 +25,6 @@ import type { Row } from "./listing.ts";
 import type { Naming } from "./view.ts";
 import {
   itemsText,
-  optionName,
   placeOf,
   refusalText,
   sizeText,
@@ -39,17 +43,51 @@ function settle(from: HTMLElement, editor: boolean): void {
   );
 }
 
+// Where the name field sits: over its row's name, in the layer over the list.
+type Spot = { top: number; left: number; width: number };
+
 // The name field (D05, D06): the whole name selected, Enter confirms,
 // Escape keeps the name it had, and a refusal shows under it in words with
-// the typed name kept.
+// the typed name kept. It sits over its row's name rather than inside the
+// row, since an option can't hold a control (its children are presentational).
 function NameField({
   naming,
   refusalId,
+  list,
 }: {
   naming: Naming;
   refusalId: string;
+  list: RefObject<HTMLDivElement | null>;
 }) {
   const field = useRef<HTMLInputElement>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
+  // Follows the row's name as the list scrolls, resizes or wraps.
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (box === null) return undefined;
+    const place = () => {
+      const name = box.querySelector<HTMLElement>(
+        `[data-path="${CSS.escape(naming.path)}"] .files-name`,
+      );
+      if (name === null) return setSpot(null);
+      const at = name.getBoundingClientRect();
+      const from = box.getBoundingClientRect();
+      setSpot({
+        top: at.top - from.top + at.height / 2,
+        left: at.left - from.left,
+        width: at.width,
+      });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(box);
+    for (const row of box.children) observer.observe(row);
+    box.addEventListener("scroll", place, { passive: true });
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", place);
+    };
+  }, [list, naming.path, naming.refusal]);
   useEffect(() => {
     // After the shell's menu has given focus back, so the field keeps it.
     const frame = requestAnimationFrame(() => {
@@ -61,10 +99,10 @@ function NameField({
   // A refusal under the field is brought into view with it.
   useEffect(() => {
     if (naming.refusal !== null)
-      field.current
-        ?.closest('[role="option"]')
+      list.current
+        ?.querySelector(`[data-path="${CSS.escape(naming.path)}"]`)
         ?.scrollIntoView({ block: "nearest" });
-  }, [naming.refusal]);
+  }, [list, naming.path, naming.refusal]);
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -92,6 +130,15 @@ function NameField({
     <input
       ref={field}
       className="files-name-field"
+      style={
+        spot === null
+          ? { visibility: "hidden" }
+          : {
+              insetBlockStart: spot.top,
+              insetInlineStart: spot.left,
+              inlineSize: spot.width,
+            }
+      }
       type="text"
       value={naming.typed}
       aria-label={filesText.nameField}
@@ -212,7 +259,6 @@ export function List({
         >
           {rows.map((row, index) => {
             const kind = filesText.kinds[row.kind];
-            const shown = row.kind === "folder" ? `${row.name}/` : row.name;
             const named =
               naming !== null && naming.path === row.path ? naming : null;
             const refusalId = `${optionId(index)}-refusal`;
@@ -223,7 +269,6 @@ export function List({
                 className="files-row"
                 role="option"
                 aria-selected={index === at}
-                aria-label={optionName(row.name, kind, row.readOnly)}
                 title={row.name}
                 data-path={row.path}
                 data-kind={row.kind}
@@ -231,23 +276,13 @@ export function List({
                   index === firstVisitor && index > 0 ? "" : undefined
                 }
                 data-naming={named === null ? undefined : ""}
-                onClick={(event) =>
-                  named !== null && event.target instanceof HTMLInputElement
-                    ? undefined
-                    : touch
-                      ? onOpen(row)
-                      : onSelect(row.path)
-                }
+                onClick={() => (touch ? onOpen(row) : onSelect(row.path))}
                 onDoubleClick={() => !touch && named === null && onOpen(row)}
               >
                 <Glyph name={row.kind} className="files-kind-glyph" />
-                {named === null ? (
-                  <span className="files-name">{shown}</span>
-                ) : (
-                  <NameField naming={named} refusalId={refusalId} />
-                )}
-                <span className="files-kind" data-req="012-files-app-FR-004">
-                  {kind}
+                <span className="files-name">
+                  {named === null ? row.name : named.typed}
+                  {row.kind === "folder" && <span aria-hidden="true">/</span>}
                 </span>
                 <span
                   className="files-mark"
@@ -270,6 +305,9 @@ export function List({
                 <span className="files-time">
                   {row.time === undefined ? "" : timeText(row.time)}
                 </span>
+                <span className="files-kind" data-req="012-files-app-FR-004">
+                  {kind}
+                </span>
                 {named?.refusal != null && (
                   <p id={refusalId} className="files-refusal">
                     <Glyph name="error" />
@@ -280,6 +318,16 @@ export function List({
             );
           })}
         </div>
+        {/* The name field, over its row's name (D05). */}
+        {naming !== null && rows.some((row) => row.path === naming.path) && (
+          <div className="files-name-layer">
+            <NameField
+              naming={naming}
+              refusalId={`${optionId(rows.findIndex((row) => row.path === naming.path))}-refusal`}
+              list={list}
+            />
+          </div>
+        )}
         {/* The list's focus ring, over the rows, which a scrolling list's own
           outline would sit under (FR-035). */}
         <span className="files-list-ring" aria-hidden="true" />

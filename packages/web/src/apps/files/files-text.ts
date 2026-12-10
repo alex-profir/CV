@@ -24,9 +24,6 @@ export const filesText = Object.freeze({
   readOnlyHere: 'Read only here',
   // A code file on a phone (FR-012, P08).
   codeOnPhone: 'This runs in the Playground on a desktop, or in the Terminal with node or ts-node.',
-  // An option's accessible name (FR-036): name, kind, and read only.
-  optionName: '{name}, {kind}',
-  optionNameReadOnly: '{name}, {kind}, read only',
   siteEntry: "{name} is part of the site and can't be changed.",
   // Refused names (FR-033), in the order checked.
   refusals: {
