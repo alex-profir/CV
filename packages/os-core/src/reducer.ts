@@ -3,14 +3,21 @@
 // to `effects` for the Os root to run, and never mutates its arguments. An
 // action that doesn't apply returns `state` itself.
 import { clampMove, clampResize, fitToArea, placeWindow, revealMove } from './geometry.ts';
-import type { Effect, FocusTarget, Geometry, OsAction, OsState, ReducerContext, ShellName, ViewId, WindowState } from './types.ts';
+import type { Effect, FocusTarget, Geometry, OsAction, OsState, ReducerContext, ShellName, ViewId, WindowId, WindowState } from './types.ts';
 
 // A pattern with each `{key}` replaced, as the site's `fill` does.
 const fill = (pattern: string, values: Record<string, string | number>) =>
   pattern.replace(/\{(\w+)\}/g, (match, key: string) => (Object.hasOwn(values, key) ? String(values[key]) : match));
 
-// A view's name: About's from the site text, an app's from its declaration.
-export function viewName(view: ViewId, context: ReducerContext): string {
+// A window's id (types.ts WindowId), and the view a window id shows.
+export const idOf = (window: WindowState): WindowId => window.id ?? window.view;
+export const viewOf = (id: WindowId): ViewId => id.split(':')[0] as ViewId;
+
+// A window's name: About's from the site text, an app's from its
+// declaration, a document's window its document's.
+export function viewName(id: WindowId, context: ReducerContext): string {
+  const view = viewOf(id);
+  if (view !== id) return id.slice(view.length + 1);
   return view === 'about' ? context.text.aboutName : (context.apps.find((app) => app.id === view)?.name ?? view);
 }
 
@@ -23,28 +30,28 @@ function supports(view: ViewId, shell: ShellName, context: ReducerContext): bool
 const focusOn = (target: FocusTarget): Effect => ({ kind: 'focus', target });
 
 // The window moved to the front.
-function raise(windows: readonly WindowState[], view: ViewId): WindowState[] {
-  const window = windows.find((candidate) => candidate.view === view);
+function raise(windows: readonly WindowState[], id: WindowId): WindowState[] {
+  const window = windows.find((candidate) => idOf(candidate) === id);
   return window === undefined ? [...windows] : [window, ...windows.filter((candidate) => candidate !== window)];
 }
 
 // The first shown window brought to the front and focused, or nothing
 // focused when every window is closed or minimized.
-function frontShown(windows: readonly WindowState[]): { windows: WindowState[]; focused: ViewId | null } {
+function frontShown(windows: readonly WindowState[]): { windows: WindowState[]; focused: WindowId | null } {
   const shown = windows.find((window) => !window.minimized);
-  return shown === undefined ? { windows: [...windows], focused: null } : { windows: raise(windows, shown.view), focused: shown.view };
+  return shown === undefined ? { windows: [...windows], focused: null } : { windows: raise(windows, idOf(shown)), focused: idOf(shown) };
 }
 
 // Where focus goes once `view` is closed or minimized (FR-023, FR-063): the
 // new front window's title, or the app's dock item, or the site menu's
 // title for About this site.
-function focusAfterLeaving(view: ViewId, focused: ViewId | null): Effect {
+function focusAfterLeaving(id: WindowId, focused: WindowId | null): Effect {
   if (focused !== null) return focusOn({ kind: 'window-title', view: focused });
-  return focusOn(view === 'about' ? { kind: 'site-menu' } : { kind: 'dock-item', app: view });
+  return focusOn(id === 'about' ? { kind: 'site-menu' } : { kind: 'dock-item', app: viewOf(id) });
 }
 
-function update(windows: readonly WindowState[], view: ViewId, change: (window: WindowState) => WindowState): WindowState[] {
-  return windows.map((window) => (window.view === view ? change(window) : window));
+function update(windows: readonly WindowState[], id: WindowId, change: (window: WindowState) => WindowState): WindowState[] {
+  return windows.map((window) => (idOf(window) === id ? change(window) : window));
 }
 
 // A session ends when its window stops being the focused, restored one
@@ -52,7 +59,7 @@ function update(windows: readonly WindowState[], view: ViewId, change: (window: 
 function settle(state: OsState): OsState {
   const session = state.session;
   if (session === null) return state;
-  const window = state.windows.find((candidate) => candidate.view === session.view);
+  const window = state.windows.find((candidate) => idOf(candidate) === session.view);
   const holds = window !== undefined && state.focused === session.view && window.maximized === null && !window.minimized;
   return holds ? state : { ...state, session: null };
 }
@@ -66,7 +73,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
   const { metrics } = context;
   const area = state.area;
   const onDesktop = state.shell === 'desktop' && area !== null;
-  const windowOf = (view: ViewId) => state.windows.find((window) => window.view === view);
+  const windowOf = (id: WindowId) => state.windows.find((window) => idOf(window) === id);
   const withEffects = (...effects: Effect[]) => [...state.effects, ...effects];
 
   switch (action.type) {
@@ -89,7 +96,8 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
         // The focused window's view opens full screen, or the home screen
         // shows; windows keep their flags for the way back (research R12). A
         // keyboard move or resize ends where it is.
-        const open = state.focused !== null && supports(state.focused, 'mobile', context) ? state.focused : null;
+        const view = state.focused === null ? null : viewOf(state.focused);
+        const open = view !== null && supports(view, 'mobile', context) ? view : null;
         return {
           ...state,
           shell: 'mobile',
@@ -108,7 +116,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
         // minimized ones stay in the dock.
         return { ...state, shell: 'desktop', area: newArea, windows: fitted.filter((window) => window.minimized), focused: null, mobile };
       }
-      const existing = fitted.find((window) => window.view === open);
+      const existing = fitted.find((window) => idOf(window) === open);
       const windows = existing === undefined
         ? [{ view: open, geometry: placeWindow(open, fitted, newArea, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...fitted]
         : raise(update(fitted, open, (window) => ({ ...window, minimized: false })), open);
@@ -121,11 +129,15 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
     }
 
     case 'open': {
-      if (!onDesktop || !supports(action.view, 'desktop', context)) return state;
+      const view = viewOf(action.view);
+      const document = view !== action.view;
+      if (!onDesktop || !supports(view, 'desktop', context)) return state;
+      // Only an app that declares documents opens them in windows of their own.
+      if (document && context.apps.find((app) => app.id === view)?.documents !== true) return state;
       const existing = windowOf(action.view);
       const windows =
         existing === undefined
-          ? [{ view: action.view, geometry: placeWindow(action.view, state.windows, area, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...state.windows]
+          ? [{ ...(document ? { id: action.view } : {}), view, geometry: placeOpen(view, document, state.windows, area, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...state.windows]
           : raise(update(state.windows, action.view, (window) => (window.minimized ? { ...window, minimized: false } : window)), action.view);
       // A new window shows its app (007 FR-004), even if the view was left
       // showing its specs on mobile before a shell change.
@@ -148,13 +160,13 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       // every shown window in turn (FR-026).
       const order = state.focused === null || shown.length === 1 ? shown : [...shown.slice(1), shown[0]!];
       const windows = [...order, ...state.windows.filter((window) => window.minimized)];
-      const focused = windows[0]!.view;
+      const focused = idOf(windows[0]!);
       return { ...state, windows, focused, effects: withEffects(focusOn({ kind: 'window-title', view: focused })) };
     }
 
     case 'close': {
       if (!onDesktop || windowOf(action.view) === undefined) return state;
-      const after = frontShown(state.windows.filter((window) => window.view !== action.view));
+      const after = frontShown(state.windows.filter((window) => idOf(window) !== action.view));
       return { ...state, ...after, specs: withoutSpecs(state.specs, action.view), effects: withEffects(focusAfterLeaving(action.view, after.focused)) };
     }
 
@@ -310,8 +322,27 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
   }
 }
 
+// A new window's box: a document's window 'playgroundOffset' right of and
+// below the front window of its app, inside the area, shortened as the
+// Playground's own is so its title bar stays clear of the bottom
+// (010-files-app FR-050); any other is placed as geometry.ts sets.
+function placeOpen(view: ViewId, document: boolean, windows: readonly WindowState[], area: NonNullable<OsState['area']>, metrics: ReducerContext['metrics']): Geometry {
+  const front = document ? windows.find((window) => !window.minimized && window.view === view) : undefined;
+  if (front === undefined) return placeWindow(view, windows, area, metrics);
+  const { width, height: full } = placeWindow(view, [], area, metrics);
+  const offset = metrics.playgroundOffset;
+  const room = area.height - metrics.firstTop;
+  let y = front.geometry.y + offset;
+  let height = full;
+  if (y + height > room) {
+    height = Math.max(Math.min(metrics.minHeight, full), room - y);
+    y = Math.max(0, Math.min(y, room - height));
+  }
+  return clampMove({ x: Math.max(0, Math.min(front.geometry.x + offset, area.width - width)), y, width, height }, area, metrics);
+}
+
 // The entries without the view's.
-function withoutSpecs(specs: OsState['specs'], view: ViewId): OsState['specs'] {
+function withoutSpecs(specs: OsState['specs'], view: WindowId): OsState['specs'] {
   if (specs[view] === undefined) return specs;
   const { [view]: _removed, ...rest } = specs;
   return rest;

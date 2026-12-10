@@ -7,8 +7,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Resume, SiteData } from '@cv/content';
-import { initialState, osReducer, shellQuery, viewName as nameOf } from '@cv/os-core';
-import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId } from '@cv/os-core';
+import { initialState, osReducer, shellQuery, viewName as nameOf, viewOf } from '@cv/os-core';
+import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId, WindowId } from '@cv/os-core';
 import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
@@ -80,15 +80,15 @@ export function Os({ resume, siteData, apps }: OsProps) {
   const homing = useRef(false);
   // Windows closing, until their animation ends (research R13). Minimizing
   // doesn't wait: the window animates on its own (FR-071).
-  const leaving = useRef(new Map<ViewId, { stop: () => void; action: OsAction }>());
+  const leaving = useRef(new Map<WindowId, { stop: () => void; action: OsAction }>());
   // Windows whose app has answered its close, so it closes without asking again.
-  const allowed = useRef(new Set<ViewId>());
+  const allowed = useRef(new Set<WindowId>());
 
-  const viewName = useCallback((view: ViewId) => nameOf(view, context), [context]);
+  const viewName = useCallback((view: WindowId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
   // (007 research R4).
   const viewTitle = useCallback(
-    (view: ViewId) => (state.specs[view] === undefined ? viewName(view) : fill(siteText.inspector.windowTitle, { view: viewName(view) })),
+    (view: WindowId) => (state.specs[view] === undefined ? viewName(view) : fill(siteText.inspector.windowTitle, { view: viewName(view) })),
     [state.specs, viewName],
   );
 
@@ -256,7 +256,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
       // An app may hold its close while it asks (010-files-app
       // contracts/files-app.md): it closes once the app answers.
       const answered = allowed.current.delete(view);
-      const app = apps.find((candidate) => candidate.id === view);
+      const app = apps.find((candidate) => candidate.id === viewOf(view));
       if (!answered && app?.beforeClose?.(() => {
         allowed.current.add(view);
         actRef.current(action);

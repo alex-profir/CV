@@ -7,12 +7,19 @@ export type ShellName = 'desktop' | 'mobile';
 // An app id, or 'about' for About this site, which is a view and not an app.
 export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'about';
 
+// A window's id: its view's id for an app's own window, or the view and a
+// document, `playground:<path>`, for a document's window (010-files-app
+// FR-050, amended 005 FR-012).
+export type WindowId = ViewId | `${ViewId}:${string}`;
+
 // CSS pixels, relative to the desktop area.
 export type Geometry = { x: number; y: number; width: number; height: number };
 
 export type Area = { width: number; height: number };
 
 export type WindowState = {
+  // Absent for an app's own window, whose id is its view's.
+  id?: WindowId;
   view: ViewId;
   // Where it is now, or was when minimized.
   geometry: Geometry;
@@ -25,7 +32,7 @@ export type WindowState = {
 // A keyboard move or resize in progress. `start`: the box when the session
 // began, which a cancel goes back to; `from`: the box when its kind last
 // changed, where a resize's edges already past the screen stop.
-export type Session = { kind: 'move' | 'resize'; view: ViewId; start: Geometry; from: Geometry } | null;
+export type Session = { kind: 'move' | 'resize'; view: WindowId; start: Geometry; from: Geometry } | null;
 
 export type OsState = {
   // 'both' only before hydration finishes (R2).
@@ -35,7 +42,7 @@ export type OsState = {
   // Front first: DOM and Tab order (R9).
   windows: WindowState[];
   // The focused window, always windows[0] when set.
-  focused: ViewId | null;
+  focused: WindowId | null;
   session: Session;
   mobile: {
     // The full-screen view, if any.
@@ -48,7 +55,7 @@ export type OsState = {
   // The views showing their specs, with the app's scroll position to restore
   // (007 research R2). Kept through minimize, mobile Home and shell changes;
   // removed on close.
-  specs: Partial<Record<ViewId, { appScroll: number }>>;
+  specs: Partial<Record<WindowId, { appScroll: number }>>;
   // Focus moves and announcements for the Os root to run.
   effects: Effect[];
 };
@@ -56,16 +63,16 @@ export type OsState = {
 export type Effect = { kind: 'focus'; target: FocusTarget } | { kind: 'announce'; message: string };
 
 export type FocusTarget =
-  | { kind: 'window-title'; view: ViewId }
+  | { kind: 'window-title'; view: WindowId }
   | { kind: 'dock-item'; app: string }
   | { kind: 'site-menu' }
   | { kind: 'menu-title'; menu: string }
-  | { kind: 'pad'; view: ViewId }
+  | { kind: 'pad'; view: WindowId }
   | { kind: 'mobile-title'; view: ViewId }
   | { kind: 'home-icon'; view: ViewId }
   // 007: the spec view's heading, and the view's "Show specs".
-  | { kind: 'spec-heading'; view: ViewId }
-  | { kind: 'show-specs'; view: ViewId };
+  | { kind: 'spec-heading'; view: WindowId }
+  | { kind: 'show-specs'; view: WindowId };
 
 // A component, without naming React: the site passes React components.
 export type ComponentType<P = Record<string, never>> = (props: P) => unknown;
@@ -78,6 +85,9 @@ export type AppDeclaration<Props = any> = {
   shells: readonly ShellName[];
   // false for the CV app (Constitution VI).
   needsNetwork: boolean;
+  // Opens documents in windows of their own beside its own (010-files-app
+  // FR-050): only the Playground.
+  documents?: boolean;
   // Inline SVG, original (FR-044).
   Icon: ComponentType<any>;
   Content: ComponentType<Props>;
@@ -145,24 +155,24 @@ export type OsAction =
   | { type: 'hydrated'; shell: ShellName; area: Area | null }
   | { type: 'shellChanged'; shell: ShellName; area?: Area | null }
   | { type: 'areaResized'; area: Area }
-  | { type: 'open'; view: ViewId }
-  | { type: 'focus'; view: ViewId }
+  | { type: 'open'; view: WindowId }
+  | { type: 'focus'; view: WindowId }
   | { type: 'next' }
-  | { type: 'close'; view: ViewId }
-  | { type: 'minimize'; view: ViewId }
-  | { type: 'toggleMaximize'; view: ViewId }
-  | { type: 'dragMove'; view: ViewId; x: number; y: number }
+  | { type: 'close'; view: WindowId }
+  | { type: 'minimize'; view: WindowId }
+  | { type: 'toggleMaximize'; view: WindowId }
+  | { type: 'dragMove'; view: WindowId; x: number; y: number }
   // `box`: the focused element with its outline, relative to the area (FR-067).
-  | { type: 'reveal'; view: ViewId; box: Geometry }
+  | { type: 'reveal'; view: WindowId; box: Geometry }
   // `from`: the box when the drag began.
-  | { type: 'dragResize'; view: ViewId; edge: Edge; geometry: Geometry; from: Geometry }
+  | { type: 'dragResize'; view: WindowId; edge: Edge; geometry: Geometry; from: Geometry }
   | { type: 'sessionStart'; kind: 'move' | 'resize' }
   | { type: 'sessionStep'; dx: number; dy: number }
   | { type: 'sessionEnd'; confirm: boolean }
   | { type: 'mobileOpen'; view: ViewId }
   | { type: 'mobileHome'; scrollTop: number }
   // 007: show a view's specs, keeping the app's scroll position, or its app.
-  | { type: 'showSpecs'; view: ViewId; appScroll: number }
-  | { type: 'showApp'; view: ViewId }
+  | { type: 'showSpecs'; view: WindowId; appScroll: number }
+  | { type: 'showApp'; view: WindowId }
   // `count`: how many effects from the front were run; all when absent.
   | { type: 'effectsDone'; count?: number };

@@ -72,8 +72,12 @@ const SSR_ENTRY = 'src/render.tsx';
 // `gzip -9` without the CV's text, measured on `main` at 004e55e with 009's
 // programs, plus 5%. Earlier bases counted the CV: 142,646 with 008's
 // Playground interface (afe2bc2), 113,581 on `main` at a3f9532 with 007's
-// inspector, and T127's 108,962 on the `main` it branched from.
-export const OS_BUDGET = 154_378;
+// inspector, and T127's 108,962 on the `main` it branched from. Raised once by
+// 010-files-app (spec Session 2026-12-10: up to 1,024 bytes more for the
+// shell's windows by id): 154,573 measured after T109, at 1,024 over the old
+// 154,378, which is less than the 5% margin the last raise used and leaves
+// room for the Playground's file windows still to come (T115).
+export const OS_BUDGET = 155_402;
 
 // The os script's gzipped size without the CV's text (SC-013): the script at
 // `gzip -9`, less the CV document as compact JSON at `gzip -9`, so a longer

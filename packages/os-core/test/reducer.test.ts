@@ -647,3 +647,44 @@ describe("010-files-app-FR-001: Files' window opens beside the window in front, 
     expect(phone.effects).toEqual([{ kind: 'focus', target: { kind: 'mobile-title', view: 'files' } }]);
   });
 });
+
+describe('010-files-app-FR-060 005-os-shell-FR-012: an app that opens documents has a window per document beside its own', () => {
+  // The Playground opens documents; the Terminal doesn't.
+  const DOCS = { ...FIVE_CONTEXT, apps: FIVE_CONTEXT.apps.map((app) => (app.id === 'playground' ? { ...app, documents: true } : app)) };
+  const A = 'playground:/home/guest/a.ts';
+  const B = 'playground:/home/guest/b.ts';
+  const three = () =>
+    run(desktop(AREA, DOCS), [{ type: 'open', view: 'playground' }, { type: 'open', view: A }, { type: 'open', view: B }, { type: 'effectsDone' }], DOCS);
+
+  test("the app's own window and two file windows, each cascading from the Playground window in front", () => {
+    const state = three();
+    expect(state.windows.map((window) => [window.id, window.view, window.geometry])).toEqual([
+      [B, 'playground', { x: 400, y: 216, width: 1040, height: 524 }],
+      [A, 'playground', { x: 400, y: 152, width: 1040, height: 588 }],
+      [undefined, 'playground', { x: 360, y: 88, width: 1040, height: 648 }],
+      [undefined, 'cv', { x: 220, y: 24, width: 1000, height: 716 }],
+    ]);
+    expect(state.focused).toBe(B);
+    expect(run(desktop(AREA, DOCS), [{ type: 'open', view: 'terminal:/home/guest/a.ts' }], DOCS).windows.map((window) => window.view)).toEqual(['cv']);
+  });
+
+  test("the dock's open of the app focuses its own window and leaves the file windows open", () => {
+    const state = run(three(), [{ type: 'open', view: 'playground' }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual(['playground', B, A, 'cv']);
+    expect(state.focused).toBe('playground');
+  });
+
+  test('closing one file window leaves the others, and focus goes to the window in front', () => {
+    const state = run(three(), [{ type: 'close', view: B }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual([A, 'playground', 'cv']);
+    expect(state.focused).toBe(A);
+    expect(state.effects).toEqual([{ kind: 'focus', target: { kind: 'window-title', view: A } }]);
+  });
+
+  test('a second open of an open file brings its window to the front, focused, and opens no other', () => {
+    const state = run(three(), [{ type: 'open', view: A }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual([A, B, 'playground', 'cv']);
+    expect(state.focused).toBe(A);
+  });
+});
+

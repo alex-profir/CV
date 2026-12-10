@@ -6,8 +6,8 @@
 // chosen, on Escape, on a pointer down outside and when focus leaves.
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { SHORTCUTS } from '@cv/os-core';
-import type { Shortcut, ViewId } from '@cv/os-core';
+import { SHORTCUTS, viewOf } from '@cv/os-core';
+import type { Shortcut, WindowId } from '@cv/os-core';
 import { showSpecs } from '../../inspector/ShowSpecs.tsx';
 import { moveFocus } from '../../os/focus.ts';
 import { SiteMark } from '../../os/icons/SiteMark.tsx';
@@ -137,7 +137,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   const own = siteText.desktop.ownMenu;
   const maximized = focusedWindow?.maximized != null;
   // The focused app's own items come first, then a separator (006 contracts/shell.md).
-  const appItems = focused === null ? [] : (apps.find((app) => app.id === focused)?.menuItems ?? []);
+  const appItems = focused === null ? [] : (apps.find((app) => app.id === viewOf(focused))?.menuItems ?? []);
   const itemEntries: MenuEntry[] = appItems.flatMap((item): MenuEntry[] => [
     ...(item.separatorBefore === true ? [{ kind: 'separator' as const, key: `before-${item.key}` }] : []),
     { kind: 'action', key: `app-${item.key}`, label: item.label, onChoose: item.run, keys: typeof item.shortcut === 'function' ? item.shortcut() : item.shortcut, disabled: item.disabled?.() === true, 'data-req': item['data-req'] },
@@ -145,7 +145,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   ]);
   // "Show specs", or "Back to [view]" while it shows them, after the app's
   // own commands and in their group (007 research R4).
-  const specsEntry = (view: ViewId): MenuEntry =>
+  const specsEntry = (view: WindowId): MenuEntry =>
     state.specs[view] === undefined
       ? {
           kind: 'action',
