@@ -79,6 +79,10 @@ export const filesText = Object.freeze({
   saveAs: 'Save As',
   open: 'Open',
   untitledCode: 'untitled.ts',
+  // Save As would replace a file (D23, FR-052).
+  replaceHeading: 'Replace {name}?',
+  replaceText: 'A file with that name is already in {folder}. Replacing it puts your code in its place.',
+  replace: 'Replace',
   // Announcements (contracts/files-app.md, FR-036).
   announce: {
     folder: { one: '{place}, {n} item', other: '{place}, {n} items' },

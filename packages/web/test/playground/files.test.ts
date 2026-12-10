@@ -23,6 +23,8 @@ const TITLE = `${WINDOW} .window-title`;
 const DIALOG = `${PLAYGROUND} .files-dialog[role="dialog"]`;
 const FIELD = `${DIALOG} .files-name-field`;
 const REFUSAL = `${DIALOG} .files-refusal`;
+// The question over Save As before replacing a file (D23).
+const QUESTION = `${PLAYGROUND} .files-dialog:not(.files-save-as)`;
 const words = siteText.playground.menu;
 const UNSAVED = ` · ${filesText.unsaved}`;
 
@@ -194,24 +196,51 @@ describe('012-files-app-FR-051, 012-files-app-FR-052, 012-files-app-FR-053 and 0
     expect(await title(page)).toBe('~/notes/a.ts');
   });
 
-  // A taken name is refused here, not asked about: D18's question before
-  // replacing a file has no words in the Site text table yet (T071 BLOCKED).
-  test("Save As refuses a taken name, a refused name and a site folder, saying why, and writes nothing", async () => {
-    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/taken.ts`, kind: 'file', text: 'theirs' }]));
+  // A name taken by a file asks first (D23); Cancel and Escape go back to the
+  // name, still typed; Replace writes there and opens it.
+  test("Save As asks before replacing a taken file's name, and refuses a folder's name, a refused name and a site folder, saying why", async () => {
+    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/notes`, kind: 'folder' }, { path: `${HOME}/notes/taken.ts`, kind: 'file', text: 'theirs' }]));
     await setCode(page, '// mine');
     await waitForCode(page, '// mine');
-    await saveAs(page, 'taken.ts');
-    await expect.poll(() => page.locator(REFUSAL).innerText()).toBe(fill(filesText.refusals.taken, { name: 'taken.ts' }));
+    await menu(page, words.saveAs);
+    await page.waitForSelector(FIELD);
+    await page.locator(FIELD).fill('notes');
+    await page.locator(FIELD).press('Enter');
+    await expect.poll(() => page.locator(REFUSAL).innerText()).toBe(fill(filesText.refusals.taken, { name: 'notes' }));
+    await page.locator(`${DIALOG} .files-save-as-row`, { hasText: 'notes/' }).click();
+    await page.locator(FIELD).fill('taken.ts');
+    await page.locator(FIELD).press('Enter');
+    await page.waitForSelector(QUESTION);
+    expect(await page.locator(`${QUESTION} h2`).innerText()).toBe('Replace taken.ts?');
+    expect(await page.locator(`${QUESTION} p`).innerText()).toBe('A file with that name is already in notes. Replacing it puts your code in its place.');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(filesText.cancel);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(QUESTION, { state: 'detached' });
+    expect(await page.evaluate(() => document.activeElement?.classList.contains('files-name-field'))).toBe(true);
+    expect(await page.locator(FIELD).inputValue()).toBe('taken.ts');
+    await page.locator(FIELD).press('Enter');
+    await page.waitForSelector(QUESTION);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(QUESTION, { state: 'detached' });
+    await page.waitForSelector(FIELD);
+    expect((await kept(page))[`${HOME}/notes/taken.ts`]?.text).toBe('theirs');
+    expect(await title(page)).toBe(siteText.os.views.playground);
+
     await page.locator(FIELD).fill('..');
     await page.locator(FIELD).press('Enter');
     await expect.poll(() => page.locator(REFUSAL).innerText()).toBe(filesText.refusals.dots);
+    await page.locator(`${DIALOG} .files-save-as-row`, { hasText: '..' }).click();
     // A site folder is `aria-disabled`, which Playwright won't click.
     await page.locator(`${DIALOG} .files-save-as-row`, { hasText: 'work/' }).dispatchEvent('click');
     await expect.poll(() => page.locator(REFUSAL).innerText()).toBe(fill(filesText.siteEntry, { name: 'work' }));
-    await page.keyboard.press('Escape');
+
+    await page.locator(`${DIALOG} .files-save-as-row`, { hasText: 'notes/' }).click();
+    await page.locator(FIELD).fill('taken.ts');
+    await page.locator(FIELD).press('Enter');
+    await page.locator(`${QUESTION} button`, { hasText: filesText.replace }).click();
     await page.waitForSelector(DIALOG, { state: 'detached' });
-    expect((await kept(page))[`${HOME}/taken.ts`]?.text).toBe('theirs');
-    expect(await title(page)).toBe(siteText.os.views.playground);
+    await expect.poll(() => title(page)).toBe('~/notes/taken.ts');
+    expect((await kept(page))[`${HOME}/notes/taken.ts`]?.text).toBe('// mine');
   });
 });
 

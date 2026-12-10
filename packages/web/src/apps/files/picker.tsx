@@ -94,6 +94,18 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
     after?.();
   };
 
+  // The editor's text to `path` (or by `make`), then that file opened.
+  const write = (path: string, after?: () => void, make = () => store.write(path, code() ?? '', 'playground')) => {
+    const text = code() ?? '';
+    const outcome = make();
+    if (outcome.ok) {
+      shut();
+      saved(path, text, after);
+      focus();
+    }
+    return outcome;
+  };
+
   // Save As (D18, FR-052): a name and a folder, from the open file's or home,
   // refusing names as FR-033 and the site's folders as FR-034.
   const saveAs = (after?: () => void, refused = '') => {
@@ -107,16 +119,12 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
         req="012-files-app-FR-050 012-files-app-FR-052"
         onCancel={shut}
         onSave={(folder, name) => {
-          const text = code() ?? '';
           const path = `${folder}/${name}`;
-          const outcome = open !== null && !open.readOnly && open.path === path ? store.write(path, text, 'playground') : store.makeFile(folder, name, text, 'playground');
-          if (outcome.ok) {
-            shut();
-            saved(path, text, after);
-            focus();
-          }
-          return outcome;
+          if (open !== null && !open.readOnly && open.path === path) return write(path, after);
+          return write(path, after, () => store.makeFile(folder, name, code() ?? '', 'playground'));
         }}
+        // A taken name's file, once the visitor says Replace (D23).
+        onReplace={(folder, name) => write(`${folder}/${name}`, after)}
       />,
     );
   };
