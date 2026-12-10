@@ -342,6 +342,80 @@ Shown over Save As when the name is taken in that folder (FR-052). Cancel is foc
 to Save As with the name still typed; Replace writes the editor's text to that file and opens it.
 Same form as D07's dialog.
 
+#### D24 · The plain Playground beside two file windows (T108)
+
+```
+ Playground   Window
+   +-- Playground ---------------------------------------+
+   | [Run] ...                                           |
+   |   +-- ~/fizzbuzz.ts ---------------------------------------+
+   |   | [Run] ...                                              |
+   |   |   +-- ~/sort.ts · Unsaved changes ------------------------------+
+   |   |   | [Run] [Stop]   Examples   Options   Share                  |
+   |   |   | 1 // sort.ts                     | JavaScript  Declarations  |
+   |   |   | 2 const items = [42, 7, ...];    | "use strict";             |
+   +---|   | ...                              | ...                       |
+       +---| Ln 3, Col 1   Spaces: 2          |          TypeScript 7.0.2 |
+           +-----------------------------------------------------------------+
+                [ CV ] [ Terminal ] [ Playground • ] [ Files ]
+```
+
+Each Playground window is a window of its own (FR-050, 005 FR-012 as amended): the plain
+Playground's title is `Playground`, a file's window names its path, and an unsaved one adds
+` · Unsaved changes` (D17's title, FR-053). The plain Playground holds its kept code, here the
+starting example. A new file window cascades from the front Playground window by the
+Playground's window offset (64 px across), fitted to the desktop area above the dock. Every
+window has the same toolbar and the same menu (D17), and the menu bar names the focused one's app.
+
+#### D25 · The dock and the Window menu with three Playground windows (T108)
+
+```
+ Playground  [Window]
+            +--------------------------------------------+
+            | Go to the menu bar          Option+Shift+M |
+            | Go to the dock              Option+Shift+D |
+            | Next window                 Option+Shift+N |
+            |--------------------------------------------|
+            |   Playground                               |
+            |   ~/fizzbuzz.ts                            |
+            | ✓ ~/sort.ts                                |
+            +--------------------------------------------+
+                [ CV ] [ Terminal ] [ Playground • ] [ Files ]
+```
+
+The dock keeps one Playground item with its usual open mark, whatever the number of windows.
+Activating it brings the plain Playground forward, or opens it with its kept code (FR-050). The
+Window menu lists each Playground window by its title, as it lists every window, `✓` on the
+focused one (005); Next window steps through them all.
+
+#### D26 · Closing a file window with unsaved changes (T108)
+
+```
++-- Save changes to sort.ts? --------------------------+
+| Your changes will be lost if you don't save them.    |
+|            (Save)  [ Don't save ]  [ Cancel ]        |
++------------------------------------------------------+
+```
+
+D20's question, over the file's window when its close button, the menu's Close or the shell's
+close key is used (FR-055). Save is focused. Save writes and closes; Don't save closes and drops
+the file's kept unsaved text; Cancel leaves the window open, focus back in the editor.
+
+#### D27 · Too many Playground windows (T108)
+
+```
++-- Close a Playground window first ------------------+
+| median.ts didn't open: 5 Playground windows are     |
+| open. Close one, then open it again.                |
+|                                            (OK)     |
++------------------------------------------------------+
+```
+
+The plain Playground and four file windows are open. Shown over the front Playground window, in
+D20's form with one button, whether the file was opened from Files, the Terminal's `open` or Open
+(FR-050). Nothing opens and nothing changes; OK is focused and returns focus where it was. The
+Terminal also prints the message's text as `open`'s reply.
+
 ## Mobile shell
 
 Files is a full-screen app: header with Home, the app's title and Specs, as every app has. There is
@@ -452,6 +526,12 @@ P14 is D22 on a phone: the one line under the header and nothing else. Added by 
 | Try again | Try again |
 | Space used | `[x]` of 1 MB used |
 | Replace a file (Save As) | Replace `[name]`? A file with that name is already in `[folder]`. Replacing it puts your code in its place. Buttons: Cancel, Replace |
+| Playground window title (T108) | `Playground` for the plain Playground; a file's path, such as `~/fizzbuzz.ts`, for a file's window; ` · Unsaved changes` after either while unsaved |
+| Close a file window, unsaved (T108) | Save changes to `[name]`? Your changes will be lost if you don't save them. Buttons: Save, Don't save, Cancel (D20's) |
+| Too many Playground windows (T108) | Title: Close a Playground window first. Text: `[name]` didn't open: 5 Playground windows are open. Close one, then open it again. Button: OK |
+| Save As onto a file open with unsaved changes (T108) | `[name]` is open in another window with unsaved changes. Save or close it there first. |
+| A file window's file gone (T108) | `[name]` was deleted. Your text is still here, unsaved. Save to make a new file. (as File gone) |
+| A file window's file changed (T108) | `[name]` changed elsewhere. Your text is kept; saving replaces that change. (as File changed) |
 
 ## Accessibility
 

@@ -39,6 +39,10 @@ Desktop, 1440 × 900:
 | D21 · The folder shown was deleted elsewhere (T104) | `desktop-21-folder-gone-1440.png` |
 | D22 · Files couldn't load (T104) | `desktop-22-load-failed-1440.png` |
 | D23 · Save As would replace a file (T071) | `desktop-23-playground-replace-1440.png` |
+| D24 · The plain Playground beside two file windows (T108) | `desktop-24-playground-windows-1440.png` |
+| D25 · The dock and the Window menu with three Playground windows (T108) | `desktop-25-playground-dock-1440.png` |
+| D26 · Closing a file window with unsaved changes (T108) | `desktop-26-playground-close-unsaved-1440.png` |
+| D27 · Too many Playground windows (T108) | `desktop-27-playground-too-many-1440.png` |
 
 Phone, 375 × 812 unless the name says otherwise:
 

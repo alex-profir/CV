@@ -100,3 +100,31 @@ and [wireframes.md](wireframes.md):
 - Date: 2026-12-10
 - Approved by: Alex Profir (project owner)
 - Notes: Approved in chat after reviewing the D23 text and export.
+
+## Design update (T108)
+
+**Status**: Pending the owner's sign-off.
+
+The spec's Session 2026-12-10 opens each Playground file in a window of its own (FR-050 to
+FR-055), so the design gains these states, in the Penpot page **012 Files — Graphite** (a new row
+of boards below the phone boards) and in [wireframes.md](wireframes.md):
+
+| Change | Why | Exports |
+|--------|-----|---------|
+| New D24: the plain Playground beside two file windows, `~/fizzbuzz.ts` and `~/sort.ts · Unsaved changes`, cascaded by the Playground's 64 px offset | FR-050, FR-051, FR-053 | `desktop-24-playground-windows-1440.png` (new) |
+| New D25: the dock and the Window menu with three Playground windows: one dock item with its usual open mark; the Window menu lists each window by its title | FR-050, 005 FR-012 as amended (FR-060) | `desktop-25-playground-dock-1440.png` (new) |
+| New D26: closing a file window with unsaved changes: D20's question, Save, Don't save, Cancel | FR-055 | `desktop-26-playground-close-unsaved-1440.png` (new) |
+| New D27: too many Playground windows: five open, a one-button dialog "Close a Playground window first" | FR-050 | `desktop-27-playground-too-many-1440.png` (new) |
+| Site text rows: the window titles, the close question, too many windows, Save As onto a file open with unsaved changes, and a file window's file gone or changed (as Files' rows) | FR-050 to FR-055, the spec's edge cases | none |
+
+For the owner to confirm: D25 keeps one dock item for all Playground windows, and D27 is a
+dialog over the front Playground window wherever the file was opened from (the Terminal also
+prints its text). The close question keeps D20's signed "Don't save".
+
+### Sign-off of the update
+
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
+  commit (this commit; to fill at sign-off)
+- Date:
+- Approved by:
+- Notes:
