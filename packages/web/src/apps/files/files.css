@@ -843,6 +843,11 @@
     border: var(--token-border-thin) solid CanvasText;
   }
 
+  /* An empty file's editor has no text to show where it is. */
+  .files .files-editor {
+    border: var(--token-border-thin) solid CanvasText;
+  }
+
   .files-space-used {
     background: Highlight;
   }

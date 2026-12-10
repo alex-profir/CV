@@ -8,7 +8,7 @@ import { ENDLESS_LINE, FILES, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STA
 import type { ShellState } from '../src/shell-states.ts';
 import { renderProblem, renderReport } from '../src/report.ts';
 import { startServer } from '../src/server.ts';
-import { realSiteProject } from './helpers/root.ts';
+import { realSiteProject, replaceIn, seededCopy } from './helpers/root.ts';
 import { siteText } from '../../../packages/web/src/site-text.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
@@ -543,6 +543,16 @@ describe('008-typescript-playground-FR-076: the checks measure the Playground in
 });
 
 describe("012-files-app-FR-071: the checks measure Files' states in both shells", () => {
+  test("a copy whose list moves under reduced motion fails modes in each of Files' states, in both shells", { timeout: 900_000 }, async () => {
+    const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/files/files.css', '.files-scrim {\n', '.files-list {\n  transition: opacity 300ms !important;\n}\n\n.files-scrim {\n'));
+    const report = await runCheck(root, { parts: ['modes'] });
+    const lines = report.problems.filter((problem) => problem.subject.includes('files-list')).map(renderProblem);
+    expect(lines).toContain('modes / desktop/files-home/1440px motion div.files-list: transition-duration 300ms');
+    expect(lines).toContain('modes / mobile/files-home/375px motion div.files-list: transition-duration 300ms');
+    expect(report.problems.filter((problem) => !problem.subject.includes('files-list')).map(renderProblem)).toEqual([]);
+  });
+
+
   test("the driver lists Files at home, in a folder, the preview, the editor, the name field and each dialog at 1440 × 900 and 375 × 812, with the phone's Actions menu", () => {
     expect(FILES_SHELL_STATES.map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       ...['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'].map((state) => `desktop/${state}/1440px 900`),

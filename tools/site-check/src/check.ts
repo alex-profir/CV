@@ -42,7 +42,7 @@ import { PAPER_SIZES, printProblems } from './parts/print.ts';
 import { PARTS } from './report.ts';
 import type { CheckResult, Part, Problem, Report } from './report.ts';
 import { startServer } from './server.ts';
-import { CV_APP_ROOT, INSPECTOR, INSPECTOR_SHELL_STATES, SHELL, SHELL_SIZES, SHELL_STATES, findState, openCvApp, openTerminal, openView, reachState, runCommand, shellContext, showSpecs, stateVariant, waitForShell } from './shell-states.ts';
+import { CV_APP_ROOT, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STATES, SHELL, SHELL_SIZES, SHELL_STATES, findState, openCvApp, openTerminal, openView, reachState, runCommand, shellContext, showSpecs, stateVariant, waitForShell } from './shell-states.ts';
 import type { InspectorView, Shell, ShellState } from './shell-states.ts';
 
 // Where the built site and the CV document are, from the repository root.
@@ -780,6 +780,20 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
               withShell(chromium, rootUrl, desktop, { forcedColors: 'active' }, async (page) => {
                 await reachState(page, findState('desktop', state));
                 return playgroundForcedProblems(page, state, variant);
+              }),
+            ),
+          );
+        }
+        // Files' states with forced colors and reduced motion at once (012
+        // Constitution VIII): nothing painted away, no motion.
+        for (const state of FILES_SHELL_STATES) {
+          const variant = stateVariant(state.shell, state.state, state.width);
+          results.push(
+            await run('modes', ROOT, variant, () =>
+              withShell(chromium, rootUrl, state, { forcedColors: 'active', reducedMotion: 'reduce' }, async (page) => {
+                await reachState(page, state);
+                const motion = await motionProblems(page, ROOT, variant);
+                return [...motion, ...(await forcedColorsProblems(page, ROOT)).map((problem) => ({ ...problem, variant }))];
               }),
             ),
           );
