@@ -4,7 +4,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { launchChromium } from '../src/browser.ts';
 import { SITE_DIR, readManifest, runCheck } from '../src/check.ts';
-import { ENDLESS_LINE, INSPECTOR, INSPECTOR_SHELL_STATES, PLAYGROUND, PLAYGROUND_SHELL_STATES, SHELL, SHELL_STATES, TERMINAL, TERMINAL_STATES, cursorAt, openPlayground, playgroundReady, playgroundRunning, primaryKey, putCode, reachState, shellContext, stateVariant, waitForShell } from '../src/shell-states.ts';
+import { ENDLESS_LINE, FILES, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STATES, PLAYGROUND, PLAYGROUND_SHELL_STATES, SHELL, SHELL_STATES, TERMINAL, TERMINAL_STATES, cursorAt, openPlayground, playgroundReady, playgroundRunning, primaryKey, putCode, reachState, shellContext, stateVariant, waitForShell } from '../src/shell-states.ts';
 import type { ShellState } from '../src/shell-states.ts';
 import { renderProblem, renderReport } from '../src/report.ts';
 import { startServer } from '../src/server.ts';
@@ -244,7 +244,34 @@ const PLAYGROUND_EXPECTED: Record<string, unknown> = Object.fromEntries(
   Object.keys(PLAYGROUND_SHOWN).map((name) => [name, { shown: true, running: name === 'desktop/playground-running' || name === 'desktop/playground-stuck', width: name === 'desktop/playground-narrow' ? 600 : null }]),
 );
 
+// Files' states (012-files-app FR-071): the place, and whether the preview,
+// a dialog, the name field and the phone's Actions menu show.
+const filesShows = async (page: Page) => ({
+  place: (await page.locator(`${FILES.root} .files-place .files-place-level`).allTextContents()).join('/'),
+  preview: await shown(page, FILES.preview),
+  dialog: (await count(page, FILES.dialog)) === 0 ? null : await page.getAttribute(FILES.dialog, 'class'),
+  naming: await shown(page, FILES.nameField),
+  menu: await shown(page, FILES.actionsMenu),
+});
+
+const FILES_SHOWN: Record<string, { place: string; preview: boolean; dialog: string | null; naming: boolean; menu: boolean }> = Object.fromEntries([
+  ...(['desktop', 'mobile'] as const).flatMap((shell) => [
+    [`${shell}/files-home`, { place: '~', preview: false, dialog: null, naming: false, menu: false }],
+    [`${shell}/files-folder`, { place: '~/work', preview: false, dialog: null, naming: false, menu: false }],
+    [`${shell}/files-preview`, { place: '~/specs', preview: true, dialog: null, naming: false, menu: false }],
+    [`${shell}/files-editor`, { place: '~', preview: true, dialog: null, naming: false, menu: false }],
+    [`${shell}/files-naming`, { place: '~', preview: false, dialog: null, naming: true, menu: false }],
+    // A phone shows the list again before Delete and Reset; the desktop keeps the new file open beside it.
+    [`${shell}/files-delete`, { place: '~', preview: shell === 'desktop', dialog: 'files-dialog', naming: false, menu: false }],
+    [`${shell}/files-reset`, { place: '~', preview: shell === 'desktop', dialog: 'files-dialog', naming: false, menu: false }],
+    [`${shell}/files-unsaved`, { place: '~', preview: true, dialog: 'files-dialog', naming: false, menu: false }],
+    [`${shell}/files-save-as`, { place: '~', preview: true, dialog: 'files-dialog files-save-as', naming: true, menu: false }],
+  ]),
+  ['mobile/files-actions', { place: '~', preview: false, dialog: null, naming: false, menu: true }],
+]);
+
 const SHOWS: Record<string, (page: Page) => Promise<unknown>> = {
+  ...Object.fromEntries(Object.keys(FILES_SHOWN).map((name) => [name, filesShows])),
   'desktop/first-load': async (page) => ({ cv: await shown(page, SHELL.cvWindow), windows: await count(page, '#os .window'), focused: await page.getAttribute('#os .window[aria-current="true"]', 'data-view') }),
   'desktop/no-window': async (page) => ({ windows: await count(page, '#os .window') }),
   'desktop/about': async (page) => ({ about: await shown(page, SHELL.aboutWindow), windows: await count(page, '#os .window') }),
@@ -265,6 +292,7 @@ const SHOWS: Record<string, (page: Page) => Promise<unknown>> = {
 };
 
 const EXPECTED: Record<string, unknown> = {
+  ...FILES_SHOWN,
   'desktop/first-load': { cv: true, windows: 1, focused: 'cv' },
   'desktop/no-window': { windows: 0 },
   'desktop/about': { about: true, windows: 1 },
@@ -286,7 +314,7 @@ const EXPECTED: Record<string, unknown> = {
 
 describe('005-os-shell-FR-048: the checks measure the root in every shell state', () => {
   test("the driver lists data-model.md's states at their sizes, and names each variant", () => {
-    expect(SHELL_STATES.filter((state) => !TERMINAL_STATES.includes(state) && !INSPECTOR_SHELL_STATES.includes(state) && !PLAYGROUND_SHELL_STATES.includes(state)).map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
+    expect(SHELL_STATES.filter((state) => !TERMINAL_STATES.includes(state) && !INSPECTOR_SHELL_STATES.includes(state) && !PLAYGROUND_SHELL_STATES.includes(state) && !FILES_SHELL_STATES.includes(state)).map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       'desktop/first-load/1440px 900',
       'desktop/no-window/1440px 900',
       'desktop/about/1440px 900',
@@ -420,7 +448,7 @@ describe('005-os-shell-FR-056: the checks cover the root in both shells', () => 
 
   test.skipIf(process.env.CI)('the report lists / under lighthouse on both profiles', { timeout: 600_000 }, async () => {
     const report = await runCheck(realSiteProject(), { parts: ['lighthouse'] });
-    expect(report.results.filter((result) => result.page === '/').map((result) => result.variant)).toEqual(['mobile', 'desktop', 'first-load']);
+    expect(report.results.filter((result) => result.page === '/').map((result) => result.variant)).toEqual(['mobile', 'desktop', 'first-load', 'mobile/files-snapshot', 'mobile/files-timespan', 'desktop/files-snapshot', 'desktop/files-timespan']);
   });
 });
 
@@ -511,5 +539,14 @@ describe('008-typescript-playground-FR-076: the checks measure the Playground in
     expect(report.problems.map(renderProblem)).toEqual([]);
     const summary = renderReport(report);
     for (const variant of states) expect(summary).toContain(variant);
+  });
+});
+
+describe("012-files-app-FR-071: the checks measure Files' states in both shells", () => {
+  test("the driver lists Files at home, in a folder, the preview, the editor, the name field and each dialog at 1440 × 900 and 375 × 812, with the phone's Actions menu", () => {
+    expect(FILES_SHELL_STATES.map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
+      ...['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'].map((state) => `desktop/${state}/1440px 900`),
+      ...['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-actions', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'].map((state) => `mobile/${state}/375px 812`),
+    ]);
   });
 });

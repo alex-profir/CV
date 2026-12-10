@@ -43,11 +43,11 @@ export function Actions({ touch }: { touch: boolean }) {
   const makeable = canMakeIn(state.folder);
   const mine = isVisitor(state.selected);
   const items = [
-    { key: 'newFolder', label: words.newFolder, glyph: 'newFolder', off: !makeable, req: '012-files-app-FR-030', act: () => make('folder') },
-    { key: 'newFile', label: words.newFile, glyph: 'newFile', off: !makeable, req: '012-files-app-FR-030', act: () => make('file') },
-    { key: 'rename', label: words.rename, glyph: 'text', off: !mine, req: '012-files-app-FR-031 012-files-app-FR-033', act: () => startRename() },
-    { key: 'delete', label: words.delete, glyph: 'close', off: !mine, req: '012-files-app-FR-032', act: () => askDelete() },
-    { key: 'reset', label: words.reset, glyph: 'warn', off: false, req: '012-files-app-FR-026', act: askReset },
+    { key: 'newFolder', label: words.newFolder, glyph: 'newFolder', off: !makeable, 'data-req': '012-files-app-FR-030', act: () => make('folder') },
+    { key: 'newFile', label: words.newFile, glyph: 'newFile', off: !makeable, 'data-req': '012-files-app-FR-030', act: () => make('file') },
+    { key: 'rename', label: words.rename, glyph: 'text', off: !mine, 'data-req': '012-files-app-FR-031 012-files-app-FR-033', act: () => startRename() },
+    { key: 'delete', label: words.delete, glyph: 'close', off: !mine, 'data-req': '012-files-app-FR-032', act: () => askDelete() },
+    { key: 'reset', label: words.reset, glyph: 'warn', off: false, 'data-req': '012-files-app-FR-026', act: askReset },
   ] as const;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -73,7 +73,7 @@ export function Actions({ touch }: { touch: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={touch ? undefined : filesText.actions}
-        data-req={touch ? '012-files-app-FR-037' : undefined}
+        {...(touch ? { 'data-req': '012-files-app-FR-037' } : {})}
         onClick={() => (open ? close(false) : setOpen(true))}
       >
         <Glyph name="more" />
@@ -86,7 +86,7 @@ export function Actions({ touch }: { touch: boolean }) {
           <div ref={sheet} className="files-actions-sheet">
             <div ref={menu} className="files-actions-menu" role="menu" aria-label={filesText.actions}>
               {items.map((item) => (
-                <button key={item.key} type="button" role="menuitem" className="files-actions-item" data-action={item.key} aria-disabled={item.off} data-req={item.req} onClick={run(item.act)}>
+                <button key={item.key} type="button" role="menuitem" className="files-actions-item" data-action={item.key} aria-disabled={item.off} data-req={item['data-req']} onClick={run(item.act)}>
                   <Glyph name={item.glyph} />
                   <span>{item.label}</span>
                 </button>

@@ -8,7 +8,9 @@ import type { KeyboardEvent, ReactNode } from 'react';
 
 export type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean };
 
-export function Frame({ heading, text, buttons, req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; req?: string; home?: string }) {
+// `data-req` is written on the element by name, so the requirements' reader
+// finds a literal one where the dialog is used.
+export function Frame({ heading, text, buttons, 'data-req': req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; 'data-req'?: string; home?: string }) {
   const id = useId();
   const safe = useRef<HTMLButtonElement>(null);
   useEffect(() => {

@@ -19,10 +19,10 @@ import { nameOf } from '../../files/kinds.ts';
 
 // `home` takes focus after when what had it has gone; `refused` starts the
 // field's message, as Save's refusal for want of space does in the
-// Playground; `req` names the requirements the dialog shows.
-type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; onReplace?: (folder: string, name: string) => Outcome; home?: string; refused?: string; req?: string };
+// Playground; `data-req` names the requirements the dialog shows.
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; onReplace?: (folder: string, name: string) => Outcome; home?: string; refused?: string; 'data-req'?: string };
 
-export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.files [data-focus-home]', refused: first = '', req }: SaveAsProps) {
+export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.files [data-focus-home]', refused: first = '', 'data-req': req }: SaveAsProps) {
   const id = useId();
   const [folder, setFolder] = useState(start);
   const [typed, setTyped] = useState(name);
@@ -137,7 +137,7 @@ export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.file
         <Frame
           heading={fill(filesText.replaceHeading, { name: typed })}
           text={fill(filesText.replaceText, { folder: folder === HOME ? placeOf(folder) : nameOf(folder) })}
-          req={req}
+          data-req={req}
           home={home}
           buttons={[
             { label: filesText.cancel, safe: true, run: () => setAsking(false) },

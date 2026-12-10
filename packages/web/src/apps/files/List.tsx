@@ -286,7 +286,7 @@ export function List({
                 </span>
                 <span
                   className="files-mark"
-                  data-req={row.readOnly ? "012-files-app-FR-004" : undefined}
+                  {...(row.readOnly ? { 'data-req': '012-files-app-FR-004' } : {})}
                 >
                   {row.readOnly && (
                     <>

@@ -96,8 +96,9 @@ const PLAYGROUND_VARIANT = /^(?:desktop|mobile)\/playground-[a-z0-9%/-]+\/\d+px$
 // The program part's variants (009): its checks.
 const PROGRAM_VARIANT = /^(?:desktop|mobile)\/program-[a-z-]+\/\d+px$/;
 
-// The files part's variant (012): its round trip.
-const FILES_VARIANT = /^desktop\/files-round-trip\/\d+px$/;
+// Files' variants (012): the files part's round trip, Files' states, its
+// keyboard flow and its offline steps.
+const FILES_VARIANT = /^(?:desktop|mobile)\/files(?:-[a-z-]+)?\/\d+px$/;
 
 const onRootVariant = (variant: string) => ROOT_VARIANT.test(variant) || TERMINAL_VARIANT.test(variant) || INSPECTOR_VARIANT.test(variant) || PLAYGROUND_VARIANT.test(variant) || PROGRAM_VARIANT.test(variant) || FILES_VARIANT.test(variant);
 

@@ -27,6 +27,14 @@ const APPS_FILE = `${SRC}/apps/index.ts`;
 // the root document importing it.
 export const SHELL_ROOTS = [`${SRC}/client/os.tsx`, `${SRC}/pages/ShellPage.tsx`, `${SRC}/os/NoScript.tsx`];
 
+// The bundles an app loads on first use, by the app that shows them
+// (012-files-app research R1, R2): the build emits each as its own script,
+// which no static import reaches, so each is part of its app's content.
+export const LOADED_BUNDLES: Readonly<Record<string, readonly string[]>> = {
+  files: [`${SRC}/apps/files/bundle.tsx`],
+  playground: [`${SRC}/apps/files/picker.tsx`],
+};
+
 // Modules that can hold UI. Style sheets and JSON are bundled too, but hold
 // no element.
 const MODULE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
@@ -215,7 +223,7 @@ export function readCarried(root: string): Carried {
   const apps = appFiles(root, cache).map(({ file, name }) => appOf(root, toPosix(file), name, cache));
   const stops = new Set(apps.flatMap((app) => app.roots));
   const modules = new Map<string, Set<string>>([['shell', reachable(root, SHELL_ROOTS, stops, cache)]]);
-  for (const app of apps) modules.set(app.id, reachable(root, app.roots, new Set(), cache));
+  for (const app of apps) modules.set(app.id, reachable(root, [...app.roots, ...(LOADED_BUNDLES[app.id] ?? [])], new Set(), cache));
   const views = new Map([...modules].map(([view, files]) => [view, referencesOf(root, files, cache)] as const));
   return { views, modules, roots: new Map(apps.map((app) => [app.id, app.roots])) };
 }

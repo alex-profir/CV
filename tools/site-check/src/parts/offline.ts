@@ -28,6 +28,13 @@
 // are `<shell>/<view>-specs/<width>px` after the visit to the root and
 // `<shell>/<view>-specs-after-cv/<width>px` after the visit to the CV page.
 //
+// Files (012 FR-070) is opened in the root's offline pages after the visit
+// to the root, in both shells: Files itself, a folder, a spec's file with its
+// full text (the build's spec text, compared with the file the site serves),
+// and a CV file in the CV app; then a visitor's file made, its text typed and
+// saved, renamed and deleted, each checked in the page's storage too. Its
+// variants are `<shell>/files/<width>px`.
+//
 // Offline, on the CV page, the download link must save the built PDF under
 // its suggested name (011 FR-041), with the server stopped: setting the
 // browser offline alone doesn't stop a download (011 research R6).
@@ -44,7 +51,8 @@ import type { ExpectedField } from '../expected.ts';
 import type { Problem } from '../report.ts';
 import { startServer } from '../server.ts';
 import { siteText } from '../../../../packages/web/src/site-text.ts';
-import { INSPECTOR, SHELL, SHELL_SIZES, TERMINAL, openCvApp, openTerminal, openView, shellContext, showSpecs, stateVariant, typeLine, vimEntry, waitForShell } from '../shell-states.ts';
+import { CV_APP_ROOT, FILES, FILES_HOME, INSPECTOR, SHELL, SHELL_SIZES, TERMINAL, filesAction, filesKey, filesToList, makeFilesFile, openCvApp, openFiles, openFilesEntry, openTerminal, openView, settle, shellContext, showSpecs, stateVariant, typeInFiles, typeLine, vimEntry, waitForShell } from '../shell-states.ts';
+import { filesText } from '../../../../packages/web/src/apps/files/files-text.ts';
 import type { InspectorView, Shell } from '../shell-states.ts';
 import { cvAppFieldProblems } from './cv-app.ts';
 import { unservedFonts } from './fonts.ts';
@@ -68,15 +76,19 @@ const INSPECTOR_VIEWS: readonly InspectorView[] = ['cv', 'terminal', 'about'];
 export const inspectorOfflineVariants = (after: '' | '-after-cv'): string[] =>
   SHELLS.flatMap((shell) => INSPECTOR_VIEWS.map((view) => stateVariant(shell, `${view}-specs${after}`, SHELL_SIZES[shell].width)));
 
+// Files' variants after the visit to the root, in the order they're given.
+export const filesOfflineVariants = (): string[] => SHELLS.map((shell) => stateVariant(shell, 'files', SHELL_SIZES[shell].width));
+
 // The shell root's variants, in the order `offlineProblems` gives them:
 // after the visit to the root, then after the visit to the CV page, then
-// the Terminal's after each, then the inspector's after each.
+// the Terminal's after each, then the inspector's after each, then Files'.
 export const rootOfflineVariants = (): string[] => [
   ...['cv-app', 'cv-app-after-cv'].flatMap((state) => SHELLS.map((shell) => stateVariant(shell, state, SHELL_SIZES[shell].width))),
   ...terminalOfflineVariants('terminal'),
   ...terminalOfflineVariants('terminal-after-cv'),
   ...inspectorOfflineVariants(''),
   ...inspectorOfflineVariants('-after-cv'),
+  ...filesOfflineVariants(),
 ];
 
 export type OfflineTargets = {
@@ -400,11 +412,132 @@ function noWorkerInspector(shell: Shell, after: '' | '-after-cv', page: string, 
   });
 }
 
+// ---- Files (012 FR-070) -------------------------------------------------------
+
+// How long a step in Files may take to show from the stored copy.
+const FILES_WAIT_MS = 10_000;
+
+// The spec text the build published, by spec folder: the file `#os` names,
+// read from the built site.
+function builtSpecText(siteDir: string, address: string): Record<string, string> {
+  return JSON.parse(fs.readFileSync(path.join(siteDir, address.replace(/^\//, '')), 'utf8')) as Record<string, string>;
+}
+
+// Whether `selector` shows within the wait.
+const appears = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .waitFor({ state: 'visible', timeout: FILES_WAIT_MS })
+    .then(() => true)
+    .catch(() => false);
+
+// A visitor's file as the page keeps it, or null.
+const keptText = (page: Page, filePath: string) =>
+  page.evaluate((key) => {
+    const value = localStorage.getItem(key);
+    return value === null ? null : ((JSON.parse(value) as { text?: string }).text ?? '');
+  }, filesKey(filePath));
+
+// The root offline in `shell`, Files' steps under one variant. A step that
+// fails ends the run when what follows needs it.
+export async function filesOffline(context: BrowserContext, url: string, shell: Shell, siteDir: string, page: string): Promise<OfflineResult> {
+  const variant = stateVariant(shell, 'files', SHELL_SIZES[shell].width);
+  const problems: Problem[] = [];
+  const add = (type: string, subject: string, detail: string): void => void problems.push({ part: 'offline', page, variant, type, subject, detail });
+  const tab = await context.newPage();
+  // Each shell its own name: both run in one browser's storage.
+  const name = `offline-${shell}.txt`;
+  const renamed = `kept-${shell}.txt`;
+  const made = `${FILES_HOME}/${name}`;
+  const moved = `${FILES_HOME}/${renamed}`;
+  const typed = `written offline in the ${shell} shell`;
+  const run = async (): Promise<void> => {
+    await tab.setViewportSize(SHELL_SIZES[shell]);
+    try {
+      await tab.goto(`${url}/`, { waitUntil: 'load' });
+      await waitForShell(tab, SHELL_START_MS);
+      await openFiles(tab, shell);
+    } catch {
+      return add('not-available', 'files', `Files did not open ${WHEN}`);
+    }
+    // A folder.
+    const folder = `${FILES_HOME}/specs`;
+    await openFilesEntry(tab, shell, folder);
+    if (!(await appears(tab, `${FILES.rows}[data-path^="${folder}/"]`))) return add('not-available', '~/specs', `the folder showed no entries ${WHEN}`);
+    // A spec's file, with its full text.
+    const spec = (await tab.locator(FILES.rows).first().getAttribute('data-path'))!;
+    const subject = `~${spec.slice(FILES_HOME.length)}`;
+    await openFilesEntry(tab, shell, spec);
+    const done = await tab
+      .waitForSelector(`${FILES.specText}[aria-busy="false"]`, { timeout: FILES_WAIT_MS })
+      .then(() => true)
+      .catch(() => false);
+    if (!done) add('not-available', subject, `the spec's full text did not show ${WHEN}`);
+    else {
+      const address = (await tab.getAttribute('#os', 'data-spec-text')) ?? '';
+      const expected = builtSpecText(siteDir, address)[spec.slice(folder.length + 1)];
+      const shownText = await tab.locator(FILES.specText).evaluate((element) => element.textContent ?? '');
+      if (expected === undefined) add('offline-mismatch', subject, `the build's spec text ${address} holds no text for it`);
+      else if (shownText !== expected) add('offline-mismatch', subject, `the preview shows ${shownText.length} characters of the spec's ${expected.length} ${WHEN}`);
+    }
+    // Back to the home folder.
+    await filesToList(tab, shell);
+    await tab.click(`${FILES.root} .files-up`);
+    await settle(tab);
+    if (!(await appears(tab, FILES.row(`${FILES_HOME}/work`)))) return add('not-available', '~', `Files did not go back to the home folder ${WHEN}`);
+    // A visitor's file: made, its text typed and saved.
+    try {
+      await makeFilesFile(tab, shell, name);
+    } catch {
+      return add('not-available', name, `New File did not open the editor ${WHEN}`);
+    }
+    await typeInFiles(tab, typed);
+    await tab.click(FILES.save);
+    await settle(tab);
+    const state = await tab.locator(FILES.saveState).textContent();
+    if (state !== filesText.saved) add('not-saved', name, `after Save the editor says ${JSON.stringify(state)} ${WHEN}`);
+    const saved = await keptText(tab, made);
+    if (saved !== typed) add('not-saved', name, `the page keeps ${JSON.stringify(saved)}, expected ${JSON.stringify(typed)} ${WHEN}`);
+    // Renamed.
+    await filesToList(tab, shell);
+    await tab.locator(FILES.list).focus();
+    await filesAction(tab, shell, 'rename');
+    if (!(await appears(tab, FILES.nameField))) return add('not-available', name, `Rename showed no name field ${WHEN}`);
+    await tab.locator(FILES.nameField).fill(renamed);
+    await tab.locator(FILES.nameField).press('Enter');
+    await settle(tab);
+    if (!(await appears(tab, FILES.row(moved))) || (await keptText(tab, moved)) !== typed || (await keptText(tab, made)) !== null) return add('not-renamed', name, `it is not listed and kept as ${renamed} only ${WHEN}`);
+    // Deleted.
+    await filesAction(tab, shell, 'delete');
+    if (!(await appears(tab, FILES.dialog))) return add('not-available', renamed, `Delete did not ask ${WHEN}`);
+    await tab.locator(FILES.dialog).getByRole('button', { name: filesText.delete, exact: true }).click();
+    await settle(tab);
+    if ((await tab.locator(FILES.row(moved)).count()) !== 0 || (await keptText(tab, moved)) !== null) add('not-deleted', renamed, `it is still listed or kept ${WHEN}`);
+    // A CV file, last, as it leaves Files: the CV app at its section.
+    await openFilesEntry(tab, shell, `${FILES_HOME}/skills`);
+    const atSection = await tab
+      .waitForFunction((root) => document.activeElement?.id === 'section-skills' && document.activeElement.closest(root) !== null, CV_APP_ROOT[shell], { timeout: FILES_WAIT_MS })
+      .then(() => true)
+      .catch(() => false);
+    if (!atSection) add('not-available', '~/skills', `the CV file did not open the CV app at its section ${WHEN}`);
+  };
+  try {
+    await run();
+  } catch (error) {
+    add('not-available', 'files', `${error instanceof Error ? error.message.split('\n')[0] : String(error)} ${WHEN}`);
+  } finally {
+    await tab.close();
+  }
+  return { page, variant, problems };
+}
+
 // One visit to `first` online, in a fresh context, then the root offline in
-// both shells, its CV app, its Terminal and its spec views.
-async function rootAfterVisit(browser: Browser, input: OfflineInput, first: string, state: string, online: Record<Shell, TerminalRows>, onlineSpecs: Record<Shell, InspectorRows>): Promise<OfflineResult[]> {
+// both shells, its CV app, its Terminal, its spec views and Files.
+async function rootAfterVisit(browser: Browser, input: OfflineInput, first: string, state: string, online: Record<Shell, TerminalRows>, onlineSpecs: Record<Shell, InspectorRows>): Promise<{ shells: OfflineResult[]; terminal: OfflineResult[]; inspector: OfflineResult[]; files: OfflineResult[] }> {
   const terminal: OfflineResult[] = [];
   const inspector: OfflineResult[] = [];
+  const files: OfflineResult[] = [];
   const results = (['mobile', 'desktop'] as const).map((shell) => ({ shell, result: { page: input.rootPath, variant: stateVariant(shell, state, SHELL_SIZES[shell].width), problems: [] as Problem[] } }));
   const server = await startServer({ siteDir: input.siteDir, manifest: input.manifest });
   let serverOpen = true;
@@ -429,11 +562,15 @@ async function rootAfterVisit(browser: Browser, input: OfflineInput, first: stri
     }
     for (const shell of SHELLS) terminal.push(...(controlled ? await terminalOffline(context, server.url, shell, 'terminal', online[shell], input.rootPath) : noWorker(shell, 'terminal', input.rootPath, first)));
     for (const shell of SHELLS) inspector.push(...(controlled ? await inspectorOffline(context, server.url, shell, '', onlineSpecs[shell], input.rootPath) : noWorkerInspector(shell, '', input.rootPath, first)));
+    for (const shell of SHELLS) {
+      const variant = stateVariant(shell, 'files', SHELL_SIZES[shell].width);
+      files.push(controlled ? await filesOffline(context, server.url, shell, input.siteDir, input.rootPath) : { page: input.rootPath, variant, problems: [{ part: 'offline', page: input.rootPath, variant, type: 'no-service-worker', subject: first, detail: 'no service worker took control after the first visit' }] });
+    }
   } finally {
     await context.close();
     if (serverOpen) await server.close();
   }
-  return [...results.map(({ result }) => result), ...terminal, ...inspector];
+  return { shells: results.map(({ result }) => result), terminal, inspector, files };
 }
 
 // The Terminal's results when no worker took control: one line per shell.
@@ -549,9 +686,7 @@ export async function offlineProblems(browser: Browser, input: OfflineInput): Pr
   const pages = [...results].map(([page, problems]) => ({ page, variant: OFFLINE_VARIANT, problems }));
   if (!shellRoot) return pages;
   // In 004's order: the CV page, the root, the unknown path.
-  const [mobile, desktop, ...rest] = await rootAfterVisit(browser, input, rootPath, 'cv-app', online!, onlineSpecs!);
-  const terminal = rest.slice(0, -inspectorOfflineVariants('').length);
-  const inspector = rest.slice(-inspectorOfflineVariants('').length);
-  const root = [mobile!, desktop!, ...afterCv.map(({ result }) => result), ...terminal, ...terminalAfterCv, ...inspector, ...inspectorAfterCv];
+  const { shells, terminal, inspector, files } = await rootAfterVisit(browser, input, rootPath, 'cv-app', online!, onlineSpecs!);
+  const root = [...shells, ...afterCv.map(({ result }) => result), ...terminal, ...terminalAfterCv, ...inspector, ...inspectorAfterCv, ...files];
   return [pages[0]!, ...root, ...pages.slice(1)];
 }

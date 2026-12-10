@@ -72,7 +72,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
       <Frame
         heading={fill(filesText.unsavedHeading, { name: open === null ? filesText.noName : nameOf(open.path) })}
         text={filesText.unsavedText}
-        req="012-files-app-FR-055"
+        data-req="012-files-app-FR-055"
         home={EDITOR}
         buttons={[
           { label: filesText.save, tone: 'primary', run: () => save(then) },
@@ -116,7 +116,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
         name={open === null || open.readOnly ? filesText.untitledCode : nameOf(open.path)}
         refused={refused}
         home={EDITOR}
-        req="012-files-app-FR-050 012-files-app-FR-052"
+        data-req="012-files-app-FR-050 012-files-app-FR-052"
         onCancel={shut}
         onSave={(folder, name) => {
           const path = `${folder}/${name}`;

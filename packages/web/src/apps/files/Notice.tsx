@@ -10,16 +10,16 @@ import { fill } from './words.ts';
 
 type Tone = 'done' | 'warn' | 'error' | 'info';
 
-const SHOWN: Readonly<Record<NoticeState['kind'], { tone: Tone; req: string }>> = {
-  saved: { tone: 'done', req: '012-files-app-FR-015' },
-  full: { tone: 'error', req: '012-files-app-FR-023' },
-  site: { tone: 'info', req: '012-files-app-FR-034' },
-  renamed: { tone: 'info', req: '012-files-app-FR-027' },
-  notKept: { tone: 'warn', req: '012-files-app-FR-022' },
-  unreadable: { tone: 'error', req: '012-files-app-FR-028' },
-  changed: { tone: 'warn', req: '012-files-app-FR-017' },
-  gone: { tone: 'warn', req: '012-files-app-FR-017' },
-  folderGone: { tone: 'info', req: '012-files-app-FR-024' },
+const SHOWN: Readonly<Record<NoticeState['kind'], { tone: Tone; 'data-req': string }>> = {
+  saved: { tone: 'done', 'data-req': '012-files-app-FR-015' },
+  full: { tone: 'error', 'data-req': '012-files-app-FR-023' },
+  site: { tone: 'info', 'data-req': '012-files-app-FR-034' },
+  renamed: { tone: 'info', 'data-req': '012-files-app-FR-027' },
+  notKept: { tone: 'warn', 'data-req': '012-files-app-FR-022' },
+  unreadable: { tone: 'error', 'data-req': '012-files-app-FR-028' },
+  changed: { tone: 'warn', 'data-req': '012-files-app-FR-017' },
+  gone: { tone: 'warn', 'data-req': '012-files-app-FR-017' },
+  folderGone: { tone: 'info', 'data-req': '012-files-app-FR-024' },
 };
 
 function words(notice: NoticeState): string {
@@ -46,7 +46,7 @@ function words(notice: NoticeState): string {
 }
 
 export function Notice({ notice, onDismiss, onReset, inert }: { notice: NoticeState; onDismiss: () => void; onReset: () => void; inert?: boolean }) {
-  const { tone, req } = SHOWN[notice.kind];
+  const { tone, 'data-req': req } = SHOWN[notice.kind];
   return (
     <div className="files-notice" data-tone={tone} data-kind={notice.kind} data-req={req} inert={inert}>
       <Glyph name={tone} className="files-notice-glyph" />

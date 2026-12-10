@@ -7,7 +7,7 @@ import { describe, expect, inject, onTestFinished, test, vi } from 'vitest';
 import { launchChromium } from '../src/browser.ts';
 import { runCheck } from '../src/check.ts';
 import { screenEmulationMetrics } from 'lighthouse/core/config/constants.js';
-import { lighthouseRuns, median } from '../src/parts/lighthouse.ts';
+import { FILES_SNAPSHOT_CATEGORIES, FILES_TIMESPAN_AUDITS, PROFILES, filesFlowProblems, filesFlows, lighthouseRuns, median } from '../src/parts/lighthouse.ts';
 import { renderProblem } from '../src/report.ts';
 import { startServer } from '../src/server.ts';
 import { replaceIn, seededCopy } from './helpers/root.ts';
@@ -105,5 +105,35 @@ describe("the site root's first load leaves TypeScript alone (008 SC-009)", () =
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/pages/ShellPage.tsx', '          <script key={src} type="module" src={src} />\n        ))}\n', '          <script key={src} type="module" src={src} />\n        ))}\n        <link rel="preload" as="fetch" href="/playground/x/files.json" />\n'));
     const report = await runCheck(root, { parts: ['lighthouse'] });
     expect(report.problems.filter((problem) => problem.variant === 'first-load').map(renderProblem)).toEqual([expect.stringMatching(/^lighthouse \/ first-load engine-on-first-load \/playground\/x\/files\.json: /)]);
+  }, 900_000);
+});
+
+describe("012-files-app-FR-071: with Files open, a snapshot scores 90 or more in Accessibility, Best Practices and SEO, and a timespan around opening a folder, a spec and a text file passes its performance audits, on each profile", () => {
+  test('on the real build, both profiles pass, every audit measured', { timeout: 900_000 }, async () => {
+    const out = inject('siteDir');
+    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));
+    const server = await startServer({ siteDir: path.join(out, 'site'), manifest });
+    onTestFinished(() => server.close());
+    for (const profile of PROFILES) {
+      const flows = await filesFlows(`${server.url}/`, profile);
+      expect(flows).toHaveLength(3);
+      for (const flow of flows) {
+        expect(Object.keys(flow.snapshot)).toEqual([...FILES_SNAPSHOT_CATEGORIES]);
+        expect(Object.keys(flow.timespan)).toEqual([...FILES_TIMESPAN_AUDITS]);
+      }
+      expect(filesFlowProblems(flows, '/', profile), profile).toEqual({ snapshot: [], timespan: [] });
+    }
+  });
+
+  test('a copy with a long task on opening Files fails the timespan on Total Blocking Time, on each profile, with its runs', async () => {
+    const root = seededCopy((copy) =>
+      replaceIn(copy, 'packages/web/src/apps/files/Files.tsx', '  // Focus in the list once Files has loaded,', '  useEffect(() => {\n    const end = performance.now() + 1000;\n    while (performance.now() < end);\n  }, []);\n\n  // Focus in the list once Files has loaded,'),
+    );
+    const report = await runCheck(root, { parts: ['lighthouse'] });
+    const lines = report.problems.filter((problem) => problem.variant.endsWith('/files-timespan') && problem.subject === 'total-blocking-time').map(renderProblem);
+    expect(lines).toEqual([
+      expect.stringMatching(/^lighthouse \/ mobile\/files-timespan low-score total-blocking-time: \d+ \(runs \d+, \d+, \d+: .+\) while Files opened a folder, a spec and a text file; needs 90$/),
+      expect.stringMatching(/^lighthouse \/ desktop\/files-timespan low-score total-blocking-time: \d+ \(runs \d+, \d+, \d+: .+\) while Files opened a folder, a spec and a text file; needs 90$/),
+    ]);
   }, 900_000);
 });

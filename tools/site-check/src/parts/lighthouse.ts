@@ -8,10 +8,15 @@
 // provide. Lighthouse clears the page's storage before each run, so a service
 // worker never answers a measured load.
 import * as chromeLauncher from 'chrome-launcher';
-import lighthouse from 'lighthouse';
+import lighthouse, { startFlow } from 'lighthouse';
+import { screenEmulationMetrics } from 'lighthouse/core/config/constants.js';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
+// Lighthouse's own Puppeteer, for its user flows (012-files-app research R17):
+// installed with it, no dependency of the site's own.
+import puppeteer from 'puppeteer-core';
 import { ISOLATION_ARGS, chromiumPath } from '../browser.ts';
 import type { Problem } from '../report.ts';
+import { FILES, FILES_HOME, SHELL } from '../shell-states.ts';
 
 export const PROFILES = ['mobile', 'desktop'] as const;
 
@@ -74,4 +79,106 @@ export function lighthouseResult(runs: readonly LighthouseRun[], pageLabel: stri
 
 export async function lighthouseProblems(url: string, pageLabel: string, profile: Profile): Promise<LighthouseResult> {
   return lighthouseResult(await lighthouseRuns(url, profile), pageLabel, profile);
+}
+
+// ---- Files (012-files-app FR-071, research R17) -----------------------------
+//
+// On each profile, one user flow at the root, loaded at the profile's screen
+// size, which sets its shell (Lighthouse's own screen emulation is turned off
+// for the flow: a flow resets it between steps, and the shell would follow
+// the window back to Chromium's default size); a timespan around opening
+// Files, `~/specs`, a spec's full text and a text file, whose Total Blocking
+// Time, Cumulative Layout Shift and Interaction to Next Paint must each pass
+// (a score of 90 or more); and a snapshot with Files open, whose
+// Accessibility, Best Practices and SEO must score 90 or more. A snapshot has
+// no Performance score, so SC-008's stays the root's navigation runs.
+
+export const FILES_SNAPSHOT_CATEGORIES = ['accessibility', 'best-practices', 'seo'] as const;
+
+export const FILES_TIMESPAN_AUDITS = ['total-blocking-time', 'cumulative-layout-shift', 'interaction-to-next-paint'] as const;
+
+// One flow's results: the snapshot's category scores, 0 to 100, and each
+// timespan audit's score, 0 to 100 or null when it measured nothing, with
+// Lighthouse's shown value.
+export type FilesFlow = { snapshot: Record<string, number>; timespan: Record<string, { score: number | null; shown: string }> };
+
+// How long a step of the flow may take to show.
+const FLOW_STEP_MS = 15_000;
+
+export async function filesFlow(url: string, profile: Profile): Promise<FilesFlow> {
+  const chrome = await chromeLauncher.launch({ chromePath: chromiumPath(), chromeFlags: [...ISOLATION_ARGS, '--headless=new', '--no-sandbox'], logLevel: 'silent' });
+  const browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${chrome.port}`, defaultViewport: null });
+  try {
+    const page = await browser.newPage();
+    const screen = screenEmulationMetrics[profile]!;
+    await page.setViewport({ width: screen.width, height: screen.height, deviceScaleFactor: screen.deviceScaleFactor, isMobile: screen.mobile, hasTouch: screen.mobile });
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForSelector(SHELL.ready, { timeout: FLOW_STEP_MS });
+    const flow = await startFlow(page as unknown as Parameters<typeof startFlow>[0], { config: profile === 'desktop' ? desktopConfig : undefined, flags: { logLevel: 'silent', screenEmulation: { disabled: true } } });
+    const touch = (await page.evaluate(() => document.documentElement.getAttribute('data-shell'))) === 'mobile';
+    const press = (selector: string) => (touch ? page.tap(selector) : page.click(selector));
+    const open = (selector: string) => (touch ? page.tap(selector) : page.click(selector, { count: 2 }));
+    const shows = (selector: string) => page.waitForSelector(selector, { visible: true, timeout: FLOW_STEP_MS });
+    await flow.startTimespan();
+    await press(touch ? FILES.icon : FILES.dockItem);
+    await shows(FILES.list);
+    await open(FILES.row(`${FILES_HOME}/specs`));
+    await shows(`${FILES.rows}[data-path^="${FILES_HOME}/specs/"]`);
+    const spec = await page.$eval(FILES.rows, (row) => row.getAttribute('data-path') ?? '');
+    await open(FILES.row(spec));
+    await shows(`${FILES.specText}[aria-busy="false"]`);
+    if (touch) await press(FILES.back);
+    await press(`${FILES.root} .files-up`);
+    await shows(FILES.row(`${FILES_HOME}/readme`));
+    await open(FILES.row(`${FILES_HOME}/readme`));
+    await shows(`${FILES.preview}[aria-label="readme"] pre`);
+    await flow.endTimespan();
+    await flow.snapshot();
+    const { steps } = await flow.createFlowResult();
+    const [timespan, snapshot] = steps.map((step) => step.lhr);
+    if (timespan === undefined || snapshot === undefined) throw new Error(`Lighthouse's flow gave ${steps.length} steps, expected 2`);
+    for (const lhr of [timespan, snapshot]) if (lhr.runtimeError !== undefined) throw new Error(`Lighthouse could not measure Files at ${url}: ${lhr.runtimeError.code} ${lhr.runtimeError.message}`);
+    return {
+      snapshot: Object.fromEntries(FILES_SNAPSHOT_CATEGORIES.map((id) => [id, Math.round((snapshot.categories[id]?.score ?? 0) * 100)])),
+      timespan: Object.fromEntries(
+        FILES_TIMESPAN_AUDITS.map((id) => {
+          const audit = timespan.audits[id];
+          return [id, { score: audit?.score === null || audit?.score === undefined ? null : Math.round(audit.score * 100), shown: audit?.displayValue ?? '' }];
+        }),
+      ),
+    };
+  } finally {
+    await browser.disconnect();
+    chrome.kill();
+  }
+}
+
+// `runs` flows of the root on one profile, one Chromium each.
+export async function filesFlows(url: string, profile: Profile, runs = RUNS): Promise<FilesFlow[]> {
+  const flows: FilesFlow[] = [];
+  for (let run = 0; run < runs; run += 1) flows.push(await filesFlow(url, profile));
+  return flows;
+}
+
+// The median of each snapshot category and each timespan audit over the
+// flows, as the navigation runs take theirs, and a problem for each under 90
+// or that measured nothing: on `<profile>/files-snapshot` and
+// `<profile>/files-timespan`.
+export function filesFlowProblems(flows: readonly FilesFlow[], pageLabel: string, profile: Profile): { snapshot: Problem[]; timespan: Problem[] } {
+  const problem = (variant: string, type: string, subject: string, detail: string): Problem => ({ part: 'lighthouse', page: pageLabel, variant: `${profile}/${variant}`, type, subject, detail });
+  const listed = (values: readonly (number | null)[]) => values.map((value) => (value === null ? '-' : String(value))).join(', ');
+  return {
+    snapshot: FILES_SNAPSHOT_CATEGORIES.flatMap((id) => {
+      const values = flows.map((flow) => flow.snapshot[id] ?? 0);
+      const value = median(values);
+      return value < MIN_SCORE ? [problem('files-snapshot', 'low-score', id, `${value} with Files open (runs ${listed(values)}); needs ${MIN_SCORE}`)] : [];
+    }),
+    timespan: FILES_TIMESPAN_AUDITS.flatMap((id) => {
+      const values = flows.map((flow) => flow.timespan[id]?.score ?? null);
+      const shown = flows.map((flow) => flow.timespan[id]?.shown ?? '').join(', ');
+      if (values.some((value) => value === null)) return [problem('files-timespan', 'not-measured', id, `measured nothing in a run while Files opened a folder, a spec and a text file (runs ${listed(values)})`)];
+      const value = median(values as number[]);
+      return value < MIN_SCORE ? [problem('files-timespan', 'low-score', id, `${value} (runs ${listed(values)}: ${shown}) while Files opened a folder, a spec and a text file; needs ${MIN_SCORE}`)] : [];
+    }),
+  };
 }
