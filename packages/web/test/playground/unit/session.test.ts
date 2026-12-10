@@ -157,7 +157,7 @@ describe('012-files-app-FR-055: anything that replaces unsaved text asks first',
     const at = holding();
     at.type('mine');
     at.picker.run('open');
-    expect((at.dialog()!.props as { heading: string }).heading).toBe('Save changes to fizzbuzz.ts?');
+    expect(at.props<{ heading: string }>().heading).toBe('Save changes to fizzbuzz.ts?');
     at.answer("Don't save");
     expect(Object.keys(at.props<object>())).toContain('onOpen');
   });
