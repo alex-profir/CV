@@ -762,6 +762,21 @@
   margin-block-end: var(--token-space-2);
 }
 
+/* The Playground's Save As and Open (D18, D19) are wider than Files' own. */
+.playground .files-save-as {
+  inline-size: var(--token-size-files-pick-dialog);
+}
+
+/* The chosen code file in Open (D19), and its kind. */
+.files-save-as-row[aria-pressed="true"] {
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files-open-kind {
+  margin-inline-start: auto;
+  color: var(--token-color-shell-text-soft);
+}
+
 .files-save-as-list {
   max-block-size: calc(var(--token-size-files-dialog) / 2);
   margin: 0 0 var(--token-space-3);

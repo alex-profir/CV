@@ -79,11 +79,14 @@ export function sayRenamed(moved: Moved): void {
 }
 
 // Opens an entry where it opens (FR-010 to FR-014): a folder in Files, a CV
-// file in the CV app, every other file in the preview.
+// file in the CV app, a code file on a desktop in the Playground, every
+// other file in the preview.
 export function openRow(row: Row, shell: 'desktop' | 'mobile'): void {
   if (view.get().preview?.path === row.path) return;
   const target = openTarget(row.path, siteTree(), shell, row.readOnly ? undefined : row.kind === 'folder' ? 'folder' : 'file');
   if (target.app === 'cv') host().open('cv', target);
+  // A code file on a desktop opens in the Playground (FR-012).
+  else if (target.app === 'playground') host().open('playground', target);
   else if (target.app === 'files' && target.file === undefined) showFolder(target.folder);
   else guard(() => view.open(parentOf(row.path), row.path));
 }

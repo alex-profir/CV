@@ -55,7 +55,7 @@ export type FilesBundle = {
 export type PickerLink = {
   // The Playground's session store.
   s: {
-    get(): { file?: PlaygroundFile | null; title?: string | null };
+    get(): { file?: PlaygroundFile | null; title?: string | null; fileDialog?: React.ReactNode };
     update(patch: { file?: PlaygroundFile | null; title?: string | null; fileDialog?: React.ReactNode }): void;
     subscribe(listener: () => void): () => void;
   };

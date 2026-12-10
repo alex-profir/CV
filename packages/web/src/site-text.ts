@@ -648,9 +648,6 @@ export const siteText = deepFreeze({
       save: 'Save',
       saveAs: 'Save As…',
     },
-    // After the open file's path in the title while its text is unsaved
-    // (012-files-app FR-053, design D17).
-    unsavedTitle: ' · Unsaved changes',
     announce: {
       downloadStarted: 'Downloading TypeScript.',
       downloadStep: 'TypeScript download {percent}% done.',

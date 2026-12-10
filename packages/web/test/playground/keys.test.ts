@@ -77,7 +77,9 @@ async function paletteRows(page: Page): Promise<Map<string, string>> {
 }
 
 // Keys of the table that Monaco's palette has no row for, on any system.
-const NOT_IN_PALETTE: ReadonlySet<string> = new Set(['undo', 'redo', 'cursorWordPart']);
+// Open, Save and Save As are the window's, not the editor's (012-files-app
+// FR-050): the palette lists what the editor offers it (FR-085).
+const NOT_IN_PALETTE: ReadonlySet<string> = new Set(['undo', 'redo', 'cursorWordPart', 'playground.open', 'playground.save', 'playground.saveAs']);
 const UNLISTED_BY_PALETTE: ReadonlySet<string> = new Set(['editor.action.revealDefinition', 'editor.action.peekDefinition', 'editor.action.goToReferences', 'editor.action.quickFix', 'editor.action.toggleTabFocusMode']);
 // Keys that act only in the find box, which the editor's own focus can't show.
 const FIND_BOX_KEYS: ReadonlySet<string> = new Set(['Enter', 'Shift+Enter']);

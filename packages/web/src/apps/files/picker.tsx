@@ -183,7 +183,8 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
   });
 
   const run = (action: FileAction) => {
-    if (code() === null) return;
+    // A key pressed while a dialog shows doesn't open another.
+    if (code() === null || session.get().fileDialog != null) return;
     if (action === 'open') guard(showOpen);
     else if (action === 'save') save();
     else saveAs();

@@ -22,6 +22,8 @@ export const filesText = Object.freeze({
   kinds: { folder: 'Folder', cv: 'CV', spec: 'Spec', code: 'Code', text: 'Text' },
   readOnly: 'Read only',
   readOnlyHere: 'Read only here',
+  // A code file on a phone (FR-012, P08).
+  codeOnPhone: 'This runs in the Playground on a desktop, or in the Terminal with node or ts-node.',
   // An option's accessible name (FR-036): name, kind, and read only.
   optionName: '{name}, {kind}',
   optionNameReadOnly: '{name}, {kind}, read only',

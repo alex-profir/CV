@@ -70,7 +70,7 @@ function SpecText({ folder }: { folder: string }) {
   );
 }
 
-export function Preview({ preview, onClose }: PreviewProps) {
+export function Preview({ preview, shell, onClose }: PreviewProps) {
   const { path } = preview;
   const tree = siteTree();
   const entry = preview.gone === true ? null : host().store.entry(path);
@@ -78,6 +78,8 @@ export function Preview({ preview, onClose }: PreviewProps) {
   const kind = kindOf(path, tree, entry?.kind);
   const site = siteText(path);
   const readOnly = site !== null;
+  // A visitor's code file on a phone: read only here, with where it runs (FR-012, P08).
+  const codeHere = !readOnly && kind === 'code' && shell === 'mobile';
   const spec = kind === 'spec' ? specList.find((candidate) => candidate.folder === nameOf(path)) : undefined;
   // A file gone elsewhere has no name until Save As gives it one (D11).
   const name = preview.gone === true ? filesText.noName : nameOf(path);
@@ -104,6 +106,12 @@ export function Preview({ preview, onClose }: PreviewProps) {
             <span>{filesText.readOnly}</span>
           </span>
         )}
+        {codeHere && (
+          <span className="files-mark files-preview-mark">
+            <Glyph name="lock" />
+            <span>{filesText.readOnlyHere}</span>
+          </span>
+        )}
         {editable && (
           <span className="files-save-bar">
             <SaveState unsaved={changed} id={stateId} />
@@ -114,6 +122,12 @@ export function Preview({ preview, onClose }: PreviewProps) {
           {filesText.closePreview}
         </button>
       </header>
+      {codeHere && (
+        <div className="files-notice" data-tone="info" data-req="012-files-app-FR-012">
+          <Glyph name="info" className="files-notice-glyph" />
+          <p className="files-notice-text">{filesText.codeOnPhone}</p>
+        </div>
+      )}
       {spec !== undefined && <SpecHeading entry={spec} />}
       {spec !== undefined ? (
         <SpecText folder={spec.folder} />
