@@ -13,6 +13,7 @@ export const PARTS = [
   'inspector',
   'playground',
   'program',
+  'files',
   'accessibility',
   'lighthouse',
   'no-script',

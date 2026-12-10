@@ -194,3 +194,14 @@ describe("008-typescript-playground-FR-077: the Playground's keyboard flow runs 
     expect(report.problems.filter((problem) => problem.variant === PLAYGROUND_VARIANT).map(renderProblem)).toEqual(expect.arrayContaining([expect.stringMatching(new RegExp(`^keyboard / ${PLAYGROUND_VARIANT} focus-target step \\d+ "the popup takes focus": focus went to .*, expected the popup's Stop$`))]));
   });
 });
+
+describe("010-files-app-FR-071: Files' keyboard flow runs in each shell, checking focus and its indicator at each step", () => {
+  // The real build passes it: 005-os-shell-FR-057's test in shell.test.ts
+  // expects `desktop/files-keyboard/1440px pass` and `mobile/files-keyboard/375px pass`.
+  test('a copy where closing the preview leaves focus on the page fails, naming the step, in each shell', async () => {
+    const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/files/Files.tsx', "    (into ?? box?.querySelector<HTMLElement>('[data-focus-home]'))?.focus();\n", ''));
+    const report = await runCheck(root, { parts: ['keyboard'] });
+    const lines = report.problems.filter((problem) => problem.variant.includes('/files-keyboard/')).map(renderProblem);
+    expect(lines).toEqual(expect.arrayContaining(['keyboard / desktop/files-keyboard/1440px focus-target step 8 "close the preview": focus went to body, expected an element of Files', 'keyboard / mobile/files-keyboard/375px focus-target step 8 "close the preview": focus went to body, expected an element of Files']));
+  });
+});

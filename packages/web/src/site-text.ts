@@ -4,6 +4,11 @@
 // site file.
 import { deepFreeze } from './freeze.ts';
 
+// The open file changed or went elsewhere (010-files-app FR-017, FR-054):
+// Files' notice and the Playground's message, written once.
+const FILE_GONE = '{name} was deleted. Your text is still here, unsaved. Save to make a new file.';
+const FILE_CHANGED = '{name} changed elsewhere. Your text is kept; saving replaces that change.';
+
 export const siteText = deepFreeze({
   // The h1 and the title when the CV document has no name (FR-023, FR-037).
   siteHeading: 'CV',
@@ -59,7 +64,7 @@ export const siteText = deepFreeze({
   // Patterns hold `{key}` placeholders, filled by `fill`.
   os: {
     // Window, app and view names.
-    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site' },
+    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site', files: 'Files' },
     // Between the app's name and the site name in the title (FR-042).
     titleSeparator: ' – ',
     // The CV app's link to /cv (FR-007).
@@ -438,6 +443,9 @@ export const siteText = deepFreeze({
       actions: { undo: 'Undo', run: 'Run', 'share-with': 'Share with…', 'copy-code': 'Copy the code', retry: 'Retry' },
       codeCopied: 'Code copied.',
       codeRefused: "This code is too long to share as a link, and it couldn't be copied.",
+      // The open file changed or went elsewhere (010-files-app FR-054).
+      fileGone: FILE_GONE,
+      fileChanged: FILE_CHANGED,
       dismiss: 'Dismiss',
     },
     popups: {
@@ -540,6 +548,10 @@ export const siteText = deepFreeze({
     // The commands in the list of keys, by the editor's command id (FR-085).
     keyLabels: {
       'playground.run': 'Run the code',
+      // The open file (010-files-app FR-050), as the menu names them (design D17).
+      'playground.open': 'Open…',
+      'playground.save': 'Save',
+      'playground.saveAs': 'Save As…',
       'editor.action.quickCommand': 'Command palette',
       'editor.action.triggerSuggest': 'Suggestions',
       'editor.action.triggerParameterHints': 'Parameter hints',
@@ -631,6 +643,10 @@ export const siteText = deepFreeze({
       palette: 'Command palette',
       keys: 'Keys…',
       reset: 'Reset…',
+      // The open file (010-files-app FR-050, design D17).
+      open: 'Open…',
+      save: 'Save',
+      saveAs: 'Save As…',
     },
     announce: {
       downloadStarted: 'Downloading TypeScript.',
@@ -643,6 +659,27 @@ export const siteText = deepFreeze({
       runningAgain: 'The code is running again.',
       timers: { none: 'No timers left.', one: '{n} timer left.', other: '{n} timers left.' },
     },
+  },
+  // Files (010-files-app design/wireframes.md Site text). Only the words the
+  // `os` script shows: the menu, and what the Playground shares with Files;
+  // every other word is in the bundle's files-text.ts.
+  files: {
+    // The window's menu items (design D16).
+    menu: {
+      newFolder: 'New Folder',
+      newFile: 'New File',
+      rename: 'Rename',
+      delete: 'Delete',
+      up: 'Up',
+      home: 'Home',
+      reset: 'Reset my files…',
+    },
+    // Files' bundle didn't load (design D22, P14).
+    failed: "Files couldn't load.",
+    tryAgain: 'Try again',
+    // The open file changed or went elsewhere (FR-017, FR-054).
+    fileGone: FILE_GONE,
+    fileChanged: FILE_CHANGED,
   },
   // The root without scripts (FR-049).
   noScript: {

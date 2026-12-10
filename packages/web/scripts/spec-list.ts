@@ -48,8 +48,11 @@ function specFiles(root: string): { folder: string; file: string }[] {
     .map((folder) => ({ folder, file: path.join(root, 'specs', folder, 'spec.md') }));
 }
 
-export function readSpecList(root: string = REPOSITORY_ROOT): SpecList {
+// The list and every listed spec's text, read in one pass, so a spec can't
+// be listed without its text (010-files-app research R10).
+export function readSpecs(root: string = REPOSITORY_ROOT): { list: SpecList; texts: Readonly<Record<string, string>> } {
   const list: SpecEntry[] = [];
+  const texts: Record<string, string> = {};
   for (const { folder, file } of specFiles(root)) {
     let text: string;
     try {
@@ -61,8 +64,18 @@ export function readSpecList(root: string = REPOSITORY_ROOT): SpecList {
     const spec = parseSpec(folder, `specs/${folder}/spec.md`, text);
     const requirements = requirementsOf(spec).filter((requirement) => requirement.state === 'active').length;
     list.push({ number: NUMBERED.exec(folder)![1]!, folder, name: TITLE.exec(text)?.[1] ?? folder, status: spec.status, requirements });
+    texts[folder] = text;
   }
-  return list;
+  return { list, texts };
+}
+
+export const readSpecList = (root: string = REPOSITORY_ROOT): SpecList => readSpecs(root).list;
+
+// Every listed spec's text (FR-014); throws naming a spec whose text is empty.
+export function checkSpecTexts(root: string = REPOSITORY_ROOT): Readonly<Record<string, string>> {
+  const { texts } = readSpecs(root);
+  for (const [folder, text] of Object.entries(texts)) if (text.trim() === '') throw new Error(`the spec ${folder} has no text`);
+  return texts;
 }
 
 // Throws `the spec list is empty` when the root holds no spec: the build ran

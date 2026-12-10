@@ -133,6 +133,12 @@ R2, making a classic worker from a `Blob`.
 - **Rationale**: `readFileSync` must answer at once and a worker can't wait on the page, so a snapshot is the
   only way without `SharedArrayBuffer`. Changes sent as they happen survive termination (FR-030).
 - **Alternatives**: writing the whole file set back at the end, which a stop would lose.
+- **Overturned in part 2026-12-10 by 010-files-app's research R7**: plan.md's correction to this
+  decision, "a program ended by `close` applies nothing", no longer holds. Closing the Terminal no
+  longer empties the visitor's files (006 FR-021 as amended), so a program ended by closing it has
+  its changes under home kept, as FR-030 asks of a stopped program; its changes under `/tmp` go. The
+  changes under home reach the page's shared files store with each output batch, and at the end the
+  session syncs the shell worker from the store, so only `/tmp`'s changes still go in one `apply`.
 
 ## R11: Node APIs
 

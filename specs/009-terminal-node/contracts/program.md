@@ -16,6 +16,12 @@ type ProgramHandle = { interrupt(): void; close(): void };
 `interrupt` implements research R8. `close` ends the program with `closed`, and is called on the Terminal's
 close or reset and on `pagehide`. The host knows nothing of the session (R14).
 
+Amended 2026-12-10 by 010-files-app (its FR-063, research R7 and
+[contracts/terminal.md](../../010-files-app/contracts/terminal.md) Program messages): the page sends the
+program the store's changes while it runs with a new `files` message, output batches carry the program's
+file changes, and a program ended by `close` has its changes under home kept, where they were dropped with
+the visitor's files; its changes under `/tmp` still go.
+
 ## The frame
 
 008's `contracts/runner.md` The frame, with 009's policy (R2) and its own hidden host, `terminal-runners`, so a

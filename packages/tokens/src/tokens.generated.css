@@ -4,6 +4,7 @@
   --token-border-thick: 2px;
   --token-border-thin: 1px;
   --token-breakpoint-desktop-width: 1024px;
+  --token-breakpoint-files-split: 640px;
   --token-breakpoint-playground-stack: 720px;
   --token-breakpoint-pocket-narrow: 375px;
   --token-breakpoint-spec-two-column: 480px;
@@ -45,6 +46,7 @@
   --token-color-base-soot: #20212a;
   --token-color-base-speck: #ffffff0d;
   --token-color-base-stone: #55554f;
+  --token-color-base-teal: #14b8a6;
   --token-color-base-terminal-glass: #1b1c24e0;
   --token-color-base-wash: #ffffff14;
   --token-color-base-white: #ffffff;
@@ -82,6 +84,9 @@
   --token-color-focus-shell: #a5b4fc;
   --token-color-ghost: #a5b4fc;
   --token-color-icon-bottom: #3730a3;
+  --token-color-icon-files-bottom: #14b8a6;
+  --token-color-icon-files-glyph: #0c0d12;
+  --token-color-icon-files-top: #5eead4;
   --token-color-icon-glyph: #ffffff;
   --token-color-icon-playground-bottom: #fda4af;
   --token-color-icon-playground-glyph: #0c0d12;
@@ -227,6 +232,14 @@
   --token-size-dock-icon: 48px;
   --token-size-dock-lens: 24px;
   --token-size-dock-reserve: 104px;
+  --token-size-files-dialog: 400px;
+  --token-size-files-list: 320px;
+  --token-size-files-pick-dialog: 520px;
+  --token-size-files-row: 32px;
+  --token-size-files-row-touch: 44px;
+  --token-size-files-space-bar: 96px;
+  --token-size-files-window-height: 580px;
+  --token-size-files-window-width: 880px;
   --token-size-home-target: 44px;
   --token-size-menu-bar: 32px;
   --token-size-menu-item: 32px;
@@ -424,6 +437,7 @@
 }
 
 @custom-media --token-breakpoint-desktop-width (width >= 1024px);
+@custom-media --token-breakpoint-files-split (width >= 640px);
 @custom-media --token-breakpoint-playground-stack (width >= 720px);
 @custom-media --token-breakpoint-pocket-narrow (width >= 375px);
 @custom-media --token-breakpoint-spec-two-column (width >= 480px);

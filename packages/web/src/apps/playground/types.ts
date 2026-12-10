@@ -124,7 +124,9 @@ export type MessageKey =
   | 'cantKeepCode'
   | 'cantKeepTypeScript'
   | 'codeCopied'
-  | 'codeRefused';
+  | 'codeRefused'
+  | 'fileGone'
+  | 'fileChanged';
 
 export type MessageAction = 'undo' | 'run' | 'share-with' | 'copy-code' | 'retry';
 

@@ -60,8 +60,17 @@ type KeptCode = {
   format: 1;
   code: string;
   options: ChangedOptions;
+  file?: string;   // added 2026-12-10 by 010-files-app: the open file's path, e.g. '/home/guest/fizzbuzz.ts'
 };
 ```
+
+Amended 2026-12-10 by 010-files-app (its FR-062, FR-053 and
+[contracts/playground.md](../../010-files-app/contracts/playground.md) Kept code): the record is
+`{ "format": 1, "code", "options", "file"? }`, where it was `{ "format": 1, "code", "options" }`.
+`file` is the path of the file open in the editor, and `code` its text, unsaved when it differs from
+the file's. It is left out with no open file, after a shared link and after Reset (010 FR-056). A
+page without 010 ignores it. On reload, a kept `file` that exists is opened again, and one that is
+gone leaves `code` in the editor, unsaved, with no file.
 
 - Written 300 ms after the last change to the code or an option, and when the window closes or the
   page hides (`pagehide`). Never written while the Playground holds the starting example

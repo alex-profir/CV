@@ -31,6 +31,12 @@ spec and what ships agree (FR-068, FR-069, SC-002). The owner's merge approves i
 only as that spec sets, with the Stop key on the pocket terminal (FR-024, FR-068, FR-069, FR-075, FR-078; see
 Clarifications, Session 2026-11-02 (amended by 009-terminal-node)). The owner's merge approves it (Constitution XI).
 
+**Amended**: 2026-12-10 by 010-files-app: the Terminal works on the site's shared file system, the
+visitor's files outside `/tmp` are kept between visits and shared with every app, and `open` takes
+`files` and paths (FR-014, FR-021, FR-022, FR-073, User Story 3, the Visitor's file entity and
+the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-app)). Approved with
+010-files-app's spec (Constitution XI).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -253,6 +259,18 @@ Clarifications, Session 2026-11-02 (amended by 009-terminal-node)). The owner's 
   did, the base is re-measured: 147,027 bytes on that `main`, without the CV's text, so the budget
   is 154,378 (SC-013).
 
+### Session 2026-12-10 (amended by 010-files-app)
+
+- Q: 010-files-app adds Files, which shows the Terminal's files, and keeps the visitor's files in
+  their browser between visits. FR-021, FR-022 and FR-073 say they are gone when the Terminal
+  closes and are never kept. Which holds? → A: 010's. The Terminal works on the site's shared file
+  system: the visitor's files outside `/tmp` are kept as 010 FR-020 sets and shared with every app
+  (010 FR-040). Closing the Terminal still clears its output, history, variables and `/tmp`, and
+  `/tmp` is still emptied each time it opens (FR-021, FR-022, FR-073).
+- Q: Should `open` reach Files and the visitor's files? → A: Yes. `open files` opens Files at the
+  home folder, and `open` with any other word takes it as a path, an app name winning over a file
+  of the same name (FR-014, 010 FR-041). Approving 010's spec approved both (010-files-app FR-061).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explore the CV by typing commands (Priority: P1)
@@ -406,8 +424,10 @@ Try a path that doesn't exist, `cd` into a file and `cat` a folder.
    `cat about`, `ls work` and `cat cv.json` show them as before.
 10. **Given** the home folder, **When** the visitor runs `mkdir notes && echo hi > notes/a &&
     mv notes/a notes/b && cat notes/b`, **Then** `hi` appears, `ls` lists `notes/` after the
-    built files, and `rm -r notes` removes it. After the Terminal is closed and opened again,
-    `notes` is gone.
+    built files, and `rm -r notes` removes it. If it isn't removed, it is still there after the
+    Terminal is closed and opened again, kept as 010-files-app FR-020 sets, and `/tmp` is empty.
+    Amended 2026-12-10 (010-files-app): it said "After the Terminal is closed and opened again,
+    `notes` is gone."
 11. **Given** the home folder, **When** the visitor runs `grep -ril rest ~/work`, **Then** the
     paths of the work files that mention REST appear, one per line.
 12. **Given** the home folder, **When** the visitor runs `vim todo`, presses `i`, types `ship it`,
@@ -668,7 +688,9 @@ can't merge.
   to the new width and is kept.
 - **The Terminal closed and opened again** in the same visit: it starts afresh with the starter
   command controls and a prompt in the home folder, and its command history is empty (FR-021).
-- **A new visit**: nothing typed in an earlier visit is kept or shown.
+- **A new visit**: nothing typed in an earlier visit is shown, but the visitor's files outside
+  `/tmp` are kept (010-files-app FR-020). Amended 2026-12-10 (010-files-app): it said "nothing
+  typed in an earlier visit is kept or shown".
 - **The CV document changes**: the next build shows the change in every command, with no edit to
   the Terminal.
 - **An empty or absent CV section**: its command still exists, still appears in `help`, and says
@@ -856,12 +878,19 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   requirement isn't counted, and MUST link to the spec in the repository. Nothing in the list may
   be typed by hand: a spec added, approved or changed MUST show at the next build with no edit to
   the Terminal.
-- **FR-014**: `open cv`, `open playground` and `open about` MUST open, or bring to the front, the
-  CV app, the Playground (008) or About this site exactly as the dock or the site menu does on
-  desktop (005 FR-012, FR-064) and as the home screen does on mobile, where the Playground shows
-  its "best on desktop" screen (008 FR-058). `open` with any other name MUST list the names it
-  accepts. Amended 2026-10-29 (008-typescript-playground): it said "`open cv` and `open about`
-  MUST open, or bring to the front, the CV app or About this site".
+- **FR-014**: `open cv`, `open playground`, `open about` and `open files` MUST open, or bring to the
+  front, the CV app, the Playground (008), About this site or Files (010-files-app) exactly as the
+  dock or the site menu does on desktop (005 FR-012, FR-064) and as the home screen does on
+  mobile, where the Playground shows its "best on desktop" screen (008 FR-058); `open files` opens
+  Files at the home folder. `open` with any other word MUST take it as a path (FR-045): a folder
+  under the home folder opens in Files at that folder, a file there opens in its app as
+  010-files-app FR-010 to FR-014 set, a path that doesn't exist gets FR-048's reply and the list
+  of names `open` accepts, and any other path gets that list. An app name wins over a file of the
+  same name: `open about` opens About this site, `open ./about` the file. Amended 2026-10-29
+  (008-typescript-playground): it said "`open cv` and `open about` MUST open, or bring to the
+  front, the CV app or About this site". Amended 2026-12-10 (010-files-app): it said "`open cv`,
+  `open playground` and `open about` MUST open, or bring to the front, the CV app, the Playground
+  (008) or About this site" and "`open` with any other name MUST list the names it accepts".
 
 **The shell** (added 2026-10-29)
 
@@ -958,12 +987,15 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   path from the home folder (FR-015), so the whole file system can be read without typing.
 - **FR-073** (added 2026-10-29): Outside the protected files and folders (FR-049), the visitor
   MUST be able to create, change, move, copy and delete files and folders as in bash, with any
-  command or redirect, in the home folder, in folders they made and in `/tmp`. `/tmp` and the
-  visitor's files MUST be gone each time the Terminal opens, MUST together hold at most 1 MB, past
-  which a write MUST give bash's "No space left on device" error, and MUST never leave the
-  browser or outlast the Terminal (FR-021, FR-022). `ls` of the home folder MUST list the
-  visitor's files and folders after the built ones, in name order, marked as FR-043 marks folders,
-  and they MUST be command controls as FR-050 sets.
+  command or redirect, in the home folder, in folders they made and in `/tmp`. The visitor's files
+  outside `/tmp` MUST be kept between visits and shared with every app, as 010-files-app FR-020
+  and FR-040 set, and `/tmp` MUST be emptied each time the Terminal opens and never kept. Together
+  they MUST hold at most 1 MB, past which a write MUST give bash's "No space left on device"
+  error, and they MUST never leave the browser (FR-021, FR-022). `ls` of the home folder MUST list
+  the visitor's files and folders after the built ones, in name order, marked as FR-043 marks
+  folders, and they MUST be command controls as FR-050 sets. Amended 2026-12-10 (010-files-app):
+  it said "`/tmp` and the visitor's files MUST be gone each time the Terminal opens" and that they
+  "MUST never leave the browser or outlast the Terminal".
 
 **Help for visitors who don't know terminals**
 
@@ -1013,14 +1045,19 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   the Terminal opened, newest first, without running them. Down past the newest MUST give back
   what the visitor had typed before stepping. `history` MUST list the same commands.
 - **FR-021**: Closing the Terminal MUST clear its output, its command history, its variables and
-  every file and folder the visitor made (FR-073), and return its working folder to the home
-  folder.
+  `/tmp` (FR-073), and return its working folder to the home folder. The visitor's other files and
+  folders MUST stay, kept as 010-files-app FR-020 sets.
   Minimizing it, going home on mobile and the shell switching between desktop and mobile MUST
   keep all of them, along with what was typed and the scroll position (005 FR-002, FR-034).
   Amended 2026-10-29: closing cleared only the output and the command history, as there were no
-  variables or visitor's files.
-- **FR-022**: Nothing typed in the Terminal MUST leave the visitor's browser or be kept after the
-  visit ends. The Terminal MUST make no request to any other site (005 FR-054).
+  variables or visitor's files. Amended 2026-12-10 (010-files-app): it said "Closing the Terminal
+  MUST clear its output, its command history, its variables and every file and folder the visitor
+  made (FR-073)".
+- **FR-022**: Nothing typed in the Terminal MUST leave the visitor's browser. The files the visitor
+  writes MUST be kept in their browser, on their device, as 010-files-app FR-020 sets, and nothing
+  else typed MUST be kept after the visit ends. The Terminal MUST make no request to any other site
+  (005 FR-054). Amended 2026-12-10 (010-files-app): it said "Nothing typed in the Terminal MUST
+  leave the visitor's browser or be kept after the visit ends".
 - **FR-023**: Output MUST wrap within the Terminal's width at every window and screen size the
   shell allows, from 320 px wide, so nothing needs horizontal scrolling. A long word or URL MUST
   wrap too (as 004 FR-022 requires of `/cv`). Text in the output MUST be selectable and copyable
@@ -1367,8 +1404,11 @@ references `006-terminal-FR-###`. UI implementing a requirement carries
   hand.
 - **Protected file**: a file or folder built from the CV document or the spec list, which no
   command can change, move or delete (FR-049).
-- **Visitor's file**: a file or folder the visitor made in the Terminal, gone when it closes
-  (FR-073).
+- **Visitor's file**: a file or folder the visitor made, in the Terminal or in another app. Those
+  outside `/tmp` are kept between visits and shared with every app, as 010-files-app FR-020 and
+  FR-040 set; `/tmp` is emptied each time the Terminal opens (FR-073). Amended 2026-12-10
+  (010-files-app): it said "a file or folder the visitor made in the Terminal, gone when it closes
+  (FR-073)".
 - **Cursor**: the command line's block cursor, filled and blinking with focus, hollow without; the
   command line's focus indicator (FR-072). It follows every line-editing key (FR-074).
 - **Folder**: a named group of files, such as `work`, with one file per entry.
@@ -1547,8 +1587,12 @@ plain server-rendered page.
 - **Output appears at once**: typing output out letter by letter would slow every reader and be
   noise for a screen reader, so the Terminal never does it, with or without reduced motion
   (FR-032).
-- **Nothing is remembered between visits**: as in 005. The output, the command history, variables
-  and the visitor's files last only while the Terminal is open in the visit (FR-021).
+- **What is remembered between visits**: the visitor's files outside `/tmp`, kept as 010-files-app
+  sets (its FR-020). The output, the command history, variables and `/tmp` last only while the
+  Terminal is open in the visit (FR-021), and no window or position is remembered, as in 005.
+  Amended 2026-12-10 (010-files-app): it said "Nothing is remembered between visits: as in 005. The
+  output, the command history, variables and the visitor's files last only while the Terminal is
+  open in the visit (FR-021)".
 - **Contact**: `contact` shows the CV's own contact fields, as `/cv` does. How visitors reach the
   owner beyond that belongs to the Contact feature, which may change what `contact` does.
 - **Fonts**: the Terminal uses a fixed-width font from the site's fonts, chosen in the approved
@@ -1560,10 +1604,12 @@ plain server-rendered page.
   and its active requirements are read the way the traceability check (001) reads them, so the
   Terminal and the check never disagree.
 - **File system**: the CV is laid out as files so engineers can browse it with the commands they
-  know. It is part of this feature, not a feature of its own, because no other app in the first
-  release browses files. If a later app does, such as a Files app, its spec can move the file
-  system into the shared core. Files have no extensions except `cv.json` (FR-055), and `cat`,
-  `jq` and `vim` read them.
+  know. Since 010-files-app it is the site's shared file system: Files browses it, the Playground
+  opens and saves code in it, and the Terminal and programs work on the same files (010-files-app
+  FR-040). Files have no extensions except `cv.json` (FR-055), and `cat`, `jq` and `vim` read
+  them. Amended 2026-12-10 (010-files-app): it said "It is part of this feature, not a feature of
+  its own, because no other app in the first release browses files. If a later app does, such as
+  a Files app, its spec can move the file system into the shared core."
 - **Pocket terminal**: the phone's odd touch is visual. It is drawn by the site's designer, so it
   is original by construction, and its keys are the way in for visitors who don't want to type
   on a phone. The design sets which device it evokes, as long as it copies none.
@@ -1583,14 +1629,18 @@ plain server-rendered page.
   - Settings, Contact and the requirement inspector, each a separate feature.
   - Running real programs, reaching the network, or any command that changes the site or the
     files built from the CV and the spec list.
-  - A file system shared with other apps, or a Files app. A later feature may add them.
+  - A file system shared with other apps and a Files app are no longer out of scope: 010-files-app
+    adds both. Amended 2026-12-10 (010-files-app): it said "A file system shared with other apps,
+    or a Files app. A later feature may add them."
   - Job control, background jobs, interactive programs other than the vim view, running a script
     file with `bash` or `sh`, and completion scripts (bash-completion's completion of options and
     arguments). Amended 2026-10-30: Tab completion was out of scope.
   - In the vim view: visual mode, named registers, macros, `:s` and `:g`, splits other than
     `:help`, and settings other than `:set nu` and `:set nonu`.
-  - Changing the protected files, keeping the visitor's files after the Terminal closes, hidden
-    files in the home folder, `chmod`, `chown` and users other than the visitor.
+  - Changing the protected files, hidden files in the home folder, `chmod`, `chown` and users
+    other than the visitor. Amended 2026-12-10 (010-files-app): it said "Changing the protected
+    files, keeping the visitor's files after the Terminal closes, hidden files in the home folder,
+    `chmod`, `chown` and users other than the visitor."
   - Commands for apps that don't exist yet. `open` gains names as later features add apps.
   - Terminal themes, font sizes and preferences, which belong to Settings.
   - Games, easter eggs and translations, non-goals in the vision.

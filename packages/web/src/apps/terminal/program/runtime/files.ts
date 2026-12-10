@@ -2,7 +2,7 @@
 // the snapshot, under the same rules and 1 MB as 006's, seen at once by the
 // program, and every change sent to the page at once.
 import { createChanges } from '../changes.ts';
-import type { FileSnapshot } from '../messages.ts';
+import type { FileChange, FileSnapshot } from '../messages.ts';
 import { QUOTA } from '../../shell/protocol.ts';
 
 export const HOME = '/home/guest';
@@ -74,8 +74,9 @@ export function createFiles(snapshot: FileSnapshot, deps: { send: (message: Reco
     if (used - before + size > QUOTA || !changes.fits(path, 'file')) throw fsError('ENOSPC', syscall, path);
     used += size - before;
     changes.add({ path, text: '' });
-    nodes.set(path, { kind: 'file', owner: node?.owner ?? 'guest', protected: false, text, binary, mtime: deps.now() });
-    deps.send(binary ? { file: path, text, binary: true } : { file: path, text });
+    const mtime = deps.now();
+    nodes.set(path, { kind: 'file', owner: node?.owner ?? 'guest', protected: false, text, binary, mtime });
+    deps.send(binary ? { file: path, text, binary: true, time: mtime } : { file: path, text, time: mtime });
   }
 
   function removeFile(path: string, syscall: string): void {
@@ -121,7 +122,28 @@ export function createFiles(snapshot: FileSnapshot, deps: { send: (message: Reco
     writable(to, syscall);
   }
 
-  return { get: (path: string) => nodes.get(path), children, checkMove, put, removeFile, makeFolder, removeFolder, parentOf, sizeOf: (node: FileNode) => bytesOf(node, encode) };
+  // The page's changes made while it runs (010-files-app research R7): taken as
+  // they are, sent nowhere. A removal takes what the path holds with it.
+  function take(given: readonly FileChange[]): void {
+    for (const change of given) {
+      const old = nodes.get(change.path);
+      if ('removed' in change || ('made' in change && !change.made)) {
+        for (const [path, node] of [...nodes]) {
+          if (path !== change.path && !path.startsWith(`${change.path}/`)) continue;
+          if (node.kind === 'file') used -= bytesOf(node, encode);
+          nodes.delete(path);
+        }
+      } else if ('made' in change) {
+        if (old === undefined) nodes.set(change.path, { kind: 'folder', owner: 'guest', protected: false, text: '', binary: false, mtime: deps.now() });
+      } else {
+        const node: FileNode = { kind: 'file', owner: 'guest', protected: false, text: change.text, binary: change.binary === true, mtime: change.time ?? deps.now() };
+        used += bytesOf(node, encode) - (old?.kind === 'file' ? bytesOf(old, encode) : 0);
+        nodes.set(change.path, node);
+      }
+    }
+  }
+
+  return { get: (path: string) => nodes.get(path), take, children, checkMove, put, removeFile, makeFolder, removeFolder, parentOf, sizeOf: (node: FileNode) => bytesOf(node, encode) };
 }
 
 export type Files = ReturnType<typeof createFiles>;

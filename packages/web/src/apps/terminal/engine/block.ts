@@ -2,6 +2,7 @@
 // block): data, never markup. One renderer draws every block, and every
 // string in it reaches the page as a text child, so typed text can never
 // become markup or a link (FR-018).
+import type { OpenTarget } from '../../../files/kinds.ts';
 import type { ProgramRequest } from '../program/messages.ts';
 
 // A folder's place: [] is the home folder, ['work'] its work folder
@@ -71,7 +72,7 @@ export type Announcement = { full: string } | { command: string; count: number; 
 export type Effect =
   | { kind: 'clear' }
   | { kind: 'vim'; file: VimFile; pipe: string | null; text: string; type: 'json' | 'text' }
-  | { kind: 'open'; view: 'cv' | 'playground' | 'about' }
+  | { kind: 'open'; view: 'cv' | 'playground' | 'about' | 'files'; target?: OpenTarget }
   | { kind: 'clear-history' }
   // `history -d`, by its place in the history (T372).
   | { kind: 'delete-history'; index: number }

@@ -54,6 +54,9 @@ export type VisitorFiles = {
   binary?: readonly string[];
   // Their total, at most QUOTA.
   bytes: number;
+  // Each entry's last change in milliseconds, so `ls -l` and Files show the
+  // same time (010-files-app research R6).
+  times?: Readonly<Record<string, number>>;
 };
 
 export const NO_FILES: VisitorFiles = { folders: [], files: {}, bytes: 0 };
@@ -119,10 +122,15 @@ export type ToWorker =
   | { type: 'start'; data: ShellData }
   | { type: 'run'; request: RunRequest }
   | { type: 'restore'; state: ShellState; files: VisitorFiles }
+  // The page's files under home, replacing the worker's; `/tmp` is kept
+  // unless `emptyTmp` (010-files-app contracts/terminal.md). Answered `ready`.
+  | { type: 'files'; files: VisitorFiles; emptyTmp: boolean }
   | { type: 'reset' }
   | { type: 'complete'; request: CompleteRequest }
   | { type: 'write'; request: WriteRequest }
   // What a program changed, when it ended (009 contracts/program.md).
   | { type: 'apply'; id: number; changes: FileChanges };
 
-export type FromWorker = { type: 'ready' } | { type: 'failed'; reason: string } | { type: 'result'; result: RunResult } | { type: 'completion'; completion: Completion } | { type: 'wrote'; outcome: WriteOutcome } | { type: 'applied'; id: number; files: VisitorFiles };
+// `site`: after `start`, the protected paths under home, so the page knows
+// the site's names before Files has loaded (010-files-app FR-027).
+export type FromWorker = { type: 'ready'; site?: readonly string[] } | { type: 'failed'; reason: string } | { type: 'result'; result: RunResult } | { type: 'completion'; completion: Completion } | { type: 'wrote'; outcome: WriteOutcome } | { type: 'applied'; id: number; files: VisitorFiles };

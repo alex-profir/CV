@@ -16,6 +16,7 @@ import { createKeeper, readKept, removeKept, worthKeeping, writeKept } from './k
 import type { EditorView, Engine, EngineCommand } from './engine/contract.ts';
 import { forgetCopy, loadEngine, requestRetry, startWithin } from './engine/loader.ts';
 import { runGoing, startRun, stopRun } from './running.ts';
+import { asks, linkPicker, picker, pickerFiles } from './files.tsx';
 import { session } from './session.ts';
 import type { PlaygroundSession } from './session.ts';
 import { appLink, holdsCode, holdsLink, LINK_LIMIT, makeLink, readLink } from './share.ts';
@@ -123,6 +124,8 @@ function withdrawNotice(text: MessageKey): void {
 // and held until an engine has it, so a start that fails and is tried again
 // doesn't lose it.
 let keptStart: { code: string; options: ChangedOptions } | null = null;
+// The kept open file's path (010-files-app FR-053), opened once the editor is.
+let keptFile: string | undefined;
 
 function readKeptOnce(): { code: string; options: ChangedOptions } {
   if (engine !== null) return { code: engine.getCode(), options: session.get().options };
@@ -138,6 +141,7 @@ function readKeptNow(): { code: string; options: ChangedOptions } {
   }
   if (kept.kind === 'none') return { code: start.code, options: {} };
   session.update({ options: kept.options });
+  keptFile = kept.file;
   if (kept.unknown.length > 0) showNotice('info', 'unknownKeptOptions', { n: kept.unknown.length, names: kept.unknown.join(', ') });
   return { code: kept.code, options: kept.options };
 }
@@ -148,11 +152,12 @@ function keepNow(): void {
   if (engine === null) return;
   const { options } = session.get();
   const code = engine.getCode();
-  // Back to the starting example with the defaults, nothing is kept: what was
-  // kept before would come back on a reload (FR-019).
-  if (!worthKeeping(code, options, startingExample().code)) return removeKept();
+  const file = session.get().file?.path;
+  // Back to the starting example with the defaults and no file, nothing is
+  // kept: what was kept before would come back on a reload (FR-019).
+  if (file === undefined && !worthKeeping(code, options, startingExample().code)) return removeKept();
   // Each change tries again: storage that failed once may work now (FR-019).
-  if (writeKept(code, options) === 'no-storage') {
+  if (writeKept(code, options, undefined, file) === 'no-storage') {
     session.update({ keeping: 'no-storage' });
     if (!toldCantKeep) {
       toldCantKeep = true;
@@ -166,6 +171,9 @@ function keepNow(): void {
 }
 
 const keeper = createKeeper(keepNow);
+
+// What the picker bundle may do with the Playground (010-files-app research R14).
+linkPicker({ s: session, e: currentEngine, m: showMessage, k: () => keeper.changed(), f: focusEditor });
 
 // FR-064: the error count, once typing has paused.
 function announceErrors(result: CheckResult): void {
@@ -197,6 +205,7 @@ const onCheckLost = () => checker.lost();
 function onChange(version: number): void {
   checker.changed(version);
   keeper.changed();
+  pickerFiles()?.changed();
   // Undo would now take back the edit, not the replacement the message names.
   if (undoable) {
     undoable = false;
@@ -280,6 +289,8 @@ export function startEngine(input: StartInput): void {
       session.update({ download: readyState ?? { kind: 'ready', typescript: created.typescript, kept } });
       if (!kept) showNotice('warn', 'cantKeepTypeScript');
       for (const listener of [...engineListeners]) listener();
+      // A shared link opens with no file, so its load doesn't wait for one.
+      if (keptFile !== undefined && !holdsLink(location.href)) void picker().then((files) => files.start(keptFile!));
       openPendingLink();
     })
     .catch(() => {
@@ -353,7 +364,7 @@ export const exampleList = (): readonly Example[] => examples(mac);
 // An example replaces the code and sets any option it needs as one undoable
 // edit, and says so with Undo (FR-027). The visitor's other options stay.
 export function chooseExample(example: Example): void {
-  if (engine === null) return;
+  if (engine === null || asks(() => chooseExample(example))) return;
   replaceCode(example.code, { ...session.get().options, ...example.options });
   session.update({ example: example.id, panel: 'none' });
   showMessage('info', 'exampleReplaced', ['undo'], { title: example.title });
@@ -361,7 +372,10 @@ export function chooseExample(example: Example): void {
 }
 
 // Reset (FR-080): Welcome and the defaults come back; the code is no longer kept.
+// The open file closes unwritten (010-files-app FR-056).
 export function resetPlayground(): void {
+  if (asks(resetPlayground)) return;
+  pickerFiles()?.close();
   stopRun();
   replaceCode(startingExample().code, {});
   keeper.cancel();
@@ -434,7 +448,9 @@ export async function copyCode(): Promise<void> {
 // Nothing here runs the code (FR-053).
 function openPendingLink(): void {
   const link = session.get().pendingLink;
-  if (engine === null || link.kind === 'none') return;
+  if (engine === null || link.kind === 'none' || asks(openPendingLink)) return;
+  // The link's code has no file (010-files-app FR-056).
+  pickerFiles()?.close();
   session.update({ pendingLink: { kind: 'none' } });
   if (link.kind === 'code') {
     const had = worthKeeping(engine.getCode(), session.get().options, startingExample().code);

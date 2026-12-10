@@ -22,6 +22,10 @@ const SHELL_NOT_STORED = (copy: string) =>
 const DATA_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/requirements-[^/]*\\.json$/.test(path)).map(precacheEntry);");
 
+// The specs' text left out of the precache list (010 FR-070).
+const SPEC_TEXT_NOT_STORED = (copy: string) =>
+  replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/specs-[^/]*\\.json$/.test(path)).map(precacheEntry);");
+
 const TERMINAL_VARIANTS = [...terminalOfflineVariants('terminal'), ...terminalOfflineVariants('terminal-after-cv')];
 
 const INSPECTOR_VARIANTS = [...inspectorOfflineVariants(''), ...inspectorOfflineVariants('-after-cv')];
@@ -58,6 +62,8 @@ describe('005-os-shell-FR-059: offline, the root opens in both shells after one 
       '/ desktop/cv-app-after-cv/1440px pass',
       ...TERMINAL_VARIANTS.map((variant) => `/ ${variant} pass`),
       ...INSPECTOR_VARIANTS.map((variant) => `/ ${variant} pass`),
+      '/ mobile/files/375px pass',
+      '/ desktop/files/1440px pass',
       '/missing-page 375px pass',
       '/ desktop/playground-offline/1440px pass',
     ]);
@@ -85,6 +91,8 @@ describe('005-os-shell-FR-059: offline, the root opens in both shells after one 
       '/ desktop/cv-app-after-cv/1440px error',
       ...TERMINAL_VARIANTS.map((variant) => `/ ${variant} error`),
       ...INSPECTOR_VARIANTS.map((variant) => `/ ${variant} error`),
+      '/ mobile/files/375px error',
+      '/ desktop/files/1440px error',
       '/missing-page 375px error',
       '/ desktop/playground-offline/1440px pass',
     ]);
@@ -150,6 +158,18 @@ describe('008-typescript-playground-FR-078: offline, the Playground says why it 
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'else if (url.pathname.startsWith(ENGINE_PATH)) event.respondWith(engineFile(request));', 'else if (url.pathname.startsWith(ENGINE_PATH)) return;'));
     const report = await runCheck(root, { parts: ['offline'] });
     expect(report.problems.filter((problem) => problem.variant === 'desktop/playground-offline/1440px').map(renderProblem)).toEqual([expect.stringMatching(/^offline \/ desktop\/playground-offline\/1440px not-available stored editor: the editor did not show with the network off after one open$/)]);
+  });
+});
+
+describe("010-files-app-FR-070: offline, Files opens in both shells after one visit, with a folder, a spec's full text and a CV file, and makes, saves, renames and deletes a visitor's file", () => {
+  // The real build passes these steps: 005-os-shell-FR-059's test above
+  // expects `/ mobile/files/375px pass` and `/ desktop/files/1440px pass`.
+  test("a copy whose worker doesn't store the specs' text fails Files' spec step in both shells, naming the spec, and nothing else", async () => {
+    const report = await runCheck(seededCopy(SPEC_TEXT_NOT_STORED), { parts: ['offline'] });
+    expect(report.problems.map(renderProblem)).toEqual([
+      expect.stringMatching(/^offline \/ mobile\/files\/375px not-available ~\/specs\/[0-9]{3}-[a-z0-9-]+: the spec's full text did not show with the network off$/),
+      expect.stringMatching(/^offline \/ desktop\/files\/1440px not-available ~\/specs\/[0-9]{3}-[a-z0-9-]+: the spec's full text did not show with the network off$/),
+    ]);
   });
 });
 

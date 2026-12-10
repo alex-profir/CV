@@ -37,7 +37,7 @@ const OWN_TARGETS = 'a, button, input, section.vim';
 // stays with the Terminal: it does until the line has run, and `open` and
 // `exit` move it then.
 export function runInShell(line: string, os: AppOs): boolean {
-  session.run(line, os.shell, { open: (view) => os.open(view), exit: () => os.exit() });
+  session.run(line, os.shell, { open: (view, target) => os.open(view, target), exit: () => os.exit() });
   return true;
 }
 

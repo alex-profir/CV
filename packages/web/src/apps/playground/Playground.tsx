@@ -9,6 +9,7 @@ import { siteText } from '../../site-text.ts';
 import type { Resume } from '@cv/content';
 import { currentEngine, onEngine, readAddressLink, setCvDocument, setEditorView, startEngine } from './controller.ts';
 import { ExamplesPanel } from './ExamplesPanel.tsx';
+import { FileDialog, fileKeys } from './files.tsx';
 import { Loading } from './Loading.tsx';
 import { emptyLogBook } from './logbook.ts';
 import { Message } from './Message.tsx';
@@ -125,12 +126,14 @@ export function Playground({ resume }: { resume: Resume }) {
   return (
     <section
       className={ready ? 'playground' : 'playground is-loading'}
+      onKeyDown={ready ? fileKeys : undefined}
       aria-label={words.label}
       data-req="008-typescript-playground-FR-003 008-typescript-playground-FR-068 008-typescript-playground-FR-071 008-typescript-playground-FR-072 008-typescript-playground-FR-074"
     >
       <Contained>
         {ready ? <Workspace /> : <Loading />}
         <Popups />
+        <FileDialog />
       </Contained>
     </section>
   );

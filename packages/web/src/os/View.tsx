@@ -11,6 +11,7 @@ import type { OsAction, ShellName, ViewId } from '@cv/os-core';
 import type { App, AppOs } from '../apps/index.ts';
 import { SpecView } from '../inspector/SpecView.tsx';
 import { About } from './About.tsx';
+import { sendTarget } from '../apps/targets.ts';
 
 type ViewProps = { view: ViewId; apps: readonly App[]; resume: Resume; siteData: SiteData; shell: ShellName; mac: boolean; dispatch: Dispatch<OsAction>; onHome?: (() => void) | undefined; showingSpecs: boolean; name: string };
 
@@ -18,7 +19,14 @@ export function View({ view, apps, resume, siteData, shell, mac, dispatch, onHom
   const os: AppOs = useMemo(
     () => ({
       shell,
-      open: (target) => dispatch(shell === 'desktop' ? { type: 'open', view: target } : { type: 'mobileOpen', view: target }),
+      open: (opened, target) => {
+        // With a target the app shows itself, not its specs (010 research R11).
+        if (target !== undefined) {
+          sendTarget(opened, target);
+          dispatch({ type: 'showApp', view: opened });
+        }
+        dispatch(shell === 'desktop' ? { type: 'open', view: opened } : { type: 'mobileOpen', view: opened });
+      },
       exit: () => (shell === 'desktop' ? dispatch({ type: 'close', view }) : onHome?.()),
     }),
     [shell, dispatch, onHome, view],

@@ -15,12 +15,17 @@ const ENGINE_TESTS = [
   // A program's sandbox, stacks, stops and memory depend on the engine too (009 research R15).
   ...['sandbox', 'stacks', 'stop', 'memory'].map((name) => `packages/web/test/terminal/program/${name}.test.ts`),
 ];
+// The Playground's Open, Save and Save As keys (010-files-app research R13's
+// probe): a key a browser keeps from the page fails here.
+const KEY_CASES = ['packages/web/test/playground/files.test.ts', '-t', '010-files-app-FR-050'];
 
 let failed = false;
 for (const engine of ENGINES) {
   process.stdout.write(`-- ${engine}\n`);
   const result = spawnSync('npx', ['vitest', 'run', '--project', 'slow', ...ENGINE_TESTS], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_ENGINE: engine } });
   if (result.status !== 0) failed = true;
+  const keys = spawnSync('npx', ['vitest', 'run', '--project', 'slow', ...KEY_CASES], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_ENGINE: engine } });
+  if (keys.status !== 0) failed = true;
 }
 process.stdout.write('-- timing, alone\n');
 const timed = spawnSync('npx', ['vitest', 'run', '--project', 'slow', 'packages/web/test/playground/performance.test.ts'], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_TIMED: 'alone' } });

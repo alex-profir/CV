@@ -31,6 +31,10 @@ export const METRICS: Metrics = {
   playgroundHeight: 648,
   playgroundMargin: 40,
   playgroundOffset: 64,
+  filesWidth: 880,
+  filesHeight: 580,
+  filesMargin: 40,
+  filesOffset: 64,
 };
 
 export const TEXT: OsText = {

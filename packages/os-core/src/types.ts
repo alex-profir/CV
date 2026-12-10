@@ -5,7 +5,7 @@
 export type ShellName = 'desktop' | 'mobile';
 
 // An app id, or 'about' for About this site, which is a view and not an app.
-export type ViewId = 'cv' | 'terminal' | 'playground' | 'about';
+export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'about';
 
 // CSS pixels, relative to the desktop area.
 export type Geometry = { x: number; y: number; width: number; height: number };
@@ -117,6 +117,11 @@ export type Metrics = {
   playgroundHeight: number;
   playgroundMargin: number;
   playgroundOffset: number;
+  // Files' window (010 contracts/files-app.md).
+  filesWidth: number;
+  filesHeight: number;
+  filesMargin: number;
+  filesOffset: number;
 };
 
 // The edge or corner a resize drags.

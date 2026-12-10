@@ -112,7 +112,8 @@ const SHIM = String.raw`(() => {
   };
 })()`;
 
-export type Signal = { afterMs?: number; afterOutput?: string };
+// `message`: sent from the page in place of SIGINT (010-files-app research R7).
+export type Signal = { afterMs?: number; afterOutput?: string; message?: Record<string, unknown> };
 
 export type ProgramRun = {
   // Every message of the runtime, in order, without the harness's.
@@ -131,7 +132,7 @@ export async function runProgram(request: ProgramRequest, options: { signals?: r
   const worker = new Worker(THREAD, { eval: true, workerData: { runtime, shim: SHIM }, resourceLimits: { maxOldGenerationSizeMb: 512 } });
   const run: ProgramRun = { messages: [], stdout: '', stderr: '', output: '', exit: null, timedOut: false, died: null };
   const waiting = [...(options.signals ?? [])];
-  const signal = () => worker.postMessage({ signal: 'SIGINT', nonce: 'test' });
+  const signal = (each?: Signal) => worker.postMessage({ ...(each?.message ?? { signal: 'SIGINT' }), nonce: 'test' });
   return new Promise((resolve) => {
     const finish = async () => {
       clearTimeout(limit);
@@ -149,7 +150,7 @@ export async function runProgram(request: ProgramRequest, options: { signals?: r
     worker.on('message', (message: Record<string, unknown>) => {
       if (message['harness'] === 'ready') {
         worker.postMessage({ run: true, nonce: 'test', request, ...(options.compiled === undefined ? {} : { compiled: options.compiled }) });
-        for (const each of waiting) if (each.afterMs !== undefined) setTimeout(signal, each.afterMs);
+        for (const each of waiting) if (each.afterMs !== undefined) setTimeout(() => signal(each), each.afterMs);
         return;
       }
       if (message['harness'] === 'died') {
@@ -166,7 +167,7 @@ export async function runProgram(request: ProgramRequest, options: { signals?: r
         for (const [index, each] of waiting.entries()) {
           if (each.afterOutput !== undefined && run.output.includes(each.afterOutput)) {
             waiting.splice(index, 1);
-            signal();
+            signal(each);
             break;
           }
         }

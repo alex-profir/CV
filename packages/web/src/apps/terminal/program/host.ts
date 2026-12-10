@@ -5,7 +5,7 @@
 // output and changes, and a second Ctrl+C ends it whatever it says of its handlers.
 import { createChanges } from './changes.ts';
 import { OUTPUT_LIMIT, statusOf, workerMessage } from './messages.ts';
-import type { Compiled, EndReason, OutputChunk, ProgramEvents, ProgramHandle, ProgramRequest, Stream } from './messages.ts';
+import type { Compiled, EndReason, FileChange, OutputChunk, ProgramEvents, ProgramHandle, ProgramRequest, Stream } from './messages.ts';
 import { needsCompiler, typeErrorText } from './typescript.ts';
 import type { CompileOutcome } from './typescript.ts';
 
@@ -34,6 +34,11 @@ export function createHost(env: HostEnv) {
   function start(request: ProgramRequest, events: ProgramEvents): ProgramHandle {
     const nonce = env.nonce();
     const changes = createChanges(new Set(request.files.entries.map((entry) => entry.path)));
+    // What the program changed since the last batch, and every path a batch or
+    // the page has named, whose removal must then reach the page.
+    const known = new Set(request.files.entries.map((entry) => entry.path));
+    let batch = createChanges(known);
+    let changed = false;
     const stopCompiling = new AbortController();
     let frame: FrameLike | null = null;
     let port: PortLike | null = null;
@@ -45,13 +50,20 @@ export function createHost(env: HostEnv) {
     let chunks: { stream: Stream; text: string }[] = [];
     let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
-    function flush(): void {
+    // Output, with the changes since the last batch unless the end carries them.
+    function flush(withChanges = true): void {
       if (flushTimer !== null) clearTimeout(flushTimer);
       flushTimer = null;
-      if (chunks.length === 0) return;
+      const sending = withChanges && changed;
+      if (chunks.length === 0 && !sending) return;
       const ready: readonly OutputChunk[] = chunks;
       chunks = [];
-      events.onOutput(ready);
+      if (!sending) return events.onOutput(ready);
+      const carried = batch.result();
+      for (const { path } of carried) known.add(path);
+      batch = createChanges(known);
+      changed = false;
+      events.onOutput(ready, carried);
     }
 
     function print(stream: Stream, text: string): void {
@@ -71,7 +83,7 @@ export function createHost(env: HostEnv) {
       over = true;
       stopCompiling.abort();
       stopListening();
-      flush();
+      flush(false);
       if (port !== null) {
         port.onmessage = null;
         port.close();
@@ -80,7 +92,7 @@ export function createHost(env: HostEnv) {
         frame.contentWindow?.postMessage({ stop: true, nonce }, '*');
         frame.remove();
       }
-      events.onEnded({ status, reason, changes: changes.result() });
+      events.onEnded({ status, reason, changes: batch.result() });
     }
 
     const died = (message: string) => end(1, /memory/i.test(message) ? 'memory' : 'died');
@@ -97,8 +109,16 @@ export function createHost(env: HostEnv) {
       else if ('limit' in message) end(130, 'output');
       else if ('exit' in message) end(statusOf(message.exit), message.uncaught === true ? 'uncaught' : 'exit');
       else {
-        if ('file' in message) changes.add('removed' in message ? { path: message.file, removed: true } : message.binary === true ? { path: message.file, text: message.text, binary: true } : { path: message.file, text: message.text });
-        else changes.add({ path: message.folder, made: message.made });
+        const change: FileChange =
+          'folder' in message
+            ? { path: message.folder, made: message.made }
+            : 'removed' in message
+              ? { path: message.file, removed: true }
+              : { path: message.file, text: message.text, ...(message.binary === true ? { binary: true as const } : {}), ...(message.time === undefined ? {} : { time: message.time }) };
+        changes.add(change);
+        batch.add(change);
+        changed = true;
+        flushTimer ??= setTimeout(flush, FLUSH_MS);
         // The runtime holds to the limit itself, so only a forged change gets here.
         if (changes.over()) end(1, 'died');
       }
@@ -148,6 +168,10 @@ export function createHost(env: HostEnv) {
         } else end(130, 'interrupted');
       },
       close: () => end(130, 'closed'),
+      files(given) {
+        for (const { path } of given) known.add(path);
+        port?.postMessage({ files: given, nonce });
+      },
     };
   }
   return { start };

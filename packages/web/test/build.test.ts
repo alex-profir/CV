@@ -51,11 +51,13 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     };
     expect(read(workers[0]!).dynamicImports).toEqual([]);
     const { code, dynamicImports } = read(os[0]!);
-    // The Playground's engine and the program bundle, each by a computed address.
-    expect(dynamicImports).toHaveLength(2);
+    // The Playground's engine, the program bundle, and Files' and the
+    // picker's bundles (010) through the loader's one import, each by a
+    // computed address.
+    expect(dynamicImports).toHaveLength(3);
     for (const { moduleRequest: { start, end } } of dynamicImports) {
       expect(code.slice(start - 7, start)).toBe('import(');
-      expect(code.slice(start, end)).not.toMatch(/^[`'"]|shell-|program-/);
+      expect(code.slice(start, end)).not.toMatch(/^[`'"]|shell-|program-|files-/);
     }
   });
 
@@ -117,6 +119,88 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     for (const name of ['acorn 8.19.0', 'buffer 6.0.3', 'node-inspect-extracted 3.3.4']) expect(licenses).toContain(name);
     expect(licenses).toContain('License: MIT');
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${named}"`);
+  });
+
+  test("010-files-app-FR-006: Files' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const scripts = assets.filter((name) => /^files-[\da-f]+\.js$/.test(name));
+    const styles = assets.filter((name) => /^files-[\da-f]+\.css$/.test(name));
+    expect(scripts).toHaveLength(1);
+    expect(styles).toHaveLength(1);
+    const code = fs.readFileSync(path.join(dir, 'assets', scripts[0]!), 'utf8');
+    const { module: record } = parseSync(scripts[0]!, code, { sourceType: 'module' });
+    expect(record.staticImports).toEqual([]);
+    expect(record.dynamicImports).toEqual([]);
+    expect(code).not.toContain('react.transitional.element');
+    const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    expect(index).toContain(`data-files="/assets/${scripts[0]}"`);
+    expect(index).toContain(`data-files-style="/assets/${styles[0]}"`);
+    const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+    expect(sw).toContain(`"/assets/${scripts[0]}"`);
+    expect(sw).toContain(`"/assets/${styles[0]}"`);
+    // Still one os script, which names neither file and stays in its budget.
+    const os = assets.filter((name) => /^os-[\w-]+\.js$/.test(name));
+    expect(os).toHaveLength(1);
+    const osCode = fs.readFileSync(path.join(dir, 'assets', os[0]!), 'utf8');
+    expect(osCode).not.toContain(scripts[0]!);
+    expect(osCode).not.toContain(styles[0]!);
+    expect(parseSync(os[0]!, osCode, { sourceType: 'module' }).module.staticImports).toEqual([]);
+  });
+
+  test("010-files-app-FR-006 and 010-files-app-FR-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const scripts = assets.filter((name) => /^picker-[\da-f]+\.js$/.test(name));
+    const styles = assets.filter((name) => /^picker-[\da-f]+\.css$/.test(name));
+    expect(scripts).toHaveLength(1);
+    expect(styles).toHaveLength(1);
+    const code = fs.readFileSync(path.join(dir, 'assets', scripts[0]!), 'utf8');
+    const { module: record } = parseSync(scripts[0]!, code, { sourceType: 'module' });
+    expect(record.staticImports).toEqual([]);
+    expect(record.dynamicImports).toEqual([]);
+    expect(code).not.toContain('react.transitional.element');
+    // Its own words: the unsaved question and the Open dialog's.
+    expect(code).toContain("Your changes will be lost if you don't save them.");
+    const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    expect(index).toContain(`data-picker="/assets/${scripts[0]}"`);
+    expect(index).toContain(`data-picker-style="/assets/${styles[0]}"`);
+    const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+    expect(sw).toContain(`"/assets/${scripts[0]}"`);
+    expect(sw).toContain(`"/assets/${styles[0]}"`);
+    // The os script names neither file and imports it through the loader's one
+    // computed address, counted with the others above.
+    const os = assets.find((name) => /^os-[\w-]+\.js$/.test(name))!;
+    const osCode = fs.readFileSync(path.join(dir, 'assets', os), 'utf8');
+    expect(osCode).not.toContain(scripts[0]!);
+    expect(osCode).not.toContain("Your changes will be lost if you don't save them.");
+  });
+
+  test("010-files-app-FR-006: a Files bundle that carries React's own code fails the build", () => {
+    const root = repoCopy();
+    const file = path.join(root, 'packages/web/src/apps/files/bundle.tsx');
+    fs.writeFileSync(file, `import 'react-dom/client';\n${fs.readFileSync(file, 'utf8')}`);
+    expect(failure(buildCopy(root))).toBe("site build failed: the files bundle holds React's own code");
+  });
+
+  test("010-files-app-FR-014: every listed spec's text is one precached file, named on #os, equal to its spec.md", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const files = assets.filter((name) => /^specs-[\da-f]+\.json$/.test(name));
+    expect(files).toHaveLength(1);
+    const texts = JSON.parse(fs.readFileSync(path.join(dir, 'assets', files[0]!), 'utf8')) as Record<string, string>;
+    const root = path.resolve(import.meta.dirname, '../../..');
+    const folders = fs.readdirSync(path.join(root, 'specs')).filter((name) => /^\d+-/.test(name) && fs.existsSync(path.join(root, 'specs', name, 'spec.md')));
+    expect(Object.keys(texts).sort()).toEqual(folders.sort());
+    for (const folder of folders) expect(texts[folder], folder).toBe(fs.readFileSync(path.join(root, 'specs', folder, 'spec.md'), 'utf8'));
+    expect(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')).toContain(`data-spec-text="/assets/${files[0]}"`);
+    expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${files[0]}"`);
+  });
+
+  test('010-files-app-FR-014: a listed spec with empty text fails the build, naming the spec', () => {
+    const root = repoCopy();
+    fs.writeFileSync(path.join(root, 'specs/011-cv-pdf/spec.md'), '');
+    expect(failure(buildCopy(root))).toBe('site build failed: the spec 011-cv-pdf has no text');
   });
 
   test('a worker that imports another file fails the build', () => {

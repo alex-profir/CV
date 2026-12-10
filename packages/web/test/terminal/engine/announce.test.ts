@@ -162,6 +162,9 @@ describe('006-terminal-FR-028: opening the vim view says what it opened', () => 
       complete: async () => null,
       setStatus: () => undefined,
       apply: async () => null,
+      sync: () => false,
+      setRestore: () => undefined,
+      site: () => null,
     };
     const session = createSession(client);
     if (first !== '') session.run(first, 'desktop');

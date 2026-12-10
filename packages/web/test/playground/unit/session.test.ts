@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createStore, initialSession } from '../../../src/apps/playground/session.ts';
 import { addLogs } from '../../../src/apps/playground/logbook.ts';
+import { HOME, pickerAt } from '../../helpers/picker.ts';
 
 describe('008-typescript-playground-FR-005 008-typescript-playground-FR-061: the session outlives every view of it', () => {
   test("the initial state: download idle, the JavaScript pane, no panel, no popup, keeping, no pending link", () => {
@@ -45,5 +46,119 @@ describe('008-typescript-playground-FR-005 008-typescript-playground-FR-061: the
     store.close();
     expect(store.get()).toMatchObject({ run: null, popup: 'none', panel: 'none', message: null, options: { target: 'ES2020' }, viewState: { cursor: 9 } });
     expect(store.get().logs.entries).toEqual([]);
+  });
+});
+
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => { ok: boolean }; refused?: string };
+
+// A picker holding `~/fizzbuzz.ts` as saved.
+function holding(text = 'one') {
+  const at = pickerAt(text);
+  at.store.makeFile(HOME, 'fizzbuzz.ts', text);
+  at.picker.start(`${HOME}/fizzbuzz.ts`);
+  return at;
+}
+
+describe('010-files-app-FR-052: Save writes the open file; with no file or a read-only one it is Save As', () => {
+  test('Save writes the editor\'s text to the open file and clears unsaved', () => {
+    const at = holding();
+    at.type('two');
+    expect(at.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
+    at.picker.run('save');
+    expect(at.store.entry(`${HOME}/fizzbuzz.ts`)?.text).toBe('two');
+    expect(at.session.get().title).toBe('~/fizzbuzz.ts');
+    expect(at.announced).toEqual(['Saved fizzbuzz.ts']);
+  });
+
+  test('with no file, Save opens Save As at home with `untitled.ts`, and saving there opens the new file', () => {
+    const at = pickerAt('code');
+    at.picker.run('save');
+    const props = at.props<SaveAsProps>();
+    expect([props.start, props.name]).toEqual([HOME, 'untitled.ts']);
+    expect(props.onSave(HOME, 'untitled.ts').ok).toBe(true);
+    expect(at.store.entry(`${HOME}/untitled.ts`)?.text).toBe('code');
+    expect(at.session.get().file).toEqual({ path: `${HOME}/untitled.ts`, saved: 'code', readOnly: false });
+    expect(at.dialog()).toBeNull();
+  });
+
+  test('a read-only file\'s Save is Save As, and its file is left unwritten', () => {
+    const at = pickerAt('code');
+    at.session.update({ file: { path: `${HOME}/site.ts`, saved: 'code', readOnly: true } });
+    at.picker.run('save');
+    expect(at.props<SaveAsProps>().name).toBe('untitled.ts');
+  });
+
+  test('Save As refuses a taken name and a site folder, saying why, and writes nothing', () => {
+    const at = holding();
+    at.store.makeFile(HOME, 'other.ts', 'other');
+    at.picker.run('saveAs');
+    const { onSave } = at.props<SaveAsProps>();
+    expect(onSave(HOME, 'other.ts')).toEqual({ ok: false, refusal: 'taken' });
+    expect(onSave(`${HOME}/work`, 'x.ts')).toEqual({ ok: false, refusal: 'protected' });
+    expect(at.store.entry(`${HOME}/other.ts`)?.text).toBe('other');
+    expect(at.session.get().file?.path).toBe(`${HOME}/fizzbuzz.ts`);
+  });
+});
+
+describe('010-files-app-FR-054: the open file\'s changes elsewhere are followed', () => {
+  test('a change with nothing unsaved replaces the text; with unsaved text the text stays and the change is said', () => {
+    const at = holding();
+    at.store.write(`${HOME}/fizzbuzz.ts`, 'theirs');
+    expect(at.code()).toBe('theirs');
+    expect(at.session.get().title).toBe('~/fizzbuzz.ts');
+    at.type('mine');
+    at.store.write(`${HOME}/fizzbuzz.ts`, 'theirs again');
+    expect(at.code()).toBe('mine');
+    expect(at.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
+    expect(at.messages).toEqual([{ text: 'fileChanged', name: 'fizzbuzz.ts' }]);
+  });
+
+  test('a rename follows the new path; a deletion leaves no file, the text unsaved, and says so', () => {
+    const at = holding();
+    at.store.rename(`${HOME}/fizzbuzz.ts`, 'fb.ts');
+    expect(at.session.get().file?.path).toBe(`${HOME}/fb.ts`);
+    expect(at.session.get().title).toBe('~/fb.ts');
+    at.store.remove(`${HOME}/fb.ts`);
+    expect(at.session.get().file).toBeNull();
+    expect(at.code()).toBe('one');
+    expect(at.session.get().title).toBe('Playground · Unsaved changes');
+    expect(at.messages).toEqual([{ text: 'fileGone', name: 'fb.ts' }]);
+  });
+});
+
+describe('010-files-app-FR-055: anything that replaces unsaved text asks first', () => {
+  test('nothing unsaved: nothing asked, and the action runs', () => {
+    const at = holding();
+    let ran = 0;
+    expect(at.picker.ask(() => (ran += 1))).toBe(false);
+    expect(ran).toBe(0);
+  });
+
+  test('unsaved: Cancel keeps everything; Don\'t save runs the action once; Save writes the file, then runs it', () => {
+    const at = holding();
+    at.type('mine');
+    let ran = 0;
+    const action = () => {
+      // The action asks again, as an example or Reset does: answered, it passes.
+      if (!at.picker.ask(action)) ran += 1;
+    };
+    expect(at.picker.ask(action)).toBe(true);
+    at.answer('Cancel');
+    expect([ran, at.dialog()]).toEqual([0, null]);
+    expect(at.picker.ask(action)).toBe(true);
+    at.answer("Don't save");
+    expect([ran, at.store.entry(`${HOME}/fizzbuzz.ts`)?.text]).toEqual([1, 'one']);
+    expect(at.picker.ask(action)).toBe(true);
+    at.answer('Save');
+    expect([ran, at.store.entry(`${HOME}/fizzbuzz.ts`)?.text]).toEqual([2, 'mine']);
+  });
+
+  test('Open asks first when unsaved, then shows the Open dialog', () => {
+    const at = holding();
+    at.type('mine');
+    at.picker.run('open');
+    expect(at.props<{ heading: string }>().heading).toBe('Save changes to fizzbuzz.ts?');
+    at.answer("Don't save");
+    expect(Object.keys(at.props<object>())).toContain('onOpen');
   });
 });

@@ -1,0 +1,904 @@
+/* Files (010-files-app design D01 to D22, P01 to P14), in its bundle's style
+   sheet: tokens only. Below the `files-split` width, and on a phone, one view
+   at a time: the preview takes the list's place (design, Narrow window). */
+.files {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--token-color-playground-panel);
+  color: var(--token-color-shell-text);
+  font-size: var(--token-font-size-small);
+}
+
+/* ---- Buttons and glyphs ------------------------------------------------- */
+
+.files .files-button {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1-5);
+  min-block-size: var(--token-space-7);
+  min-inline-size: var(--token-size-target);
+  padding-inline: var(--token-space-2-5);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  font-weight: var(--token-font-weight-medium);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.files .files-button[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+  border-color: var(--token-color-shell-rule);
+}
+
+.files .files-glyph-icon {
+  inline-size: var(--token-size-control-dot);
+  block-size: var(--token-size-control-dot);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--token-border-thin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Filled buttons: the window's main action, and the one that deletes. */
+.files .files-button[data-tone="primary"] {
+  border-color: var(--token-color-playground-primary);
+  background: var(--token-color-playground-primary);
+  color: var(--token-color-playground-primary-text);
+}
+
+.files .files-button[data-tone="danger"] {
+  border-color: var(--token-color-playground-danger);
+  background: var(--token-color-playground-danger);
+  color: var(--token-color-playground-danger-text);
+}
+
+.files :is(.files-button, .files-tool, .files-actions-item, .files-place-level, .files-name-field):focus-visible {
+  outline: var(--token-border-thick) solid var(--token-color-focus-shell);
+  outline-offset: var(--token-border-thin);
+}
+
+/* ---- The toolbar and the place ----------------------------------------- */
+
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-3);
+  flex: none;
+  min-block-size: var(--token-size-playground-toolbar);
+  padding-inline: var(--token-space-2-5);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-place {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.files-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  flex: none;
+}
+
+/* Tool buttons: a glyph and a name; in a narrow window only the glyph, the
+   name kept for screen readers (design, Narrow window). */
+.files .files-tool {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1-5);
+  min-block-size: var(--token-space-7);
+  min-inline-size: var(--token-space-7);
+  padding-inline: var(--token-space-2);
+  border: var(--token-border-thin) solid transparent;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.files .files-glyph-more {
+  stroke-width: var(--token-border-thick);
+}
+
+.files .files-tool[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files .files-tool[aria-expanded="true"] {
+  border-color: var(--token-color-chrome-border);
+  background: var(--token-color-base-wash);
+}
+
+.files-tool-name {
+  position: absolute;
+  inline-size: var(--token-border-thin);
+  block-size: var(--token-border-thin);
+  margin: calc(-1 * var(--token-border-thin));
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The Actions menu (D01's ⋯, P12) ----------------------------------- */
+
+.files-actions {
+  position: relative;
+}
+
+.files-actions-layer {
+  position: absolute;
+  inset-block-start: calc(100% + var(--token-space-1));
+  inset-inline-end: 0;
+  z-index: 4;
+}
+
+/* The sheet holds the menu and, on a phone, Cancel under it. */
+.files-actions-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.files-actions-sheet {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: calc(var(--token-size-files-dialog) / 2);
+  padding: var(--token-space-1);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-menu);
+  background: var(--token-color-playground-raised);
+  box-shadow: var(--token-shadow-menu);
+}
+
+.files .files-actions-item {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  min-block-size: var(--token-size-files-row);
+  padding-inline: var(--token-space-2);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text);
+  font: inherit;
+  text-align: start;
+  cursor: default;
+}
+
+.files .files-actions-item:hover,
+.files .files-actions-item:focus-visible {
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files .files-actions-item[aria-disabled="true"] {
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* On a phone, a sheet from the bottom of Files with full-width rows. */
+.files-actions-layer[data-touch] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: var(--token-color-playground-scrim);
+}
+
+.files-actions-layer[data-touch] .files-actions-sheet {
+  inline-size: 100%;
+  padding: var(--token-space-2) var(--token-space-4) var(--token-space-4);
+  border-radius: var(--token-radius-window) var(--token-radius-window) 0 0;
+}
+
+.files-actions-layer[data-touch] .files-actions-item {
+  min-block-size: var(--token-size-files-row-touch);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  border-radius: 0;
+  font-size: var(--token-font-size-body);
+}
+
+.files .files-actions-cancel {
+  justify-content: center;
+  margin-block-start: var(--token-space-2);
+}
+
+.files-place ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-place li + li::before {
+  content: "›";
+  padding-inline: var(--token-space-1);
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-place-level {
+  min-block-size: var(--token-size-target);
+  padding-inline: var(--token-space-1);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text-secondary);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.files-place-level[aria-current] {
+  color: var(--token-color-shell-text);
+  font-weight: var(--token-font-weight-medium);
+}
+
+/* ---- The list ----------------------------------------------------------- */
+
+.files-body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.files-list-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* One view at a time below the `files-split` width: the preview takes the
+   list's place. */
+.files[data-preview] .files-list-frame {
+  display: none;
+}
+
+.files-columns,
+.files-row {
+  display: grid;
+  grid-template-columns: var(--token-size-control-dot) minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--token-space-3);
+  padding-inline: var(--token-space-4);
+}
+
+.files-columns {
+  display: none;
+  flex: none;
+  min-block-size: var(--token-space-7);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  color: var(--token-color-shell-text-secondary);
+  font-size: var(--token-font-size-label);
+  letter-spacing: var(--token-font-letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.files-col-name {
+  grid-column: 2;
+}
+
+.files-col-size,
+.files-col-time,
+.files-size,
+.files-time {
+  text-align: end;
+}
+
+/* The gutter holds the list's focus ring, where no row ever scrolls. */
+.files-list-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  padding: var(--token-border-thick);
+}
+
+.files-list {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: var(--token-space-1);
+}
+
+/* The shell's focus ring, drawn in the gutter around the list rather than
+   as the list's own outline, which the window's edges would clip and the
+   rows would scroll over. */
+#os .files-list:focus-visible {
+  outline: none;
+}
+
+.files-list-ring {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.files-list:focus-visible + .files-list-ring {
+  display: block;
+  outline: var(--token-border-thick) solid var(--token-color-focus-shell);
+  outline-offset: calc(-1 * var(--token-border-thick));
+}
+
+.files-row {
+  min-block-size: var(--token-size-files-row);
+  border-inline-start: var(--token-space-0-5) solid transparent;
+}
+
+.files-row[data-first-visitor] {
+  margin-block-start: var(--token-space-1);
+  border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-row[aria-selected="true"] {
+  border-inline-start-color: var(--token-color-base-periwinkle);
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files-row[data-kind="folder"] .files-kind-glyph,
+.files-row[data-kind="cv"] .files-kind-glyph {
+  color: var(--token-color-base-periwinkle);
+}
+
+.files-row[data-kind="spec"] .files-kind-glyph {
+  color: var(--token-color-base-amber);
+}
+
+.files-name {
+  overflow-wrap: anywhere;
+  font-weight: var(--token-font-weight-medium);
+}
+
+.files-kind,
+.files-size,
+.files-time {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  color: var(--token-color-shell-text-secondary);
+  text-transform: lowercase;
+}
+
+.files .files-mark .files-glyph-icon {
+  inline-size: var(--token-space-3);
+  block-size: var(--token-space-3);
+}
+
+.files-row .files-time {
+  display: none;
+}
+
+/* Where its column isn't shown, the kind stays in the option's name as
+   hidden text (FR-036). */
+.files-row .files-kind {
+  position: absolute;
+  inline-size: var(--token-border-thin);
+  block-size: var(--token-border-thin);
+  margin: calc(-1 * var(--token-border-thin));
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The selected row's band is lighter than the list: its quieter text takes
+   the main text color to keep its contrast. */
+.files-row[aria-selected="true"] :is(.files-kind, .files-mark, .files-size, .files-time) {
+  color: var(--token-color-shell-text);
+}
+
+.files-empty {
+  margin: 0;
+  padding: var(--token-space-4);
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* ---- The name field (D05, D06) ----------------------------------------- */
+
+.files-row[data-naming] {
+  grid-template-rows: auto auto;
+}
+
+/* The row keeps its name's place under the field. */
+.files-row[data-naming] .files-name {
+  visibility: hidden;
+}
+
+/* The name field's layer: over the list, clipped to it as its rows scroll. */
+.files-name-layer {
+  position: absolute;
+  inset: var(--token-border-thick);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.files .files-name-field {
+  position: absolute;
+  translate: 0 -50%;
+  pointer-events: auto;
+  min-inline-size: 0;
+  min-block-size: var(--token-space-7);
+  padding-inline: var(--token-space-1);
+  border: var(--token-border-thin) solid var(--token-color-base-periwinkle);
+  border-radius: var(--token-radius-small);
+  background: var(--token-color-code-surface);
+  color: var(--token-color-shell-text);
+  font: inherit;
+  font-weight: var(--token-font-weight-medium);
+}
+
+.files .files-name-field[aria-invalid="true"] {
+  border-color: var(--token-color-base-rose);
+}
+
+.files-refusal {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  margin: 0 0 var(--token-space-1);
+  color: var(--token-color-base-rose);
+}
+
+/* ---- The preview -------------------------------------------------------- */
+
+.files-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.files-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-2);
+  padding: var(--token-space-2) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-preview-name {
+  font-weight: var(--token-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.files-preview-kind {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-preview-mark {
+  margin-inline-start: auto;
+}
+
+.files .files-close-preview {
+  display: none;
+}
+
+.files-spec-heading {
+  padding: var(--token-space-3) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-spec-heading h2 {
+  margin: 0;
+  font-size: var(--token-font-size-body);
+  font-weight: var(--token-font-weight-semibold);
+}
+
+.files-spec-facts {
+  margin: var(--token-space-1) 0 0;
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-spec-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-1);
+  margin-block-start: var(--token-space-1);
+  color: var(--token-color-shell-accent);
+}
+
+.files-text {
+  flex: 1;
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--token-space-4);
+  overflow: auto;
+  background: var(--token-color-code-surface);
+  color: var(--token-color-shell-text);
+  font-family: var(--token-font-family-mono);
+  font-size: var(--token-font-size-small);
+  font-variant-ligatures: none;
+  line-height: var(--token-size-code-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ---- The editor and its saved state (D04) ------------------------------ */
+
+.files-save-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-3);
+  margin-inline-start: auto;
+}
+
+.files-save-state {
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-save-state[data-unsaved] {
+  color: var(--token-color-base-amber);
+}
+
+.files .files-editor {
+  /* The margin holds the focus ring, which the window's edge would clip. */
+  inline-size: calc(100% - 2 * var(--token-border-thick));
+  margin: var(--token-border-thick);
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  caret-color: var(--token-color-base-mint);
+}
+
+#os .files .files-editor:focus-visible {
+  outline-offset: 0;
+}
+
+/* A file's text scrolls by keys, so it takes focus; like the editor, its
+   margin holds the ring. */
+.files .files-text[tabindex] {
+  margin: var(--token-border-thick);
+}
+
+#os .files .files-text[tabindex]:focus-visible {
+  outline-offset: 0;
+}
+
+/* ---- Notices (D10 to D15, P10) ----------------------------------------- */
+
+.files-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-2) var(--token-space-3);
+  flex: none;
+  padding: var(--token-space-2) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  border-inline-start: var(--token-space-1) solid var(--files-tone);
+  background: var(--token-color-base-wash);
+}
+
+.files-notice[data-tone="done"] {
+  --files-tone: var(--token-color-base-mint);
+}
+
+.files-notice[data-tone="warn"] {
+  --files-tone: var(--token-color-base-amber);
+  background: var(--token-color-base-amber-wash);
+}
+
+.files-notice[data-tone="error"] {
+  --files-tone: var(--token-color-base-rose);
+  background: var(--token-color-base-rose-wash);
+}
+
+.files-notice[data-tone="info"] {
+  --files-tone: var(--token-color-base-periwinkle);
+}
+
+.files-notice .files-notice-glyph {
+  color: var(--files-tone);
+}
+
+.files-notice-text {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.files .files-dismiss {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--token-size-target);
+  min-inline-size: var(--token-size-target);
+  border: 0;
+  border-radius: var(--token-radius-small);
+  background: none;
+  color: var(--token-color-shell-text-secondary);
+}
+
+/* ---- Dialogs, over Files only (D07 to D09, P07, P09, P11) -------------- */
+
+.files-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  /* One column as wide as Files, so a dialog never runs past its edge. */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--token-space-4);
+  background: var(--token-color-playground-scrim);
+}
+
+.files-dialog {
+  inline-size: var(--token-size-files-dialog);
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  overflow: auto;
+  padding: var(--token-space-5);
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-window);
+  background: var(--token-color-playground-raised);
+  box-shadow: var(--token-shadow-window-focused);
+}
+
+.files-dialog h2 {
+  margin: 0 0 var(--token-space-2);
+  font-family: var(--token-font-family-display);
+  font-size: var(--token-font-size-h4);
+  font-weight: var(--token-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.files-dialog p {
+  margin: 0;
+  color: var(--token-color-shell-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.files-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--token-space-2);
+  margin-block-start: var(--token-space-4);
+}
+
+.files-dialog-buttons .files-button {
+  min-block-size: var(--token-space-8);
+  padding-inline: var(--token-space-4);
+}
+
+.files[data-shell="mobile"] .files-dialog-buttons {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+.files[data-shell="mobile"] .files-dialog-buttons .files-button {
+  justify-content: center;
+}
+
+/* ---- The status bar ----------------------------------------------------- */
+
+.files-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--token-space-3);
+  flex: none;
+  min-block-size: var(--token-space-7);
+  padding-inline: var(--token-space-4);
+  border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
+  color: var(--token-color-shell-text-secondary);
+}
+
+.files-space {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  --files-meter: var(--token-color-base-periwinkle);
+}
+
+.files-space[data-level="high"] {
+  --files-meter: var(--token-color-base-amber);
+}
+
+.files-space[data-level="full"] {
+  --files-meter: var(--token-color-base-rose);
+  color: var(--token-color-base-rose);
+}
+
+.files-space-bar {
+  display: block;
+  inline-size: var(--token-size-files-space-bar);
+  block-size: var(--token-space-1-5);
+  overflow: hidden;
+  border-radius: var(--token-radius-pill);
+  background: var(--token-color-base-wash);
+}
+
+.files-space-used {
+  display: block;
+  block-size: 100%;
+  background: var(--files-meter);
+}
+
+/* A name being typed shows the list in place of the preview below the
+   `files-split` width, so the field is in view. */
+.files[data-preview][data-naming] .files-list-frame {
+  display: flex;
+}
+
+.files[data-preview][data-naming] .files-preview {
+  display: none;
+}
+
+/* ---- Side by side from the `files-split` width ------------------------ */
+
+@container (--token-breakpoint-files-split) {
+  .files-columns {
+    display: grid;
+  }
+
+  .files-columns,
+  .files-row {
+    grid-template-columns: var(--token-size-control-dot) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .files-row :is(.files-size, .files-time) {
+    display: block;
+  }
+
+  /* The kind is last in the row's text, placed in its column here. */
+  .files:not([data-preview]) .files-row .files-kind {
+    position: static;
+    grid-row: 1;
+    grid-column: 3;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .files[data-preview] .files-columns {
+    display: none;
+  }
+
+  .files[data-preview] .files-list-frame {
+    display: flex;
+    flex: none;
+    inline-size: var(--token-size-files-list);
+    border-inline-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  }
+
+  .files[data-preview] .files-row {
+    grid-template-columns: var(--token-size-control-dot) minmax(0, 1fr) auto;
+  }
+
+  .files[data-preview] .files-row :is(.files-size, .files-time) {
+    display: none;
+  }
+
+  .files .files-back {
+    display: none;
+  }
+
+  .files[data-preview][data-naming] .files-preview {
+    display: flex;
+  }
+
+  .files-tool-name {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .files .files-close-preview {
+    display: inline-flex;
+  }
+}
+
+.files[data-shell="mobile"] .files-row {
+  min-block-size: var(--token-size-files-row-touch);
+}
+
+.files[data-shell="mobile"] .files-button,
+.files[data-shell="mobile"] .files-place-level,
+.files[data-shell="mobile"] .files-icon-button,
+.files[data-shell="mobile"] .files-name-field {
+  min-block-size: var(--token-size-files-row-touch);
+  min-inline-size: var(--token-size-files-row-touch);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .files * {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .files-row[aria-selected="true"] {
+    border-inline-start-color: Highlight;
+    outline: var(--token-border-thin) solid Highlight;
+  }
+
+  .files-space-bar {
+    border: var(--token-border-thin) solid CanvasText;
+  }
+
+  /* An empty file's editor has no text to show where it is. */
+  .files .files-editor {
+    border: var(--token-border-thin) solid CanvasText;
+  }
+
+  .files-space-used {
+    background: Highlight;
+  }
+}
+
+/* ---- Save As (D18) ------------------------------------------------------ */
+
+.files-save-as-place {
+  margin-block-end: var(--token-space-2);
+}
+
+/* The Playground's Save As and Open (D18, D19) are wider than Files' own. */
+.playground .files-save-as {
+  inline-size: var(--token-size-files-pick-dialog);
+}
+
+/* The chosen code file in Open (D19), and its kind. */
+.files-save-as-row[aria-pressed="true"] {
+  background: var(--token-color-base-lilac-wash);
+}
+
+.files-open-kind {
+  margin-inline-start: auto;
+  color: var(--token-color-shell-text-soft);
+}
+
+.files-save-as-list {
+  max-block-size: calc(var(--token-size-files-dialog) / 2);
+  margin: 0 0 var(--token-space-3);
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: var(--token-border-thin) solid var(--token-color-shell-rule);
+}
+
+.files-save-as-row {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+  inline-size: 100%;
+  min-block-size: var(--token-size-target);
+  padding-inline: var(--token-space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.files-save-as-name {
+  display: flex;
+  align-items: center;
+  gap: var(--token-space-2);
+}

@@ -5,6 +5,10 @@
 import { QUOTED } from '../engine/block.ts';
 import type { CompleteRequest, Completion, CompletionMatch } from './protocol.ts';
 
+// `open` as the line's command, and the names it takes (010-files-app FR-041).
+const OPEN_LEAD = /(?:^|[;&|(]\s*)open\s+$/;
+const OPEN_NAMES = ['cv', 'playground', 'about', 'files'];
+
 export type CompleteFs = {
   readdir(path: string): Promise<string[]>;
   stat(path: string): Promise<{ isDirectory: boolean }>;
@@ -210,6 +214,11 @@ export async function complete(request: CompleteRequest, sources: CompleteSource
     // A command's first word with a path in it: only what can run or be
     // entered, and the visitor's and the site's files don't run.
     if (first) matches = matches.filter((match) => match.folder);
+    // `open` takes the apps' names too (010-files-app FR-041).
+    else if (!pathWord && OPEN_LEAD.test(position)) {
+      const listed = new Set(matches.map(bare));
+      for (const app of OPEN_NAMES) if (app.startsWith(typedBase) && !listed.has(app)) matches.push({ name: app, folder: false });
+    }
   }
 
   matches.sort((a, b) => byBytes(bare(a), bare(b)));

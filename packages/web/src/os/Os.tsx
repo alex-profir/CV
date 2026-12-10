@@ -36,7 +36,7 @@ export type OsProps = { resume: Resume; siteData: SiteData; apps: readonly App[]
 
 const TEXT: OsText = { aboutName: siteText.os.views.about, ...siteText.os.announce };
 
-const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'about';
+const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'files' || value === 'about';
 
 // The first app in the shell that says this address is its own.
 export function appFromAddress(apps: readonly App[], href: string, shell: 'desktop' | 'mobile'): App | undefined {
@@ -81,6 +81,8 @@ export function Os({ resume, siteData, apps }: OsProps) {
   // Windows closing, until their animation ends (research R13). Minimizing
   // doesn't wait: the window animates on its own (FR-071).
   const leaving = useRef(new Map<ViewId, { stop: () => void; action: OsAction }>());
+  // Windows whose app has answered its close, so it closes without asking again.
+  const allowed = useRef(new Set<ViewId>());
 
   const viewName = useCallback((view: ViewId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
@@ -251,6 +253,14 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (action.type === 'close') {
       const { view } = action;
       if (leaving.current.has(view)) return;
+      // An app may hold its close while it asks (010-files-app
+      // contracts/files-app.md): it closes once the app answers.
+      const answered = allowed.current.delete(view);
+      const app = apps.find((candidate) => candidate.id === view);
+      if (!answered && app?.beforeClose?.(() => {
+        allowed.current.add(view);
+        actRef.current(action);
+      }) === 'wait') return;
       let done = false;
       const stop = animateOut(document.querySelector(`#os .desktop .window[data-view="${view}"]`), () => {
         done = true;
@@ -271,7 +281,9 @@ export function Os({ resume, siteData, apps }: OsProps) {
       return;
     }
     dispatch(action);
-  }, [finish, context]);
+  }, [finish, context, apps]);
+  const actRef = useRef(act);
+  actRef.current = act;
 
   const shellProps: ShellProps = { state, dispatch: act, apps, resume, siteData, mac, viewName, viewTitle };
   return (

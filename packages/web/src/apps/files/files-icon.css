@@ -1,0 +1,61 @@
+/* Files' icon (010-files-app design, FR-001), in the os script's style sheet:
+   the dock and the home screen show it before Files' bundle has loaded. */
+.files-glyph .files-tile {
+  rx: var(--token-radius-icon);
+}
+
+.files-glyph .files-tile-top {
+  stop-color: var(--token-color-icon-files-top);
+}
+
+.files-glyph .files-tile-bottom {
+  stop-color: var(--token-color-icon-files-bottom);
+}
+
+.files-glyph .files-folder {
+  fill: var(--token-color-icon-files-glyph);
+}
+
+.files-glyph .files-flap {
+  fill: none;
+  stroke: var(--token-color-icon-files-top);
+  stroke-width: var(--token-space-1);
+  stroke-linecap: round;
+}
+
+@media (forced-colors: active) {
+  .files-glyph .files-tile {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .files-glyph .files-folder {
+    fill: CanvasText;
+  }
+
+  .files-glyph .files-flap {
+    stroke: Canvas;
+  }
+}
+
+/* Files couldn't load (design D22, P14): D15's notice form, here because
+   Files' own style sheet may not have loaded either. */
+.files-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-2) var(--token-space-3);
+  padding: var(--token-space-2) var(--token-space-4);
+  border-block-end: var(--token-border-thin) solid var(--token-color-shell-rule);
+  border-inline-start: var(--token-space-1) solid var(--token-color-base-rose);
+  background: var(--token-color-base-rose-wash);
+}
+
+.files-failed > span {
+  color: var(--token-color-base-rose);
+}
+
+.files-failed > p {
+  flex: 1;
+  margin: 0;
+}

@@ -110,8 +110,11 @@ describe('008-typescript-playground-FR-003: the Playground opens in a window lik
     const entries = await menuEntries(page);
     const at = entries.indexOf(siteText.inspector.show);
     expect(at).toBeGreaterThan(0);
-    const run = (await onMac(page)) ? 'Cmd+Enter' : 'Ctrl+Enter';
-    expect(entries.slice(0, at + 2)).toEqual([`${menu.run} ${run}`, menu.stop, '—', menu.examples, menu.options, menu.share, '—', `${menu.palette} F1`, menu.keys, '—', menu.reset, '—', siteText.inspector.show, '—']);
+    const mac = await onMac(page);
+    const run = mac ? 'Cmd+Enter' : 'Ctrl+Enter';
+    // Open…, Save and Save As… (010-files-app FR-050, design D17).
+    const files = mac ? [`${menu.open} Cmd+O`, `${menu.save} Cmd+S`, `${menu.saveAs} Shift+Cmd+S`] : [`${menu.open} Ctrl+O`, `${menu.save} Ctrl+S`, `${menu.saveAs} Ctrl+Shift+S`];
+    expect(entries.slice(0, at + 2)).toEqual([`${menu.run} ${run}`, menu.stop, '—', ...files, '—', menu.examples, menu.options, menu.share, '—', `${menu.palette} F1`, menu.keys, '—', menu.reset, '—', siteText.inspector.show, '—']);
     expect(entries.slice(at + 2)[0]).toMatch(new RegExp(`^${own.move}`));
   });
 
