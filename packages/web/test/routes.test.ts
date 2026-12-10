@@ -44,11 +44,10 @@ describe('004-cv-page-FR-017: the CV page answers at /cv, with or without a trai
     }
   });
 
-  test('the page names no canonical address and no og:url', async () => {
+  test('/cv/ declares the same canonical address as /cv, at the domain', async () => {
     const { url } = await serveBuilt();
-    const html = (await request(url, '/cv')).body.toString('utf8');
-    expect(html).not.toMatch(/<link\b[^>]*\brel="canonical"/i);
-    expect(html).not.toMatch(/og:url/i);
+    const html = (await request(url, '/cv/')).body.toString('utf8');
+    expect(html).toContain('<link rel="canonical" href="https://alexprofir.dev/cv"/>');
   });
 });
 
@@ -147,5 +146,28 @@ describe('011-cv-pdf-FR-010, 011-cv-pdf-FR-030: /cv.pdf on the host', () => {
     const catchAll = config.routes.findIndex((route) => route.src === '/.*' && route.status === 404);
     expect(filesystem).toBeGreaterThan(pdf);
     expect(catchAll).toBeGreaterThan(filesystem);
+  });
+});
+
+describe('004-cv-page-FR-060: robots.txt and the sitemap', () => {
+  test('/robots.txt lets every crawler in and names the sitemap; /sitemap.xml lists the two pages and not the PDF', async () => {
+    const { url } = await serveBuilt();
+    const robots = await request(url, '/robots.txt');
+    expect(robots.status).toBe(200);
+    expect(robots.headers['content-type']).toBe('text/plain');
+    expect(robots.body.toString('utf8')).toBe('User-agent: *\nAllow: /\n\nSitemap: https://alexprofir.dev/sitemap.xml\n');
+    const sitemap = await request(url, '/sitemap.xml');
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.headers['content-type']).toBe('application/xml');
+    expect(sitemap.body.toString('utf8')).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url><loc>https://alexprofir.dev/</loc></url>',
+        '  <url><loc>https://alexprofir.dev/cv</loc></url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
   });
 });

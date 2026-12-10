@@ -17,6 +17,10 @@ site check follows the latest feature's budget, as 005 SC-010 does. Approved wit
 block inside the main landmark (FR-025, the Site element entity; see Clarifications, Session
 2026-11-24). Approved with 011's spec.
 
+**Amended**: 2026-12-10, when the site got its domain: the pages declare their full address, and the
+site tells search engines what it holds and who it is about (FR-017, FR-060; see Clarifications,
+Session 2026-12-10). Approved by the owner with the pull request that makes it.
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -126,6 +130,16 @@ block inside the main landmark (FR-025, the Site element entity; see Clarificati
   landmark. What does that change here? → A: FR-025 and the Site element entity allow that one
   link inside the main landmark (011-cv-pdf-FR-006). The footer stays outside. Approving 011's
   spec approved it (Constitution XI).
+
+### Session 2026-12-10 (the domain)
+
+- Q: The site is now public at its own domain, and also answers at the host's own addresses. What
+  does a page declare? → A: FR-017's condition is met: `/` and `/cv` each declare their full
+  address at the domain, as the canonical link and `og:url`, so search engines count every copy
+  as that one address. The not-found page declares none.
+- Q: How does a search for the owner's name find the site? → A: FR-060: both pages describe the
+  owner as structured data, from the CV document, and the site serves `robots.txt` and a sitemap
+  of its pages. A preview image and an icon stay out of scope until a design covers them.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -400,8 +414,8 @@ confirm both pass.
   dark theme is out of scope.
 - **Text spacing overridden by the visitor** (wider line, letter, word and paragraph spacing,
   as WCAG 2.2 defines): nothing is cut off or overlaps.
-- **`/cv/` with a trailing slash**: shows the same page. Neither address is declared as the
-  page's own until the domain exists (FR-017).
+- **`/cv/` with a trailing slash**: shows the same page. Both declare `/cv` at the domain as
+  their address (FR-017).
 - **`/cv` with query parameters or a fragment**: shows the same page, online and offline.
 - **The site root**: sends the visitor on to `/cv` with no click, online and offline, until the
   shells feature changes that. A link copied from the address bar is always the `/cv` link.
@@ -493,9 +507,11 @@ references `004-cv-page-FR-###`. UI implementing a requirement carries
 **Addresses**
 
 - **FR-017**: `/cv` and `/cv/` MUST show the same page. Query parameters and fragments MUST NOT
-  change what the page shows. Until the publishing feature adds the domain, the page MUST NOT
-  declare an address of its own, for search engines or for link previews. That feature adds the
-  full address of `/cv`.
+  change what the page shows. `/cv` and the site root MUST each declare their full address at
+  the site's domain, for search engines (a canonical link) and for link previews (`og:url`),
+  taken from the site data's origin. A page MUST NOT declare an address when the site data has
+  no origin, and the not-found page MUST NOT declare one. Amended 2026-12-10: it said no address
+  was declared until the domain existed.
 - ~~**FR-018**~~: Removed 2026-10-28 – replaced by 005-os-shell-FR-001: the
   site root shows the OS shell.
 - **FR-019**: An unknown path MUST answer with a not-found status and a not-found page that says
@@ -639,6 +655,15 @@ references `004-cv-page-FR-###`. UI implementing a requirement carries
 - **FR-059** *(added 2026-10-28 by 005-os-shell)*: After one complete online visit to `/cv` or the site root, opening `/cv` or an
   unknown path with no network MUST show the same page as online, with all its content, styles
   and fonts. 005-os-shell-FR-052 covers the site root.
+
+**Search engines**
+
+- **FR-060** *(added 2026-12-10)*: When the site data has an origin, `/cv` and the site root MUST
+  each describe the owner as schema.org `Person` structured data, built from the CV document: the
+  name, the role as the job title, the site root's address, and the profile links. The email
+  MUST NOT be included, and with no name nothing is declared. The site MUST serve `/robots.txt`,
+  which lets every crawler in and names the sitemap, and `/sitemap.xml`, which lists the full
+  address of every page in the route table and nothing else.
 
 ### Key Entities
 
@@ -784,9 +809,8 @@ references `004-cv-page-FR-###`. UI implementing a requirement carries
   SC-004. Print layout is tested automatically where the tooling can render print, and checked
   by hand (SC-005).
 - **The built site**: the checks run against the site as built for publishing, served from the
-  machine running them. Publishing at a public URL is a later feature, so `/cv` declares no
-  address of its own until then. The full address arrives with the domain (FR-017). Nothing is
-  public before then, so two addresses showing the same page do no harm.
+  machine running them. The pages declare their address at the public domain all the same
+  (FR-017), as the address comes from the site data, not from where the page is served.
 - **Fonts**: "open-licensed" means a license such as the SIL Open Font License, which allows
   serving, subsetting and publishing in a public repository. The design may choose one family
   or two. Subsetting is allowed as long as FR-007 holds.

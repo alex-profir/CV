@@ -1,9 +1,12 @@
 // The HTML document both pages share (contracts/page.md Document). Link
 // previews read the same title and description as the browser (FR-036), with
-// no image, address or canonical link (FR-017). The description tags are
-// left out when there is none, so nothing empty is declared (FR-037). The
-// only script is the service worker's registration (US4).
+// no image. A page with an address declares it as its canonical link and
+// og:url, and may carry structured data about the owner (FR-017, FR-060);
+// the not-found page has neither. The description tags are left out when
+// there is none, so nothing empty is declared (FR-037). The only script with
+// code is the service worker's registration (US4).
 import type { ReactNode } from 'react';
+import { structuredDataText } from '../format/meta.ts';
 
 // `requirements`: the root's requirement data file (007 research R9), on
 // `#os` for the inspector to fetch once the shell is ready.
@@ -11,7 +14,21 @@ import type { ReactNode } from 'react';
 // contracts/site.md step 4).
 export type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: { manifest: string; bytes: number }; program?: string };
 
-export function Document({ title, description, assets, children }: { title: string; description?: string | undefined; assets: PageAssets; children: ReactNode }) {
+// A page's own address and structured data (FR-017, FR-060), for both
+// documents' heads. Each tag is left out when its value is.
+export type PageIdentity = { address?: string | undefined; structuredData?: object | undefined };
+
+export function IdentityTags({ address, structuredData }: PageIdentity) {
+  return (
+    <>
+      {address !== undefined && <link rel="canonical" href={address} />}
+      {address !== undefined && <meta property="og:url" content={address} />}
+      {structuredData !== undefined && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataText(structuredData) }} />}
+    </>
+  );
+}
+
+export function Document({ title, description, identity, assets, children }: { title: string; description?: string | undefined; identity?: PageIdentity; assets: PageAssets; children: ReactNode }) {
   return (
     <html lang="en">
       <head>
@@ -24,6 +41,7 @@ export function Document({ title, description, assets, children }: { title: stri
         {description !== undefined && <meta property="og:description" content={description} />}
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary" />
+        <IdentityTags {...identity} />
         <link rel="icon" href="data:," />
         {assets.preloadFonts.map((href) => (
           <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="" href={href} />

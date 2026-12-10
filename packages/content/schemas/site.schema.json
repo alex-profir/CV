@@ -12,6 +12,12 @@
       "format": "uri",
       "pattern": "^https://",
       "description": "The address of the site's source repository, for the footer link."
+    },
+    "origin": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^/]+$",
+      "description": "The site's public address, with no trailing slash: each page's canonical address and the sitemap's addresses start with it."
     }
   }
 }

@@ -14,12 +14,19 @@ import { NoScript } from './os/NoScript.tsx';
 import { Os } from './os/Os.tsx';
 import { METRICS } from './os/metrics.ts';
 import { APPS } from './apps/index.ts';
-import { pageMeta, shellTitle } from './format/meta.ts';
+import { pageAddress, pageMeta, personData, shellTitle } from './format/meta.ts';
+import type { PageIdentity } from './pages/Document.tsx';
 import { siteText } from './site-text.ts';
 
 export type { PageAssets };
 
 const DOCTYPE = '<!doctype html>';
+
+// A page's address and the owner's structured data, from the site's origin
+// and the CV document (004 FR-017, FR-060).
+function identity(resume: Resume, siteData: SiteData, routePath: string): PageIdentity {
+  return { address: pageAddress(siteData.origin, routePath), structuredData: personData(resume.basics, siteData.origin) };
+}
 
 // The site root: the shell, both shells pre-rendered, with the CV window
 // open on the desktop, so its first title is the CV's (005 FR-042).
@@ -30,6 +37,7 @@ export function renderShell({ resume, siteData, assets }: { resume: Resume; site
     <ShellPage
         title={shellTitle(resume, siteText.os.views.cv)}
         description={description}
+        identity={identity(resume, siteData, '/')}
         assets={assets}
         noScript={<NoScript resume={resume} siteData={siteData} />}
         osHtml={osHtml}
@@ -45,7 +53,7 @@ export function renderCv({ resume, siteData, assets }: { resume: Resume; siteDat
   return (
     DOCTYPE +
     renderToStaticMarkup(
-      <Document title={title} description={description} assets={assets}>
+      <Document title={title} description={description} identity={identity(resume, siteData, '/cv')} assets={assets}>
         <CvPage resume={resume} siteData={siteData} />
       </Document>,
     )

@@ -7,7 +7,8 @@
 //      (007 contracts/requirement-data.md), then each route rendered to
 //      `<out>/site/<file>`, with asset links from Vite's manifest;
 //   4. the CV's PDF, `<out>/site/cv.pdf`: /cv, served from `<out>/site/`,
-//      printed by Playwright's Chromium (011 contracts/pdf.md);
+//      printed by Playwright's Chromium (011 contracts/pdf.md), then
+//      `robots.txt` and `sitemap.xml` when the site has an origin (004 FR-060);
 //   5. the service worker, `<out>/site/sw.js`, with its precache list,
 //      version and route table;
 //   6. `<out>/site-manifest.json`: the routes and every served file.
@@ -35,6 +36,7 @@ import { typescriptVersion } from 'monaco-editor/languages/features/typescript/l
 import { resume, siteData } from '@cv/content';
 import type { Resume, SiteData } from '@cv/content';
 import { compare } from '../../../tools/traceability/src/report.ts';
+import { ROBOTS, SITEMAP, robotsText, sitemapXml } from '../src/crawl.ts';
 import { ROUTES } from '../src/routes.ts';
 import { writeCvPdf } from './cv-pdf.ts';
 import { BREAKPOINT_PREFIX } from './container-breakpoints.ts';
@@ -108,6 +110,8 @@ const CONTENT_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
   '.txt': 'text/plain',
+  // The sitemap (004 FR-060).
+  '.xml': 'application/xml',
   // The CV as a file (011 research R8).
   '.pdf': 'application/pdf',
   // The Playground editor's icon font, loaded only with the engine (008 R22).
@@ -534,6 +538,13 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   // The author is the CV document's name, when it has one (FR-014).
   const name = resume.basics?.name;
   await writeCvPdf(siteDir, name !== undefined && name !== '' ? name : undefined);
+
+  // 4b. robots.txt and the sitemap, when the site has a public address
+  // (004 FR-060). Before the worker, like every other served file.
+  if (siteData.origin !== undefined) {
+    fs.writeFileSync(path.join(siteDir, ROBOTS.file), robotsText(siteData.origin));
+    fs.writeFileSync(path.join(siteDir, SITEMAP.file), sitemapXml(siteData.origin, ROUTES));
+  }
 
   // 5. The service worker.
   writeServiceWorker(siteDir);
