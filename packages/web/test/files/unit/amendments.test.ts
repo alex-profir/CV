@@ -32,6 +32,16 @@ describe('010-files-app-FR-060: 005 keeps the visitor’s files between visits',
     expect(kept).toContain("The visitor's files are kept as 010-files-app sets (its FR-020).");
     expect(kept).toContain(`${MARK} "Nothing is remembered between visits"`);
   });
+
+  test('the dock requirement and the assumption give a file-opening app a window per open file, with their old words', () => {
+    const spec = read('specs/005-os-shell/spec.md');
+    const windows = bullet(spec, '- **FR-012**');
+    expect(windows).toContain('MUST also have at most one window per open file beside its own, and its dock item MUST bring its own window forward, or open it.');
+    expect(windows).toContain(`${MARK} "Each app MUST have at most one window: activating an item again, or several times quickly, MUST NOT open a second."`);
+    const one = bullet(spec, '- **One window per app**', '## Assumptions');
+    expect(one).toContain('also has one window per open file (010-files-app FR-050)');
+    expect(one).toContain(`${MARK} "the dock opens or brings forward an app's only window. More than one window per app is not needed by any planned app."`);
+  });
 });
 
 describe('010-files-app-FR-061: 006’s Terminal works on the kept, shared files', () => {
@@ -86,9 +96,9 @@ describe('010-files-app-FR-062: 008’s Playground keeps its open file and saves
     const spec = read('specs/008-typescript-playground/spec.md');
     expect(spec).toContain(SESSION);
     const items: [string, string, string, string][] = [
-      ['- **FR-019**', '', 'and the path of the file open in the editor with its unsaved text (010-files-app FR-053), MUST be kept', '"After that, the visitor\'s code and compiler options MUST be kept in the browser"'],
-      ['- **FR-080**', '', 'close any open file without changing it (010-files-app FR-056)', '"After the visitor confirms, it MUST end any run, put the starting example and the default options back"'],
-      ['- **What the Playground remembers**', '## Assumptions', 'The files the visitor saves are kept with their other files, as 010-files-app FR-020 sets', '"the visitor\'s code and compiler options, in their browser" and "005 and 006 still remember nothing"'],
+      ['- **FR-019**', '', "and each file's unsaved text from its own window (010-files-app FR-053), MUST be kept", '"After that, the visitor\'s code and compiler options MUST be kept in the browser"'],
+      ['- **FR-080**', '', "in a file's window it MUST instead put only the default options back and leave the file's text as it is (010-files-app FR-056)", '"After the visitor confirms, it MUST end any run, put the starting example and the default options back"'],
+      ['- **What the Playground remembers**', '## Assumptions', "and each file's unsaved text (010-files-app FR-053)", '"the visitor\'s code and compiler options, in their browser" and "005 and 006 still remember nothing"'],
       ['- More than one file of code', '## Assumptions', "imports of the visitor's other files aren't resolved (010-files-app FR-057)", '"A shared file system and saving code as files (Files), and more than one file of code"'],
     ];
     for (const [start, from, now, before] of items) {

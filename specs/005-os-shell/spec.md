@@ -20,8 +20,10 @@ front of the CV window on first load (FR-005; see Clarifications, Session 2026-1
 008's spec (Constitution XI).
 
 **Amended**: 2026-12-10 by 010-files-app: the visitor's files are kept between visits, as 010 sets,
-while no window, position or scroll position is kept, as before (Assumptions; see Clarifications,
-Session 2026-12-10). Approved with 010-files-app's spec (Constitution XI).
+while no window, position or scroll position is kept, as before; and an app that opens files in
+windows of their own, as the Playground does, has a window per open file beside its own (FR-012
+and the Assumptions; see Clarifications, Session 2026-12-10). Approved with 010-files-app's spec
+(Constitution XI).
 
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
@@ -112,6 +114,11 @@ Session 2026-12-10). Approved with 010-files-app's spec (Constitution XI).
   assumes nothing is remembered between visits. Which holds? → A: 010's, for the visitor's files
   only (its FR-020). No window, position or scroll position is remembered between visits, as before
   (Assumptions). Approving 010's spec approved it (010-files-app FR-060).
+- Q: 010-files-app opens each Playground file in a window of its own, where FR-012 allows one
+  window per app. Which holds? → A: 010's. An app that opens files in windows of their own has at
+  most one window per open file beside its own, and its dock item brings its own window forward,
+  or opens it (FR-012, the assumption "One window per app"). Approved with 010's revision of
+  2026-12-10 (010-files-app FR-060).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -524,8 +531,12 @@ references `005-os-shell-FR-###`. UI implementing a requirement carries
   readers.
 - **FR-012**: Activating a closed app's dock item MUST open the app in a new window, in front
   and focused. Activating an open app's dock item MUST bring its window to the front and focus
-  it. Each app MUST have at most one window: activating an item again, or several times quickly,
-  MUST NOT open a second.
+  it. Each app MUST have at most one window of its own: activating an item again, or several times
+  quickly, MUST NOT open a second. An app that opens files in windows of their own, as the
+  Playground does (010-files-app FR-050), MUST also have at most one window per open file beside
+  its own, and its dock item MUST bring its own window forward, or open it. Amended 2026-12-10
+  (010-files-app): it said "Each app MUST have at most one window: activating an item again, or
+  several times quickly, MUST NOT open a second."
 - **FR-013**: The menu bar MUST show a site menu, then the focused window's name and that
   window's menus. With no window focused, because none is open or every open window is
   minimized, it MUST show the site menu and the desktop's own name.
@@ -913,8 +924,10 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
 - **Apps in this feature**: the CV app is the only app. About this site is a shell view, not an
   app, so it has no dock item. It gives the shell a second window, so switching between windows
   can be used and tested before Terminal, Contact and Settings exist.
-- **One window per app**: the dock opens or brings forward an app's only window. More than one
-  window per app is not needed by any planned app.
+- **One window per app**: the dock opens or brings forward an app's own window. An app that opens
+  files, as the Playground does, also has one window per open file (010-files-app FR-050); no other
+  app needs more than one. Amended 2026-12-10 (010-files-app): it said "the dock opens or brings
+  forward an app's only window. More than one window per app is not needed by any planned app."
 - **No desktop icons and no app switcher on mobile**: the dock is the way to open apps on
   desktop. On mobile, the visitor goes home to open another app.
 - **No window, position or scroll position is remembered between visits**: each visit starts at

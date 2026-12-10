@@ -7,7 +7,8 @@
 **Status**: Approved
 
 **Amended**: 2026-12-10 by 010-files-app: the Playground opens and saves code as the visitor's
-files, keeps the open file's path with its code, and Reset closes the file (FR-019, FR-080 and
+files, each in a window of its own, keeps each file's unsaved text with its code, and Reset in a
+file's window resets only the options (FR-019, FR-080 and
 the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-app)). Approved with
 010-files-app's spec (Constitution XI).
 
@@ -124,10 +125,12 @@ the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-ap
 
 - Q: 010-files-app lets the Playground open and save code as the visitor's files, which this spec
   left out of scope. What does the Playground keep, and what does Reset do with an open file? → A:
-  The kept code also holds the open file's path and its unsaved text, so a reload opens them as
-  they were left (FR-019, 010 FR-053). Reset closes the file without changing it (FR-080, 010
-  FR-056). More than one file of code stays out of scope: imports of the visitor's other files
-  aren't resolved (010 FR-057). Approving 010's spec approved it (010-files-app FR-062).
+  Each file opens in a Playground window of its own (010 FR-050). The kept code also holds each
+  file's unsaved text, shown again, still unsaved, when the file is next opened (FR-019, 010
+  FR-053). Reset in the plain Playground works as before; in a file's window it resets only the
+  options and leaves the file's text (FR-080, 010 FR-056). More than one file of code in a program
+  stays out of scope: imports of the visitor's other files aren't resolved (010 FR-057). Approving
+  010's spec approved it, as revised 2026-12-10 (010-files-app FR-062).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -696,8 +699,8 @@ references `008-typescript-playground-FR-###`. UI implementing a requirement car
   MUST show the function's parameters and which one the cursor is on.
 - **FR-019**: The first time the Playground opens in a browser, the editor MUST hold the starting
   example (FR-028) with the default options. After that, the visitor's code and compiler options,
-  and the path of the file open in the editor with its unsaved text (010-files-app FR-053), MUST be
-  kept in the browser, on their device, as they change, so closing the window, reloading the page or
+  and each file's unsaved text from its own window (010-files-app FR-053), MUST be kept in the
+  browser, on their device, as they change, so closing the window, reloading the page or
   a later visit opens them as they were left. They MUST be kept only in this browser and
   sent nowhere. When the browser can't keep them, such as in a private window or with storage turned
   off or full, they MUST be kept while the page stays open, and the Playground MUST say so in site
@@ -705,9 +708,10 @@ references `008-typescript-playground-FR-###`. UI implementing a requirement car
   be left out, and the Playground MUST say so. Amended 2026-12-10 (010-files-app): it said "After
   that, the visitor's code and compiler options MUST be kept in the browser".
 - **FR-080**: The Playground's menu MUST hold Reset. After the visitor confirms, it MUST end any run,
-  close any open file without changing it (010-files-app FR-056), put the starting example and the
-  default options back, and stop keeping the visitor's code and options. Until the visitor edits
-  again, undo MUST bring their code back. Amended 2026-12-10 (010-files-app): it said "After the
+  put the starting example and the default options back, and stop keeping the visitor's code and
+  options; in a file's window it MUST instead put only the default options back and leave the file's
+  text as it is (010-files-app FR-056). Until the visitor edits again, undo MUST bring their code
+  back. Amended 2026-12-10 (010-files-app): it said "After the
   visitor confirms, it MUST end any run, put the starting example and the default options back".
 - **FR-081**: The editor MUST let the visitor go to where a name is defined, look at its definition
   in place without leaving where they are, list every use of it, and rename it everywhere in the
@@ -1166,8 +1170,8 @@ server-rendered page, unchanged by this feature.
   request (FR-087), as 006 expects `open` to gain names as apps are added. Running code from the
   Terminal is out of scope.
 - **Show specs**: the Playground follows 007's per-app pattern, now merged.
-- **What the Playground remembers**: the visitor's code and compiler options, and the path of the
-  file open in the editor (010-files-app FR-053), in their browser, on their device, until they
+- **What the Playground remembers**: the visitor's code and compiler options, and each file's
+  unsaved text (010-files-app FR-053), in their browser, on their device, until they
   reset them or clear the site's data, as the vision allows for what the visitor makes. The run, the
   logs and the open pane aren't kept between visits. The files the visitor saves are kept with their
   other files, as 010-files-app FR-020 sets; 005 and 006 remember nothing else. Saving the whole
