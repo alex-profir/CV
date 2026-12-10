@@ -19,10 +19,12 @@ export function Open({ start, onOpen, onCancel, home }: OpenProps) {
   const [folder, setFolder] = useState(start);
   const [chosen, setChosen] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
   const rows = listFolder(folder, siteTree(), host().store).filter((row) => row.kind === 'folder' || row.kind === 'code');
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    list.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"])')?.focus();
+    // The first entry that can be chosen, or Cancel when there is none.
+    (list.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"])') ?? cancel.current)?.focus();
     return () => {
       if (before?.isConnected === true) before.focus();
       else document.querySelector<HTMLElement>(home)?.focus();
@@ -75,7 +77,7 @@ export function Open({ start, onOpen, onCancel, home }: OpenProps) {
           <button type="button" className="files-button" data-tone="primary" aria-disabled={chosen === null} onClick={() => chosen !== null && onOpen(chosen)}>
             {filesText.open}
           </button>
-          <button type="button" className="files-button" onClick={onCancel}>
+          <button ref={cancel} type="button" className="files-button" onClick={onCancel}>
             {filesText.cancel}
           </button>
         </div>

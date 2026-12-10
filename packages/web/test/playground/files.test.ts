@@ -13,7 +13,7 @@ import { examples } from '../../src/apps/playground/examples/index.ts';
 import { settle, waitForReady } from '../helpers/shell.ts';
 import { HOME, kept, row, seeded } from '../helpers/files.ts';
 import type { Seed } from '../helpers/files.ts';
-import { chooseExample, editorText, freshProfile, holdEngine, linkFrom, MESSAGE, onMac, openPlayground, openPlaygroundPage, PLAYGROUND, primary, readErrors, setCode, TOOLBAR, waitChecked, waitForCode, waitReady } from '../helpers/playground.ts';
+import { chooseExample, editorText, freshProfile, holdEngine, linkFrom, menu, MESSAGE, onMac, openPlayground, openPlaygroundPage, PLAYGROUND, primary, readErrors, setCode, TOOLBAR, waitChecked, waitForCode, waitReady } from '../helpers/playground.ts';
 import { openTerminal, runGroup, typeLine } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
@@ -36,13 +36,6 @@ async function menuItems(page: Page) {
   );
   await page.keyboard.press('Escape');
   return items;
-}
-
-// A menu item by its label alone: an item's accessible name holds its key too.
-async function menu(page: Page, label: string): Promise<void> {
-  await page.click('#menu-title-app');
-  const exact = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
-  await page.locator('#os .menu[role="menu"]:visible .menu-item').filter({ has: page.locator('.label', { hasText: exact }) }).click();
 }
 
 // Save As from the menu, a name typed in the folder it starts at, and Enter.
@@ -104,6 +97,11 @@ describe('012-files-app-FR-050: Open…, Save and Save As… in the menu, with t
     await waitReady(page);
     const after = await menuItems(page);
     expect(after.slice(at, at + 3).map((item) => item.split('|')[2])).toEqual(['on', 'on', 'on']);
+    // With nothing to open at home, Open's focus is on Cancel, so Escape leaves it.
+    await menu(page, words.open);
+    await expect.poll(() => page.evaluate((dialog) => document.activeElement?.closest(dialog) !== null && document.activeElement?.textContent, DIALOG)).toBe(filesText.cancel);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(DIALOG, { state: 'detached' });
   });
 });
 

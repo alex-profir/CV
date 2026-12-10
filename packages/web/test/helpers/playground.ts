@@ -208,9 +208,22 @@ export async function chooseExample(page: Page, title: string): Promise<void> {
 
 // Chooses an item of the Playground window's menu in the menu bar, such as
 // `Reset…`, with the Playground's window in front.
+// The item is matched by its label alone: an item with a key has the key in
+// its accessible name too, and an item's note is left out.
 export async function menu(page: Page, item: string): Promise<void> {
   await page.click('#menu-title-app');
-  await page.getByRole('menuitem', { name: item, exact: true }).click();
+  const items = page.locator('#os .menu[role="menu"]:visible .menu-item');
+  await items.first().waitFor();
+  const labels = await items.evaluateAll((elements) =>
+    elements.map((element) => {
+      const label = element.querySelector('.label')?.cloneNode(true) as HTMLElement | undefined;
+      label?.querySelector('.note')?.remove();
+      return label?.textContent?.trim() ?? '';
+    }),
+  );
+  const index = labels.indexOf(item);
+  if (index === -1) throw new Error(`the menu has no item ${item}: ${labels.join(', ')}`);
+  await items.nth(index).click();
 }
 
 // Holds every response under `/playground/` until `release` is called, so
