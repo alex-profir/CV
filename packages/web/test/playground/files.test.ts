@@ -180,6 +180,8 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> })).toEqual(expect.objectContaining({ drafts: { [`${HOME}/fizzbuzz.ts`]: third } }));
     await page.reload();
     await waitForReady(page);
+    // No Playground window opens after a reload (US4 scenario 5).
+    expect(await playgroundWindows(page)).toEqual([]);
     await openPlayground(page);
     await waitReady(page);
     expect(await title(page)).toBe(siteText.os.views.playground);
@@ -297,6 +299,42 @@ describe('010-files-app-FR-054 and 010-files-app-FR-057: the Terminal\'s changes
     await expect.poll(() => fileTitle(page)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
     expect(await codeIn(page, FILE_WINDOW)).toBe(code);
     expect(await page.locator(`${FILE_WINDOW} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'fb.ts' }));
+  });
+});
+
+describe('010-files-app-FR-054: each file\'s window follows its own file', () => {
+  test('two windows: `mv` moves only its file\'s window to the new name, id and all; a clean window takes a change made elsewhere; `rm` leaves only its window unsaved with no file', async () => {
+    const seeds: Seed[] = [
+      { path: `${HOME}/a.ts`, kind: 'file', text: '// a' },
+      { path: `${HOME}/b.ts`, kind: 'file', text: '// b' },
+    ];
+    const page = await openPlaygroundPage(seeded({}, seeds));
+    await openThrough(page, 'a.ts');
+    await expect.poll(() => codeIn(page, fileWindow('~/a.ts')).catch(() => null)).toBe('// a');
+    await openPlayground(page);
+    await openThrough(page, 'b.ts');
+    const b = fileWindow('~/b.ts');
+    await expect.poll(() => codeIn(page, b).catch(() => null)).toBe('// b');
+
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'mv a.ts c.ts');
+    const c = fileWindow('~/c.ts');
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground', 'playground:~%2Fb.ts', 'playground:~%2Fc.ts']);
+    expect([await titleIn(page, c), await codeIn(page, c), await titleIn(page, b)]).toEqual(['~/c.ts', '// a', '~/b.ts']);
+
+    // Opening the new name brings that window forward.
+    await typeLine(page, 'open c.ts');
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Fc.ts');
+
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'echo "// c from the Terminal" > c.ts');
+    await expect.poll(() => codeIn(page, c)).toBe('// c from the Terminal\n');
+    expect(await titleIn(page, c)).toBe('~/c.ts');
+
+    await typeLine(page, 'rm b.ts');
+    await expect.poll(() => titleIn(page, b)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
+    expect([await codeIn(page, b), await titleIn(page, c)]).toEqual(['// b', '~/c.ts']);
+    expect(await page.locator(`${b} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'b.ts' }));
   });
 });
 

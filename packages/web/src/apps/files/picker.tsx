@@ -33,7 +33,7 @@ export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Op
 // `PickerLink`.
 function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   const { store } = host;
-  const { s: session, e: engine, m: message, k: keep, f: focus, r: moved, o: openElsewhere } = link;
+  const { s: session, e: engine, m: message, k: keep, f: focus, r: moveTo, o: openElsewhere } = link;
   // Text whose file went elsewhere: unsaved with no file (FR-054).
   let orphan = false;
   // The unsaved question was answered: the action it held runs unasked.
@@ -95,7 +95,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     orphan = false;
     setFile({ path, saved: text, readOnly: false });
     // The window is the file's now (FR-052).
-    moved(path);
+    moveTo(path);
     host.announce(fill(filesText.announce.saved, { name: nameOf(path) }));
     after?.();
   };
@@ -180,7 +180,8 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     const open = file();
     if (open === null || change.source === 'playground') return;
     const moved = movedTo(open.path, change);
-    if (moved !== null && after.entries.has(moved)) return setFile({ ...open, path: moved });
+    // The window follows its file's new name, its id too (FR-054).
+    if (moved !== null && after.entries.has(moved)) return setFile({ ...open, path: moved }), moveTo(moved);
     const now = after.entries.get(open.path);
     if (now === undefined) {
       orphan = true;
