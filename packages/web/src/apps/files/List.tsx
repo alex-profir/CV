@@ -284,6 +284,9 @@ export function List({
                   {named === null ? row.name : named.typed}
                   {row.kind === "folder" && <span aria-hidden="true">/</span>}
                 </span>
+                <span className="files-kind" data-req="010-files-app-FR-004">
+                  {kind}
+                </span>
                 <span
                   className="files-mark"
                   {...(row.readOnly ? { 'data-req': '010-files-app-FR-004' } : {})}
@@ -304,9 +307,6 @@ export function List({
                 </span>
                 <span className="files-time">
                   {row.time === undefined ? "" : timeText(row.time)}
-                </span>
-                <span className="files-kind" data-req="010-files-app-FR-004">
-                  {kind}
                 </span>
                 {named?.refusal != null && (
                   <p id={refusalId} className="files-refusal">

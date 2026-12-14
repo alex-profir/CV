@@ -43,8 +43,8 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
       for (const item of rows) {
         expect(item.kind, item.name!).toBe(expected[item.name!]);
         expect(item.mark, item.name!).toBe(filesText.readOnly);
-        // The option's name is its text in order, the kind last (WCAG 2.5.3, FR-036).
-        expect(await optionName(page, row(item.path)), item.name!).toBe(`${item.name!.replace(/\/$/, '')} Read only ${expected[item.name!]}`);
+        // The option's name is its text in the order shown (WCAG 2.5.3, FR-036, 004 FR-027).
+        expect(await optionName(page, row(item.path)), item.name!).toBe(`${item.name!.replace(/\/$/, '')} ${expected[item.name!]} Read only`);
       }
     });
   });

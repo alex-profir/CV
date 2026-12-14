@@ -42,10 +42,10 @@ describe('010-files-app-FR-036: Files is read as one list, and says what it does
     await select(page, `${HOME}/a.txt`);
     const active = await list.getAttribute('aria-activedescendant');
     expect(await page.locator(`#${active}`).getAttribute('data-path')).toBe(`${HOME}/a.txt`);
-    // An option's name is its text in order, the kind last, so what it shows
-    // is always in its name (WCAG 2.5.3): name, size and day, kind.
-    expect(await optionName(page, row(`${HOME}/a.txt`))).toBe(`a.txt 3 B Jan 15 ${filesText.kinds.text}`);
-    expect(await optionName(page, row(`${HOME}/work`))).toBe(`work ${filesText.readOnly} ${filesText.kinds.folder}`);
+    // An option's name is its text in the order shown (WCAG 2.5.3, 004
+    // FR-027): name, kind, read only, size and day.
+    expect(await optionName(page, row(`${HOME}/a.txt`))).toBe(`a.txt ${filesText.kinds.text} 3 B Jan 15`);
+    expect(await optionName(page, row(`${HOME}/work`))).toBe(`work ${filesText.kinds.folder} ${filesText.readOnly}`);
   });
 
   test('opening work says its place and count; making, renaming, deleting, saving and resetting say what they did', async () => {
