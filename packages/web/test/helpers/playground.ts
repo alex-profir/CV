@@ -95,18 +95,19 @@ export async function documentStart(page: Page): Promise<string> {
   return (await onMac(page)) ? 'Meta+ArrowUp' : 'Control+Home';
 }
 
-// Focuses the editor by a click on its text.
-export async function focusEditor(page: Page): Promise<void> {
-  await page.locator(`${EDITOR} .view-lines`).click();
+// Focuses the editor by a click on its text: the only Playground's, or the
+// one inside `root`, such as a file's window (010-files-app FR-050).
+export async function focusEditor(page: Page, root = PLAYGROUND): Promise<void> {
+  await page.locator(`${root} .playground-editor .view-lines`).click();
 }
 
 // Replaces the editor's code as a visitor pastes it: select all, then paste
 // from the clipboard. Engines without Playwright's clipboard permission get
 // the same paste event, carrying the text (inserted as an input, a long text
 // came in twice in Firefox and mangled in WebKit).
-export async function setCode(page: Page, code: string): Promise<void> {
+export async function setCode(page: Page, code: string, root = PLAYGROUND): Promise<void> {
   const key = await primary(page);
-  await focusEditor(page);
+  await focusEditor(page, root);
   await page.keyboard.press(`${key}+A`);
   if (engine() === 'chromium') {
     await page.evaluate((value) => navigator.clipboard.writeText(value), code);

@@ -11,6 +11,7 @@ import { exampleList, usePlayground } from './controller.ts';
 import type { Example } from './examples/index.ts';
 import { useSession } from './session.ts';
 import type { Store } from './session.ts';
+import { focusButton } from './Toolbar.tsx';
 
 const words = siteText.playground.examples;
 
@@ -26,16 +27,14 @@ export const EXAMPLES_PANEL_ID = 'playground-examples';
 // takes focus; a panel shown again after Show specs leaves focus alone.
 let focusOnOpen = false;
 
-const focusExamplesButton = () => document.querySelector<HTMLElement>('#os section.playground .playground-toolbar button.examples')?.focus();
-
 export function openExamplesPanel(session: Store): void {
   focusOnOpen = true;
   session.update({ panel: 'examples' });
 }
 
 export function closeExamplesPanel(session: Store): void {
+  focusButton('examples');
   session.update({ panel: 'none' });
-  requestAnimationFrame(focusExamplesButton);
 }
 
 export function ExamplesPanel() {

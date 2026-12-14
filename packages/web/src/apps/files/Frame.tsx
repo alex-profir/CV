@@ -8,9 +8,15 @@ import type { KeyboardEvent, ReactNode } from 'react';
 
 export type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean };
 
+// Where focus goes when what had it has gone: an element by selector, or a
+// Playground window's own editor (010-files-app FR-050), which a selector
+// can't tell from the other windows'.
+export type Home = string | (() => void);
+export const focusHome = (home: Home) => (typeof home === 'string' ? document.querySelector<HTMLElement>(home)?.focus() : home());
+
 // `data-req` is written on the element by name, so the requirements' reader
 // finds a literal one where the dialog is used.
-export function Frame({ heading, text, buttons, 'data-req': req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; 'data-req'?: string; home?: string }) {
+export function Frame({ heading, text, buttons, 'data-req': req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; 'data-req'?: string; home?: Home }) {
   const id = useId();
   const safe = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -19,7 +25,7 @@ export function Frame({ heading, text, buttons, 'data-req': req, home = '.files 
     return () => {
       // A dialog opened from a menu that has closed finds focus on the page.
       if (before?.isConnected === true && before !== document.body) before.focus();
-      else document.querySelector<HTMLElement>(home)?.focus();
+      else focusHome(home);
     };
   }, []);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

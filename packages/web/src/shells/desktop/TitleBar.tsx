@@ -8,6 +8,7 @@
 // specs (007 contracts/inspector.md).
 import { useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { idOf, viewOf } from '@cv/os-core';
 import type { Session, WindowState } from '@cv/os-core';
 import { ShowSpecs } from '../../inspector/ShowSpecs.tsx';
 import { CloseGlyph } from '../../os/icons/CloseGlyph.tsx';
@@ -39,12 +40,13 @@ function holdSelection() {
 }
 
 export function TitleBar({ window, session, state, dispatch, viewName, viewTitle, apps }: ShellProps & { window: WindowState; session: Session }) {
-  const { view, maximized } = window;
+  const { maximized } = window;
+  const view = idOf(window);
   const name = viewName(view);
   const showingSpecs = state.specs[view] !== undefined;
   // An app's own title bar text, such as `Terminal — ~/work`, in place of
   // its name; the controls, dock and menus keep the name (006 contracts/shell.md).
-  const WindowTitle = apps.find((app) => app.id === view)?.WindowTitle;
+  const WindowTitle = apps.find((app) => app.id === viewOf(view))?.WindowTitle;
   const drag = useRef<{ pointer: number; startX: number; startY: number; x: number; y: number } | null>(null);
   const schedule = useFrameBatch();
 
@@ -70,7 +72,7 @@ export function TitleBar({ window, session, state, dispatch, viewName, viewTitle
       {/* First in the DOM, so Tab from the focused title reaches the controls
           next, then the content (research R9); the style sheet centers it. */}
       <div className="window-title" id={windowTitleId(view)} tabIndex={-1} data-req="005-os-shell-FR-040">
-        {showingSpecs ? <span data-req="007-requirement-inspector-FR-002">{viewTitle(view)}</span> : WindowTitle === undefined ? name : <WindowTitle />}
+        {showingSpecs ? <span data-req="007-requirement-inspector-FR-002">{viewTitle(view)}</span> : WindowTitle === undefined ? name : <WindowTitle window={view} />}
       </div>
       {session === null ? (
         <div className="controls">

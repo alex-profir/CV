@@ -10,7 +10,8 @@ import type { KeyboardEvent } from 'react';
 import { HOME, parentOf } from '../../files/kinds.ts';
 import type { Outcome } from '../../files/store.ts';
 import { filesText } from './files-text.ts';
-import { Frame } from './Frame.tsx';
+import { Frame, focusHome } from './Frame.tsx';
+import type { Home } from './Frame.tsx';
 import { Glyph } from './Glyphs.tsx';
 import { listFolder } from './listing.ts';
 import { host, siteTree } from './site.ts';
@@ -20,7 +21,7 @@ import { nameOf } from '../../files/kinds.ts';
 // `home` takes focus after when what had it has gone; `refused` starts the
 // field's message, as Save's refusal for want of space does in the
 // Playground; `data-req` names the requirements the dialog shows.
-type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; onReplace?: (folder: string, name: string) => Outcome; home?: string; refused?: string; 'data-req'?: string };
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; onReplace?: (folder: string, name: string) => Outcome; home?: Home; refused?: string; 'data-req'?: string };
 
 export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.files [data-focus-home]', refused: first = '', 'data-req': req }: SaveAsProps) {
   const id = useId();
@@ -36,7 +37,7 @@ export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.file
     field.current?.select();
     return () => {
       if (before?.isConnected === true) before.focus();
-      else document.querySelector<HTMLElement>(home)?.focus();
+      else focusHome(home);
     };
   }, []);
   const go = (to: string) => {

@@ -11,11 +11,11 @@ import { fill, siteText } from '../../src/site-text.ts';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { KEY_COMMANDS, keysFor } from '../../src/apps/playground/keys.ts';
 import { examples } from '../../src/apps/playground/examples/index.ts';
-import { settle, waitForReady } from '../helpers/shell.ts';
+import { frontWindow, settle, waitForReady } from '../helpers/shell.ts';
 import { act, DIALOG as FILES_DIALOG, HOME, kept, row, seeded } from '../helpers/files.ts';
 import type { Seed } from '../helpers/files.ts';
-import { chooseExample, editorText, freshProfile, holdEngine, linkFrom, menu, MESSAGE, onMac, openPlayground, openPlaygroundPage, PLAYGROUND, primary, readErrors, setCode, TOOLBAR, waitChecked, waitForCode, waitReady } from '../helpers/playground.ts';
-import { openTerminal, runGroup, typeLine } from '../helpers/terminal.ts';
+import { chooseExample, editorText, freshProfile, holdEngine, linkFrom, menu, MESSAGE, onMac, openPlayground, openPlaygroundPage, PLAYGROUND, primary, readErrors, setCode, TOOLBAR, viewText, waitChecked, waitForCode, waitReady } from '../helpers/playground.ts';
+import { commandLineFocused, openTerminal, runGroup, typeLine } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -30,6 +30,12 @@ const words = siteText.playground.menu;
 const UNSAVED = ` · ${filesText.unsaved}`;
 
 const title = (page: Page) => page.locator(TITLE).innerText();
+
+// A file's window: its id holds the file's place, URI-encoded (FR-050).
+const fileWindow = (place: string) => `#os .window[data-view="playground:${encodeURIComponent(place)}"]`;
+const titleIn = (page: Page, window: string) => page.locator(`${window} .window-title`).innerText();
+const codeIn = (page: Page, window: string) => viewText(page, `${window} .playground-editor`);
+const playgroundWindows = (page: Page) => page.locator('#os .window[data-view^="playground"]').evaluateAll((windows) => windows.map((window) => window.getAttribute('data-view')).sort());
 
 // The window's menu items, in order, with their keys and whether disabled.
 async function menuItems(page: Page) {
@@ -161,8 +167,9 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await waitReady(page);
     expect(await title(page)).toBe(siteText.os.views.playground);
     await openThrough(page, 'fizzbuzz.ts');
-    await expect.poll(() => title(page)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
-    expect(await editorText(page)).toBe(third);
+    const fizzbuzz = fileWindow('~/fizzbuzz.ts');
+    await expect.poll(() => titleIn(page, fizzbuzz)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
+    await expect.poll(() => codeIn(page, fizzbuzz)).toBe(third);
 
     // Files lists it; the Terminal lists it and runs the saved text.
     await page.locator('#os .dock-item[data-app="files"]').click();
@@ -173,7 +180,7 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await expect.poll(() => page.locator('.terminal section.run').last().locator('.run-output').innerText().then((text) => text.trim()).catch(() => ''), { timeout: 90_000 }).toBe('fizz\nbuzz');
   });
 
-  test("Open lists folders and code files only, the site's folders locked, and loads the file chosen", async () => {
+  test("Open lists folders and code files only, the site's folders locked, and opens the file chosen in its own window", async () => {
     const seeds: Seed[] = [
       { path: `${HOME}/notes`, kind: 'folder' },
       { path: `${HOME}/notes/a.ts`, kind: 'file', text: 'export const a = 1;' },
@@ -195,9 +202,12 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await expect.poll(() => openRows(page)).toEqual(['..', 'a.ts']);
     await page.locator(`${DIALOG} .files-dialog-buttons button`, { hasText: filesText.cancel }).click();
     await page.waitForSelector(DIALOG, { state: 'detached' });
+    const plainCode = await editorText(page);
     await openThrough(page, 'notes/', 'a.ts');
-    await waitForCode(page, 'export const a = 1;');
-    expect(await title(page)).toBe('~/notes/a.ts');
+    const a = fileWindow('~/notes/a.ts');
+    await expect.poll(() => codeIn(page, a)).toBe('export const a = 1;');
+    expect(await titleIn(page, a)).toBe('~/notes/a.ts');
+    expect([await title(page), await codeIn(page, WINDOW)]).toEqual([siteText.os.views.playground, plainCode]);
   });
 
   // A name taken by a file asks first (D23); Cancel and Escape go back to the
@@ -274,7 +284,7 @@ describe('010-files-app-FR-054 and 010-files-app-FR-057: the Terminal\'s changes
 });
 
 describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked about before it is replaced; a shared link and Reset leave no file', () => {
-  test('Open, an example and a shared link ask first; a shared link opens with no file; Reset closes the file without writing it', async () => {
+  test('an example and a shared link ask first; a shared link opens with no file; Reset closes the file without writing it', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, '// saved');
     await waitForCode(page, '// saved');
@@ -284,14 +294,7 @@ describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked a
     await waitForCode(page, '// changed');
     const question = page.locator(DIALOG).getByRole('heading', { name: unsavedQuestion('q.ts') });
 
-    // Open: Cancel keeps everything.
-    await menu(page, words.open);
-    await question.waitFor();
-    await page.locator(DIALOG).getByRole('button', { name: filesText.cancel }).click();
-    await page.waitForSelector(DIALOG, { state: 'detached' });
-    expect(await editorText(page)).toBe('// changed');
-
-    // An example asks too.
+    // An example asks.
     const example = examples(await onMac(page))[1]!;
     await chooseExample(page, example.title);
     await question.waitFor();
@@ -314,16 +317,16 @@ describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked a
     await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null)).toEqual({});
 
     // Reset asks, then closes the file without writing it.
-    await openThrough(page, 'q.ts');
-    await waitForCode(page, '// saved');
+    await saveAs(page, 'r.ts');
+    await expect.poll(() => title(page)).toBe('~/r.ts');
     await setCode(page, '// changed again');
     await waitForCode(page, '// changed again');
     await menu(page, words.reset);
     await page.locator(`${PLAYGROUND} section.playground-popup`).getByRole('button', { name: siteText.playground.popups.reset.confirm }).click();
-    await question.waitFor();
+    await page.locator(DIALOG).getByRole('heading', { name: unsavedQuestion('r.ts') }).waitFor();
     await page.locator(DIALOG).getByRole('button', { name: filesText.dontSave }).click();
     await expect.poll(() => title(page)).toBe(siteText.os.views.playground);
-    expect((await kept(page))[`${HOME}/q.ts`]?.text).toBe('// saved');
+    expect((await kept(page))[`${HOME}/r.ts`]?.text).toBe(linked);
   });
 });
 
@@ -336,10 +339,11 @@ describe('010-files-app-FR-056: Reset my files keeps the open file\'s text, unsa
     const record = JSON.stringify({ format: 2, code: '// plain', options: {}, drafts: { [`${HOME}/b.ts`]: '// b draft' } });
     const page = await openPlaygroundPage(seeded({}, seeds, { 'cv-playground': record }));
     await openThrough(page, 'a.ts');
-    await waitForCode(page, '// a');
-    await setCode(page, '// a changed');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a)).toBe('// a');
+    await setCode(page, '// a changed', a);
     await waitForCode(page, '// a changed');
-    await expect.poll(() => title(page)).toBe(`~/a.ts${UNSAVED}`);
+    await expect.poll(() => titleIn(page, a)).toBe(`~/a.ts${UNSAVED}`);
     const drafts = () => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null);
     await expect.poll(drafts).toEqual({ [`${HOME}/a.ts`]: '// a changed', [`${HOME}/b.ts`]: '// b draft' });
 
@@ -350,8 +354,113 @@ describe('010-files-app-FR-056: Reset my files keeps the open file\'s text, unsa
     await settle(page);
     expect(Object.keys(await kept(page))).toEqual([]);
 
-    await expect.poll(() => title(page)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
-    expect(await editorText(page)).toBe('// a changed');
+    await expect.poll(() => titleIn(page, a)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
+    expect(await codeIn(page, a)).toBe('// a changed');
     await expect.poll(drafts).toEqual({});
+  });
+});
+
+describe('010-files-app-FR-056: a shared link opens in the plain Playground and leaves the files\' windows as they are', () => {
+  test("a.ts's window with unsaved text: a shared link replaces the plain Playground's code, and a.ts's window keeps its text, title and kept draft", async () => {
+    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/a.ts`, kind: 'file', text: '// a' }]));
+    await setCode(page, '// plain');
+    await waitForCode(page, '// plain');
+    await openThrough(page, 'a.ts');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await setCode(page, '// a changed', a);
+    await expect.poll(() => titleIn(page, a)).toBe(`~/a.ts${UNSAVED}`);
+
+    const linked = 'console.log("linked");';
+    await page.evaluate((hash) => void (location.hash = hash), pathFrom(JSON.stringify({ c: linked })));
+    await expect.poll(() => codeIn(page, WINDOW)).toBe(linked);
+    expect(await page.locator(`${PLAYGROUND} .files-dialog`).count()).toBe(0);
+    expect([await title(page), await titleIn(page, a), await codeIn(page, a)]).toEqual([siteText.os.views.playground, `~/a.ts${UNSAVED}`, '// a changed']);
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:~%2Fa.ts']);
+    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null)).toEqual({ [`${HOME}/a.ts`]: '// a changed' });
+  });
+});
+
+describe('010-files-app-FR-050, 010-files-app-FR-051 and 005-os-shell-FR-012: each file opens in a Playground window of its own', () => {
+  test('US4 scenario 3: from Files a file opens in its own window, in front and focused, the plain Playground keeping its code; opened again from Files, the Terminal or Open, its window comes forward and no other opens', async () => {
+    const seeds: Seed[] = [
+      { path: `${HOME}/a.ts`, kind: 'file', text: '// a' },
+      { path: `${HOME}/my notes`, kind: 'folder' },
+      { path: `${HOME}/my notes/"b".ts`, kind: 'file', text: '// b' },
+    ];
+    const page = await openPlaygroundPage(seeded({}, seeds));
+    await setCode(page, '// plain');
+    await waitForCode(page, '// plain');
+    const a = fileWindow('~/a.ts');
+
+    await toFront(page, 'files');
+    await page.locator(row(`${HOME}/a.ts`)).dblclick();
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    expect(await frontWindow(page)).toBe('playground:~%2Fa.ts');
+    expect(await page.evaluate(() => document.activeElement?.closest('.window')?.getAttribute('data-view'))).toBe('playground:~%2Fa.ts');
+    expect(await titleIn(page, a)).toBe('~/a.ts');
+    expect([await title(page), await codeIn(page, WINDOW)]).toEqual([siteText.os.views.playground, '// plain']);
+
+    // Again from Files, the Terminal's `open` and Open: its window comes
+    // forward, and no other opens. The dock brings the plain one forward.
+    await toFront(page, 'files');
+    await page.locator(row(`${HOME}/a.ts`)).dblclick();
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Fa.ts');
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'open a.ts');
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Fa.ts');
+    await toFront(page, 'playground');
+    expect(await frontWindow(page)).toBe('playground');
+    await openThrough(page, 'a.ts');
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Fa.ts');
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:~%2Fa.ts']);
+
+    // A name with a space and quotes is named in full: the title, the
+    // window's accessible name and its controls' labels.
+    await toFront(page, 'playground');
+    await openThrough(page, 'my notes/', '"b".ts');
+    const b = fileWindow('~/my notes/"b".ts');
+    await expect.poll(() => codeIn(page, b).catch(() => null)).toBe('// b');
+    expect(await titleIn(page, b)).toBe('~/my notes/"b".ts');
+    expect(await page.locator(b).evaluate((window) => document.getElementById(window.getAttribute('aria-labelledby')!)?.textContent)).toBe('~/my notes/"b".ts');
+    expect(await page.locator(`${b} .control-close`).getAttribute('aria-label')).toBe('Close ~/my notes/"b".ts');
+  });
+
+  test("with 5 Playground windows open, a sixth file opens none: D27 over the front Playground window, and the Terminal's `open` replies with its text", async () => {
+    const seeds: Seed[] = [1, 2, 3, 4, 5].map((n) => ({ path: `${HOME}/f${n}.ts`, kind: 'file', text: `// ${n}` }));
+    const page = await openPlaygroundPage(seeded({}, seeds));
+    await openTerminal(page, 'desktop');
+    for (const n of [1, 2, 3, 4]) {
+      await typeLine(page, `open f${n}.ts`);
+      await expect.poll(() => frontWindow(page)).toBe(`playground:~%2Ff${n}.ts`);
+      await openTerminal(page, 'desktop');
+    }
+    const five = ['playground', 'playground:~%2Ff1.ts', 'playground:~%2Ff2.ts', 'playground:~%2Ff3.ts', 'playground:~%2Ff4.ts'];
+    expect(await playgroundWindows(page)).toEqual(five);
+
+    const text = "f5.ts didn't open: 5 Playground windows are open. Close one, then open it again.";
+    expect(await output(page, 'open f5.ts')).toBe(text);
+    const tooMany = `${fileWindow('~/f4.ts')} .files-dialog[role="dialog"]`;
+    await page.waitForSelector(tooMany);
+    expect([await page.locator(`${tooMany} h2`).innerText(), await page.locator(`${tooMany} p`).innerText()]).toEqual(['Close a Playground window first', text]);
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('OK');
+    expect(await page.locator(`${tooMany}[data-req="010-files-app-FR-050"]`).count()).toBe(1);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(tooMany, { state: 'detached' });
+    expect(await commandLineFocused(page)).toBe(true);
+    expect(await playgroundWindows(page)).toEqual(five);
+
+    // From Files the same; once a window closes, the file opens.
+    await toFront(page, 'files');
+    await page.locator(row(`${HOME}/f5.ts`)).dblclick();
+    await page.waitForSelector(tooMany);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(tooMany, { state: 'detached' });
+    expect(await playgroundWindows(page)).toEqual(five);
+    await page.locator(`${fileWindow('~/f1.ts')} .control-close`).click();
+    await settle(page);
+    await toFront(page, 'files');
+    await page.locator(row(`${HOME}/f5.ts`)).dblclick();
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Ff5.ts');
   });
 });

@@ -6,6 +6,7 @@
 // Done. The steps are the design's, read from tokens through METRICS.
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { idOf } from '@cv/os-core';
 import type { Session, WindowState } from '@cv/os-core';
 import { METRICS } from '../../os/metrics.ts';
 import type { ShellProps } from '../../os/shell-props.ts';
@@ -19,7 +20,7 @@ const DELTAS: Record<Direction, [number, number]> = { up: [0, -1], down: [0, 1],
 
 export function Pad({ window, session, dispatch, viewName }: ShellProps & { window: WindowState; session: Session & object }) {
   const text = siteText.desktop.pad;
-  const name = viewName(window.view);
+  const name = viewName(idOf(window));
   const root = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const step = (direction: Direction, size: number) => {

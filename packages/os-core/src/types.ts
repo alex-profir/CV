@@ -8,8 +8,8 @@ export type ShellName = 'desktop' | 'mobile';
 export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'about';
 
 // A window's id: its view's id for an app's own window, or the view and a
-// document, `playground:<path>`, for a document's window (010-files-app
-// FR-050, amended 005 FR-012).
+// document, `playground:<place>` with the place URI-encoded, for a
+// document's window (010-files-app FR-050, amended 005 FR-012).
 export type WindowId = ViewId | `${ViewId}:${string}`;
 
 // CSS pixels, relative to the desktop area.

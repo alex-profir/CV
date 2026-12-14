@@ -24,7 +24,6 @@ import { forgetCopy, loadEngine, requestRetry, startWithin } from './engine/load
 import type { Loaded } from './engine/loader.ts';
 import { createRunner } from './running.ts';
 import { createFiles } from './files.tsx';
-import { subscribeTargets, takeTarget, targetFor } from '../targets.ts';
 import { createStore, Here, initialSession } from './session.ts';
 import type { PlaygroundSession } from './session.ts';
 import { appLink, holdsCode, holdsLink, LINK_LIMIT, makeLink, readLink } from './share.ts';
@@ -178,9 +177,15 @@ export function onPageHide(): void {
   keeper.flush();
 }
 
-// One window's Playground: `uri` names its model, a file's window's own
-// (FR-057); the plain Playground's has none.
-export function createPlayground(uri?: string) {
+// Each file window's model has its own uri (FR-057), never its file's: a
+// model is found again by its uri, and a later file at the same path is
+// another window's.
+let models = 0;
+
+// One window's Playground: a file's window's starts with `path`'s text and
+// its own model; the plain Playground's has neither.
+export function createPlayground(path?: string) {
+  const uri = path && `file:///${++models}.ts`;
   const s = createStore(all.size === 0 ? initialSession() : { ...initialSession(), options: plain.s.get().options, keeping: plain.s.get().keeping });
   let engine: Engine | null = null;
   let creating = false;
@@ -255,13 +260,13 @@ export function createPlayground(uri?: string) {
     if (file != null) {
       if (code === file.saved) delete drafts[file.path];
       else drafts[file.path] = code;
-    } else if (uri === undefined) plainCode = code;
+    } else if (me === plain) plainCode = code;
   }
 
   // What the picker bundle may do with this window (010-files-app research
   // R14). Save As made the plain Playground a file's: its kept code starts
   // over (010-files-app FR-052).
-  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, d: (path) => drafts[path], p: () => void (plainCode = startingExample().code) });
+  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, p: () => void (plainCode = startingExample().code) });
   const { ak: asks, pf: pickerFiles } = files;
 
   // The open file closes unwritten, its draft with it: the unsaved question
@@ -319,11 +324,13 @@ export function createPlayground(uri?: string) {
       .then(async ({ module, kept, manifest }) => {
         if (!waiting.has(me)) return;
         // Only the plain Playground starts from the kept code; a file's
-        // window gets its file from the picker.
-        const { code, options } = uri === undefined ? (keptStart ??= readKeptNow()) : { code: '', options: s.get().options };
+        // window from its kept unsaved text or its file (FR-053), the picker
+        // then taking the file. What is kept is read first either way.
+        const held = (keptStart ??= readKeptNow());
+        const { code, options } = path ? { code: drafts[path] ?? fileText(path) ?? '', options: s.get().options } : held;
         const created = await startWithin(
           module.createEngine({
-            ...(uri === undefined ? {} : { uri }),
+            ...(uri ? { uri } : {}),
             code,
             options,
             cvTypes,
@@ -356,7 +363,8 @@ export function createPlayground(uri?: string) {
         s.update({ download: readyState ?? { kind: 'ready', typescript: created.typescript, kept } });
         if (!kept) notice('warn', 'cantKeepTypeScript');
         for (const listener of [...engineListeners]) listener();
-        if (uri === undefined) openPendingLink();
+        if (path) void me.pi().then((value) => value.lp(path));
+        else openPendingLink();
       })
       .catch(() => {
         creating = false;
@@ -542,6 +550,13 @@ export function createPlayground(uri?: string) {
     // window waits for it; the code is kept.
     cl(): void {
       runner.stopRun(true);
+      // A file's window goes with its model and its kept unsaved text: the
+      // close question came first (010-files-app FR-055).
+      if (me !== plain) {
+        delete drafts[s.get().file?.path!];
+        engine?.dispose();
+        all.delete(me);
+      }
       keeper.flush();
       waitingNotices = [];
       if (waiting.delete(me)) {
@@ -569,15 +584,6 @@ export const usePlayground = () => useContext(Here) as Playground;
 
 // The plain Playground: the dock's, holding the kept code and shared links.
 export const plain: Playground = createPlayground();
-
-// A code file opened from Files or the Terminal (010-files-app FR-012): the
-// shell has opened the window; the picker opens the file once the editor is.
-subscribeTargets(() => {
-  const sent = targetFor('playground');
-  if (sent === null) return;
-  takeTarget('playground', sent.id);
-  void plain.pi().then((value) => value.openPath((sent.target as { path: string }).path));
-});
 
 // The link in the address, read once each and only on the desktop
 // (contracts/shell.md Opening from a link): Os.tsx calls it on load and when

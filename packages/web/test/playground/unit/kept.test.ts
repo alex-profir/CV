@@ -151,10 +151,10 @@ describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each
     expect(worthKeeping('start', {}, 'start', { [FIZZ]: 'x' })).toBe(true);
   });
 
-  test('opening a file with a draft shows the draft, marked unsaved, with the file\'s text as saved', () => {
-    const at = pickerAt('plain', { [FIZZ]: 'console.log(2);\n' });
+  test('a file\'s window started from its draft shows it marked unsaved, with the file\'s text as saved', () => {
+    const at = pickerAt('console.log(2);\n');
     at.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
-    at.picker.openPath(FIZZ);
+    at.picker.lp(FIZZ);
     expect(at.code()).toBe('console.log(2);\n');
     expect(at.session.get().file).toEqual({ path: FIZZ, saved: 'console.log(1);\n', readOnly: false });
     expect(at.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
@@ -173,7 +173,7 @@ describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each
   test('a shared link and Reset close the file without writing it', () => {
     const open = pickerAt('a');
     open.store.makeFile(HOME, 'a.ts', 'a');
-    open.picker.openPath(`${HOME}/a.ts`);
+    open.picker.lp(`${HOME}/a.ts`);
     open.type('changed');
     open.picker.close();
     expect(open.session.get().file).toBeNull();

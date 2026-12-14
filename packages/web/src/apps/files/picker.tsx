@@ -18,8 +18,6 @@ import { movedTo, watchStore } from './watch.ts';
 import { fill, placeOf, refusalText } from './words.ts';
 import './files.css';
 
-// Where focus goes after a dialog when what had it has gone: the editor.
-const EDITOR = '.playground [data-focus-home]';
 const UNSAVED = ` · ${filesText.unsaved}`;
 
 export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
@@ -34,7 +32,7 @@ export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Op
 // `PickerLink`.
 function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   const { store } = host;
-  const { s: session, e: engine, m: message, k: keep, f: focus, d: draft, p: plainSaved } = link;
+  const { s: session, e: engine, m: message, k: keep, f: focus, p: plainSaved } = link;
   // Text whose file went elsewhere: unsaved with no file (FR-054).
   let orphan = false;
   // The unsaved question was answered: the action it held runs unasked.
@@ -80,7 +78,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
         heading={fill(filesText.unsavedHeading, { name: open === null ? filesText.noName : nameOf(open.path) })}
         text={filesText.unsavedText}
         data-req="010-files-app-FR-055"
-        home={EDITOR}
+        home={focus}
         buttons={[
           { label: filesText.save, tone: 'primary', run: () => save(then) },
           { label: filesText.dontSave, run: then },
@@ -90,10 +88,6 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     );
     return true;
   };
-  const guard = (go: () => void) => {
-    if (!ask(go)) go();
-  };
-
   const saved = (path: string, text: string, after?: () => void) => {
     // The plain Playground became this file's window (FR-052).
     if (file() === null && !orphan) plainSaved();
@@ -124,7 +118,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
         start={folderOf(open)}
         name={open === null || open.readOnly ? filesText.untitledCode : nameOf(open.path)}
         refused={refused}
-        home={EDITOR}
+        home={focus}
         data-req="010-files-app-FR-050 010-files-app-FR-052"
         onCancel={shut}
         onSave={(folder, name) => {
@@ -150,22 +144,20 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     saved(open.path, text, after);
   };
 
-  // A file into the editor (FR-051), with its kept unsaved text, still
-  // marked unsaved (FR-053).
-  const load = (path: string) => {
-    const entry = store.entry(path);
-    if (entry?.kind !== 'file') return;
-    const text = entry.text ?? '';
-    shut();
-    orphan = false;
-    session.update({ file: { path, saved: text, readOnly: false } });
-    engine()?.replaceCode(draft(path) ?? text);
-    keep();
-    retitle();
-    focus();
-  };
-
-  const showOpen = () => show(<Open start={folderOf(file())} onOpen={load} onCancel={shut} home={EDITOR} />);
+  // Open (D19): the chosen file in its own window, or its window to the
+  // front (FR-050, FR-051); this window's text stays.
+  const showOpen = () =>
+    show(
+      <Open
+        start={folderOf(file())}
+        onOpen={(path) => {
+          shut();
+          host.open('playground', { app: 'playground', path });
+        }}
+        onCancel={shut}
+        home={focus}
+      />,
+    );
 
   // The engine may still be starting when a file comes from elsewhere.
   const whenReady = (go: () => void) => {
@@ -203,7 +195,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   const run = (action: FileAction) => {
     // A key pressed while a dialog shows doesn't open another.
     if (code() === null || session.get().fileDialog != null) return;
-    if (action === 'open') guard(showOpen);
+    if (action === 'open') showOpen();
     else if (action === 'save') save();
     else saveAs();
   };
@@ -211,11 +203,16 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   return {
     run,
     ask,
-    openPath: (path) =>
+    // The window's file, once its editor holds the file's text or its kept
+    // unsaved text, marked unsaved (FR-051, FR-053).
+    lp: (path) =>
       whenReady(() => {
-        if (file()?.path === path) return focus();
-        guard(() => load(path));
+        const entry = store.entry(path);
+        if (entry?.kind === 'file') setFile({ path, saved: entry.text ?? '', readOnly: false });
       }),
+    // D27 (FR-050): `text` names the file that didn't open.
+    tm: (text) =>
+      show(<Frame heading={filesText.tooManyHeading} text={text} data-req="010-files-app-FR-050" home={focus} buttons={[{ label: filesText.ok, tone: 'primary', safe: true, run: shut }]} />),
     close() {
       orphan = false;
       setFile(null);

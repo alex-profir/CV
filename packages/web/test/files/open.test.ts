@@ -9,8 +9,7 @@ import { resume } from '@cv/content';
 import { frontWindow } from '../helpers/shell.ts';
 import { DESKTOP, EDITOR, HOME, isPhone, openEntry, openFilesPage, PHONE, PREVIEW, recording, heard, seeded, SHELLS } from '../helpers/files.ts';
 import { filesText } from '../../src/apps/files/files-text.ts';
-import { fill } from '../../src/site-text.ts';
-import { editorText, PLAYGROUND, playgroundOptions, setCode, waitForCode, waitReady } from '../helpers/playground.ts';
+import { PLAYGROUND, playgroundOptions, setCode, viewText, waitForCode, waitReady } from '../helpers/playground.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -93,24 +92,25 @@ const CODE: Parameters<typeof seeded>[1] = [
 ];
 
 describe('010-files-app-FR-012: a code file opens where it runs', () => {
-  test('on a desktop, a `.ts` file opens the Playground holding it; a `.mjs` file brought there asks first when the Playground is unsaved', async () => {
+  // A file's window's id holds its place, URI-encoded (FR-050).
+  test('on a desktop, a `.ts` file opens in a Playground window of its own; a `.mjs` file opens in another, asking nothing, and the first keeps its unsaved text', async () => {
     const page = await openFilesPage(seeded(playgroundOptions(DESKTOP), CODE));
     await openEntry(page, `${HOME}/fizz.ts`);
     await waitReady(page);
     await waitForCode(page, 'console.log("fizz");');
-    expect(await frontWindow(page)).toBe('playground');
-    await expect.poll(() => page.locator('#os .window[data-view="playground"] .window-title').innerText()).toBe('~/fizz.ts');
+    expect(await frontWindow(page)).toBe('playground:~%2Ffizz.ts');
+    await expect.poll(() => page.locator('#os .window[data-view="playground:~%2Ffizz.ts"] .window-title').innerText()).toBe('~/fizz.ts');
     await setCode(page, 'changed');
     await waitForCode(page, 'changed');
     await page.locator('#os .dock-item[data-app="files"]').click();
     await openEntry(page, `${HOME}/buzz.mjs`);
-    const dialog = page.locator(`${PLAYGROUND} .files-dialog[role="dialog"]`);
-    await dialog.getByRole('heading', { name: fill(filesText.unsavedHeading, { name: 'fizz.ts' }) }).waitFor();
-    expect(await frontWindow(page)).toBe('playground');
-    await dialog.getByRole('button', { name: filesText.dontSave }).click();
+    await expect.poll(() => frontWindow(page)).toBe('playground:~%2Fbuzz.mjs');
     await waitForCode(page, 'console.log("buzz");');
-    await expect.poll(() => page.locator('#os .window[data-view="playground"] .window-title').innerText()).toBe('~/buzz.mjs');
-    expect(await editorText(page)).toBe('console.log("buzz");');
+    await expect.poll(() => page.locator('#os .window[data-view="playground:~%2Fbuzz.mjs"] .window-title').innerText()).toBe('~/buzz.mjs');
+    expect(await viewText(page, '#os .window[data-view="playground:~%2Fbuzz.mjs"] .playground-editor')).toBe('console.log("buzz");');
+    expect(await viewText(page, '#os .window[data-view="playground:~%2Ffizz.ts"] .playground-editor')).toBe('changed');
+    expect(await page.locator('#os .window[data-view="playground:~%2Ffizz.ts"] .window-title').innerText()).toBe('~/fizz.ts · Unsaved changes');
+    expect(await page.locator(`${PLAYGROUND} .files-dialog`).count()).toBe(0);
   });
 
   test("on a phone, a code file shows in the preview read only, with no editor, and the line naming where it runs", async () => {

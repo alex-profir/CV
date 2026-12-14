@@ -23,6 +23,7 @@ import { INITIAL_STATE, NO_FILES } from './shell/protocol.ts';
 import type { Completion, CompletionMatch, Effect, RunResult, ShellState, VisitorFiles, WriteOutcome } from './shell/protocol.ts';
 import { NO_CHANGES } from './program/messages.ts';
 import type { FileChange, FileChanges, ProgramEnd, ProgramEvents, ProgramHandle, ProgramRequest } from './program/messages.ts';
+import { tooMany } from '../playground/windows.ts';
 
 export type Shell = 'desktop' | 'mobile';
 
@@ -266,6 +267,10 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   // Session additions).
   function finish(waiting: Waiting, result: RunResult) {
     tookFiles(result.files);
+    // A code file with 5 Playground windows open: D27's text is `open`'s
+    // reply (010-files-app FR-050).
+    const refused = waiting.actions && (result.effects as Effect[]).map((effect) => effect.kind === 'open' && effect.target?.app === 'playground' && tooMany(effect.target.path)).find(Boolean);
+    if (refused) result = { ...result, stderr: `${result.stderr}${refused}\n` };
     const { block, announce } = mapOutput(result, waiting.entry.line, { text: siteText, columns: TERMINAL.columns, cwd: waiting.entry.cwd });
     const cancelled = state.running?.id === waiting.entry.id && state.running.cancelled === true;
     const done: Entry = { ...waiting.entry, block, ...(cancelled ? { cancelled } : {}) };

@@ -3,6 +3,7 @@
 // window is minimized or shows its specs (008 FR-050). Read only: apps
 // change the OS through `AppOs`.
 import { useSyncExternalStore } from 'react';
+import { idOf } from '@cv/os-core';
 import type { OsState, ViewId } from '@cv/os-core';
 
 let current: OsState | null = null;
@@ -26,7 +27,7 @@ const subscribe = (listener: () => void) => {
 export function onScreen(state: OsState | null, view: ViewId): boolean {
   if (state === null) return false;
   if (state.shell === 'mobile') return state.mobile.open === view && state.specs[view] === undefined;
-  const window = state.windows.find((candidate) => candidate.view === view);
+  const window = state.windows.find((candidate) => idOf(candidate) === view);
   return window !== undefined && !window.minimized && state.specs[view] === undefined;
 }
 

@@ -55,7 +55,7 @@ type SaveAsProps = { start: string; name: string; onSave: (folder: string, name:
 function holding(text = 'one') {
   const at = pickerAt(text);
   at.store.makeFile(HOME, 'fizzbuzz.ts', text);
-  at.picker.openPath(`${HOME}/fizzbuzz.ts`);
+  at.picker.lp(`${HOME}/fizzbuzz.ts`);
   return at;
 }
 
@@ -153,12 +153,12 @@ describe('010-files-app-FR-055: anything that replaces unsaved text asks first',
     expect([ran, at.store.entry(`${HOME}/fizzbuzz.ts`)?.text]).toEqual([2, 'mine']);
   });
 
-  test('Open asks first when unsaved, then shows the Open dialog', () => {
+  test('Open asks nothing when unsaved: the chosen file goes to a window of its own and this one keeps its text', () => {
     const at = holding();
     at.type('mine');
     at.picker.run('open');
-    expect(at.props<{ heading: string }>().heading).toBe('Save changes to fizzbuzz.ts?');
-    at.answer("Don't save");
-    expect(Object.keys(at.props<object>())).toContain('onOpen');
+    at.props<{ onOpen: (path: string) => void }>().onOpen(`${HOME}/other.ts`);
+    expect(at.opened).toEqual([{ app: 'playground', path: `${HOME}/other.ts` }]);
+    expect([at.dialog(), at.code(), at.session.get().title]).toEqual([null, 'mine', '~/fizzbuzz.ts · Unsaved changes']);
   });
 });

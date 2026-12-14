@@ -2,7 +2,7 @@
 // declaration). Each declares its shells beside its code (Constitution V);
 // both shells read this one list through `appsFor`.
 import type { ReactNode } from 'react';
-import type { AppDeclaration, ShellName } from '@cv/os-core';
+import type { AppDeclaration, ShellName, WindowId } from '@cv/os-core';
 import type { Resume, SiteData } from '@cv/content';
 import type { OpenTarget } from '../files/kinds.ts';
 import { cvApp } from './cv/app.tsx';
@@ -19,7 +19,7 @@ export type OpenView = 'cv' | 'playground' | 'about' | 'files';
 export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
 
 // What every app's content is given.
-export type AppProps = { resume: Resume; siteData: SiteData; os: AppOs };
+export type AppProps = { resume: Resume; siteData: SiteData; os: AppOs; window: WindowId };
 
 // An item an app adds to its window's own menu, before the window commands.
 // `data-req` is written literally where the item is declared. `shortcut` is
@@ -30,10 +30,10 @@ export type AppProps = { resume: Resume; siteData: SiteData; os: AppOs };
 export type AppMenuItem = {
   key: string;
   label: string;
-  run: () => void;
+  run: (window: WindowId) => void;
   'data-req'?: string;
   shortcut?: string | (() => string);
-  disabled?: () => boolean;
+  disabled?: (window: WindowId) => boolean;
   separatorBefore?: boolean;
   separatorAfter?: boolean;
 };
@@ -53,10 +53,10 @@ export type App = Omit<AppDeclaration<AppProps>, 'Icon' | 'Content'> & {
   Icon: () => ReactNode;
   Content: (props: AppProps) => ReactNode;
   focusOnOpen?: string;
-  WindowTitle?: () => ReactNode;
+  WindowTitle?: (props: { window: WindowId }) => ReactNode;
   menuItems?: readonly AppMenuItem[];
-  onClose?: () => void;
-  beforeClose?: (close: () => void) => 'wait' | undefined;
+  onClose?: (window: WindowId) => void;
+  beforeClose?: (close: () => void, window: WindowId) => 'wait' | undefined;
   opensFromAddress?: (href: string) => boolean;
   onOpenFromAddress?: (shell: 'desktop' | 'mobile') => void;
 };

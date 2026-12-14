@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Resume, SiteData } from '@cv/content';
-import { initialState, osReducer, shellQuery, viewName as nameOf, viewOf } from '@cv/os-core';
+import { idOf, initialState, osReducer, shellQuery, viewName as nameOf, viewOf } from '@cv/os-core';
 import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId, WindowId } from '@cv/os-core';
 import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
@@ -100,9 +100,9 @@ export function Os({ resume, siteData, apps }: OsProps) {
   // app's `onClose` runs, whatever started it (006 contracts/shell.md).
   const finish = useCallback(
     (action: OsAction) => {
-      const closing = action.type === 'close' && current.current.windows.some((window) => window.view === action.view);
+      const closing = action.type === 'close' && current.current.windows.some((window) => idOf(window) === action.view);
       dispatch(action);
-      if (closing) apps.find((app) => app.id === action.view)?.onClose?.();
+      if (closing) apps.find((app) => app.id === viewOf(action.view))?.onClose?.(action.view);
     },
     [apps],
   );
@@ -260,7 +260,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
       if (!answered && app?.beforeClose?.(() => {
         allowed.current.add(view);
         actRef.current(action);
-      }) === 'wait') return;
+      }, view) === 'wait') return;
       let done = false;
       const stop = animateOut(document.querySelector(`#os .desktop .window[data-view="${view}"]`), () => {
         done = true;

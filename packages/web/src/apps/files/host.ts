@@ -69,8 +69,6 @@ export type PickerLink = {
   k(): void;
   // Focus back in the editor.
   f(): void;
-  // A file's kept unsaved text (FR-053), if any.
-  d(path: string): string | undefined;
   // Save As made the plain Playground a file's window (FR-052).
   p(): void;
 };
@@ -87,8 +85,10 @@ export type PickerFiles = {
   // D20 (FR-055): true when it asks first, `go` running after Save or Don't
   // save; false when nothing unsaved stands in the way.
   ask(go: () => void): boolean;
-  // A code file opened from Files or the Terminal (FR-012).
-  openPath(path: string): void;
+  // This file window's file, once its editor holds its text (FR-051, FR-053).
+  lp(path: string): void;
+  // D27 over this window, saying `text` (FR-050).
+  tm(text: string): void;
   // A shared link or Reset: no file, nothing written (FR-056).
   close(): void;
   // The editor's code changed.

@@ -52,6 +52,9 @@ export const filesText = Object.freeze({
   save: 'Save',
   dontSave: "Don't save",
   cancel: 'Cancel',
+  // Too many Playground windows (D27); its text is the `os` script's.
+  tooManyHeading: 'Close a Playground window first',
+  ok: 'OK',
   // The preview and the editor (D03, D04, D11).
   saved: 'Saved',
   unsaved: 'Unsaved changes',

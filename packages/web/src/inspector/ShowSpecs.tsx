@@ -3,7 +3,7 @@
 // app. It keeps where the app was scrolled to, so Back brings it there.
 // No `title`: nothing appears on hover or focus (FR-005).
 import type { Dispatch } from 'react';
-import type { OsAction, ShellName, ViewId, WindowId } from '@cv/os-core';
+import type { OsAction, ShellName, WindowId } from '@cv/os-core';
 import { fill, siteText } from '../site-text.ts';
 import { retry } from './data.ts';
 import { SheetGlyph } from './glyphs/SheetGlyph.tsx';
@@ -22,7 +22,7 @@ export function showSpecs(dispatch: Dispatch<OsAction>, view: WindowId, from: El
   dispatch({ type: 'showSpecs', view, appScroll: scroller?.scrollTop ?? 0 });
 }
 
-export function ShowSpecs({ view, name, shell, dispatch }: { view: ViewId; name: string; shell: ShellName; dispatch: Dispatch<OsAction> }) {
+export function ShowSpecs({ view, name, shell, dispatch }: { view: WindowId; name: string; shell: ShellName; dispatch: Dispatch<OsAction> }) {
   return (
     <button
       type="button"

@@ -12,7 +12,7 @@ import { OPTIONS, changedOptions, differingNames, settle, withStrict } from './o
 import type { DescribedOption, OptionGroup, Target } from './options.ts';
 import { useSession } from './session.ts';
 import type { Store } from './session.ts';
-import { focusOptionsButton } from './Toolbar.tsx';
+import { focusButton } from './Toolbar.tsx';
 
 const words = siteText.playground.options;
 
@@ -28,8 +28,8 @@ export function openOptionsPanel(session: Store): void {
 }
 
 export function closeOptionsPanel(session: Store): void {
+  focusButton('options');
   session.update({ panel: 'none' });
-  requestAnimationFrame(focusOptionsButton);
 }
 
 const controlId = (name: string) => `playground-option-${name}`;

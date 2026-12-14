@@ -43,6 +43,7 @@ export function addStyle(href: string): Promise<void> {
 
 // The shell's handle as last rendered: the bundles open apps through it.
 let currentOs: AppOs | null = null;
+export const setOs = (os: AppOs): AppOs => (currentOs = os);
 let mounted: Mounted | null = null;
 const loads: Partial<Record<'files' | 'picker', Promise<unknown>>> = {};
 
@@ -87,7 +88,6 @@ export const filesController = (): FilesController | null => mounted?.controller
 const FILES: ViewId = 'files';
 
 export function FilesLoader(props: AppProps) {
-  currentOs = props.os;
   const [ready, setReady] = useState<Mounted | null>(mounted);
   // A failed load shows D22 until Try again starts another (contracts/files-app.md).
   const [failed, setFailed] = useState(false);

@@ -14,8 +14,7 @@ import { createStore } from '../../src/apps/playground/session.ts';
 
 export const HOME = '/home/guest';
 
-// `drafts`, the kept unsaved text by path, as the Playground keeps it.
-export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> = {}) {
+export function pickerAt(start = 'let a = 1;\n') {
   let text = start;
   let ready = true;
   const store = createFilesStore();
@@ -24,6 +23,8 @@ export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> 
   const announced: string[] = [];
   let kept = 0;
   let plainSaved = 0;
+  // What the picker asked the shell to open.
+  const opened: unknown[] = [];
   const editor = { getCode: () => text, replaceCode: (code: string) => void (text = code) };
   const link: PickerLink = {
     s: session,
@@ -31,10 +32,9 @@ export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> 
     m: (_kind, key, _actions, values) => void messages.push({ text: key, name: values.name }),
     k: () => void (kept += 1),
     f: () => undefined,
-    d: (path) => drafts[path],
     p: () => void (plainSaved += 1),
   };
-  const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: () => undefined, tmpBytes: () => 0, mac: true, resume, siteData })(link);
+  const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: (_view, target) => void opened.push(target), tmpBytes: () => 0, mac: true, resume, siteData })(link);
   // The dialog shown, as an element with its props.
   const dialog = () => session.get().fileDialog as ReactElement<Record<string, never>> | null | undefined;
   return {
@@ -43,6 +43,7 @@ export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> 
     session,
     messages,
     announced,
+    opened,
     kept: () => kept,
     // How often Save As made the plain Playground a file's window.
     plainSaved: () => plainSaved,

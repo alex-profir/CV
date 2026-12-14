@@ -11,8 +11,10 @@ import { Glyph } from './Glyphs.tsx';
 import { listFolder } from './listing.ts';
 import { host, siteTree } from './site.ts';
 import { placeOf } from './words.ts';
+import { focusHome } from './Frame.tsx';
+import type { Home } from './Frame.tsx';
 
-type OpenProps = { start: string; onOpen: (path: string) => void; onCancel: () => void; home: string };
+type OpenProps = { start: string; onOpen: (path: string) => void; onCancel: () => void; home: Home };
 
 export function Open({ start, onOpen, onCancel, home }: OpenProps) {
   const id = useId();
@@ -27,7 +29,7 @@ export function Open({ start, onOpen, onCancel, home }: OpenProps) {
     (list.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"])') ?? cancel.current)?.focus();
     return () => {
       if (before?.isConnected === true) before.focus();
-      else document.querySelector<HTMLElement>(home)?.focus();
+      else focusHome(home);
     };
   }, []);
   const go = (to: string) => {

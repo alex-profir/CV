@@ -50,8 +50,9 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
     <>
       <div className="dock" role="toolbar" aria-label={siteText.desktop.dock} aria-orientation="horizontal" onKeyDown={onKeyDown} data-req="005-os-shell-FR-003 005-os-shell-FR-039 005-os-shell-FR-068">
         {items.map((app, index) => {
-          const window = state.windows.find((candidate) => candidate.view === app.id);
-          const status = window === undefined ? 'closed' : window.minimized ? 'minimized' : 'open';
+          // One item for all an app's windows (010 D25): open while any shows.
+          const mine = state.windows.filter((candidate) => candidate.view === app.id);
+          const status = mine.length === 0 ? 'closed' : mine.every((window) => window.minimized) ? 'minimized' : 'open';
           const label = status === 'closed' ? app.name : fill(siteText.desktop.dockItem, { app: app.name, state: siteText.desktop.dockStates[status] });
           const Icon = app.Icon;
           return (

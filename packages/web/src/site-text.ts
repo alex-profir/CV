@@ -648,6 +648,9 @@ export const siteText = deepFreeze({
       save: 'Save',
       saveAs: 'Save As…',
     },
+    // A file with 5 Playground windows open (010-files-app FR-050, design
+    // D27): the dialog's text, and the Terminal's `open` reply.
+    tooMany: "{name} didn't open: 5 Playground windows are open. Close one, then open it again.",
     announce: {
       downloadStarted: 'Downloading TypeScript.',
       downloadStep: 'TypeScript download {percent}% done.',

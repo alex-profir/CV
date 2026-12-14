@@ -18,8 +18,13 @@ const words = siteText.playground.tools;
 // How often the running time is redrawn.
 const REDRAW_MS = 100;
 
-// The Options button, for focus to come back to when the panel closes.
-export const focusOptionsButton = () => document.querySelector<HTMLElement>('#os section.playground .playground-toolbar button.options')?.focus();
+// A toolbar button, `options` or `examples`, for focus to come back to when
+// its panel closes: the one in the window that has focus (010-files-app
+// FR-050), read before the panel goes, or else the first.
+export function focusButton(name: string): void {
+  const root = document.activeElement?.closest('section.playground') ?? document;
+  requestAnimationFrame(() => root.querySelector<HTMLElement>(`#os section.playground .playground-toolbar button.${name}`)?.focus());
+}
 
 function StateMark({ run }: { run: Run }) {
   if (run.outcome === null) return <RunningMark />;

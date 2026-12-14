@@ -6,7 +6,8 @@
 import { useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import type { SiteData } from '@cv/content';
-import type { OsAction, ViewId } from '@cv/os-core';
+import { viewOf } from '@cv/os-core';
+import type { OsAction, WindowId } from '@cv/os-core';
 import { fill, siteText } from '../site-text.ts';
 import { retry, useRequirements } from './data.ts';
 import { deriveView } from './derive.ts';
@@ -14,7 +15,7 @@ import { BuildLine, FailedNote, OfflineNote, UncommittedNote, useOffline } from 
 import { SpecGroup } from './SpecGroup.tsx';
 import { WhatsThisButton, WhatsThisPanel } from './WhatsThis.tsx';
 
-export function SpecView({ view, name, siteData, dispatch }: { view: ViewId; name: string; siteData: SiteData; dispatch: Dispatch<OsAction> }) {
+export function SpecView({ view, name, siteData, dispatch }: { view: WindowId; name: string; siteData: SiteData; dispatch: Dispatch<OsAction> }) {
   const text = siteText.inspector;
   const requirements = useRequirements();
   const [whatsThis, setWhatsThis] = useState(false);
@@ -27,7 +28,7 @@ export function SpecView({ view, name, siteData, dispatch }: { view: ViewId; nam
   };
   // About this site lists the shell's own requirements (FR-011).
   const title = view === 'about' ? text.shellName : name;
-  const model = requirements.status === 'ready' ? deriveView(requirements.data, view, title) : null;
+  const model = requirements.status === 'ready' ? deriveView(requirements.data, viewOf(view), title) : null;
   const content = (
     <>
       <div className="spec-bar">

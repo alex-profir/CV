@@ -1,6 +1,7 @@
 // Where each of os-core's focus targets is in the page (005 contracts/shell.md
 // Focus). The shells mark the elements with data attributes, so focus moves
 // never depend on markup order.
+import { viewOf } from '@cv/os-core';
 import type { FocusTarget } from '@cv/os-core';
 import type { App } from '../apps/index.ts';
 
@@ -71,7 +72,7 @@ export function moveFocus(element: HTMLElement | null | undefined, preventScroll
 export function focusSelectors(target: FocusTarget, apps: readonly App[]): string[] {
   const title = selector(target);
   if (target.kind !== 'window-title' && target.kind !== 'mobile-title') return [title];
-  const inside = apps.find((app) => app.id === target.view)?.focusOnOpen;
+  const inside = apps.find((app) => app.id === viewOf(target.view))?.focusOnOpen;
   if (inside === undefined) return [title];
   const content = target.kind === 'window-title' ? `#os .desktop .window[data-view="${target.view}"] .window-content` : `#os .full-screen[data-view="${target.view}"] .view-content`;
   return [`${content} ${inside}`, title];
