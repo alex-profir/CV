@@ -4,8 +4,9 @@
 // is the local full run's `engines` check. `PLAYGROUND_ENGINE` tells
 // `packages/web/test/helpers/playground.ts` which engine to launch.
 //
-// It also runs the Playground's timing test with nothing else at work: within
-// `npm test` other browsers would decide its result, so it only logs there.
+// It also runs the Playground's and the inspector's timing tests, each with
+// nothing else at work: within `npm test` other browsers would decide their
+// results, so they only log there.
 import { spawnSync } from 'node:child_process';
 
 const ENGINES = ['firefox', 'webkit'];
@@ -30,4 +31,6 @@ for (const engine of ENGINES) {
 process.stdout.write('-- timing, alone\n');
 const timed = spawnSync('npx', ['vitest', 'run', '--project', 'slow', 'packages/web/test/playground/performance.test.ts'], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_TIMED: 'alone' } });
 if (timed.status !== 0) failed = true;
+const inspector = spawnSync('npx', ['vitest', 'run', '--project', 'slow', 'packages/web/test/inspector/performance.test.ts'], { stdio: 'inherit', env: { ...process.env, INSPECTOR_TIMED: 'alone' } });
+if (inspector.status !== 0) failed = true;
 process.exitCode = failed ? 1 : 0;
