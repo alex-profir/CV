@@ -38,7 +38,7 @@ export function closeExamplesPanel(session: Store): void {
 }
 
 export function ExamplesPanel() {
-  const { s, c: chooseExample } = usePlayground();
+  const { s, c: chooseExample, i: x } = usePlayground();
   const current = useSession((state) => state.example);
   const panel = useRef<HTMLElement>(null);
   const list = exampleList();
@@ -54,16 +54,16 @@ export function ExamplesPanel() {
     closeExamplesPanel(s);
   };
   return (
-    <section ref={panel} id={EXAMPLES_PANEL_ID} className="examples-panel" aria-labelledby="playground-examples-heading" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
-      <h2 id="playground-examples-heading" className="visually-hidden">
+    <section ref={panel} id={EXAMPLES_PANEL_ID + x} className="examples-panel" aria-labelledby={`playground-examples-heading${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
+      <h2 id={`playground-examples-heading${x}`} className="visually-hidden">
         {words.heading}
       </h2>
       <div className="examples-list">
         {COLUMNS.map((groups) => (
           <div key={groups.join()} className="examples-column">
             {groups.map((group) => (
-              <section key={group} aria-labelledby={`playground-examples-${group}`}>
-                <h3 id={`playground-examples-${group}`}>{words.groups[group]}</h3>
+              <section key={group} aria-labelledby={`playground-examples-${group}${x}`}>
+                <h3 id={`playground-examples-${group}${x}`}>{words.groups[group]}</h3>
                 <ul>
                   {list
                     .filter((example) => example.group === group)

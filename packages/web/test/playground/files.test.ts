@@ -7,6 +7,7 @@
 // anything that would replace unsaved text asks first.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
+import { axeProblems } from '../../../../tools/site-check/src/parts/accessibility.ts';
 import { fill, siteText } from '../../src/site-text.ts';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { KEY_COMMANDS, keysFor } from '../../src/apps/playground/keys.ts';
@@ -574,5 +575,45 @@ describe('010-files-app-FR-050, 010-files-app-FR-051 and 005-os-shell-FR-012: ea
     await toFront(page, 'files');
     await page.locator(row(`${HOME}/f5.ts`)).dblclick();
     await expect.poll(() => frontWindow(page)).toBe('playground:~%2Ff5.ts');
+  });
+});
+
+describe('010-files-app-FR-050: two Playground windows repeat no id in the page', () => {
+  test("the plain Playground and a file's window, each with its options panel open: no id repeats, and axe finds nothing", async () => {
+    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/a.ts`, kind: 'file', text: '// a' }]));
+    await menu(page, words.options);
+    await openThrough(page, 'a.ts');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await menu(page, words.options);
+    await page.waitForSelector(`${a} .options-panel`);
+    await page.waitForSelector(`${WINDOW} .options-panel`);
+    await settle(page);
+    const repeated = await page.evaluate(() => {
+      const seen = new Set<string>();
+      return [...document.querySelectorAll('[id]')].map((element) => element.id).filter((id) => seen.has(id) || !seen.add(id));
+    });
+    expect(repeated).toEqual([]);
+    expect(await axeProblems(page, '/', 'desktop/playground-two-windows')).toEqual([]);
+  });
+});
+
+describe('010-files-app-FR-054: a closed file window follows its file no more', () => {
+  test("a.ts's window closed, then opened again: the Terminal's change reaches the new window, and nothing throws", async () => {
+    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/a.ts`, kind: 'file', text: '// a' }]));
+    const thrown: string[] = [];
+    page.on('pageerror', (error) => void thrown.push(error.message));
+    await openThrough(page, 'a.ts');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await page.locator(`${a} .control-close`).click();
+    await page.waitForSelector(a, { state: 'detached' });
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'open a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'echo x > a.ts');
+    await expect.poll(() => codeIn(page, a)).toBe('x\n');
+    expect([await titleIn(page, a), thrown]).toEqual(['~/a.ts', []]);
   });
 });

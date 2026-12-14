@@ -459,6 +459,9 @@ export function createPlayground(path?: string) {
   const me = {
     // The window's session.
     s,
+    // What this window adds to its DOM ids, so two windows repeat none
+    // (010-files-app FR-050): nothing for the first.
+    i: models ? `-${models}` : '',
     // The engine, once this window's editor is ready, and a listener for that.
     e: () => engine,
     l(listener: () => void): () => void {
@@ -557,6 +560,9 @@ export function createPlayground(path?: string) {
       // close question came first (010-files-app FR-055).
       if (me !== plain) {
         delete drafts[s.get().file?.path!];
+        // Its picker follows the file no more, so nothing reaches the
+        // disposed editor (FR-054).
+        s.update({ file: null });
         engine?.dispose();
         all.delete(me);
         keeper.changed();

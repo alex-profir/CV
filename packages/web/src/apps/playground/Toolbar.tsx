@@ -63,7 +63,7 @@ function RunState() {
 }
 
 export function Toolbar() {
-  const { s, g: canStop, r: runCode, sc: shareCode, t: stopCode } = usePlayground();
+  const { s, g: canStop, r: runCode, sc: shareCode, t: stopCode, i: x } = usePlayground();
   const panel = useSession((state) => state.panel);
   const going = useSession((state) => state.run !== null && state.run.outcome === null);
   return (
@@ -89,7 +89,7 @@ export function Toolbar() {
         type="button"
         className="button tool examples"
         aria-expanded={panel === 'examples'}
-        aria-controls={EXAMPLES_PANEL_ID}
+        aria-controls={EXAMPLES_PANEL_ID + x}
         onClick={() => (panel === 'examples' ? closeExamplesPanel : openExamplesPanel)(s)}
         data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031"
       >

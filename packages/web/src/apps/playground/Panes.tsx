@@ -22,8 +22,8 @@ export const PANES: readonly Pane[] = ['javascript', 'declarations', 'errors', '
 // same object until the store changes, or React renders it without end.
 const NO_DIAGNOSTICS: CheckResult['diagnostics'] = [];
 
-const tabId = (pane: Pane) => `playground-tab-${pane}`;
-const panelId = (pane: Pane) => `playground-pane-${pane}`;
+const tabId = (pane: Pane, x: string) => `playground-tab-${pane}${x}`;
+const panelId = (pane: Pane, x: string) => `playground-pane-${pane}${x}`;
 
 // The sentence a pane shows in place of its text (FR-023).
 function noneSentence(kind: 'javascript' | 'declarations', check: CheckResult | null): string | null {
@@ -82,11 +82,11 @@ export function Panes() {
   const errors = useSession((state) => state.check?.diagnostics.some((entry) => entry.category === 'error') ?? false);
   const logs = useSession((state) => state.logs.entries.length);
   const tabs = useRef<HTMLDivElement>(null);
-  const { s } = usePlayground();
+  const { s, i: x } = usePlayground();
 
   const choose = (next: Pane, focus: boolean) => {
     s.update({ pane: next });
-    if (focus) tabs.current?.querySelector<HTMLElement>(`#${tabId(next)}`)?.focus();
+    if (focus) tabs.current?.querySelector<HTMLElement>(`#${tabId(next, x)}`)?.focus();
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const at = PANES.indexOf(pane);
@@ -98,8 +98,8 @@ export function Panes() {
   const panelProps = (name: Pane) => ({
     className: `pane pane-${name}${checking && name !== 'logs' ? ' is-checking' : ''}`,
     role: 'tabpanel',
-    id: panelId(name),
-    'aria-labelledby': tabId(name),
+    id: panelId(name, x),
+    'aria-labelledby': tabId(name, x),
     tabIndex: 0,
   });
   const count = (name: Pane) => (name === 'errors' ? diagnostics : name === 'logs' ? logs : null);
@@ -108,7 +108,7 @@ export function Panes() {
     <>
       <div ref={tabs} className="pane-tabs" role="tablist" aria-label={words.label} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-020 008-typescript-playground-FR-064">
         {PANES.map((name) => (
-          <button key={name} type="button" role="tab" id={tabId(name)} className="pane-tab" aria-selected={pane === name} aria-controls={panelId(name)} tabIndex={pane === name ? 0 : -1} onClick={() => choose(name, false)}>
+          <button key={name} type="button" role="tab" id={tabId(name, x)} className="pane-tab" aria-selected={pane === name} aria-controls={panelId(name, x)} tabIndex={pane === name ? 0 : -1} onClick={() => choose(name, false)}>
             {words[name]}
             {count(name) !== null && <span className={name === 'errors' && errors ? 'count is-error' : 'count'}>{count(name)}</span>}
           </button>
