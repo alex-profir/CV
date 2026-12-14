@@ -84,13 +84,9 @@ the existing ones. Every color refers to a base color except the new base colors
 
 | Token | Value | Used for |
 |-------|-------|----------|
-| `color.base.umber` | `#46291a` | Files' icon tile (new base color) |
+| `color.base.umber` | `#46291a` | Files' icon tile (new base color; the icon's style uses the base colors directly, and `color.base.white` for the sheet) |
 | `color.base.ochre` | `#e8801c` | The back of the icon's folder (new base color) |
 | `color.base.tangerine` | `#ffa53d` | The front of the icon's folder (new base color) |
-| `color.icon.files-tile` | `{color.base.umber}` | Files' icon tile |
-| `color.icon.files-back` | `{color.base.ochre}` | The folder's back |
-| `color.icon.files-front` | `{color.base.tangerine}` | The folder's front |
-| `color.icon.files-paper` | `{color.base.white}` | The sheet in the folder |
 | `size.files.window-width` | 880px | Files' window |
 | `size.files.window-height` | 580px | Files' window |
 | `size.files.row` | 32px | A list row on desktop |

@@ -34,12 +34,12 @@
 
 .terminal-glyph .terminal-tile {
   rx: var(--token-radius-icon);
-  fill: var(--token-color-icon-terminal-frame);
+  fill: var(--token-color-base-steel);
 }
 
 .terminal-glyph .terminal-screen {
   rx: calc(var(--token-radius-icon) - var(--token-space-1));
-  fill: var(--token-color-icon-terminal-screen);
+  fill: var(--token-color-base-carbon);
 }
 
 .terminal-glyph .terminal-mark,
@@ -51,11 +51,11 @@
 }
 
 .terminal-glyph .terminal-mark {
-  stroke: var(--token-color-icon-terminal-mark);
+  stroke: var(--token-color-base-mint);
 }
 
 .terminal-glyph .terminal-underscore {
-  stroke: var(--token-color-icon-terminal-underscore);
+  stroke: var(--token-color-base-periwinkle);
 }
 
 /* ---- The Terminal ----------------------------------------------------- */

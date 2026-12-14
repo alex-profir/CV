@@ -5,19 +5,19 @@
 }
 
 .files-glyph .files-tile {
-  fill: var(--token-color-icon-files-tile);
+  fill: var(--token-color-base-umber);
 }
 
 .files-glyph .files-folder-back {
-  fill: var(--token-color-icon-files-back);
+  fill: var(--token-color-base-ochre);
 }
 
 .files-glyph .files-folder-front {
-  fill: var(--token-color-icon-files-front);
+  fill: var(--token-color-base-tangerine);
 }
 
 .files-glyph .files-sheet {
-  fill: var(--token-color-icon-files-paper);
+  fill: var(--token-color-base-white);
 }
 
 @media (forced-colors: active) {
