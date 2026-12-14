@@ -12,7 +12,7 @@ import { filesText } from '../../src/apps/files/files-text.ts';
 import { KEY_COMMANDS, keysFor } from '../../src/apps/playground/keys.ts';
 import { examples } from '../../src/apps/playground/examples/index.ts';
 import { settle, waitForReady } from '../helpers/shell.ts';
-import { HOME, kept, row, seeded } from '../helpers/files.ts';
+import { act, DIALOG as FILES_DIALOG, HOME, kept, row, seeded } from '../helpers/files.ts';
 import type { Seed } from '../helpers/files.ts';
 import { chooseExample, editorText, freshProfile, holdEngine, linkFrom, menu, MESSAGE, onMac, openPlayground, openPlaygroundPage, PLAYGROUND, primary, readErrors, setCode, TOOLBAR, waitChecked, waitForCode, waitReady } from '../helpers/playground.ts';
 import { openTerminal, runGroup, typeLine } from '../helpers/terminal.ts';
@@ -324,5 +324,34 @@ describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked a
     await page.locator(DIALOG).getByRole('button', { name: filesText.dontSave }).click();
     await expect.poll(() => title(page)).toBe(siteText.os.views.playground);
     expect((await kept(page))[`${HOME}/q.ts`]?.text).toBe('// saved');
+  });
+});
+
+describe('010-files-app-FR-056: Reset my files keeps the open file\'s text, unsaved with no file, and drops the kept unsaved text of files with no window', () => {
+  test('a.ts open with unsaved text and a kept draft of b.ts: after Reset my files the text stays, marked unsaved with no file, and no draft is kept', async () => {
+    const seeds: Seed[] = [
+      { path: `${HOME}/a.ts`, kind: 'file', text: '// a' },
+      { path: `${HOME}/b.ts`, kind: 'file', text: '// b' },
+    ];
+    const record = JSON.stringify({ format: 2, code: '// plain', options: {}, drafts: { [`${HOME}/b.ts`]: '// b draft' } });
+    const page = await openPlaygroundPage(seeded({}, seeds, { 'cv-playground': record }));
+    await openThrough(page, 'a.ts');
+    await waitForCode(page, '// a');
+    await setCode(page, '// a changed');
+    await waitForCode(page, '// a changed');
+    await expect.poll(() => title(page)).toBe(`~/a.ts${UNSAVED}`);
+    const drafts = () => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null);
+    await expect.poll(drafts).toEqual({ [`${HOME}/a.ts`]: '// a changed', [`${HOME}/b.ts`]: '// b draft' });
+
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await page.waitForSelector(row(`${HOME}/a.ts`));
+    await act(page, 'reset');
+    await page.locator(FILES_DIALOG).getByRole('button', { name: filesText.reset, exact: true }).click();
+    await settle(page);
+    expect(Object.keys(await kept(page))).toEqual([]);
+
+    await expect.poll(() => title(page)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
+    expect(await editorText(page)).toBe('// a changed');
+    await expect.poll(drafts).toEqual({});
   });
 });
