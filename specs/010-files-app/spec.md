@@ -617,7 +617,7 @@ notice shows only inside Files (FR-022).
 
 **UI change**: design artifacts live in `specs/010-files-app/design/`:
 
-- [ ] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
+- [x] ASCII wireframe of every new screen or state, per shell: Files at the home folder, inside a
   folder, the preview (a spec's full text read only, a text file in the editor with Save and its
   unsaved mark, a read-only code file), New Folder and New File with their name being typed, a
   refused name, the delete, reset and unsaved-changes confirmations, a refused save (FR-015), the
@@ -626,10 +626,10 @@ notice shows only inside Files (FR-022).
   the Playground's Open and Save As dialogs, its title with a file and the unsaved mark, and the
   unsaved-changes question; and, added 2026-12-10, the plain Playground beside two file windows,
   the dock with them, the close question, and the too-many-windows message (FR-050 to FR-055)
-- [ ] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
+- [x] PNG exports of the approved Penpot mockup, per shell (or of the interim local mockup, under
   the constitution's interim provision), including Files' icon in the dock and on the home screen
-- [ ] Penpot file link: [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51) (not needed for an interim local mockup until the provision ends)
-- [ ] `review.md` sign-off by the project owner, naming the mockup version and date
+- [x] Penpot file link: [012 Files — Graphite](http://localhost:9001/#/workspace?team-id=b035a999-a5cc-811a-8009-11dbe27bdcb5&project-id=b035a999-a5cc-811a-8009-11dbe281569f&file-id=b035a999-a5cc-811a-8009-11e33aed4b39&page-id=bb3e6ab3-b4a1-8028-8009-11e42d655f51) (not needed for an interim local mockup until the provision ends)
+- [x] `review.md` sign-off by the project owner, naming the mockup version and date
 
 The Terminal's changes add no screen or state: `open` and the shared files print what the
 Terminal already prints.

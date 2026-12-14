@@ -103,7 +103,7 @@ and [wireframes.md](wireframes.md):
 
 ## Design update (T108)
 
-**Status**: Pending the owner's sign-off.
+**Status**: Approved (2026-12-14).
 
 The spec's Session 2026-12-10 opens each Playground file in a window of its own (FR-050 to
 FR-055), so the design gains these states, in the Penpot page **012 Files — Graphite** (a new row
@@ -125,6 +125,6 @@ prints its text). The close question keeps D20's signed "Don't save".
 
 - Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/` in
   commit `ab2302a`
-- Date:
-- Approved by:
-- Notes:
+- Date: 2026-12-14
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in chat after reviewing the four exports, D24 to D27.
