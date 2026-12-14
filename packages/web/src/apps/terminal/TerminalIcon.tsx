@@ -7,7 +7,7 @@ export function TerminalIcon() {
   return (
     <svg className="app-glyph terminal-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 006-terminal-FR-001">
       <rect className="terminal-tile" width="64" height="64" />
-      <rect className="terminal-screen" x="4" y="4" width="56" height="56" />
+      <rect className="terminal-inset" x="4" y="4" width="56" height="56" />
       <path className="terminal-mark" d="M15 19l10 10-10 10" />
       <path className="terminal-underscore" d="M30 43h16" />
     </svg>

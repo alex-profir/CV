@@ -37,7 +37,7 @@
   fill: var(--token-color-base-steel);
 }
 
-.terminal-glyph .terminal-screen {
+.terminal-glyph .terminal-inset {
   rx: calc(var(--token-radius-icon) - var(--token-space-1));
   fill: var(--token-color-base-carbon);
 }
@@ -822,7 +822,7 @@
     fill: CanvasText;
   }
 
-  .terminal-glyph .terminal-screen {
+  .terminal-glyph .terminal-inset {
     fill: Canvas;
   }
 
