@@ -5,7 +5,7 @@
 // prints is ever markup.
 import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { counted, fill, siteText } from '../../site-text.ts';
-import { currentEngine } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { ErrorMark, InfoMark, WarnMark } from './Glyphs.tsx';
 import { LOG_LIMITS } from './limits.ts';
 import { outcomeText } from './running.ts';
@@ -111,6 +111,7 @@ export function shownLines(text: string): number {
 const Entry = memo(function Entry({ entry }: { entry: LogEntry }) {
   const text = entry.note !== undefined ? noteText(entry.note) : entry.values.map((value) => shownText(value)).join(' ');
   const lines = shownLines(text);
+  const { e: engine } = usePlayground();
   return (
     <li className="log" data-level={entry.level} style={lines > 1 ? ({ '--lines': lines } as CSSProperties) : undefined}>
       <Level level={entry.level} />
@@ -119,7 +120,7 @@ const Entry = memo(function Entry({ entry }: { entry: LogEntry }) {
         {entry.cut === true && <span className="cut"> {fill(logs.cut, { limit: grouped(LOG_LIMITS.chars) })}</span>}
       </span>
       {entry.line !== undefined && (
-        <button type="button" className="log-line" aria-label={fill(logs.lineName, { n: entry.line })} onClick={() => currentEngine()?.reveal(entry.line!, 1)}>
+        <button type="button" className="log-line" aria-label={fill(logs.lineName, { n: entry.line })} onClick={() => engine()?.reveal(entry.line!, 1)}>
           {fill(logs.line, { n: entry.line })}
         </button>
       )}

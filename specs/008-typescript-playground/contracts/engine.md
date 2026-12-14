@@ -6,6 +6,11 @@ modules; it loads the engine through the loader and calls only what is below. `a
 contract: a change that breaks it raises the number, and the loader then refuses older stored
 engines (R4).
 
+Amended 2026-12-14 by 010-files-app (its FR-057, plan.md "Playground instances", research R20): the
+contract is `api: 3` (009-terminal-node raised it to 2), where it was `api: 1`. `EngineInit` gains
+`uri?`, the model's address: each Playground window makes its own engine with its own `uri` on the
+one Monaco and TypeScript worker, and with none the model is `file:///playground.ts` as before.
+
 ## Files
 
 ```text
@@ -48,6 +53,7 @@ type EngineModule = {
 };
 
 type EngineInit = {
+  uri?: string;                       // added 2026-12-14 by 010-files-app: the model's address, one per window
   code: string;                       // what the editor starts with
   options: ChangedOptions;
   cvTypes: string;                    // the CV declaration file (R10)

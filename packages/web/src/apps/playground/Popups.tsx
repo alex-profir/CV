@@ -5,12 +5,12 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { fill, siteText } from '../../site-text.ts';
-import { focusEditor, resetPlayground, stopCode } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { CloseGlyph } from './Glyphs.tsx';
 import { hoverKey, KEY_COMMANDS, KEY_GROUPS, KEY_GROUPS_FIRST_COLUMN, keyLabel, keysFor, keysShown, tabFocusKey } from './keys.ts';
 import type { KeyCommand, KeyGroup } from './keys.ts';
-import { STUCK_SECONDS, keepWaiting } from './running.ts';
-import { session, useSession } from './session.ts';
+import { STUCK_SECONDS } from './running.ts';
+import { useSession } from './session.ts';
 import { onLinux, onMac } from './text.ts';
 
 const words = siteText.playground.popups;
@@ -24,6 +24,7 @@ const focusMenuTitle = () => requestAnimationFrame(() => document.querySelector<
 let popupGoesBack: () => void = focusMenuTitle;
 
 function ResetPopup() {
+  const { s: session, z: resetPlayground, f: focusEditor } = usePlayground();
   const confirm = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     popupGoesBack = focusMenuTitle;
@@ -72,6 +73,7 @@ function ResetPopup() {
 // focus goes back where it was. It closes by itself when the code pauses or
 // the run ends.
 function StuckPopup() {
+  const { k: keepWaiting, t: stopCode } = usePlayground();
   const stop = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
   // Read while rendering, while a popup this one replaces still holds focus;
@@ -122,7 +124,7 @@ function StuckPopup() {
             ref={stop}
             type="button"
             className="button danger"
-            onClick={stopCode}
+            onClick={() => stopCode()}
           >
             {words.stuck.stop}
           </button>
@@ -178,6 +180,7 @@ function KeyTable({ group, mac, linux }: { group: KeyGroup; mac: boolean; linux:
 // It goes back where it came from: the editor for `Alt+F1`, the menu bar's
 // title for the menu's `Keys…`.
 function KeysPopup() {
+  const { s: session, f: focusEditor } = usePlayground();
   const close = useRef<HTMLButtonElement>(null);
   const fromEditor = useRef(document.activeElement?.closest('.playground-editor') != null);
   useEffect(() => {

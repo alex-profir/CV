@@ -72,6 +72,12 @@ the file's. It is left out with no open file, after a shared link and after Rese
 page without 010 ignores it. On reload, a kept `file` that exists is opened again, and one that is
 gone leaves `code` in the editor, unsaved, with no file.
 
+Amended again 2026-12-14 by 010-files-app (its FR-053, plan.md "Kept state",
+[contracts/playground.md](../../010-files-app/contracts/playground.md) Kept code): the record is
+`{ "format": 2, "code", "options", "drafts" }`, where it was `{ "format": 1, "code", "options",
+"file"? }`. `code` is the plain Playground's code and `drafts` each file's unsaved text by its path;
+no file opens again on reload. A `format: 1` record is read once and written back as format 2.
+
 - Written 300 ms after the last change to the code or an option, and when the window closes or the
   page hides (`pagehide`). Never written while the Playground holds the starting example
   unchanged with the default options, so a visitor who never edits stores nothing.

@@ -2,13 +2,14 @@
 // message and TS number; activating one puts the editor's cursor there and
 // focuses it. With none, the site text says so.
 import { siteText } from '../../site-text.ts';
-import { currentEngine } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { ErrorMark, OkMark, WarnMark } from './Glyphs.tsx';
 import type { Diagnostic } from './types.ts';
 
 const words = siteText.playground.panes;
 
 export function ErrorsList({ diagnostics }: { diagnostics: readonly Diagnostic[] }) {
+  const { e: engine } = usePlayground();
   if (diagnostics.length === 0) return (
       <p className="empty">
         <OkMark /> {words.noErrors}
@@ -18,7 +19,7 @@ export function ErrorsList({ diagnostics }: { diagnostics: readonly Diagnostic[]
     <ol className="diagnostics">
       {diagnostics.map((entry, index) => (
         <li key={`${entry.line}:${entry.column}:${entry.code}:${index}`}>
-          <button type="button" className={entry.category === 'error' ? 'error' : 'error is-warning'} onClick={() => currentEngine()?.reveal(entry.line, entry.column)}>
+          <button type="button" className={entry.category === 'error' ? 'error' : 'error is-warning'} onClick={() => engine()?.reveal(entry.line, entry.column)}>
             {entry.category === 'error' ? <ErrorMark /> : <WarnMark />}
             <span className="where">
               {entry.line}:{entry.column}

@@ -34,7 +34,7 @@ export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> 
     d: (path) => drafts[path],
     p: () => void (plainSaved += 1),
   };
-  const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: () => undefined, tmpBytes: () => 0, mac: true, resume, siteData }, link);
+  const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: () => undefined, tmpBytes: () => 0, mac: true, resume, siteData })(link);
   // The dialog shown, as an element with its props.
   const dialog = () => session.get().fileDialog as ReactElement<Record<string, never>> | null | undefined;
   return {

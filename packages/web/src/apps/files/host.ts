@@ -95,4 +95,5 @@ export type PickerFiles = {
   changed(): void;
 };
 
-export type PickerBundle = { mount(host: FilesHost, link: PickerLink): PickerFiles };
+// Mounted once a page; each Playground window then makes its own with its link.
+export type PickerBundle = { mount(host: FilesHost): (link: PickerLink) => PickerFiles };

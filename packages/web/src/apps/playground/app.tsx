@@ -6,18 +6,21 @@
 import type { App, AppProps } from '../index.ts';
 import { siteText } from '../../site-text.ts';
 import { BestOnDesktop } from './BestOnDesktop.tsx';
-import { canStop, closePlayground, currentEngine, readAddressLink, runCode, shareCode, stopCode } from './controller.ts';
+import { plain, readAddressLink } from './controller.ts';
 import { openExamplesPanel } from './ExamplesPanel.tsx';
 import { openOptionsPanel } from './OptionsPanel.tsx';
-import { fileAction, FileTitle } from './files.tsx';
+import { FileTitle } from './files.tsx';
 import { KEY_COMMANDS } from './keys.ts';
 import { Playground } from './Playground.tsx';
 import { PlaygroundIcon } from './PlaygroundIcon.tsx';
-import { session } from './session.ts';
 import { holdsLink } from './share.ts';
 import { onMac } from './text.ts';
 
 const words = siteText.playground.menu;
+
+// The menu and the title work on the plain Playground until file windows
+// have their own (010-files-app T115).
+const { s: session, e: currentEngine, fa: fileAction } = plain;
 
 // Whether the window shows the Playground, not its specs (FR-005): what opens
 // inside it can't show otherwise.
@@ -36,19 +39,19 @@ export const playgroundApp: App = {
   shells: ['desktop', 'mobile'],
   needsNetwork: false,
   Icon: PlaygroundIcon,
-  WindowTitle: FileTitle,
-  Content: (props: AppProps) => (props.os.shell === 'mobile' ? <BestOnDesktop /> : <Playground resume={props.resume} />),
+  WindowTitle: () => <FileTitle s={session} />,
+  Content: (props: AppProps) => (props.os.shell === 'mobile' ? <BestOnDesktop /> : <Playground resume={props.resume} p={plain} />),
   focusOnOpen: '.playground [data-focus-home]',
   menuItems: [
-    { key: 'run', label: words.run, shortcut: keyOf('playground.run'), disabled: noEngine, run: runCode, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-032' },
-    { key: 'stop', label: words.stop, disabled: () => !canStop(), run: stopCode, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-038' },
+    { key: 'run', label: words.run, shortcut: keyOf('playground.run'), disabled: noEngine, run: () => plain.r(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-032' },
+    { key: 'stop', label: words.stop, disabled: () => !plain.g(), run: () => plain.t(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-038' },
     // The open file (010-files-app FR-050 to FR-052, design D17).
     { key: 'open', label: words.open, shortcut: keyOf('playground.open'), separatorBefore: true, disabled: noEngine, run: () => fileAction('open'), 'data-req': '010-files-app-FR-050 010-files-app-FR-051' },
     { key: 'save', label: words.save, shortcut: keyOf('playground.save'), disabled: noEngine, run: () => fileAction('save'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
     { key: 'saveAs', label: words.saveAs, shortcut: keyOf('playground.saveAs'), disabled: noEngine, run: () => fileAction('saveAs'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
-    { key: 'examples', label: words.examples, separatorBefore: true, disabled: () => !canOpenPanel(), run: openExamplesPanel, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-027' },
-    { key: 'options', label: words.options, disabled: () => !canOpenPanel(), run: openOptionsPanel, 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-024' },
-    { key: 'share', label: words.share, disabled: noEngine, run: () => void shareCode(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-052' },
+    { key: 'examples', label: words.examples, separatorBefore: true, disabled: () => !canOpenPanel(), run: () => openExamplesPanel(session), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-027' },
+    { key: 'options', label: words.options, disabled: () => !canOpenPanel(), run: () => openOptionsPanel(session), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-024' },
+    { key: 'share', label: words.share, disabled: noEngine, run: () => void plain.sc(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-052' },
     {
       key: 'palette',
       label: words.palette,
@@ -61,7 +64,7 @@ export const playgroundApp: App = {
     { key: 'keys', label: words.keys, disabled: () => !canOpenPopup(), run: () => session.update({ popup: 'keys' }), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-085' },
     { key: 'reset', label: words.reset, separatorBefore: true, separatorAfter: true, disabled: () => !(canOpenPanel() && canOpenPopup()), run: () => session.update({ popup: 'reset' }), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-080' },
   ],
-  onClose: closePlayground,
+  onClose: () => plain.cl(),
   // A shared link opens the Playground. On the desktop its session holds the
   // link until the editor is ready; a phone shows the link's screen.
   opensFromAddress: holdsLink,

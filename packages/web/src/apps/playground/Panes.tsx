@@ -6,11 +6,12 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { counted, fill, siteText } from '../../site-text.ts';
-import { currentEngine } from './controller.ts';
+import { usePlayground } from './controller.ts';
+import type { Engine } from './engine/contract.ts';
 import { settle } from './compiler-options.ts';
 import { ErrorsList } from './ErrorsPane.tsx';
 import { LogsPane } from './LogsPane.tsx';
-import { session, useSession } from './session.ts';
+import { useSession } from './session.ts';
 import type { CheckResult, Pane } from './types.ts';
 
 const words = siteText.playground.panes;
@@ -39,7 +40,8 @@ function OutputPane({ kind }: { kind: 'javascript' | 'declarations' }) {
   const check = useSession((state) => state.check);
   const target = useSession((state) => settle(state.options).target);
   const host = useRef<HTMLDivElement>(null);
-  const output = useRef<ReturnType<NonNullable<ReturnType<typeof currentEngine>>['mountOutput']> | null>(null);
+  const { e: currentEngine } = usePlayground();
+  const output = useRef<ReturnType<Engine['mountOutput']> | null>(null);
   const none = noneSentence(kind, check);
   const text = check === null ? '' : kind === 'javascript' ? ('text' in check.javascript ? check.javascript.text : '') : 'text' in check.declarations ? check.declarations.text : '';
   useEffect(() => {
@@ -80,9 +82,10 @@ export function Panes() {
   const errors = useSession((state) => state.check?.diagnostics.some((entry) => entry.category === 'error') ?? false);
   const logs = useSession((state) => state.logs.entries.length);
   const tabs = useRef<HTMLDivElement>(null);
+  const { s } = usePlayground();
 
   const choose = (next: Pane, focus: boolean) => {
-    session.update({ pane: next });
+    s.update({ pane: next });
     if (focus) tabs.current?.querySelector<HTMLElement>(`#${tabId(next)}`)?.focus();
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {

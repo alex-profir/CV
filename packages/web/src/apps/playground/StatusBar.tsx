@@ -2,7 +2,7 @@
 // the error count or `Checking…`, the `Tab moves focus` chip when it's on,
 // and the TypeScript version the engine runs.
 import { counted, fill, siteText } from '../../site-text.ts';
-import { currentEngine } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { useSession } from './session.ts';
 import { ErrorMark, OkMark } from './Glyphs.tsx';
 
@@ -16,7 +16,7 @@ export function StatusBar() {
   const checking = useSession((state) => state.checking);
   const errors = useSession((state) => state.check?.diagnostics.filter((entry) => entry.category === 'error').length ?? 0);
   const tabMovesFocus = useSession((state) => state.tabMovesFocus);
-  const version = currentEngine()?.typescript ?? '';
+  const version = usePlayground().e()?.typescript ?? '';
   return (
     <div className="playground-status" role="group" aria-label={words.label} data-req="008-typescript-playground-FR-016 008-typescript-playground-FR-062">
       <span>{fill(words.position, cursor)}</span>

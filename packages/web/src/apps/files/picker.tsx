@@ -22,11 +22,18 @@ import './files.css';
 const EDITOR = '.playground [data-focus-home]';
 const UNSAVED = ` · ${filesText.unsaved}`;
 
-export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
+export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   fillReact(host.react, host.jsx);
   setHost(host);
+  host.store.configure({ site: siteNamesOf(siteTree()) });
+  return (link) => windowFiles(host, link);
+}
+
+// One Playground window's files (010-files-app plan.md "Playground
+// instances"): the bundle mounts once a page, and each window lends its own
+// `PickerLink`.
+function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   const { store } = host;
-  store.configure({ site: siteNamesOf(siteTree()) });
   const { s: session, e: engine, m: message, k: keep, f: focus, d: draft, p: plainSaved } = link;
   // Text whose file went elsewhere: unsaved with no file (FR-054).
   let orphan = false;

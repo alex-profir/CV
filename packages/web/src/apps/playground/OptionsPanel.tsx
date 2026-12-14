@@ -6,11 +6,12 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { counted, fill, siteText } from '../../site-text.ts';
-import { setOptions } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { CloseGlyph } from './Glyphs.tsx';
 import { OPTIONS, changedOptions, differingNames, settle, withStrict } from './options.ts';
 import type { DescribedOption, OptionGroup, Target } from './options.ts';
-import { session, useSession } from './session.ts';
+import { useSession } from './session.ts';
+import type { Store } from './session.ts';
 import { focusOptionsButton } from './Toolbar.tsx';
 
 const words = siteText.playground.options;
@@ -21,12 +22,12 @@ const GROUPS: readonly OptionGroup[] = ['language', 'strict', 'checks', 'output'
 // takes focus; a panel shown again after Show specs leaves focus alone.
 let focusOnOpen = false;
 
-export function openOptionsPanel(): void {
+export function openOptionsPanel(session: Store): void {
   focusOnOpen = true;
   session.update({ panel: 'options' });
 }
 
-export function closeOptionsPanel(): void {
+export function closeOptionsPanel(session: Store): void {
   session.update({ panel: 'none' });
   requestAnimationFrame(focusOptionsButton);
 }
@@ -35,7 +36,8 @@ const controlId = (name: string) => `playground-option-${name}`;
 const descriptionId = (name: string) => `playground-option-${name}-description`;
 
 function OptionRow({ option, value }: { option: DescribedOption; value: boolean | Target }) {
-  const changed = session.get().options;
+  const { s, p: setOptions } = usePlayground();
+  const changed = s.get().options;
   if (option.kind === 'choice') {
     return (
       <div className="option select-row">
@@ -73,6 +75,7 @@ function OptionRow({ option, value }: { option: DescribedOption; value: boolean 
 }
 
 export function OptionsPanel() {
+  const { s, p: setOptions } = usePlayground();
   const options = useSession((state) => state.options);
   const values = settle(options);
   const panel = useRef<HTMLElement>(null);
@@ -86,7 +89,7 @@ export function OptionsPanel() {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    closeOptionsPanel();
+    closeOptionsPanel(s);
   };
   return (
     <section ref={panel} className="options-panel" aria-labelledby="playground-options-heading" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026">
@@ -95,7 +98,7 @@ export function OptionsPanel() {
         <button type="button" className="text-button options-defaults" onClick={() => setOptions({})}>
           {words.defaults}
         </button>
-        <button type="button" className="icon-button" aria-label={words.close} onClick={closeOptionsPanel}>
+        <button type="button" className="icon-button" aria-label={words.close} onClick={() => closeOptionsPanel(s)}>
           <CloseGlyph />
         </button>
       </div>

@@ -4,7 +4,7 @@
 // FR-066).
 import { useEffect, useRef, useState } from 'react';
 import { siteText } from '../../site-text.ts';
-import { canStop, runCode, shareCode, stopCode } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { ChevronGlyph, ErrorMark, ExamplesGlyph, OkMark, OptionsGlyph, RunGlyph, RunningMark, ShareGlyph, StopGlyph, StoppedMark, WarnMark } from './Glyphs.tsx';
 import { closeExamplesPanel, EXAMPLES_PANEL_ID, openExamplesPanel } from './ExamplesPanel.tsx';
 import { closeOptionsPanel, openOptionsPanel } from './OptionsPanel.tsx';
@@ -58,11 +58,12 @@ function RunState() {
 }
 
 export function Toolbar() {
+  const { s, g: canStop, r: runCode, sc: shareCode, t: stopCode } = usePlayground();
   const panel = useSession((state) => state.panel);
   const going = useSession((state) => state.run !== null && state.run.outcome === null);
   return (
     <div className="playground-toolbar" role="toolbar" aria-label={words.label}>
-      <button type="button" className="button run" aria-keyshortcuts={onMac() ? 'Meta+Enter' : 'Control+Enter'} onClick={runCode} data-req="008-typescript-playground-FR-032 008-typescript-playground-FR-033 008-typescript-playground-FR-083">
+      <button type="button" className="button run" aria-keyshortcuts={onMac() ? 'Meta+Enter' : 'Control+Enter'} onClick={() => runCode()} data-req="008-typescript-playground-FR-032 008-typescript-playground-FR-033 008-typescript-playground-FR-083">
         <RunGlyph />
         <span>{words.run}</span>
       </button>
@@ -84,7 +85,7 @@ export function Toolbar() {
         className="button tool examples"
         aria-expanded={panel === 'examples'}
         aria-controls={EXAMPLES_PANEL_ID}
-        onClick={panel === 'examples' ? closeExamplesPanel : openExamplesPanel}
+        onClick={() => (panel === 'examples' ? closeExamplesPanel : openExamplesPanel)(s)}
         data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031"
       >
         <ExamplesGlyph />
@@ -95,7 +96,7 @@ export function Toolbar() {
         type="button"
         className="button tool options"
         aria-pressed={panel === 'options'}
-        onClick={panel === 'options' ? closeOptionsPanel : openOptionsPanel}
+        onClick={() => (panel === 'options' ? closeOptionsPanel : openOptionsPanel)(s)}
         data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026"
       >
         <OptionsGlyph />

@@ -293,6 +293,10 @@ Measurements are from a build of `f43190b` on 2026-12-09 (`npm run build`, Node 
     same Open path, with the question first when unsaved.
 - **Rationale**: the least added to 008's session and kept record; FR-057 keeps compiling and running
   to the one file.
+- **Superseded in part 2026-12-14** (spec Session 2026-12-10, plan.md "Kept state" and "Playground
+  instances", R20): the kept record no longer holds `file` and no file reopens on reload; it is
+  format 2, the plain Playground's code and each file's unsaved text by its path. The session's
+  `file` and title are now each window's own.
 
 ## R15: The space
 
@@ -357,3 +361,30 @@ Measurements are from a build of `f43190b` on 2026-12-09 (`npm run build`, Node 
   provision on local mockups, and the token output regenerated. os-core's `Metrics` gains
   `filesWidth`, `filesHeight`, `filesMargin` and `filesOffset`, built from them as the Playground's
   are, and its `ViewId` gains `files`.
+
+## R20: A Playground per window
+
+- **Decision**:
+  - Each Playground window has its own instance, `createPlayground(uri?)` in `controller.ts`: its
+    session store, engine, checker, runner (`createRunner`, its own sandbox, logs and stuck popup),
+    messages, editor view and picker. `plain`, with no `uri`, is the dock's window, holds the kept
+    plain code and opens shared links (FR-056). The window's content provides its instance through
+    the `Here` context; `useSession` reads that store.
+  - Shared by every window: the engine's module, downloaded once (the loader's states go to each
+    window waiting for it, and a close aborts the download only when no other window waits), the
+    options (FR-057: a change goes to every window's session and engine), whether storage keeps,
+    and the kept record (each window holds its text to its place: its file's draft, the plain code,
+    or nothing for a file's window whose file went).
+  - The engine (api 3) makes one model per `uri` on the one Monaco and TypeScript worker, and
+    registers its providers once. Every model is checked as a module (`moduleDetection: force`,
+    set after the visitor's options so none can undo it), so a top-level `const x` in one window is
+    no redeclaration in another; without it the worker sees every open model as one global scope
+    (`test/playground/windows.test.ts` fails with 2451).
+  - The picker bundle mounts once a page and gives each window its own file rules for its link.
+  - The instance's keys are one or two letters, as `PickerLink`'s are: property names survive
+    minification, and the full names cost about 175 B gzipped of the `os` budget.
+- **Rationale**: the least that gives each window its own program and run while one download and
+  one worker serve them all. Only the checked window's model handed to the worker was the
+  alternative; module detection needs no change to the worker and keeps hover and go-to-definition
+  within each file.
+- **Budget**: the `os` script measured 154,806 B before and 155,278 B after, of 155,402.

@@ -7,9 +7,10 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { siteText } from '../../site-text.ts';
-import { chooseExample, exampleList } from './controller.ts';
+import { exampleList, usePlayground } from './controller.ts';
 import type { Example } from './examples/index.ts';
-import { session, useSession } from './session.ts';
+import { useSession } from './session.ts';
+import type { Store } from './session.ts';
 
 const words = siteText.playground.examples;
 
@@ -27,17 +28,18 @@ let focusOnOpen = false;
 
 const focusExamplesButton = () => document.querySelector<HTMLElement>('#os section.playground .playground-toolbar button.examples')?.focus();
 
-export function openExamplesPanel(): void {
+export function openExamplesPanel(session: Store): void {
   focusOnOpen = true;
   session.update({ panel: 'examples' });
 }
 
-export function closeExamplesPanel(): void {
+export function closeExamplesPanel(session: Store): void {
   session.update({ panel: 'none' });
   requestAnimationFrame(focusExamplesButton);
 }
 
 export function ExamplesPanel() {
+  const { s, c: chooseExample } = usePlayground();
   const current = useSession((state) => state.example);
   const panel = useRef<HTMLElement>(null);
   const list = exampleList();
@@ -50,7 +52,7 @@ export function ExamplesPanel() {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    closeExamplesPanel();
+    closeExamplesPanel(s);
   };
   return (
     <section ref={panel} id={EXAMPLES_PANEL_ID} className="examples-panel" aria-labelledby="playground-examples-heading" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
