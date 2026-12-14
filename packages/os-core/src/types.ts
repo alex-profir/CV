@@ -20,6 +20,9 @@ export type Area = { width: number; height: number };
 export type WindowState = {
   // Absent for an app's own window, whose id is its view's.
   id?: WindowId;
+  // The window's first id, kept when `rekey` changes `id`, so a shell keeps
+  // drawing the same window (010-files-app FR-052, FR-054).
+  key?: WindowId;
   view: ViewId;
   // Where it is now, or was when minimized.
   geometry: Geometry;
@@ -159,6 +162,9 @@ export type OsAction =
   | { type: 'focus'; view: WindowId }
   | { type: 'next' }
   | { type: 'close'; view: WindowId }
+  // 010: the window's document moved, or became another (Save As): the window
+  // takes `to` as its id, and a window already holding `to` goes.
+  | { type: 'rekey'; view: WindowId; to: WindowId }
   | { type: 'minimize'; view: WindowId }
   | { type: 'toggleMaximize'; view: WindowId }
   | { type: 'dragMove'; view: WindowId; x: number; y: number }

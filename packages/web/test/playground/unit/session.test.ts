@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { createStore, initialSession } from '../../../src/apps/playground/session.ts';
 import { addLogs } from '../../../src/apps/playground/logbook.ts';
 import { HOME, pickerAt } from '../../helpers/picker.ts';
+import { refusalText } from '../../../src/apps/files/words.ts';
 
 describe('008-typescript-playground-FR-005 008-typescript-playground-FR-061: the session outlives every view of it', () => {
   test("the initial state: download idle, the JavaScript pane, no panel, no popup, keeping, no pending link", () => {
@@ -97,6 +98,16 @@ describe('010-files-app-FR-052: Save writes the open file; with no file or a rea
     expect(onSave(`${HOME}/work`, 'x.ts')).toEqual({ ok: false, refusal: 'protected' });
     expect(at.store.entry(`${HOME}/other.ts`)?.text).toBe('other');
     expect(at.session.get().file?.path).toBe(`${HOME}/fizzbuzz.ts`);
+  });
+
+  test('Save As onto a file another window holds with unsaved changes is refused, saying so, and writes nothing', () => {
+    const at = holding();
+    at.store.makeFile(HOME, 'other.ts', 'other');
+    at.elsewhere.add(`${HOME}/other.ts`);
+    at.picker.run('saveAs');
+    expect(at.props<{ onReplace: (folder: string, name: string) => unknown }>().onReplace(HOME, 'other.ts')).toEqual({ ok: false, refusal: 'openElsewhere' });
+    expect(refusalText('openElsewhere', 'other.ts')).toBe('other.ts is open in another window with unsaved changes. Save or close it there first.');
+    expect([at.store.entry(`${HOME}/other.ts`)?.text, at.session.get().file?.path, at.moved]).toEqual(['other', `${HOME}/fizzbuzz.ts`, []]);
   });
 });
 

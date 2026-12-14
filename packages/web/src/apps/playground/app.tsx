@@ -8,7 +8,7 @@ import { siteText } from '../../site-text.ts';
 import { BestOnDesktop } from './BestOnDesktop.tsx';
 import { readAddressLink } from './controller.ts';
 import type { WindowId } from '@cv/os-core';
-import { drop, of } from './instances.ts';
+import { drop, of } from './controller.ts';
 import { openExamplesPanel } from './ExamplesPanel.tsx';
 import { openOptionsPanel } from './OptionsPanel.tsx';
 import { FileTitle } from './files.tsx';
@@ -64,7 +64,7 @@ export const playgroundApp: App = {
     { key: 'reset', label: words.reset, separatorBefore: true, separatorAfter: true, disabled: (w) => !(canOpenPanel(w) && canOpenPopup(w)), run: (w) => of(w).s.update({ popup: 'reset' }), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-080' },
   ],
   // A file's window with unsaved text asks first (010-files-app FR-055).
-  beforeClose: (close, w) => (of(w).ak(close) ? 'wait' : undefined),
+  beforeClose: (close, w) => (of(w).pf()?.ask(close, true) ? 'wait' : undefined),
   onClose: (w) => {
     of(w).cl();
     drop(w);

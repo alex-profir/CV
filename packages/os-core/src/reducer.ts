@@ -51,6 +51,15 @@ function focusAfterLeaving(id: WindowId, focused: WindowId | null): Effect {
   return focusOn(id === 'about' ? { kind: 'site-menu' } : { kind: 'dock-item', app: viewOf(id) });
 }
 
+// A new window's `key` when its id is another window's key (a window that
+// had that id before a `rekey`), so the shell never draws two windows by one
+// key; none otherwise.
+function freeKey(windows: readonly WindowState[], id: WindowId): { key?: WindowId } {
+  let key = id;
+  while (windows.some((window) => window.key === key)) key = `${key}+` as WindowId;
+  return key === id ? {} : { key };
+}
+
 function update(windows: readonly WindowState[], id: WindowId, change: (window: WindowState) => WindowState): WindowState[] {
   return windows.map((window) => (idOf(window) === id ? change(window) : window));
 }
@@ -119,7 +128,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       }
       const existing = fitted.find((window) => idOf(window) === open);
       const windows = existing === undefined
-        ? [{ view: open, geometry: placeWindow(open, fitted, newArea, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...fitted]
+        ? [{ view: open, ...freeKey(fitted, open), geometry: placeWindow(open, fitted, newArea, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...fitted]
         : raise(update(fitted, open, (window) => ({ ...window, minimized: false })), open);
       return { ...state, shell: 'desktop', area: newArea, windows, focused: open, mobile, effects: withEffects(focusOn({ kind: 'window-title', view: open })) };
     }
@@ -138,7 +147,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       const existing = windowOf(action.view);
       const windows =
         existing === undefined
-          ? [{ ...(document ? { id: action.view } : {}), view, geometry: placeOpen(view, document, state.windows, area, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...state.windows]
+          ? [{ ...(document ? { id: action.view } : {}), ...freeKey(state.windows, action.view), view, geometry: placeOpen(view, document, state.windows, area, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...state.windows]
           : raise(update(state.windows, action.view, (window) => (window.minimized ? { ...window, minimized: false } : window)), action.view);
       // A new window shows its app (007 FR-004), even if the view was left
       // showing its specs on mobile before a shell change.
@@ -169,6 +178,25 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       if (!onDesktop || windowOf(action.view) === undefined) return state;
       const after = frontShown(state.windows.filter((window) => idOf(window) !== action.view));
       return { ...state, ...after, specs: withoutSpecs(state.specs, action.view), effects: withEffects(focusAfterLeaving(action.view, after.focused)) };
+    }
+
+    case 'rekey': {
+      const window = windowOf(action.view);
+      if (window === undefined || action.view === action.to) return state;
+      const { [action.view]: kept, ...specs } = withoutSpecs(state.specs, action.to);
+      const windows = update(
+        state.windows.filter((each) => idOf(each) !== action.to),
+        action.view,
+        (current) => ({ ...current, id: action.to, key: current.key ?? action.view }),
+      );
+      const moved = (id: WindowId | null) => (id === action.view ? action.to : id);
+      return {
+        ...state,
+        windows,
+        focused: moved(state.focused),
+        session: state.session === null ? null : { ...state.session, view: moved(state.session.view)! },
+        specs: kept === undefined ? specs : { ...specs, [action.to]: kept },
+      };
     }
 
     case 'minimize': {

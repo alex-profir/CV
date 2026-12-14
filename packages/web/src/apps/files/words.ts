@@ -23,7 +23,7 @@ const DAY_YEAR = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric',
 export const timeText = (time: number, now = Date.now()): string => (new Date(time).getFullYear() === new Date(now).getFullYear() ? DAY : DAY_YEAR).format(time);
 
 // Why a name was refused, under the name field (FR-033, FR-034).
-export function refusalText(refusal: Refusal, name: string): string {
+export function refusalText(refusal: Refusal | 'openElsewhere', name: string): string {
   if (refusal === 'full') return filesText.notSavedSpace;
   if (refusal === 'missing') return '';
   return fill(filesText.refusals[refusal], { name });

@@ -18,7 +18,7 @@ import { Desktop } from '../shells/desktop/Desktop.tsx';
 import { Mobile } from '../shells/mobile/Mobile.tsx';
 import { Announcer } from './Announcer.tsx';
 import { onAnnounce } from './announce.ts';
-import { publishOsState } from './os-state.ts';
+import { publishOsState, setOsAct } from './os-state.ts';
 import type { Announcement } from './Announcer.tsx';
 import { focusTarget, watchInput } from './focus.ts';
 import { METRICS } from './metrics.ts';
@@ -284,6 +284,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
   }, [finish, context, apps]);
   const actRef = useRef(act);
   actRef.current = act;
+  setOsAct(act);
 
   const shellProps: ShellProps = { state, dispatch: act, apps, resume, siteData, mac, viewName, viewTitle };
   return (

@@ -160,14 +160,15 @@ describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each
     expect(at.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
   });
 
-  test('Save As from the plain Playground says the plain code starts over; Save As from a file does not', () => {
-    const plain = pickerAt('code');
-    plain.picker.run('saveAs');
-    plain.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'a.ts');
-    expect(plain.plainSaved()).toBe(1);
-    plain.picker.run('saveAs');
-    plain.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'b.ts');
-    expect(plain.plainSaved()).toBe(1);
+  test('Save As and Save tell the Playground the file the window now holds', () => {
+    const at = pickerAt('code');
+    at.picker.run('saveAs');
+    at.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'a.ts');
+    at.picker.run('saveAs');
+    at.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'b.ts');
+    at.type('more');
+    at.picker.run('save');
+    expect(at.moved).toEqual([`${HOME}/a.ts`, `${HOME}/b.ts`, `${HOME}/b.ts`]);
   });
 
   test('a shared link and Reset close the file without writing it', () => {

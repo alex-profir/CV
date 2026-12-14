@@ -9,6 +9,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { HOME, parentOf } from '../../files/kinds.ts';
 import type { Outcome } from '../../files/store.ts';
+
+// What a save answers: the store's outcome, or the Playground's refusal of
+// a file another window holds with unsaved changes (010-files-app FR-052).
+export type Said = Outcome | { ok: false; refusal: 'openElsewhere' };
 import { filesText } from './files-text.ts';
 import { Frame, focusHome } from './Frame.tsx';
 import type { Home } from './Frame.tsx';
@@ -21,7 +25,7 @@ import { nameOf } from '../../files/kinds.ts';
 // `home` takes focus after when what had it has gone; `refused` starts the
 // field's message, as Save's refusal for want of space does in the
 // Playground; `data-req` names the requirements the dialog shows.
-type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Outcome; onCancel: () => void; onReplace?: (folder: string, name: string) => Outcome; home?: Home; refused?: string; 'data-req'?: string };
+type SaveAsProps = { start: string; name: string; onSave: (folder: string, name: string) => Said; onCancel: () => void; onReplace?: (folder: string, name: string) => Said; home?: Home; refused?: string; 'data-req'?: string };
 
 export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.files [data-focus-home]', refused: first = '', 'data-req': req }: SaveAsProps) {
   const id = useId();
@@ -44,7 +48,7 @@ export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.file
     setFolder(to);
     setRefused('');
   };
-  const refuse = (outcome: Outcome) => {
+  const refuse = (outcome: Said) => {
     // A site folder is named as the refusal's subject (FR-034).
     if (!outcome.ok) setRefused(refusalText(outcome.refusal, outcome.refusal === 'protected' ? nameOf(folder) : typed));
   };

@@ -22,7 +22,10 @@ export function pickerAt(start = 'let a = 1;\n') {
   const messages: { text: string; name: string }[] = [];
   const announced: string[] = [];
   let kept = 0;
-  let plainSaved = 0;
+  // The files the window was told it holds, after Save or Save As.
+  const moved: string[] = [];
+  // Files another window holds with unsaved changes.
+  const elsewhere = new Set<string>();
   // What the picker asked the shell to open.
   const opened: unknown[] = [];
   const editor = { getCode: () => text, replaceCode: (code: string) => void (text = code) };
@@ -32,7 +35,8 @@ export function pickerAt(start = 'let a = 1;\n') {
     m: (_kind, key, _actions, values) => void messages.push({ text: key, name: values.name }),
     k: () => void (kept += 1),
     f: () => undefined,
-    p: () => void (plainSaved += 1),
+    r: (path) => void moved.push(path),
+    o: (path) => elsewhere.has(path),
   };
   const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: (_view, target) => void opened.push(target), tmpBytes: () => 0, mac: true, resume, siteData })(link);
   // The dialog shown, as an element with its props.
@@ -45,8 +49,8 @@ export function pickerAt(start = 'let a = 1;\n') {
     announced,
     opened,
     kept: () => kept,
-    // How often Save As made the plain Playground a file's window.
-    plainSaved: () => plainSaved,
+    moved,
+    elsewhere,
     code: () => text,
     // The visitor types in the editor.
     type(code: string) {

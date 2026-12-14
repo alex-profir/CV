@@ -8,7 +8,7 @@
 // content does (FR-022). The keyboard shortcuts live here, so they work
 // only while the desktop is shown (Constitution V).
 import { useEffect, useRef } from 'react';
-import type { WindowId } from '@cv/os-core';
+import type { WindowId, WindowState } from '@cv/os-core';
 import { idOf, matchShortcut } from '@cv/os-core';
 import type { ShellProps } from '../../os/shell-props.ts';
 import { siteText } from '../../site-text.ts';
@@ -35,10 +35,10 @@ export function Desktop(props: ShellProps & { active: boolean }) {
     settled.current = true;
   }, []);
   const canAnimate = () => settled.current;
-  order.current = domOrder(
-    order.current,
-    state.windows.map(idOf),
-  );
+  // By the window's first id, so a window whose id changes (010-files-app
+  // `rekey`) stays the same element.
+  const keyOf = (window: WindowState) => window.key ?? idOf(window);
+  order.current = domOrder(order.current, state.windows.map(keyOf));
 
   // The area's size, as the viewport changes (FR-021, FR-065).
   useEffect(() => {
@@ -97,7 +97,7 @@ export function Desktop(props: ShellProps & { active: boolean }) {
       <MenuBar {...props} />
       <main ref={area} className="desktop-area" aria-label={siteText.desktop.area}>
         {order.current.map((view) => {
-          const index = state.windows.findIndex((window) => idOf(window) === view);
+          const index = state.windows.findIndex((window) => keyOf(window) === view);
           return <Window key={view} {...props} window={state.windows[index]!} depth={state.windows.length - index} canAnimate={canAnimate} />;
         })}
         {state.session !== null && (

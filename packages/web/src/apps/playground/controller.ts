@@ -6,6 +6,9 @@
 // instances"): its session, editor model, checks, runs, messages and file.
 // The engine's download, the options and what is kept are shared.
 import { useContext } from 'react';
+import type { WindowId } from '@cv/os-core';
+import { osAct } from '../../os/os-state.ts';
+import { fileWindow, pathOf } from './windows.ts';
 import cvTypes from 'virtual:cv-types';
 import { counted, fill, siteText } from '../../site-text.ts';
 import { announce } from '../../os/announce.ts';
@@ -177,15 +180,14 @@ export function onPageHide(): void {
   keeper.flush();
 }
 
-// Each file window's model has its own uri (FR-057), never its file's: a
-// model is found again by its uri, and a later file at the same path is
-// another window's.
+// Each window's model has its own uri (FR-057), never its file's: a model
+// is found again by its uri, and a later file at the same path is another
+// window's. The first Playground's is the engine's own.
 let models = 0;
 
-// One window's Playground: a file's window's starts with `path`'s text and
-// its own model; the plain Playground's has neither.
+// One window's Playground: a file's window's starts with `path`'s text.
 export function createPlayground(path?: string) {
-  const uri = path && `file:///${++models}.ts`;
+  const uri = all.size ? `file:///${++models}.ts` : undefined;
   const s = createStore(all.size === 0 ? initialSession() : { ...initialSession(), options: plain.s.get().options, keeping: plain.s.get().keeping });
   let engine: Engine | null = null;
   let creating = false;
@@ -264,9 +266,9 @@ export function createPlayground(path?: string) {
   }
 
   // What the picker bundle may do with this window (010-files-app research
-  // R14). Save As made the plain Playground a file's: its kept code starts
-  // over (010-files-app FR-052).
-  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, p: () => void (plainCode = startingExample().code) });
+  // R14): the window now holds a file, and whether another window holds one
+  // with unsaved changes.
+  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, r: (to) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
   const { ak: asks, pf: pickerFiles } = files;
 
   // The open file closes unwritten, its draft with it: the unsaved question
@@ -327,7 +329,8 @@ export function createPlayground(path?: string) {
         // window from its kept unsaved text or its file (FR-053), the picker
         // then taking the file. What is kept is read first either way.
         const held = (keptStart ??= readKeptNow());
-        const { code, options } = path ? { code: drafts[path] ?? fileText(path) ?? '', options: s.get().options } : held;
+        const code = path ? (drafts[path] ?? fileText(path) ?? '') : (plainCode ?? held.code);
+        const { options } = s.get();
         const created = await startWithin(
           module.createEngine({
             ...(uri ? { uri } : {}),
@@ -556,6 +559,7 @@ export function createPlayground(path?: string) {
         delete drafts[s.get().file?.path!];
         engine?.dispose();
         all.delete(me);
+        keeper.changed();
       }
       keeper.flush();
       waitingNotices = [];
@@ -583,7 +587,39 @@ export type Playground = ReturnType<typeof createPlayground>;
 export const usePlayground = () => useContext(Here) as Playground;
 
 // The plain Playground: the dock's, holding the kept code and shared links.
-export const plain: Playground = createPlayground();
+export let plain: Playground = createPlayground();
+
+// Each file's window's Playground (plan.md "Playground instances"), made
+// when the window first shows and dropped when it closes.
+const instances = new Map<WindowId, Playground>();
+
+export const of = (window: WindowId): Playground =>
+  window === 'playground' ? plain : (instances.get(window) ?? instances.set(window, createPlayground(pathOf(window))).get(window)!);
+
+export const drop = (window: WindowId) => instances.delete(window);
+
+// `me`'s window now holds `path` (010-files-app FR-052, FR-054): its id
+// follows, and a clean window holding `path` closes. Save As made the plain
+// Playground a file's: the dock's next is a new one, from the starting code.
+function openElsewhere(me: Playground, path: string): boolean {
+  const other = instances.get(fileWindow(path));
+  return other !== undefined && other !== me && other.pf()?.u() === true;
+}
+
+function moveTo(me: Playground, path: string): void {
+  const from = me === plain ? 'playground' : [...instances].find(([, each]) => each === me)?.[0];
+  const to = fileWindow(path);
+  if (from === undefined || from === to) return;
+  instances.get(to)?.cl();
+  instances.delete(from);
+  instances.set(to, me);
+  if (me === plain) {
+    plain = createPlayground();
+    plainCode = startingExample().code;
+    keeper.changed();
+  }
+  osAct({ type: 'rekey', view: from, to });
+}
 
 // The link in the address, read once each and only on the desktop
 // (contracts/shell.md Opening from a link): Os.tsx calls it on load and when

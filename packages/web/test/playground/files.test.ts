@@ -11,6 +11,7 @@ import { fill, siteText } from '../../src/site-text.ts';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { KEY_COMMANDS, keysFor } from '../../src/apps/playground/keys.ts';
 import { examples } from '../../src/apps/playground/examples/index.ts';
+import { welcome } from '../../src/apps/playground/examples/welcome.ts';
 import { frontWindow, settle, waitForReady } from '../helpers/shell.ts';
 import { act, DIALOG as FILES_DIALOG, HOME, kept, row, seeded } from '../helpers/files.ts';
 import type { Seed } from '../helpers/files.ts';
@@ -35,6 +36,9 @@ const title = (page: Page) => page.locator(TITLE).innerText();
 const fileWindow = (place: string) => `#os .window[data-view="playground:${encodeURIComponent(place)}"]`;
 const titleIn = (page: Page, window: string) => page.locator(`${window} .window-title`).innerText();
 const codeIn = (page: Page, window: string) => viewText(page, `${window} .playground-editor`);
+// The one file's window, when only one is open.
+const FILE_WINDOW = '#os .window[data-view^="playground:"]';
+const fileTitle = (page: Page) => titleIn(page, FILE_WINDOW);
 const playgroundWindows = (page: Page) => page.locator('#os .window[data-view^="playground"]').evaluateAll((windows) => windows.map((window) => window.getAttribute('data-view')).sort());
 
 // The window's menu items, in order, with their keys and whether disabled.
@@ -130,12 +134,14 @@ describe('010-files-app-FR-050: the keys reach the Playground from the editor (r
 });
 
 describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 010-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
-  test('Save As `fizzbuzz.ts` in ~, the title, Save, a reload that keeps the unsaved text for when the file opens again; Files, `ls` and `ts-node` see the saved text', async () => {
+  test('US4 scenarios 1 and 2: Save As `fizzbuzz.ts` in ~ makes the window the file\'s, and the dock then opens a new plain Playground; Save; a reload that keeps the unsaved text for when the file opens again; Files, `ls` and `ts-node` see the saved text', async () => {
     const page = await openPlaygroundPage();
     const first = 'console.log("fizz");';
     await setCode(page, first);
     await waitForCode(page, first);
     expect(await title(page)).toBe(siteText.os.views.playground);
+    // The same window, not a new one, as its id changes.
+    await page.locator(WINDOW).evaluate((window) => void (window.dataset['mark'] = 'same'));
     await menu(page, words.saveAs);
     await page.waitForSelector(FIELD);
     expect(await page.locator(FIELD).inputValue()).toBe(filesText.untitledCode);
@@ -143,22 +149,33 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await page.locator(FIELD).fill('fizzbuzz.ts');
     await page.locator(FIELD).press('Enter');
     await page.waitForSelector(DIALOG, { state: 'detached' });
-    await expect.poll(() => title(page)).toBe('~/fizzbuzz.ts');
+    const fizzbuzz = fileWindow('~/fizzbuzz.ts');
+    await expect.poll(() => titleIn(page, fizzbuzz).catch(() => null)).toBe('~/fizzbuzz.ts');
+    expect([await page.locator(fizzbuzz).getAttribute('data-mark'), await playgroundWindows(page), await frontWindow(page)]).toEqual(['same', ['playground:~%2Ffizzbuzz.ts'], 'playground:~%2Ffizzbuzz.ts']);
     expect((await kept(page))[`${HOME}/fizzbuzz.ts`]?.text).toBe(first);
+
+    // The dock opens a new plain Playground with the starting code (FR-050).
+    await openPlayground(page);
+    await page.waitForSelector(`${WINDOW} .playground-editor .monaco-editor`);
+    const welcomeLine = welcome(await onMac(page)).code.split('\n')[0];
+    await expect.poll(() => codeIn(page, WINDOW).then((code) => code.split('\n')[0])).toBe(welcomeLine);
+    expect(await title(page)).toBe(siteText.os.views.playground);
+    await page.locator(`${fizzbuzz} .window-title`).focus();
+    await settle(page);
 
     // Typing marks it unsaved; Save, by its key, writes it and clears the mark.
     const second = 'console.log("fizz");\nconsole.log("buzz");';
-    await setCode(page, second);
+    await setCode(page, second, fizzbuzz);
     await waitForCode(page, second);
-    await expect.poll(() => title(page)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
+    await expect.poll(() => titleIn(page, fizzbuzz)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
     await page.keyboard.press(`${await primary(page)}+S`);
-    await expect.poll(() => title(page)).toBe('~/fizzbuzz.ts');
+    await expect.poll(() => titleIn(page, fizzbuzz)).toBe('~/fizzbuzz.ts');
     expect((await kept(page))[`${HOME}/fizzbuzz.ts`]?.text).toBe(second);
 
     // Unsaved text outlives a reload as the file's draft. No window holds the
     // file after it; opening the file shows the text, still marked (FR-053).
     const third = `${second}\n// not saved`;
-    await setCode(page, third);
+    await setCode(page, third, fizzbuzz);
     await waitForCode(page, third);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> })).toEqual(expect.objectContaining({ drafts: { [`${HOME}/fizzbuzz.ts`]: third } }));
     await page.reload();
@@ -167,7 +184,6 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await waitReady(page);
     expect(await title(page)).toBe(siteText.os.views.playground);
     await openThrough(page, 'fizzbuzz.ts');
-    const fizzbuzz = fileWindow('~/fizzbuzz.ts');
     await expect.poll(() => titleIn(page, fizzbuzz)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
     await expect.poll(() => codeIn(page, fizzbuzz)).toBe(third);
 
@@ -253,7 +269,7 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await page.locator(FIELD).press('Enter');
     await page.locator(`${QUESTION} button`, { hasText: filesText.replace }).click();
     await page.waitForSelector(DIALOG, { state: 'detached' });
-    await expect.poll(() => title(page)).toBe('~/notes/taken.ts');
+    await expect.poll(() => fileTitle(page)).toBe('~/notes/taken.ts');
     expect((await kept(page))[`${HOME}/notes/taken.ts`]?.text).toBe('// mine');
   });
 });
@@ -265,68 +281,114 @@ describe('010-files-app-FR-054 and 010-files-app-FR-057: the Terminal\'s changes
     await setCode(page, code);
     await waitForCode(page, code);
     await saveAs(page, 'fizzbuzz.ts');
-    await expect.poll(() => title(page)).toBe('~/fizzbuzz.ts');
+    await expect.poll(() => fileTitle(page).catch(() => null)).toBe('~/fizzbuzz.ts');
     await waitChecked(page);
     // One file of code: the import is 008's error, not the saved file (FR-057).
     expect((await readErrors(page)).some((error) => error.includes(siteText.playground.editor.packages))).toBe(true);
 
+    const toFile = () => page.locator(`${FILE_WINDOW} .window-title`).click();
     await openTerminal(page, 'desktop');
     await typeLine(page, 'mv fizzbuzz.ts fb.ts');
-    await toFront(page, 'playground');
-    await expect.poll(() => title(page)).toBe('~/fb.ts');
+    await toFile();
+    await expect.poll(() => fileTitle(page)).toBe('~/fb.ts');
     await openTerminal(page, 'desktop');
     await typeLine(page, 'rm fb.ts');
-    await toFront(page, 'playground');
-    await expect.poll(() => title(page)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
-    expect(await editorText(page)).toBe(code);
-    expect(await page.locator(MESSAGE).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'fb.ts' }));
+    await toFile();
+    await expect.poll(() => fileTitle(page)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
+    expect(await codeIn(page, FILE_WINDOW)).toBe(code);
+    expect(await page.locator(`${FILE_WINDOW} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'fb.ts' }));
   });
 });
 
-describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked about before it is replaced; a shared link and Reset leave no file', () => {
-  test('an example and a shared link ask first; a shared link opens with no file; Reset closes the file without writing it', async () => {
-    const page = await openPlaygroundPage();
-    await setCode(page, '// saved');
-    await waitForCode(page, '// saved');
-    await saveAs(page, 'q.ts');
-    await expect.poll(() => title(page)).toBe('~/q.ts');
-    await setCode(page, '// changed');
-    await waitForCode(page, '// changed');
-    const question = page.locator(DIALOG).getByRole('heading', { name: unsavedQuestion('q.ts') });
+describe('010-files-app-FR-055: a file\'s window asks before its unsaved text is replaced or closed', () => {
+  test('US4 scenario 4: an example asks first; closing asks Save, Don\'t save or Cancel: Cancel keeps the window with focus in the editor, Don\'t save closes it and drops its kept text, Save writes and closes; the plain Playground closes unasked', async () => {
+    const seeds: Seed[] = [
+      { path: `${HOME}/a.ts`, kind: 'file', text: '// a' },
+      { path: `${HOME}/b.ts`, kind: 'file', text: '// b' },
+    ];
+    const page = await openPlaygroundPage(seeded({}, seeds));
+    await openThrough(page, 'a.ts');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await setCode(page, '// a changed', a);
+    await expect.poll(() => titleIn(page, a)).toBe(`~/a.ts${UNSAVED}`);
+    const question = (name: string) => page.locator(`${DIALOG}`).getByRole('heading', { name: unsavedQuestion(name) });
 
-    // An example asks.
+    // An example asks; Cancel keeps the text.
     const example = examples(await onMac(page))[1]!;
-    await chooseExample(page, example.title);
-    await question.waitFor();
+    await page.locator(`${a} .playground-toolbar button.examples`).click();
+    await page.locator(`${a} section.examples-panel button`).filter({ hasText: example.title }).first().click();
+    await question('a.ts').waitFor();
     await page.locator(DIALOG).getByRole('button', { name: filesText.cancel }).click();
     await page.waitForSelector(DIALOG, { state: 'detached' });
-    expect(await editorText(page)).toBe('// changed');
-    // The panel stays open for another choice: closed by its button.
-    await page.locator(`${TOOLBAR} button.examples`).click();
-    await page.waitForSelector(`${PLAYGROUND} section.examples-panel`, { state: 'detached' });
+    expect(await codeIn(page, a)).toBe('// a changed');
+    await page.locator(`${a} .playground-toolbar button.examples`).click();
 
-    // A shared link asks; Don't save opens it with no file, q.ts untouched.
-    const linked = 'console.log("linked");';
-    await page.evaluate((hash) => void (location.hash = hash), pathFrom(JSON.stringify({ c: linked })));
-    await question.waitFor();
-    await page.locator(DIALOG).getByRole('button', { name: filesText.dontSave }).click();
-    await waitForCode(page, linked);
-    await expect.poll(() => title(page)).toBe(siteText.os.views.playground);
-    expect((await kept(page))[`${HOME}/q.ts`]?.text).toBe('// saved');
-    // Don't save also dropped q.ts's kept unsaved text (FR-055).
-    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null)).toEqual({});
+    // Closing asks, Save focused (D26); Cancel leaves it open, focus in the editor.
+    await page.locator(`${a} .control-close`).click();
+    await question('a.ts').waitFor();
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(filesText.save);
+    expect(await page.locator(`${a} .files-dialog`).getAttribute('data-req')).toBe('010-files-app-FR-055');
+    await page.locator(DIALOG).getByRole('button', { name: filesText.cancel }).click();
+    await page.waitForSelector(DIALOG, { state: 'detached' });
+    await expect.poll(() => page.evaluate((editor) => document.activeElement?.closest(editor) !== null, `${a} .playground-editor`)).toBe(true);
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:~%2Fa.ts']);
 
-    // Reset asks, then closes the file without writing it.
-    await saveAs(page, 'r.ts');
-    await expect.poll(() => title(page)).toBe('~/r.ts');
-    await setCode(page, '// changed again');
-    await waitForCode(page, '// changed again');
-    await menu(page, words.reset);
-    await page.locator(`${PLAYGROUND} section.playground-popup`).getByRole('button', { name: siteText.playground.popups.reset.confirm }).click();
-    await page.locator(DIALOG).getByRole('heading', { name: unsavedQuestion('r.ts') }).waitFor();
+    // Don't save closes it, the file as it was and its kept text dropped.
+    await page.locator(`${a} .control-close`).click();
     await page.locator(DIALOG).getByRole('button', { name: filesText.dontSave }).click();
-    await expect.poll(() => title(page)).toBe(siteText.os.views.playground);
-    expect((await kept(page))[`${HOME}/r.ts`]?.text).toBe(linked);
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground']);
+    expect((await kept(page))[`${HOME}/a.ts`]?.text).toBe('// a');
+    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? {})).toEqual({});
+
+    // Save writes, then closes.
+    await openThrough(page, 'b.ts');
+    const b = fileWindow('~/b.ts');
+    await expect.poll(() => codeIn(page, b).catch(() => null)).toBe('// b');
+    await setCode(page, '// b changed', b);
+    await expect.poll(() => titleIn(page, b)).toBe(`~/b.ts${UNSAVED}`);
+    await page.locator(`${b} .control-close`).click();
+    await page.locator(DIALOG).getByRole('button', { name: filesText.save, exact: true }).click();
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground']);
+    expect((await kept(page))[`${HOME}/b.ts`]?.text).toBe('// b changed');
+
+    // The plain Playground holds no file: it closes unasked.
+    await page.locator(`${WINDOW} .control-close`).click();
+    await expect.poll(() => playgroundWindows(page)).toEqual([]);
+  });
+
+  test("Save As onto a file open in another window closes that window and makes this one the file's; onto one with unsaved changes it is refused, saying so", async () => {
+    const seeds: Seed[] = [
+      { path: `${HOME}/a.ts`, kind: 'file', text: '// a' },
+      { path: `${HOME}/b.ts`, kind: 'file', text: '// b' },
+    ];
+    const page = await openPlaygroundPage(seeded({}, seeds));
+    await openThrough(page, 'a.ts');
+    await expect.poll(() => codeIn(page, fileWindow('~/a.ts')).catch(() => null)).toBe('// a');
+    await openPlayground(page);
+    await openThrough(page, 'b.ts');
+    const b = fileWindow('~/b.ts');
+    await expect.poll(() => codeIn(page, b).catch(() => null)).toBe('// b');
+    await setCode(page, '// b mine', b);
+    await expect.poll(() => titleIn(page, b)).toBe(`~/b.ts${UNSAVED}`);
+
+    // The plain Playground onto a.ts, which is open and clean: Replace.
+    await openPlayground(page);
+    await setCode(page, '// plain', WINDOW);
+    await waitForCode(page, '// plain');
+    await saveAs(page, 'a.ts');
+    await page.locator(`${QUESTION} button`, { hasText: filesText.replace }).click();
+    await page.waitForSelector(DIALOG, { state: 'detached' });
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground:~%2Fa.ts', 'playground:~%2Fb.ts']);
+    expect([await codeIn(page, fileWindow('~/a.ts')), (await kept(page))[`${HOME}/a.ts`]?.text]).toEqual(['// plain', '// plain']);
+
+    // A new plain Playground onto b.ts, unsaved in its window: refused.
+    await openPlayground(page);
+    await saveAs(page, 'b.ts');
+    await page.locator(`${QUESTION} button`, { hasText: filesText.replace }).click();
+    await expect.poll(() => page.locator(REFUSAL).innerText()).toBe('b.ts is open in another window with unsaved changes. Save or close it there first.');
+    expect([(await kept(page))[`${HOME}/b.ts`]?.text, await codeIn(page, b)]).toEqual(['// b', '// b mine']);
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:~%2Fa.ts', 'playground:~%2Fb.ts']);
   });
 });
 

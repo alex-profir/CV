@@ -687,6 +687,29 @@ describe('010-files-app-FR-060 005-os-shell-FR-012: an app that opens documents 
     expect(state.focused).toBe(A);
   });
 
+  test('a rekey gives the window its new id, focus and spec view following, and keeps its first id as its key across rekeys', () => {
+    const C = 'playground:/home/guest/c.ts';
+    const shown = run(three(), [{ type: 'showSpecs', view: B, appScroll: 7 }], DOCS);
+    const state = run(shown, [{ type: 'rekey', view: B, to: C }], DOCS);
+    expect(state.windows.map((window) => [window.id ?? window.view, window.key])).toEqual([[C, B], [A, undefined], ['playground', undefined], ['cv', undefined]]);
+    expect([state.focused, state.specs]).toEqual([C, { [C]: { appScroll: 7 } }]);
+    const again = run(state, [{ type: 'rekey', view: C, to: 'playground:/home/guest/d.ts' }], DOCS);
+    expect(again.windows[0]!.key).toBe(B);
+    // The plain Playground's window becomes a file's.
+    const plain = run(three(), [{ type: 'rekey', view: 'playground', to: C }], DOCS);
+    expect(plain.windows.map((window) => window.id ?? window.view)).toEqual([B, A, C, 'cv']);
+    // A new plain window then has a key of its own: the moved one holds `playground`.
+    const reopened = run(plain, [{ type: 'open', view: 'playground' }], DOCS);
+    expect(reopened.windows.slice(0, 1).map((window) => [window.id ?? window.view, window.key])).toEqual([['playground', 'playground+']]);
+    expect(reopened.windows.find((window) => window.id === C)!.key).toBe('playground');
+  });
+
+  test("a rekey onto another window's id closes that window", () => {
+    const state = run(three(), [{ type: 'rekey', view: B, to: A }], DOCS);
+    expect(state.windows.map((window) => [window.id ?? window.view, window.key])).toEqual([[A, B], ['playground', undefined], ['cv', undefined]]);
+    expect(state.focused).toBe(A);
+  });
+
   test("a document window's name is its document's, decoded from the id, which the DOM's ids and selectors can hold", () => {
     expect(viewName('playground:~%2Fmy%20code%2F%22a%22.ts', DOCS)).toBe('~/my code/"a".ts');
     expect(viewName('playground', DOCS)).toBe('Playground');

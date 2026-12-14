@@ -1,19 +1,9 @@
-// Each Playground window's Playground (010-files-app plan.md "Playground
-// instances"): the plain one, and one per file's window, made when the
-// window first shows and dropped when it closes.
+// Opening a file in its Playground window (010-files-app FR-050, FR-051).
 import { idOf } from '@cv/os-core';
 import type { WindowId } from '@cv/os-core';
 import { osState } from '../../os/os-state.ts';
-import { createPlayground, plain } from './controller.ts';
-import type { Playground } from './controller.ts';
-import { fileWindow, pathOf, tooMany } from './windows.ts';
-
-const instances = new Map<WindowId, Playground>();
-
-export const of = (window: WindowId): Playground =>
-  window === 'playground' ? plain : (instances.get(window) ?? instances.set(window, createPlayground(pathOf(window))).get(window)!);
-
-export const drop = (window: WindowId) => instances.delete(window);
+import { of } from './controller.ts';
+import { fileWindow, tooMany } from './windows.ts';
 
 // Opens `path` in its window (FR-050, FR-051): the open one comes to the
 // front; past 5 windows nothing opens, and D27 shows over the front

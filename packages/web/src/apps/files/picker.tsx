@@ -13,6 +13,7 @@ import { Frame } from './Frame.tsx';
 import { siteNamesOf } from './listing.ts';
 import { Open } from './Open.tsx';
 import { SaveAs } from './SaveAs.tsx';
+import type { Said } from './SaveAs.tsx';
 import { setHost, siteTree } from './site.ts';
 import { movedTo, watchStore } from './watch.ts';
 import { fill, placeOf, refusalText } from './words.ts';
@@ -32,7 +33,7 @@ export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Op
 // `PickerLink`.
 function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   const { store } = host;
-  const { s: session, e: engine, m: message, k: keep, f: focus, p: plainSaved } = link;
+  const { s: session, e: engine, m: message, k: keep, f: focus, r: moved, o: openElsewhere } = link;
   // Text whose file went elsewhere: unsaved with no file (FR-054).
   let orphan = false;
   // The unsaved question was answered: the action it held runs unasked.
@@ -61,7 +62,8 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   const folderOf = (open: PlaygroundFile | null) => (open !== null && (parentOf(open.path) === HOME || store.entry(parentOf(open.path))?.kind === 'folder') ? parentOf(open.path) : HOME);
 
   // D20 (FR-055): true when it asks, running `go` after Save or Don't save.
-  const ask = (go: () => void): boolean => {
+  // Closing the window (D26) puts focus back in the editor after Cancel.
+  const ask = (go: () => void, closing = false): boolean => {
     if (passing || !unsaved()) return false;
     const open = file();
     const then = () => {
@@ -79,8 +81,9 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
         text={filesText.unsavedText}
         data-req="010-files-app-FR-055"
         home={focus}
+        toHome={closing}
         buttons={[
-          { label: filesText.save, tone: 'primary', run: () => save(then) },
+          { label: filesText.save, tone: 'primary', first: true, run: () => save(then) },
           { label: filesText.dontSave, run: then },
           { label: filesText.cancel, safe: true, run: shut },
         ]}
@@ -89,10 +92,10 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     return true;
   };
   const saved = (path: string, text: string, after?: () => void) => {
-    // The plain Playground became this file's window (FR-052).
-    if (file() === null && !orphan) plainSaved();
     orphan = false;
     setFile({ path, saved: text, readOnly: false });
+    // The window is the file's now (FR-052).
+    moved(path);
     host.announce(fill(filesText.announce.saved, { name: nameOf(path) }));
     after?.();
   };
@@ -126,8 +129,9 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
           if (open !== null && !open.readOnly && open.path === path) return write(path, after);
           return write(path, after, () => store.makeFile(folder, name, code() ?? '', 'playground'));
         }}
-        // A taken name's file, once the visitor says Replace (D23).
-        onReplace={(folder, name) => write(`${folder}/${name}`, after)}
+        // A taken name's file, once the visitor says Replace (D23), unless
+        // another window holds it with unsaved changes (FR-052).
+        onReplace={(folder, name): Said => (openElsewhere(`${folder}/${name}`) ? { ok: false, refusal: 'openElsewhere' } : write(`${folder}/${name}`, after))}
       />,
     );
   };
@@ -203,6 +207,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   return {
     run,
     ask,
+    u: unsaved,
     // The window's file, once its editor holds the file's text or its kept
     // unsaved text, marked unsaved (FR-051, FR-053).
     lp: (path) =>

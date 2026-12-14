@@ -6,7 +6,9 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
-export type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean };
+// `safe`: Escape's, and focused at first unless another is `first`, as D20's
+// Save is (010-files-app design D20, D26).
+export type Button = { label: string; run: () => void; tone?: 'primary' | 'danger'; safe?: boolean; first?: boolean };
 
 // Where focus goes when what had it has gone: an element by selector, or a
 // Playground window's own editor (010-files-app FR-050), which a selector
@@ -16,7 +18,9 @@ export const focusHome = (home: Home) => (typeof home === 'string' ? document.qu
 
 // `data-req` is written on the element by name, so the requirements' reader
 // finds a literal one where the dialog is used.
-export function Frame({ heading, text, buttons, 'data-req': req, home = '.files [data-focus-home]' }: { heading: string; text: ReactNode; buttons: readonly Button[]; 'data-req'?: string; home?: Home }) {
+// `toHome`: focus goes to `home` after, not back where it was, as D26's
+// Cancel puts it in the editor.
+export function Frame({ heading, text, buttons, 'data-req': req, home = '.files [data-focus-home]', toHome = false }: { heading: string; text: ReactNode; buttons: readonly Button[]; 'data-req'?: string; home?: Home; toHome?: boolean }) {
   const id = useId();
   const safe = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -24,7 +28,7 @@ export function Frame({ heading, text, buttons, 'data-req': req, home = '.files 
     safe.current?.focus();
     return () => {
       // A dialog opened from a menu that has closed finds focus on the page.
-      if (before?.isConnected === true && before !== document.body) before.focus();
+      if (!toHome && before?.isConnected === true && before !== document.body) before.focus();
       else focusHome(home);
     };
   }, []);
@@ -41,7 +45,7 @@ export function Frame({ heading, text, buttons, 'data-req': req, home = '.files 
         <p id={`${id}-text`}>{text}</p>
         <div className="files-dialog-buttons">
           {buttons.map((button) => (
-            <button key={button.label} ref={button.safe === true ? safe : undefined} type="button" className="files-button" data-tone={button.tone} onClick={button.run}>
+            <button key={button.label} ref={(buttons.some((each) => each.first) ? button.first : button.safe) === true ? safe : undefined} type="button" className="files-button" data-tone={button.tone} onClick={button.run}>
               {button.label}
             </button>
           ))}

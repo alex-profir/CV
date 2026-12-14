@@ -33,6 +33,8 @@ export const filesText = Object.freeze({
     long: 'A name can be at most 255 characters.',
     taken: 'A file named {name} is already in this folder. Pick another name.',
     protected: "{name} is part of the site and can't be changed.",
+    // Save As onto a file open in another Playground window, unsaved (T108).
+    openElsewhere: '{name} is open in another window with unsaved changes. Save or close it there first.',
   },
   nameField: 'Name',
   // Dialogs (D07, D08, D09).

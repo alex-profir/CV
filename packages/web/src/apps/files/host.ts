@@ -69,8 +69,10 @@ export type PickerLink = {
   k(): void;
   // Focus back in the editor.
   f(): void;
-  // Save As made the plain Playground a file's window (FR-052).
-  p(): void;
+  // The window now holds the file at a path, after Save or Save As (FR-052).
+  r(path: string): void;
+  // Whether another window holds the file at a path with unsaved changes.
+  o(path: string): boolean;
 };
 
 // The Playground's open file (research R14): its path, the text it held when
@@ -82,9 +84,11 @@ export type FileAction = 'open' | 'save' | 'saveAs';
 // The picker's handle for the Playground.
 export type PickerFiles = {
   run(action: FileAction): void;
+  // Whether the window's text differs from its file's.
+  u(): boolean;
   // D20 (FR-055): true when it asks first, `go` running after Save or Don't
   // save; false when nothing unsaved stands in the way.
-  ask(go: () => void): boolean;
+  ask(go: () => void, closing?: boolean): boolean;
   // This file window's file, once its editor holds its text (FR-051, FR-053).
   lp(path: string): void;
   // D27 over this window, saying `text` (FR-050).

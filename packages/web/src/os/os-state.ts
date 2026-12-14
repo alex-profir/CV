@@ -4,7 +4,7 @@
 // change the OS through `AppOs`.
 import { useSyncExternalStore } from 'react';
 import { idOf } from '@cv/os-core';
-import type { OsState, ViewId } from '@cv/os-core';
+import type { OsAction, OsState, ViewId } from '@cv/os-core';
 
 let current: OsState | null = null;
 const listeners = new Set<() => void>();
@@ -16,6 +16,11 @@ export function publishOsState(state: OsState): void {
 }
 
 export const osState = (): OsState | null => current;
+
+// What the shells dispatch, for an app that moves its own window, as the
+// Playground does when its file moves (010-files-app FR-052, FR-054).
+export let osAct: (action: OsAction) => void = () => undefined;
+export const setOsAct = (act: typeof osAct) => void (osAct = act);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
