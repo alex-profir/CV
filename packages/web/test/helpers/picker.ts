@@ -14,7 +14,8 @@ import { createStore } from '../../src/apps/playground/session.ts';
 
 export const HOME = '/home/guest';
 
-export function pickerAt(start = 'let a = 1;\n') {
+// `drafts`, the kept unsaved text by path, as the Playground keeps it.
+export function pickerAt(start = 'let a = 1;\n', drafts: Record<string, string> = {}) {
   let text = start;
   let ready = true;
   const store = createFilesStore();
@@ -22,6 +23,7 @@ export function pickerAt(start = 'let a = 1;\n') {
   const messages: { text: string; name: string }[] = [];
   const announced: string[] = [];
   let kept = 0;
+  let plainSaved = 0;
   const editor = { getCode: () => text, replaceCode: (code: string) => void (text = code) };
   const link: PickerLink = {
     s: session,
@@ -29,6 +31,8 @@ export function pickerAt(start = 'let a = 1;\n') {
     m: (_kind, key, _actions, values) => void messages.push({ text: key, name: values.name }),
     k: () => void (kept += 1),
     f: () => undefined,
+    d: (path) => drafts[path],
+    p: () => void (plainSaved += 1),
   };
   const picker = mount({ react: React, jsx, store, announce: (said) => void announced.push(said), open: () => undefined, tmpBytes: () => 0, mac: true, resume, siteData }, link);
   // The dialog shown, as an element with its props.
@@ -40,6 +44,8 @@ export function pickerAt(start = 'let a = 1;\n') {
     messages,
     announced,
     kept: () => kept,
+    // How often Save As made the plain Playground a file's window.
+    plainSaved: () => plainSaved,
     code: () => text,
     // The visitor types in the editor.
     type(code: string) {

@@ -139,8 +139,9 @@ any ── deleted or reset ───────────► gone (path null
 ## Playground open file (`src/apps/playground/session.ts`)
 
 `file: { path: string; saved: string; readOnly: boolean } | null`. Unsaved when the editor's text
-differs from `saved`. Kept with the code: 008's record `{ format: 1, code, options }` gains
-`file?: string` (research R14). Transitions follow the Preview's, with Save As in place of the
+differs from `saved`. Kept with the code: 008's record `{ format: 1, code, options }` becomes
+`{ format: 2, code, options, drafts }`, `drafts` mapping a file's path to its unsaved text (plan.md
+"Kept state", contracts/playground.md Kept code). Transitions follow the Preview's, with Save As in place of the
 name-and-folder dialog and FR-055's question before anything replaces unsaved text.
 
 ## Spec text (`assets/specs-<hash>.json`)

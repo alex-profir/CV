@@ -37,14 +37,20 @@ code file would open read only, show its path, and Save would act as Save As (FR
 
 ## Kept code
 
-`localStorage['cv-playground']`: `{ "format": 1, "code": "...", "options": {...}, "file"?: "/home/guest/fizzbuzz.ts" }`.
-A page without this feature ignores `file`. On reload:
+`localStorage['cv-playground']`, format 2 since the Session 2026-12-10 revision (plan.md "Kept state"):
+`{ "format": 2, "code": "...", "options": {...}, "drafts": { "/home/guest/fizzbuzz.ts": "..." } }`.
+`code` is the plain Playground's code; `drafts` holds each file's unsaved text by its path (FR-053).
+A page of 008 ignores format 2 as an unknown format and starts from the starting code.
 
-| Kept `file` | Then |
-|-------------|------|
-| None | As 008 |
-| A file that exists | Its path in the title; unsaved if `code` differs from its text |
-| Gone | No file; the editor keeps `code`, unsaved, with FR-054's deleted message |
+- **On reload**: no Playground window holds a file (FR-053). Opening a file with a draft shows the
+  draft, marked unsaved, with the file's text as saved.
+- **Dropped**: a draft whose file no longer exists, or whose text equals the file's, when the
+  Playground reads or writes the record; a file's draft when its window discards its changes
+  (FR-055), as when a shared link or Reset closes the file after Don't save.
+- **Save As in the plain Playground**: the window becomes the file's, and `code` goes back to the
+  starting code (FR-052).
+- **Format 1** (`{ "format": 1, "code", "options", "file"? }`), read once: with a `file` that
+  exists, `code` becomes that file's draft when it differs from the file's text, and the plain
+  Playground starts from the starting code; with a `file` that is gone, or none, `code` stays the
+  plain code, so nothing is lost. The next write is format 2.
 
-A shared link opens with no file and leaves `file` out of the kept record; Reset (008 FR-080) does the
-same and writes no file (FR-056).

@@ -8,8 +8,15 @@ export const KEPT_KEY = 'cv-playground';
 
 export const KEEP_DELAY_MS = 300;
 
-// `file`, the open file's path (010-files-app FR-053), where one was open.
-export type KeptRead = { kind: 'none' } | { kind: 'code'; code: string; options: ChangedOptions; unknown: string[]; file?: string } | { kind: 'no-storage' };
+// Each file's unsaved text by its path (010-files-app FR-053).
+export type Drafts = Record<string, string>;
+
+// `code`, the plain Playground's code, is absent where a format 1 record held
+// a file's text: the plain Playground then starts from the starting code.
+export type KeptRead = { kind: 'none' } | { kind: 'code'; code?: string; options: ChangedOptions; unknown: string[]; drafts: Drafts } | { kind: 'no-storage' };
+
+// A visitor's file's text, or undefined where there is no such file.
+export type FileText = (path: string) => string | undefined;
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -22,9 +29,23 @@ export function pageStorage(): StorageLike | null {
   }
 }
 
-// What is kept. A `format` other than 1, or JSON that doesn't parse, is
-// ignored as if nothing were kept, and the key is left as it is.
-export function readKept(storage: StorageLike | null = pageStorage()): KeptRead {
+// The drafts still worth keeping: each of a file that exists, with text
+// other than the file's (FR-053).
+export function liveDrafts(drafts: Drafts, fileText: FileText): Drafts {
+  return Object.fromEntries(
+    Object.entries(drafts).filter(([path, text]) => {
+      const saved = fileText(path);
+      return typeof text === 'string' && saved !== undefined && saved !== text;
+    }),
+  );
+}
+
+// What is kept (010-files-app plan.md Kept state). Format 2 holds the plain
+// code and the drafts; format 1 is read once, its open file's changed code
+// becoming that file's draft. A file gone since then leaves its code to the
+// plain Playground, so nothing is lost. Any other format, or JSON that doesn't
+// parse, is ignored as if nothing were kept, and the key is left as it is.
+export function readKept(fileText: FileText, storage: StorageLike | null = pageStorage()): KeptRead {
   if (storage === null) return { kind: 'no-storage' };
   let text: string | null;
   try {
@@ -36,26 +57,29 @@ export function readKept(storage: StorageLike | null = pageStorage()): KeptRead 
   try {
     const value = JSON.parse(text) as unknown;
     if (value === null || typeof value !== 'object') return { kind: 'none' };
-    const kept = value as { format?: unknown; code?: unknown; options?: unknown; file?: unknown };
-    if (kept.format !== 1 || typeof kept.code !== 'string') return { kind: 'none' };
+    const kept = value as { format?: unknown; code?: unknown; options?: unknown; file?: unknown; drafts?: unknown };
+    if ((kept.format !== 1 && kept.format !== 2) || typeof kept.code !== 'string') return { kind: 'none' };
     const { options, unknown } = readOptions(kept.options ?? {});
-    return { kind: 'code', code: kept.code, options, unknown, ...(typeof kept.file === 'string' ? { file: kept.file } : {}) };
+    const read = { kind: 'code', options, unknown } as const;
+    if (kept.format === 2) return { ...read, code: kept.code, drafts: liveDrafts(kept.drafts !== null && typeof kept.drafts === 'object' ? (kept.drafts as Drafts) : {}, fileText) };
+    if (typeof kept.file !== 'string' || fileText(kept.file) === undefined) return { ...read, code: kept.code, drafts: {} };
+    return { ...read, drafts: liveDrafts({ [kept.file]: kept.code }, fileText) };
   } catch {
     return { kind: 'none' };
   }
 }
 
 // Whether there is anything to keep: never the starting example unchanged
-// with the default options, so a visitor who never edits stores nothing.
-export function worthKeeping(code: string, options: ChangedOptions, starting: string): boolean {
-  return code !== starting || Object.keys(changedOptions(settle(options))).length > 0;
+// with the default options and no draft, so a visitor who never edits stores
+// nothing.
+export function worthKeeping(code: string, options: ChangedOptions, starting: string, drafts: Drafts = {}): boolean {
+  return code !== starting || Object.keys(changedOptions(settle(options))).length > 0 || Object.keys(drafts).length > 0;
 }
 
-// With no open file, `file` is left out (010-files-app contracts/playground.md).
-export function writeKept(code: string, options: ChangedOptions, storage: StorageLike | null = pageStorage(), file?: string): 'kept' | 'no-storage' {
+export function writeKept(code: string, options: ChangedOptions, drafts: Drafts = {}, storage: StorageLike | null = pageStorage()): 'kept' | 'no-storage' {
   if (storage === null) return 'no-storage';
   try {
-    storage.setItem(KEPT_KEY, JSON.stringify({ format: 1, code, options: changedOptions(settle(options)), file }));
+    storage.setItem(KEPT_KEY, JSON.stringify({ format: 2, code, options: changedOptions(settle(options)), drafts }));
     return 'kept';
   } catch {
     return 'no-storage';

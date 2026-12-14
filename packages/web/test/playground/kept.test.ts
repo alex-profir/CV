@@ -67,7 +67,7 @@ describe('008-typescript-playground-FR-019: the starting example first, then the
     await openOptions(page);
     await option(page).check();
     await page.waitForTimeout(500);
-    expect(JSON.parse((await kept(page))!)).toEqual({ format: 1, code, options: { [OPTION]: true } });
+    expect(JSON.parse((await kept(page))!)).toEqual({ format: 2, code, options: { [OPTION]: true }, drafts: {} });
 
     const holdsBoth = async (target: Page, step: string) => {
       await expect.poll(() => editorText(target), { message: step }).toBe(code);

@@ -1,7 +1,8 @@
 // The Playground's files (010-files-app US4, contracts/playground.md) on the
 // built site at 1440 px: Open…, Save and Save As… in its menu with VS Code's
 // keys; Save As writes the shared files, which Files, `ls` and `ts-node` see;
-// the title names the file and marks unsaved text; a reload keeps both; Open
+// the title names the file and marks unsaved text; a reload keeps the
+// unsaved text, which opening the file shows again; Open
 // lists code files and folders; the Terminal's `mv` and `rm` are followed;
 // anything that would replace unsaved text asks first.
 import { describe, expect, test, vi } from 'vitest';
@@ -123,7 +124,7 @@ describe('010-files-app-FR-050: the keys reach the Playground from the editor (r
 });
 
 describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 010-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
-  test('Save As `fizzbuzz.ts` in ~, the title, Save, a reload that keeps the file and the unsaved text; Files, `ls` and `ts-node` see the saved text', async () => {
+  test('Save As `fizzbuzz.ts` in ~, the title, Save, a reload that keeps the unsaved text for when the file opens again; Files, `ls` and `ts-node` see the saved text', async () => {
     const page = await openPlaygroundPage();
     const first = 'console.log("fizz");';
     await setCode(page, first);
@@ -148,15 +149,18 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await expect.poll(() => title(page)).toBe('~/fizzbuzz.ts');
     expect((await kept(page))[`${HOME}/fizzbuzz.ts`]?.text).toBe(second);
 
-    // Unsaved text and the file outlive a reload, still marked.
+    // Unsaved text outlives a reload as the file's draft. No window holds the
+    // file after it; opening the file shows the text, still marked (FR-053).
     const third = `${second}\n// not saved`;
     await setCode(page, third);
     await waitForCode(page, third);
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { code?: string; file?: string })).toEqual(expect.objectContaining({ code: third, file: `${HOME}/fizzbuzz.ts` }));
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> })).toEqual(expect.objectContaining({ drafts: { [`${HOME}/fizzbuzz.ts`]: third } }));
     await page.reload();
     await waitForReady(page);
     await openPlayground(page);
     await waitReady(page);
+    expect(await title(page)).toBe(siteText.os.views.playground);
+    await openThrough(page, 'fizzbuzz.ts');
     await expect.poll(() => title(page)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
     expect(await editorText(page)).toBe(third);
 
@@ -306,7 +310,8 @@ describe('010-files-app-FR-055 and 010-files-app-FR-056: unsaved text is asked a
     await waitForCode(page, linked);
     await expect.poll(() => title(page)).toBe(siteText.os.views.playground);
     expect((await kept(page))[`${HOME}/q.ts`]?.text).toBe('// saved');
-    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { file?: string }).file ?? null)).toBeNull();
+    // Don't save also dropped q.ts's kept unsaved text (FR-055).
+    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> }).drafts ?? null)).toEqual({});
 
     // Reset asks, then closes the file without writing it.
     await openThrough(page, 'q.ts');

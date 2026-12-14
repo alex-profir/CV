@@ -27,7 +27,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
   setHost(host);
   const { store } = host;
   store.configure({ site: siteNamesOf(siteTree()) });
-  const { s: session, e: engine, m: message, k: keep, f: focus } = link;
+  const { s: session, e: engine, m: message, k: keep, f: focus, d: draft, p: plainSaved } = link;
   // Text whose file went elsewhere: unsaved with no file (FR-054).
   let orphan = false;
   // The unsaved question was answered: the action it held runs unasked.
@@ -88,6 +88,8 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
   };
 
   const saved = (path: string, text: string, after?: () => void) => {
+    // The plain Playground became this file's window (FR-052).
+    if (file() === null && !orphan) plainSaved();
     orphan = false;
     setFile({ path, saved: text, readOnly: false });
     host.announce(fill(filesText.announce.saved, { name: nameOf(path) }));
@@ -141,7 +143,8 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
     saved(open.path, text, after);
   };
 
-  // A file into the editor (FR-051).
+  // A file into the editor (FR-051), with its kept unsaved text, still
+  // marked unsaved (FR-053).
   const load = (path: string) => {
     const entry = store.entry(path);
     if (entry?.kind !== 'file') return;
@@ -149,7 +152,7 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
     shut();
     orphan = false;
     session.update({ file: { path, saved: text, readOnly: false } });
-    engine()?.replaceCode(text);
+    engine()?.replaceCode(draft(path) ?? text);
     keep();
     retitle();
     focus();
@@ -206,18 +209,6 @@ export function mount(host: FilesHost, link: PickerLink): PickerFiles & { Open: 
         if (file()?.path === path) return focus();
         guard(() => load(path));
       }),
-    start(path) {
-      const entry = store.entry(path);
-      if (entry?.kind === 'file') {
-        session.update({ file: { path, saved: entry.text ?? '', readOnly: false } });
-        return retitle();
-      }
-      // Gone since the last visit (contracts/playground.md Kept code).
-      orphan = true;
-      retitle();
-      keep();
-      message('warn', 'fileGone', [], { name: nameOf(path) });
-    },
     close() {
       orphan = false;
       setFile(null);

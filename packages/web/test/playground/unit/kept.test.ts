@@ -13,6 +13,9 @@ function memoryStorage(start: Record<string, string> = {}) {
   };
 }
 
+// No visitor's files.
+const noFiles = () => undefined;
+
 const throwing = () => ({
   getItem: () => {
     throw new Error('denied');
@@ -26,15 +29,16 @@ const throwing = () => ({
 });
 
 describe('008-typescript-playground-FR-019: the code and its options are kept in this browser', () => {
-  test("localStorage['cv-playground'] holds { format: 1, code, options }, with only the changed options", () => {
+  // Format 2 since 010-files-app (FR-062): 008's record with the files' drafts.
+  test("localStorage['cv-playground'] holds { format: 2, code, options, drafts }, with only the changed options", () => {
     const storage = memoryStorage();
-    expect(writeKept('let a = 1;', { noUnusedLocals: true, target: 'ES2022' }, storage)).toBe('kept');
-    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 1, code: 'let a = 1;', options: { noUnusedLocals: true } });
-    expect(readKept(storage)).toEqual({ kind: 'code', code: 'let a = 1;', options: { noUnusedLocals: true }, unknown: [] });
+    expect(writeKept('let a = 1;', { noUnusedLocals: true, target: 'ES2022' }, {}, storage)).toBe('kept');
+    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 2, code: 'let a = 1;', options: { noUnusedLocals: true }, drafts: {} });
+    expect(readKept(noFiles, storage)).toEqual({ kind: 'code', code: 'let a = 1;', options: { noUnusedLocals: true }, unknown: [], drafts: {} });
   });
 
   test('nothing kept reads as none', () => {
-    expect(readKept(memoryStorage())).toEqual({ kind: 'none' });
+    expect(readKept(noFiles, memoryStorage())).toEqual({ kind: 'none' });
   });
 
   test('Never written while the Playground holds the starting example unchanged with the default options', () => {
@@ -45,23 +49,24 @@ describe('008-typescript-playground-FR-019: the code and its options are kept in
   });
 
   test.each([
-    ['a format other than 1', JSON.stringify({ format: 2, code: 'x', options: {} })],
+    // Format 2 is this version's own (010-files-app FR-062); 3 is a later one.
+    ['a format this version does not know', JSON.stringify({ format: 3, code: 'x', options: {} })],
     ['no code', JSON.stringify({ format: 1, options: {} })],
     ["JSON that doesn't parse", '{format: 1'],
     ['a value that is not an object', '"text"'],
   ])('%s is ignored as if nothing were kept, and the key is left as it is until the next write', (_, text) => {
     const storage = memoryStorage({ [KEPT_KEY]: text });
-    expect(readKept(storage)).toEqual({ kind: 'none' });
+    expect(readKept(noFiles, storage)).toEqual({ kind: 'none' });
     expect(storage.items.get(KEPT_KEY)).toBe(text);
-    writeKept('y', {}, storage);
+    writeKept('y', {}, {}, storage);
     expect(JSON.parse(storage.items.get(KEPT_KEY)!).code).toBe('y');
   });
 
   test('reading, writing or a missing store throwing gives no-storage', () => {
-    expect(readKept(throwing())).toEqual({ kind: 'no-storage' });
-    expect(writeKept('x', {}, throwing())).toBe('no-storage');
-    expect(readKept(null)).toEqual({ kind: 'no-storage' });
-    expect(writeKept('x', {}, null)).toBe('no-storage');
+    expect(readKept(noFiles, throwing())).toEqual({ kind: 'no-storage' });
+    expect(writeKept('x', {}, {}, throwing())).toBe('no-storage');
+    expect(readKept(noFiles, null)).toEqual({ kind: 'no-storage' });
+    expect(writeKept('x', {}, {}, null)).toBe('no-storage');
   });
 
   test('Reset removes the key, and removing from a throwing store is quiet', () => {
@@ -104,51 +109,71 @@ describe('008-typescript-playground-FR-019: the code and its options are kept in
 describe('008-typescript-playground-FR-026: a kept option this version does not know is left out and named', () => {
   test('unknown names and values of the wrong kind are dropped and listed', () => {
     const storage = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'x', options: { strict: false, madeUp: true } }) });
-    const read = readKept(storage);
+    const read = readKept(noFiles, storage);
     expect(read).toMatchObject({ kind: 'code', options: { strict: false } });
     expect(read.kind === 'code' && read.unknown).toContain('madeUp');
   });
 });
 
-describe('010-files-app-FR-053 and 010-files-app-FR-056: the kept record keeps the open file, and a reload opens it as it was left', () => {
-  test("the record's `file` is the open file's path, read back; with no file there is no `file`, and the record reads as 008's", () => {
+describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each file\'s unsaved text are kept; opening a file shows its draft', () => {
+  const FIZZ = `${HOME}/fizzbuzz.ts`;
+  const SORT = `${HOME}/sort.ts`;
+  const files = (texts: Record<string, string>) => (path: string) => texts[path];
+
+  test('a reload keeps the plain code and each draft', () => {
     const storage = memoryStorage();
-    writeKept('x', {}, storage, `${HOME}/fizzbuzz.ts`);
-    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 1, code: 'x', options: {}, file: `${HOME}/fizzbuzz.ts` });
-    expect(readKept(storage)).toEqual({ kind: 'code', code: 'x', options: {}, unknown: [], file: `${HOME}/fizzbuzz.ts` });
-    writeKept('y', {}, storage);
-    expect(JSON.parse(storage.items.get(KEPT_KEY)!)).toEqual({ format: 1, code: 'y', options: {} });
-    expect(readKept(storage)).toEqual({ kind: 'code', code: 'y', options: {}, unknown: [] });
+    writeKept('plain', { noUnusedLocals: true }, { [FIZZ]: 'fizz draft', [SORT]: 'sort draft' }, storage);
+    expect(readKept(files({ [FIZZ]: 'fizz', [SORT]: 'sort' }), storage)).toEqual({ kind: 'code', code: 'plain', options: { noUnusedLocals: true }, unknown: [], drafts: { [FIZZ]: 'fizz draft', [SORT]: 'sort draft' } });
   });
 
-  test('a kept file that exists opens with its text as saved: the title is its path, marked unsaved when the kept code differs', () => {
-    const saved = pickerAt('console.log(1);\n');
-    saved.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
-    saved.picker.start(`${HOME}/fizzbuzz.ts`);
-    expect(saved.session.get().file).toEqual({ path: `${HOME}/fizzbuzz.ts`, saved: 'console.log(1);\n', readOnly: false });
-    expect(saved.session.get().title).toBe('~/fizzbuzz.ts');
-
-    const changed = pickerAt('console.log(2);\n');
-    changed.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
-    changed.picker.start(`${HOME}/fizzbuzz.ts`);
-    expect(changed.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
-    expect(changed.code()).toBe('console.log(2);\n');
+  test("a draft of a deleted file is dropped, and so is one that now equals its file's text", () => {
+    const storage = memoryStorage();
+    writeKept('plain', {}, { [FIZZ]: 'fizz draft', [SORT]: 'sort draft' }, storage);
+    expect(readKept(files({ [SORT]: 'sort' }), storage)).toMatchObject({ code: 'plain', drafts: { [SORT]: 'sort draft' } });
+    expect(readKept(files({ [FIZZ]: 'fizz draft', [SORT]: 'sort' }), storage)).toMatchObject({ drafts: { [SORT]: 'sort draft' } });
   });
 
-  test("a kept file that is gone gives no file, the code kept and unsaved, with the deleted message, and the record rewritten", () => {
-    const gone = pickerAt('kept code');
-    gone.picker.start(`${HOME}/fizzbuzz.ts`);
-    expect(gone.session.get().file ?? null).toBeNull();
-    expect(gone.code()).toBe('kept code');
-    expect(gone.session.get().title).toBe('Playground · Unsaved changes');
-    expect(gone.messages).toEqual([{ text: 'fileGone', name: 'fizzbuzz.ts' }]);
-    expect(gone.kept()).toBe(1);
+  test("format 1 with a file and changed code becomes that file's draft, and the plain Playground starts from the starting code", () => {
+    const storage = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'changed', options: {}, file: FIZZ }) });
+    expect(readKept(files({ [FIZZ]: 'saved' }), storage)).toEqual({ kind: 'code', options: {}, unknown: [], drafts: { [FIZZ]: 'changed' } });
+    // Unchanged, there is no draft.
+    expect(readKept(files({ [FIZZ]: 'changed' }), storage)).toEqual({ kind: 'code', options: {}, unknown: [], drafts: {} });
   });
 
-  test('a shared link and Reset close the file without writing it, so the next record has no `file`', () => {
+  test('format 1 whose file is gone keeps its code as the plain code, so nothing is lost; with no file it reads as 008 wrote it', () => {
+    const gone = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'kept code', options: {}, file: FIZZ }) });
+    expect(readKept(noFiles, gone)).toEqual({ kind: 'code', code: 'kept code', options: {}, unknown: [], drafts: {} });
+    const plain = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'let a = 1;', options: {} }) });
+    expect(readKept(noFiles, plain)).toEqual({ kind: 'code', code: 'let a = 1;', options: {}, unknown: [], drafts: {} });
+  });
+
+  test('a draft alone is worth keeping', () => {
+    expect(worthKeeping('start', {}, 'start', { [FIZZ]: 'x' })).toBe(true);
+  });
+
+  test('opening a file with a draft shows the draft, marked unsaved, with the file\'s text as saved', () => {
+    const at = pickerAt('plain', { [FIZZ]: 'console.log(2);\n' });
+    at.store.makeFile(HOME, 'fizzbuzz.ts', 'console.log(1);\n');
+    at.picker.openPath(FIZZ);
+    expect(at.code()).toBe('console.log(2);\n');
+    expect(at.session.get().file).toEqual({ path: FIZZ, saved: 'console.log(1);\n', readOnly: false });
+    expect(at.session.get().title).toBe('~/fizzbuzz.ts · Unsaved changes');
+  });
+
+  test('Save As from the plain Playground says the plain code starts over; Save As from a file does not', () => {
+    const plain = pickerAt('code');
+    plain.picker.run('saveAs');
+    plain.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'a.ts');
+    expect(plain.plainSaved()).toBe(1);
+    plain.picker.run('saveAs');
+    plain.props<{ onSave: (folder: string, name: string) => unknown }>().onSave(HOME, 'b.ts');
+    expect(plain.plainSaved()).toBe(1);
+  });
+
+  test('a shared link and Reset close the file without writing it', () => {
     const open = pickerAt('a');
     open.store.makeFile(HOME, 'a.ts', 'a');
-    open.picker.start(`${HOME}/a.ts`);
+    open.picker.openPath(`${HOME}/a.ts`);
     open.type('changed');
     open.picker.close();
     expect(open.session.get().file).toBeNull();

@@ -69,6 +69,10 @@ export type PickerLink = {
   k(): void;
   // Focus back in the editor.
   f(): void;
+  // A file's kept unsaved text (FR-053), if any.
+  d(path: string): string | undefined;
+  // Save As made the plain Playground a file's window (FR-052).
+  p(): void;
 };
 
 // The Playground's open file (research R14): its path, the text it held when
@@ -85,8 +89,6 @@ export type PickerFiles = {
   ask(go: () => void): boolean;
   // A code file opened from Files or the Terminal (FR-012).
   openPath(path: string): void;
-  // The kept file on reload (FR-053).
-  start(path: string): void;
   // A shared link or Reset: no file, nothing written (FR-056).
   close(): void;
   // The editor's code changed.

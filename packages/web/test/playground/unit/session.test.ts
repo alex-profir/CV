@@ -55,7 +55,7 @@ type SaveAsProps = { start: string; name: string; onSave: (folder: string, name:
 function holding(text = 'one') {
   const at = pickerAt(text);
   at.store.makeFile(HOME, 'fizzbuzz.ts', text);
-  at.picker.start(`${HOME}/fizzbuzz.ts`);
+  at.picker.openPath(`${HOME}/fizzbuzz.ts`);
   return at;
 }
 
