@@ -249,7 +249,10 @@ The spec's Session 2026-12-10 replaces "the Playground holds one open file" with
 - **`os` budget**: the owner allows up to 1,024 B gzipped more than `OS_BUDGET`'s 154,378 B
   (Session 2026-12-10). Raise it once, to the measured size plus at most the margin the last
   raise used, and record the size, the new budget and this session in `build-site.ts`'s comment.
-  Past 155,402 B the task stops `BLOCKED:` for the owner.
+  Session 2026-12-14 raised the cap by another
+  1,024 B, to 156,426 B, after the file windows' least `os` side measured 155,451 B; set
+  `OS_BUDGET` to the measured size plus the same margin. Past 156,426 B the task stops `BLOCKED:`
+  for the owner.
 - **Playground instances**: the controller, session store, file picker state and title move from
   module singletons to one instance per window, created when the window opens and disposed when
   it closes. Monaco and the TypeScript worker load once and are shared; each window has its own

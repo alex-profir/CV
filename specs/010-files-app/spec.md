@@ -8,7 +8,8 @@
 
 **Revised**: 2026-12-10 (Session 2026-12-10): the Playground opens each file in a window of its
 own, FR-022's private-window notice and FR-023's brief overshoot. Approved by the owner 2026-12-10,
-with a budget of up to 1 KB gzipped more for the `os` script for the shell's windows.
+with a budget of up to 1 KB gzipped more for the `os` script for the shell's windows, raised
+to 2 KB by Session 2026-12-14.
 
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
@@ -54,6 +55,12 @@ with a budget of up to 1 KB gzipped more for the `os` script for the shell's win
   opened again (FR-053).
 - Q: May the `os` script grow past its budget for the shell's windows? → A: Yes, by up to 1 KB
   gzipped; the plan records the new budget and why.
+
+### Session 2026-12-14
+
+- Q: The least `os` side of the Playground's file windows measured 155,451 B, 49 B over the cap of
+  155,402 B, with some parts not yet counted. May the cap go up? → A: Yes, by another 1 KB
+  gzipped, to at most 156,426 B.
 
 ## User Scenarios & Testing *(mandatory)*
 
