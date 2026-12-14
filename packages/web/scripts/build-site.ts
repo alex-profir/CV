@@ -76,10 +76,10 @@ const SSR_ENTRY = 'src/render.tsx';
 // 010-files-app (spec Session 2026-12-10: up to 1,024 bytes more for the
 // shell's windows by id): 154,573 measured after T109, at 1,024 over the old
 // 154,378, which is less than the 5% margin the last raise used and leaves
-// room for the Playground's file windows still to come (T115). Spec Session
-// 2026-12-14 raised the cap to 156,426 for the file windows; the budget sits
-// at the cap while T115 to T118 are built, and is then set once to the
-// measured size plus the margin.
+// room for the Playground's file windows still to come (T115). Raised again
+// by spec Session 2026-12-14 for the file windows: 156,091 measured after
+// T117, plus the last raise's 5% margin, is past the session's cap, so the
+// budget is the cap, 156,426.
 export const OS_BUDGET = 156_426;
 
 // The os script's gzipped size without the CV's text (SC-013): the script at
