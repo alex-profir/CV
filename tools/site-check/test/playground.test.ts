@@ -42,7 +42,7 @@ describe('008-typescript-playground-FR-075: the Playground part checks every pro
   });
 
   test('a copy whose shared link runs on open fails, naming the check', async () => {
-    const root = seededCopy((copy) => replaceIn(copy, `${SOURCE}/controller.ts`, "    session.update({ example: null });\n    showMessage('info', had ? 'sharedReplaced'", "    session.update({ example: null });\n    runCode();\n    showMessage('info', had ? 'sharedReplaced'"));
+    const root = seededCopy((copy) => replaceIn(copy, `${SOURCE}/controller.ts`, "      s.update({ example: null });\n      showMessage('info', had ? 'sharedReplaced'", "      s.update({ example: null });\n      runCode();\n      showMessage('info', had ? 'sharedReplaced'"));
     const lines = (await runCheck(root, { parts: ['playground'], playgroundChecks: ['share'] })).problems.map(renderProblem);
     expect(lines).toEqual(expect.arrayContaining([expect.stringMatching(/^playground \/ desktop\/playground-share\/1440px ran-on-open link: .*a shared link must not run$/)]));
   });
