@@ -7,7 +7,7 @@ export type { ChangedOptions };
 
 // data-model.md TypeScript copy.
 export type EngineManifest = {
-  api: 2;
+  api: 3;
   version: string;
   typescript: string;
   entry: string;

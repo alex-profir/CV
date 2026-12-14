@@ -132,7 +132,7 @@ const CONTENT_TYPES: Record<string, string> = {
 // The Playground's engine (008 research R3, contracts/engine.md): its entry,
 // the contract version it implements, and the bundled TypeScript's version.
 const ENGINE_ENTRY = path.join(WEB_ROOT, 'src/apps/playground/engine/engine.ts');
-export const ENGINE_API = 2;
+export const ENGINE_API = 3;
 
 // Where the engine's files are served, under the site root.
 export const ENGINE_DIR = 'playground';

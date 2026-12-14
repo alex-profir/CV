@@ -9,7 +9,7 @@
 import type { DownloadState, EngineManifest } from '../types.ts';
 import type { EngineModule } from './contract.ts';
 
-export const ENGINE_API = 2;
+export const ENGINE_API = 3;
 
 export type LoaderEvents = { onState(state: DownloadState): void };
 

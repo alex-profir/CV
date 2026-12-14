@@ -3,10 +3,11 @@
 // at run time. Nothing in the `os` script imports this module.
 import './editor.css';
 import type { Engine, EngineInit, RunEvents, RunHandle, RunInput } from './contract.ts';
-import { CODE_URI, createEditing } from './editor.ts';
+import { createEditing } from './editor.ts';
 import { startFrame } from './runner/host.ts';
 
-export const api = 2;
+// 3: a window's own model, by `uri` (010-files-app FR-050, FR-057).
+export const api = 3;
 
 export async function createEngine(init: EngineInit): Promise<Engine> {
   const editing = createEditing(init);
@@ -15,9 +16,10 @@ export async function createEngine(init: EngineInit): Promise<Engine> {
   editing.check();
   let current: RunHandle | null = null;
 
-  // One run at a time (contracts/runner.md The call): a new run stops the
-  // one going. With imports, or no JavaScript, nothing runs and no frame is
-  // made (FR-033, FR-042).
+  // One run at a time in each window (contracts/runner.md The call): a new
+  // run stops the one going in its window and leaves other windows' alone.
+  // With imports, or no JavaScript, nothing runs and no frame is made
+  // (FR-033, FR-042).
   function run(input: RunInput, events: RunEvents): RunHandle {
     current?.stop();
     const startedAt = performance.now();
@@ -43,7 +45,7 @@ export async function createEngine(init: EngineInit): Promise<Engine> {
     // The worker is asked afresh, so it has the code as it is now.
     void editing
       .worker()
-      .then((latest) => latest.getRunnable(CODE_URI.toString()))
+      .then((latest) => latest.getRunnable(editing.model.uri.toString()))
       .then((runnable) => {
         if (over) return;
         if (runnable === null) return end.onEnded({ kind: 'nothing-ran', ms: performance.now() - startedAt, reason: 'no-code' });
