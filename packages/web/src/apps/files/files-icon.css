@@ -4,23 +4,20 @@
   rx: var(--token-radius-icon);
 }
 
-.files-glyph .files-tile-top {
-  stop-color: var(--token-color-icon-files-top);
+.files-glyph .files-tile {
+  fill: var(--token-color-icon-files-tile);
 }
 
-.files-glyph .files-tile-bottom {
-  stop-color: var(--token-color-icon-files-bottom);
+.files-glyph .files-folder-back {
+  fill: var(--token-color-icon-files-back);
 }
 
-.files-glyph .files-folder {
-  fill: var(--token-color-icon-files-glyph);
+.files-glyph .files-folder-front {
+  fill: var(--token-color-icon-files-front);
 }
 
-.files-glyph .files-flap {
-  fill: none;
-  stroke: var(--token-color-icon-files-top);
-  stroke-width: var(--token-space-1);
-  stroke-linecap: round;
+.files-glyph .files-sheet {
+  fill: var(--token-color-icon-files-paper);
 }
 
 @media (forced-colors: active) {
@@ -29,12 +26,13 @@
     stroke: CanvasText;
   }
 
-  .files-glyph .files-folder {
+  .files-glyph :is(.files-folder-back, .files-folder-front) {
     fill: CanvasText;
+    stroke: Canvas;
   }
 
-  .files-glyph .files-flap {
-    stroke: Canvas;
+  .files-glyph .files-sheet {
+    fill: Canvas;
   }
 }
 

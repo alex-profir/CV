@@ -27,7 +27,7 @@ site text, set by this design. The full list is under [Site text](#site-text).
 
 | Value | Set to | Spec |
 |-------|--------|------|
-| Name and icon | **Files**. An original glyph: a folder with a tab in night on a mint-to-teal tile with 14 px corners. It copies no Finder, Windows or other folder logo | FR-001 |
+| Name and icon | **Files**. An original glyph: an orange folder with a sheet of paper on a dark brown tile with 14 px corners. It copies no Finder, Windows or other folder logo | FR-001 |
 | Place in the dock and on the home screen | After the CV app, the Terminal and the Playground | FR-001 |
 | Window when opened | 880 × 580 px. Its right edge 40 px inside the desktop area's right edge, its top 64 px below the top of the window in front, so that window's title bar and app bar stay visible. Fitted to the area as the Playground is. With no window open, centered. At 1440 × 900 with the CV window open: x 520, y 88 in the area | FR-001, 005 FR-018 |
 | Layout | A 44 px toolbar (Up, the place, New Folder, New File, the window's menu); under it, any notice; then the list, and beside it the preview when a file is open; a 28 px status bar with the entry count and the space used | FR-002 to FR-004 |

@@ -80,14 +80,17 @@ differ only in their text and the files listed, and the phone shows them the sam
 
 The design needs these values the token export doesn't hold yet. Once the design is approved the
 plan adds them to `packages/tokens/penpot/tokens.json`, in Penpot's form, under names that follow
-the existing ones. Every color refers to a base color except the one new base color.
+the existing ones. Every color refers to a base color except the new base colors.
 
 | Token | Value | Used for |
 |-------|-------|----------|
-| `color.base.teal` | `#14b8a6` | The bottom of Files' icon tile (new base color) |
-| `color.icon.files-top` | `{color.base.mint}` | The top of Files' icon tile |
-| `color.icon.files-bottom` | `{color.base.teal}` | The bottom of Files' icon tile |
-| `color.icon.files-glyph` | `{color.base.night}` | The folder glyph |
+| `color.base.umber` | `#46291a` | Files' icon tile (new base color) |
+| `color.base.ochre` | `#e8801c` | The back of the icon's folder (new base color) |
+| `color.base.tangerine` | `#ffa53d` | The front of the icon's folder (new base color) |
+| `color.icon.files-tile` | `{color.base.umber}` | Files' icon tile |
+| `color.icon.files-back` | `{color.base.ochre}` | The folder's back |
+| `color.icon.files-front` | `{color.base.tangerine}` | The folder's front |
+| `color.icon.files-paper` | `{color.base.white}` | The sheet in the folder |
 | `size.files.window-width` | 880px | Files' window |
 | `size.files.window-height` | 580px | Files' window |
 | `size.files.row` | 32px | A list row on desktop |

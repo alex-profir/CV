@@ -8,7 +8,7 @@ export const filesApp: App = {
   name: siteText.os.views.files,          // "Files"
   shells: ['desktop', 'mobile'],
   needsNetwork: false,
-  Icon: FilesIcon,                         // the design's folder on a mint-to-teal tile
+  Icon: FilesIcon,                         // the design's orange folder
   Content: FilesLoader,                    // imports the bundle on first render (research R1)
   focusOnOpen: '.files [data-focus-home]', // the list
   menuItems: [/* New Folder, New File, Rename (F2), Delete (Delete), Up, Home, Reset my files… */],

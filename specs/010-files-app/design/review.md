@@ -128,3 +128,24 @@ prints its text). The close question keeps D20's signed "Don't save".
 - Date: 2026-12-14
 - Approved by: Alex Profir (project owner)
 - Notes: Approved in chat after reviewing the four exports, D24 to D27.
+
+## Design update (app icons)
+
+**Status**: Approved (2026-12-14).
+
+| Change | Why | Exports |
+|--------|-----|---------|
+| Files' icon is a flat orange folder with a sheet of paper on a dark brown tile, in place of the night folder on mint-to-teal | The owner wanted the app icons distinct from each other and closer to a dock's | `desktop-28-app-icons-1440.png`, `phone-15-app-icons-375.png` (new) |
+
+The same exports show the new Terminal and Playground icons, small adjustments to shipped features
+recorded in `docs/backlog.md`. The two exports are renders of the built site, not of a Penpot page,
+and were made after the icons were coded. Earlier exports still show the old icons.
+
+### Sign-off of the update
+
+- Reviewed mockup version: `desktop-28-app-icons-1440.png` and `phone-15-app-icons-375.png`, as
+  added by the commit that adds this section
+- Date: 2026-12-14
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in chat after viewing the two exports: "yes, keep them flat and I approve the
+  design".
