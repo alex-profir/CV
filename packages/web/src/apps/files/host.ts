@@ -69,8 +69,9 @@ export type PickerLink = {
   k(): void;
   // Focus back in the editor.
   f(): void;
-  // The window now holds the file at a path, after Save or Save As (FR-052).
-  r(path: string): void;
+  // The window now holds the file at a path, after Save or Save As (FR-052),
+  // or with none, no file (FR-054).
+  r(path?: string): void;
   // Whether another window holds the file at a path with unsaved changes.
   o(path: string): boolean;
 };

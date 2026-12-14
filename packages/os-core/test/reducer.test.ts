@@ -713,6 +713,8 @@ describe('010-files-app-FR-060 005-os-shell-FR-012: an app that opens documents 
   test("a document window's name is its document's, decoded from the id, which the DOM's ids and selectors can hold", () => {
     expect(viewName('playground:~%2Fmy%20code%2F%22a%22.ts', DOCS)).toBe('~/my code/"a".ts');
     expect(viewName('playground', DOCS)).toBe('Playground');
+    // A window that lost its file holds no place: it is named as its app.
+    expect(viewName('playground:2', DOCS)).toBe('Playground');
   });
 });
 

@@ -134,6 +134,17 @@ describe('010-files-app-FR-054: the open file\'s changes elsewhere are followed'
     expect(at.code()).toBe('one');
     expect(at.session.get().title).toBe('Playground · Unsaved changes');
     expect(at.messages).toEqual([{ text: 'fileGone', name: 'fb.ts' }]);
+    // The window now holds no file, so its id names none.
+    expect(at.moved).toEqual([`${HOME}/fb.ts`, undefined]);
+  });
+
+  test("a rename onto a file another window holds with unsaved changes leaves that window its file: this one loses its file and keeps its text", () => {
+    const at = holding();
+    at.store.makeFile(HOME, 'other.ts', 'other');
+    at.elsewhere.add(`${HOME}/other.ts`);
+    at.store.apply({ set: [{ path: `${HOME}/other.ts`, kind: 'file', text: 'one', time: 1 }], removed: [`${HOME}/fizzbuzz.ts`], moved: [{ from: `${HOME}/fizzbuzz.ts`, to: `${HOME}/other.ts` }] }, 'terminal');
+    expect([at.session.get().file, at.code(), at.session.get().title, at.moved]).toEqual([null, 'one', 'Playground · Unsaved changes', [undefined]]);
+    expect(at.messages).toEqual([{ text: 'fileGone', name: 'fizzbuzz.ts' }]);
   });
 });
 

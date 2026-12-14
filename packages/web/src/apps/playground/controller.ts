@@ -268,7 +268,7 @@ export function createPlayground(path?: string) {
   // What the picker bundle may do with this window (010-files-app research
   // R14): the window now holds a file, and whether another window holds one
   // with unsaved changes.
-  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, r: (to) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
+  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, r: (to?) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
   const { ak: asks, pf: pickerFiles } = files;
 
   // The open file closes unwritten, its draft with it: the unsaved question
@@ -606,10 +606,14 @@ function openElsewhere(me: Playground, path: string): boolean {
   return other !== undefined && other !== me && other.pf()?.u() === true;
 }
 
-function moveTo(me: Playground, path: string): void {
+// With no path the window lost its file: an id naming none, `playground:`
+// and a number, so the file's next window is a new one (FR-053, FR-054).
+let unnamed = 0;
+function moveTo(me: Playground, path?: string): void {
   const from = me === plain ? 'playground' : [...instances].find(([, each]) => each === me)?.[0];
-  const to = fileWindow(path);
-  if (from === undefined || from === to) return;
+  const to: WindowId = path ? fileWindow(path) : `playground:${++unnamed}`;
+  if (!from || from === to || (!path && me === plain)) return;
+  if (!path) delete drafts[pathOf(from)];
   instances.get(to)?.cl();
   instances.delete(from);
   instances.set(to, me);

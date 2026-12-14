@@ -176,18 +176,24 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   // The store's changes to the open file (FR-054): a move followed, a
   // deletion leaving the text unsaved with no file, new text taken unless
   // unsaved, when the visitor's is kept and the change said.
+  // Its file gone, the window keeps its text unsaved with no file, and an id
+  // naming none (FR-054).
+  const lose = (path: string) => {
+    orphan = true;
+    moveTo();
+    setFile(null);
+    message('warn', 'fileGone', [], { name: nameOf(path) });
+  };
   watchStore(store, (change, _before, after) => {
     const open = file();
     if (open === null || change.source === 'playground') return;
     const moved = movedTo(open.path, change);
-    // The window follows its file's new name, its id too (FR-054).
-    if (moved !== null && after.entries.has(moved)) return setFile({ ...open, path: moved }), moveTo(moved);
+    // The window follows its file's new name, its id too (FR-054), unless
+    // another window holds that name with unsaved changes: that window keeps
+    // its file and its text, and this one loses its file.
+    if (moved !== null && after.entries.has(moved)) return openElsewhere(moved) ? lose(open.path) : (setFile({ ...open, path: moved }), moveTo(moved));
     const now = after.entries.get(open.path);
-    if (now === undefined) {
-      orphan = true;
-      setFile(null);
-      return message('warn', 'fileGone', [], { name: nameOf(open.path) });
-    }
+    if (now === undefined) return lose(open.path);
     const text = now.text ?? '';
     if (now.kind !== 'file' || text === open.saved) return;
     const kept = unsaved();
@@ -221,6 +227,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
       show(<Frame heading={filesText.tooManyHeading} text={text} data-req="010-files-app-FR-050" home={focus} buttons={[{ label: filesText.ok, tone: 'primary', safe: true, run: shut }]} />),
     close() {
       orphan = false;
+      moveTo();
       setFile(null);
     },
     changed: retitle,

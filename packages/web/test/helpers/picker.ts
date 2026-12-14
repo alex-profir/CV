@@ -23,7 +23,7 @@ export function pickerAt(start = 'let a = 1;\n') {
   const announced: string[] = [];
   let kept = 0;
   // The files the window was told it holds, after Save or Save As.
-  const moved: string[] = [];
+  const moved: (string | undefined)[] = [];
   // Files another window holds with unsaved changes.
   const elsewhere = new Set<string>();
   // What the picker asked the shell to open.

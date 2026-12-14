@@ -332,9 +332,11 @@ describe('010-files-app-FR-054: each file\'s window follows its own file', () =>
     expect(await titleIn(page, c)).toBe('~/c.ts');
 
     await typeLine(page, 'rm b.ts');
-    await expect.poll(() => titleIn(page, b)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
-    expect([await codeIn(page, b), await titleIn(page, c)]).toEqual(['// b', '~/c.ts']);
-    expect(await page.locator(`${b} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'b.ts' }));
+    // With no file, the window's id names none.
+    const gone = '#os .window[data-view="playground:1"]';
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground', 'playground:1', 'playground:~%2Fc.ts']);
+    expect([await titleIn(page, gone), await codeIn(page, gone), await titleIn(page, c)]).toEqual([`${siteText.os.views.playground}${UNSAVED}`, '// b', '~/c.ts']);
+    expect(await page.locator(`${gone} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'b.ts' }));
   });
 });
 
@@ -454,9 +456,19 @@ describe('010-files-app-FR-056: Reset my files keeps the open file\'s text, unsa
     await settle(page);
     expect(Object.keys(await kept(page))).toEqual([]);
 
-    await expect.poll(() => titleIn(page, a)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
-    expect(await codeIn(page, a)).toBe('// a changed');
+    // The window holds no file now, and its id names none.
+    const gone = '#os .window[data-view="playground:1"]';
+    await expect.poll(() => titleIn(page, gone)).toBe(`${siteText.os.views.playground}${UNSAVED}`);
+    expect(await codeIn(page, gone)).toBe('// a changed');
     await expect.poll(drafts).toEqual({});
+
+    // A new a.ts opens in a new window with its own text, not the old draft.
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'echo x > a.ts');
+    await typeLine(page, 'open a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('x\n');
+    expect([await titleIn(page, a), await codeIn(page, gone)]).toEqual(['~/a.ts', '// a changed']);
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:1', 'playground:~%2Fa.ts']);
   });
 });
 

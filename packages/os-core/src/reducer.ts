@@ -14,11 +14,12 @@ export const idOf = (window: WindowState): WindowId => window.id ?? window.view;
 export const viewOf = (id: WindowId): ViewId => id.split(':')[0] as ViewId;
 
 // A window's name: About's from the site text, an app's from its
-// declaration, a document's window its document's, which the id holds
-// URI-encoded, so it is safe in the DOM's ids and selectors.
+// declaration, a document's window its document's, a place from `~` which
+// the id holds URI-encoded, so it is safe in the DOM's ids and selectors.
+// Another window of an app holding no document, `playground:2`, is the app's.
 export function viewName(id: WindowId, context: ReducerContext): string {
   const view = viewOf(id);
-  if (view !== id) return decodeURIComponent(id.slice(view.length + 1));
+  if (id[view.length + 1] === '~') return decodeURIComponent(id.slice(view.length + 1));
   return view === 'about' ? context.text.aboutName : (context.apps.find((app) => app.id === view)?.name ?? view);
 }
 
