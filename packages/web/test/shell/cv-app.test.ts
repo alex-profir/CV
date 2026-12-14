@@ -44,6 +44,8 @@ describe('005-os-shell-FR-006: the CV app shows the same CV as /cv', () => {
   test("in each shell, the CV app's text is /cv's main text", async () => {
     const { url } = await serveBuilt();
     const cvPage = await openPage(`${url}/cv`, { width: 1440 });
+    // The download link is a site element on /cv alone (011 FR-005).
+    await cvPage.locator('main [data-site-element]').evaluate((element) => element.remove());
     const [expected] = await axText(cvPage, 'main');
     expect(expected!.length).toBeGreaterThan(200);
     const desktop = await openShell({ width: 1440, height: 900, url });
