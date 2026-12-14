@@ -16,7 +16,7 @@ one Monaco and TypeScript worker, and with none the model is `file:///playground
 ```text
 <site>/playground/<engine-hash>/
 ├── files.json                 # EngineManifest (data-model.md)
-├── engine-<hash>.js           # the entry: export const api = 1; export function createEngine
+├── engine-<hash>.js           # the entry: export const api = 1; export function createEngine (api = 3 since 2026-12-14, 010-files-app)
 ├── engine-<hash>.css          # Monaco's styles and ours (engine/editor.css)
 ├── editor.worker-<hash>.js    # Monaco's editor worker
 ├── ts.worker-<hash>.js        # our TypeScript worker (R6)
@@ -48,7 +48,7 @@ function loadEngine(manifestPath: string, totalBytes: number, events: LoaderEven
 
 ```ts
 type EngineModule = {
-  api: 1;
+  api: 1;                             // 3 since 2026-12-14 (010-files-app)
   createEngine(init: EngineInit): Promise<Engine>;
 };
 
