@@ -82,12 +82,14 @@ describe('003-design-tokens-FR-003: the export holds only what Penpot writes, so
   });
 });
 
+// 003 shipped one theme; 012-settings adds the group `palette` with its five
+// presets (012 research R2), beside `mode`'s one.
 describe('003-design-tokens-FR-004: the export has one theme, in a group of its own', () => {
-  test('one theme with a group no motion theme shares', () => {
-    expect(EXPORT.$themes).toHaveLength(1);
-    const [{ group }] = EXPORT.$themes;
-    expect(group).not.toBe('');
-    expect(MOTION.$themes.filter((theme: { group: string }) => theme.group === group)).toEqual([]);
+  test('mode holds one theme, and no export group is a motion group', () => {
+    const groups = EXPORT.$themes.map((theme: { group: string; name: string }) => `${theme.group}/${theme.name}`);
+    expect(groups).toEqual(['mode/light', 'palette/graphite', 'palette/ocean', 'palette/ember', 'palette/forest', 'palette/violet']);
+    const motionGroups = new Set(MOTION.$themes.map((theme: { group: string }) => theme.group));
+    expect(EXPORT.$themes.filter((theme: { group: string }) => motionGroups.has(theme.group))).toEqual([]);
   });
 });
 
@@ -161,8 +163,8 @@ describe('003-design-tokens-FR-052: code reads breakpoints as media queries', ()
 });
 
 describe('003-design-tokens-FR-054: one theme is active in every group', () => {
-  test('light and standard are active', () => {
-    expect(activeThemes).toEqual({ mode: 'light', motion: 'standard' });
-    expect(runCheck(REPO_ROOT).activeThemes).toBe('mode/light + motion/standard');
+  test('light, standard and graphite are active', () => {
+    expect(activeThemes).toEqual({ mode: 'light', motion: 'standard', palette: 'graphite' });
+    expect(runCheck(REPO_ROOT).activeThemes).toBe('mode/light + motion/standard + palette/graphite');
   });
 });

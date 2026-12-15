@@ -4,6 +4,9 @@
    set, and only the no-script page shows (FR-049). */
 @import "virtual:cv-fonts.css";
 @import "@cv/tokens/tokens.css";
+/* The presets and text sizes (012-settings research R4), the shells' only:
+   /cv's style sheet doesn't import it (FR-018). */
+@import "./palettes.generated.css";
 @import "./cv.css";
 /* After cv.css, as on /cv. */
 @import "./base.css";
@@ -14,6 +17,7 @@
 @import "../apps/terminal/pocket.css";
 @import "../apps/playground/playground.css";
 @import "../apps/files/files-icon.css";
+@import "../apps/settings/settings-icon.css";
 @import "../inspector/inspector.css";
 
 html:not([data-shell]) #os,

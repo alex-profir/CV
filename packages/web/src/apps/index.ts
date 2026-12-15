@@ -15,7 +15,7 @@ import { terminalApp } from './terminal/app.tsx';
 // site as the dock or home screen does, with a target where it opens
 // (010-files-app research R11), and to leave as its window's close control or
 // Home does.
-export type OpenView = 'cv' | 'playground' | 'about' | 'files';
+export type OpenView = 'cv' | 'playground' | 'about' | 'files' | 'settings';
 export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
 
 // What every app's content is given.

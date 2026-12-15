@@ -114,6 +114,7 @@ export function placeWindow(view: ViewId, windows: readonly WindowState[], area:
   if (view === 'terminal') return placeBeside(view, windows, { width: metrics.terminalWidth, height: metrics.terminalHeight }, metrics.terminalMargin, metrics.terminalOffset, area, metrics);
   if (view === 'playground') return placeBeside(view, windows, { width: metrics.playgroundWidth, height: metrics.playgroundHeight }, metrics.playgroundMargin, metrics.playgroundOffset, area, metrics);
   if (view === 'files') return placeBeside(view, windows, { width: metrics.filesWidth, height: metrics.filesHeight }, metrics.filesMargin, metrics.filesOffset, area, metrics);
+  if (view === 'settings') return placeBeside(view, windows, { width: metrics.settingsWidth, height: metrics.settingsHeight }, metrics.filesMargin, metrics.filesOffset, area, metrics);
   const size =
     view === 'cv'
       ? fitSize(Math.min(metrics.cvWidth, area.width - 2 * metrics.sideMargin), area.height - metrics.bottomMargin, area, metrics)

@@ -1,0 +1,33 @@
+/* Settings' icon (012-settings design D20), in the os script's style sheet:
+   the dock and the home screen show it before Settings' bundle has loaded. */
+.settings-glyph .settings-tile {
+  rx: var(--token-radius-icon);
+}
+
+.settings-glyph .settings-grad-top {
+  stop-color: var(--token-color-icon-settings-top);
+}
+
+.settings-glyph .settings-grad-bottom {
+  stop-color: var(--token-color-icon-settings-bottom);
+}
+
+/* The cog's teeth are softened by a round join of its own colour. */
+.settings-glyph .settings-cog {
+  fill: var(--token-color-icon-settings-cog);
+  stroke: var(--token-color-icon-settings-cog);
+  stroke-width: var(--token-border-thick);
+  stroke-linejoin: round;
+}
+
+@media (forced-colors: active) {
+  .settings-glyph .settings-tile {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .settings-glyph .settings-cog {
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+}

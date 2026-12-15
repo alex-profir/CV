@@ -5,7 +5,7 @@
 export type ShellName = 'desktop' | 'mobile';
 
 // An app id, or 'about' for About this site, which is a view and not an app.
-export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'about';
+export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'settings' | 'about';
 
 // A window's id: its view's id for an app's own window, or the view and a
 // document, `playground:<place>` with the place URI-encoded, for a
@@ -135,6 +135,10 @@ export type Metrics = {
   filesHeight: number;
   filesMargin: number;
   filesOffset: number;
+  // Settings' window (012 contracts/settings-app.md): placed as Files' is,
+  // with Files' margin and offset.
+  settingsWidth: number;
+  settingsHeight: number;
 };
 
 // The edge or corner a resize drags.

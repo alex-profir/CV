@@ -58,6 +58,8 @@ export const METRICS: Metrics = Object.freeze({
   filesHeight: px('size.files-window-height'),
   filesMargin: px('size.terminal-window-margin'),
   filesOffset: px('size.playground-window-offset'),
+  settingsWidth: px('size.settings-window-width'),
+  settingsHeight: px('size.settings-window-height'),
 });
 
 // How far a focus indicator reaches past its element: its width and its

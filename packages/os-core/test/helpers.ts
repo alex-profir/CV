@@ -35,6 +35,8 @@ export const METRICS: Metrics = {
   filesHeight: 580,
   filesMargin: 40,
   filesOffset: 64,
+  settingsWidth: 760,
+  settingsHeight: 620,
 };
 
 export const TEXT: OsText = {

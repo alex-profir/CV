@@ -15,7 +15,11 @@ import { flushSync } from 'react-dom';
 import type { Geometry } from '@cv/os-core';
 import { METRICS, MOTION_BASE_MS, MOTION_EASING, MOTION_START_SCALE } from './metrics.ts';
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Whether motion is reduced: the system asks, or the visitor chose Always
+// reduce in Settings (012-settings research R8, FR-050). Every script that
+// animates reads this, so both requests are the same to it.
+export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset['motion'] === 'reduce';
+const reduced = reducedMotion;
 
 function frames(): Keyframe[] {
   return reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, scale: MOTION_START_SCALE }, { opacity: 1, scale: 1 }];

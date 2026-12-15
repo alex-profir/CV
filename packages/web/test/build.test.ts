@@ -5,10 +5,12 @@
 // which opens the engine from an address it computes (008 contracts/engine.md).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { describe, expect, test, vi } from 'vitest';
 import { parseSync } from 'oxc-parser';
-import { OS_BUDGET, osScriptSize } from '../scripts/build-site.ts';
+import { BOOT_BUDGET, OS_BUDGET, WALLPAPER_BUDGET, buildWallpaper, osScriptSize } from '../scripts/build-site.ts';
 import { buildCopy, repoCopy } from './helpers/copy.ts';
 import { builtSite } from './helpers/site.ts';
 
@@ -237,3 +239,56 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(failure(buildCopy(root))).toMatch(new RegExp(`^site build failed: the os script is \\d+ bytes gzipped without the CV's text, over its budget of ${OS_BUDGET} bytes`));
   });
 });
+
+describe("012-settings: Settings' and the wallpaper's bundles, and the settings' inline script", () => {
+  test("012-settings-FR-001: Settings' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const scripts = assets.filter((name) => /^settings-[\da-f]+\.js$/.test(name));
+    const styles = assets.filter((name) => /^settings-[\da-f]+\.css$/.test(name));
+    expect([scripts.length, styles.length]).toEqual([1, 1]);
+    const code = fs.readFileSync(path.join(dir, 'assets', scripts[0]!), 'utf8');
+    const { module: record } = parseSync(scripts[0]!, code, { sourceType: 'module' });
+    expect([record.staticImports, record.dynamicImports]).toEqual([[], []]);
+    expect(code).not.toContain('react.transitional.element');
+    const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    expect(index).toContain(`data-settings="/assets/${scripts[0]}"`);
+    expect(index).toContain(`data-settings-style="/assets/${styles[0]}"`);
+    const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+    expect(sw).toContain(`"/assets/${scripts[0]}"`);
+    expect(sw).toContain(`"/assets/${styles[0]}"`);
+  });
+
+  test('012-settings-FR-042: the wallpaper is one script with no import, named on #os, precached, within its ceiling, its first line naming its license file', () => {
+    const { dir } = builtSite();
+    const assets = fs.readdirSync(path.join(dir, 'assets'));
+    const scripts = assets.filter((name) => /^wallpaper-[\da-f]+\.js$/.test(name));
+    expect(scripts).toHaveLength(1);
+    const code = fs.readFileSync(path.join(dir, 'assets', scripts[0]!), 'utf8');
+    const { module: record } = parseSync(scripts[0]!, code, { sourceType: 'module' });
+    expect(record.staticImports).toEqual([]);
+    expect(zlib.gzipSync(code, { level: 9 }).length).toBeLessThanOrEqual(WALLPAPER_BUDGET);
+    const licenses = /^\/\*![^\n]*\/assets\/(wallpaper-licenses-[\da-f]+\.txt) \*\/\n/.exec(code)?.[1];
+    expect(assets).toContain(licenses);
+    expect(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')).toContain(`data-wallpaper-bundle="/assets/${scripts[0]}"`);
+    expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${scripts[0]}"`);
+  });
+
+  test('012-settings-FR-042: a wallpaper bundle over its ceiling fails', async () => {
+    const entry = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cv-wallpaper-')), 'big.ts');
+    fs.writeFileSync(entry, `export const noise = ${JSON.stringify(crypto.randomBytes(WALLPAPER_BUDGET).toString('hex'))};\n`);
+    await expect(buildWallpaper(entry)).rejects.toThrow(`over its ceiling of ${WALLPAPER_BUDGET} bytes`);
+  });
+
+  test("012-settings-FR-016: the root's head holds the settings' inline script after the shell's, within its budget; /cv and the not-found page don't", () => {
+    const { dir } = builtSite();
+    const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    const script = /^<!doctype html><html[^>]*><head><script>([^<]*)<\/script>/.exec(index)?.[1] ?? '';
+    const boot = script.slice(script.indexOf('(function(){'));
+    expect(script.indexOf('data-shell')).toBeLessThan(script.indexOf('(function(){'));
+    expect(boot).toContain('cv-settings');
+    expect(Buffer.byteLength(boot)).toBeLessThanOrEqual(BOOT_BUDGET);
+    for (const page of ['cv.html', '404.html']) expect(fs.readFileSync(path.join(dir, page), 'utf8'), page).not.toContain('cv-settings');
+  });
+});
+

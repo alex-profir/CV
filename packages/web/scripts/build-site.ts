@@ -39,7 +39,9 @@ import { compare } from '../../../tools/traceability/src/report.ts';
 import { ROBOTS, SITEMAP, robotsText, sitemapXml } from '../src/crawl.ts';
 import { ROUTES } from '../src/routes.ts';
 import { writeCvPdf } from './cv-pdf.ts';
+import { activeTokens } from './active-tokens.ts';
 import { BREAKPOINT_PREFIX } from './container-breakpoints.ts';
+import { PALETTE_CSS_FILE, paletteCssCurrent } from './palette-css.ts';
 import { checkFonts, preloadSources, readFonts } from './fonts-plugin.ts';
 import { bundleProgram, bundleRunner, programPlugin, runnerPlugin } from './runner-scripts.ts';
 import type { RunnerScripts } from './runner-scripts.ts';
@@ -88,8 +90,12 @@ const SSR_ENTRY = 'src/render.tsx';
 // the same 172 bytes of headroom, is 156,649. T118's Reset in a file's window
 // took 75 of it: 156,552 measured, 97 bytes left. The shell's twelve-apps grid
 // test (005 FR-045) builds eight more apps and measures 156,666, so the budget
-// is 156,700, 51 over the 156,649 the owner's headroom gave.
-export const OS_BUDGET = 156_700;
+// is 156,700, 51 over the 156,649 the owner's headroom gave. Raised by
+// 012-settings (spec Session 2026-12-15: up to 2,048 bytes more, to at most
+// 158,748, for Settings' declaration, icon, loader and menu item, the
+// wallpaper's host and starter, `reducedMotion()` and their words): set to the
+// cap while Settings is built, and to the measurement plus headroom by T034.
+export const OS_BUDGET = 158_748;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
 // by 010-files-app): the script at `gzip -9` with the CV's object literal cut
@@ -137,7 +143,17 @@ const FILES_ENTRY = path.join(WEB_ROOT, 'src/apps/files/bundle.tsx');
 // The Playground's Open and Save As (research R2), built the same way.
 const PICKER_ENTRY = path.join(WEB_ROOT, 'src/apps/files/picker.tsx');
 const HOST_REACT = path.join(WEB_ROOT, 'src/apps/files/host-react.ts');
-const BUNDLE_SCRIPT = /^(?:files|picker)-[\da-f]+\.js$/;
+// Settings' window (012-settings research R1), built as Files' is.
+const SETTINGS_ENTRY = path.join(WEB_ROOT, 'src/apps/settings/bundle.tsx');
+// The moving wallpaper (012-settings research R1, R10): one ES module file,
+// no style sheet, its shader through vgpu's WGSL loader, at most
+// WALLPAPER_BUDGET bytes gzipped (raised from 40 KB by the owner on
+// 2026-12-15 after T001 measured vgpu at 53.4 KB), and none of the packages
+// vgpu depends on for Node only.
+const WALLPAPER_ENTRY = path.join(WEB_ROOT, 'src/wallpaper/bundle.ts');
+export const WALLPAPER_BUDGET = 60_000;
+export const WALLPAPER_FORBIDDEN = ['@vgpu/adapter-node', '@modelcontextprotocol', 'zod', 'pngjs', 'pixelmatch', 'webgpu'];
+const BUNDLE_SCRIPT = /^(?:files|picker|settings|wallpaper)-[\da-f]+\.js$/;
 // The symbol text React's own element code holds.
 const REACT_MARK = 'react.transitional.element';
 
@@ -176,10 +192,10 @@ export type EngineAssets = { manifest: string; bytes: number };
 
 type BundleAssets = { script: string; style: string };
 
-type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string; files?: BundleAssets; picker?: BundleAssets; specText?: string };
+type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string; files?: BundleAssets; picker?: BundleAssets; settings?: BundleAssets; wallpaper?: string; specText?: string };
 
 type RenderModule = {
-  renderShell(input: { resume: Resume; siteData: SiteData; assets: PageAssets }): string;
+  renderShell(input: { resume: Resume; siteData: SiteData; assets: PageAssets; boot: string }): string;
   renderCv(input: { resume: Resume; siteData: SiteData; assets: PageAssets }): string;
   renderNotFound(input: { siteData: SiteData; assets: PageAssets }): string;
 };
@@ -238,7 +254,7 @@ function engineConfig(outDir: string, runner: RunnerScripts): UserConfig & { con
     base: './',
     publicDir: false,
     logLevel: 'warn',
-    plugins: [withoutMonacoOwnWorker(), runnerPlugin(runner)],
+    plugins: [withoutMonacoOwnWorker(), runnerPlugin(runner), activeTokens()],
     oxc: viteConfig.oxc,
     css: viteConfig.css,
     worker: { format: 'iife', rolldownOptions: { output: HASHED_NAMES, checks: { pluginTimings: false } } },
@@ -354,6 +370,36 @@ function placeProgram(program: BuiltProgram, siteDir: string): string {
   return `/${file}`;
 }
 
+// The settings' inline script (012-settings research R3, contracts/keeping.md):
+// core.ts and boot.ts as one classic script, placed in the root page's <head>
+// after the `data-shell` script, at most BOOT_BUDGET bytes.
+const BOOT_ENTRY = path.join(WEB_ROOT, 'src/settings/boot.ts');
+export const BOOT_BUDGET = 600;
+
+export async function bundleBoot(): Promise<string> {
+  const result = await build({
+    root: WEB_ROOT,
+    configFile: false,
+    publicDir: false,
+    logLevel: 'warn',
+    oxc: viteConfig.oxc,
+    build: {
+      write: false,
+      emptyOutDir: false,
+      minify: true,
+      reportCompressedSize: false,
+      rolldownOptions: { input: { boot: BOOT_ENTRY }, output: { format: 'iife', codeSplitting: false }, checks: { pluginTimings: false } },
+    },
+  });
+  const outputs = (Array.isArray(result) ? result : [result]) as { output: { type: string; code?: string }[] }[];
+  const chunks = outputs.flatMap((output) => output.output).filter((item) => item.type === 'chunk');
+  if (chunks.length !== 1) throw new Error("the settings' inline script is not one file");
+  const code = chunks[0]!.code!.trim();
+  if (code.includes('</')) throw new Error("the settings' inline script holds </");
+  if (Buffer.byteLength(code) > BOOT_BUDGET) throw new Error(`the settings' inline script is ${Buffer.byteLength(code)} bytes, over ${BOOT_BUDGET}`);
+  return code;
+}
+
 // `react` and `react/jsx-runtime` as the shim, in a bundle's build only.
 function hostReact(): Plugin {
   return {
@@ -368,13 +414,13 @@ type BuiltBundle = { code: string; css: string };
 // A bundle loaded on first use (010-files-app research R1, R2), before the
 // client build empties the site: one ES module file with no import and no
 // React code of its own, and one style sheet.
-async function buildBundle(name: 'files' | 'picker', entry: string): Promise<BuiltBundle> {
+async function buildBundle(name: 'files' | 'picker' | 'settings', entry: string): Promise<BuiltBundle> {
   const result = await build({
     root: WEB_ROOT,
     configFile: false,
     publicDir: false,
     logLevel: 'warn',
-    plugins: [hostReact(), specListPlugin()],
+    plugins: [hostReact(), specListPlugin(), activeTokens()],
     oxc: viteConfig.oxc,
     css: viteConfig.css,
     build: {
@@ -396,8 +442,51 @@ async function buildBundle(name: 'files' | 'picker', entry: string): Promise<Bui
   return { code: chunks[0]!.code!, css: typeof source === 'string' ? source : Buffer.from(source).toString('utf8') };
 }
 
+type BuiltWallpaper = { code: string; licenses: string };
+
+// The moving wallpaper's bundle, before the client build empties the site.
+export async function buildWallpaper(entry = WALLPAPER_ENTRY): Promise<BuiltWallpaper> {
+  const { wgslVitePlugin } = await import('@vgpu/wgsl/loader-vite');
+  const result = await build({
+    root: WEB_ROOT,
+    configFile: false,
+    publicDir: false,
+    logLevel: 'warn',
+    plugins: [wgslVitePlugin() as Plugin],
+    oxc: viteConfig.oxc,
+    build: {
+      write: false,
+      emptyOutDir: false,
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
+      rolldownOptions: { input: { wallpaper: entry }, preserveEntrySignatures: 'strict', output: { format: 'es', codeSplitting: false }, checks: { pluginTimings: false } },
+    },
+  });
+  const outputs = (Array.isArray(result) ? result : [result]) as { output: { type: string; code?: string; moduleIds?: string[] }[] }[];
+  const items = outputs.flatMap((output) => output.output);
+  const chunks = items.filter((item) => item.type === 'chunk');
+  if (chunks.length !== 1 || items.length !== 1 || importsOf('wallpaper.js', chunks[0]!.code!) > 0) throw new Error('the wallpaper bundle is not one file');
+  const modules = (chunks[0]!.moduleIds ?? []).map((id) => id.replace(/^\0/, ''));
+  const forbidden = WALLPAPER_FORBIDDEN.filter((name) => modules.some((id) => id.includes(`${path.sep}node_modules${path.sep}${name}${path.sep}`)));
+  if (forbidden.length > 0) throw new Error(`the wallpaper bundle holds ${forbidden.join(', ')}`);
+  const code = chunks[0]!.code!;
+  const size = zlib.gzipSync(code, { level: 9 }).length;
+  if (size > WALLPAPER_BUDGET) throw new Error(`the wallpaper bundle is ${size} bytes gzipped, over its ceiling of ${WALLPAPER_BUDGET} bytes`);
+  return { code, licenses: licensesText(packageDirs(modules)) };
+}
+
+// `assets/wallpaper-<hash>.js` and its license file, named in its first line.
+function placeWallpaper(wallpaper: BuiltWallpaper, siteDir: string): string {
+  const licenses = `assets/wallpaper-licenses-${sha256(wallpaper.licenses).slice(0, 8)}.txt`;
+  const code = `/*! The moving wallpaper. The licenses of what it bundles: /${licenses} */\n${wallpaper.code}`;
+  const file = `assets/wallpaper-${sha256(code).slice(0, 8)}.js`;
+  fs.writeFileSync(path.join(siteDir, licenses), wallpaper.licenses);
+  fs.writeFileSync(path.join(siteDir, file), code);
+  return `/${file}`;
+}
+
 // `assets/<name>-<hash>.js` and `assets/<name>-<hash>.css`.
-function placeBundle(name: 'files' | 'picker', bundle: BuiltBundle, siteDir: string): BundleAssets {
+function placeBundle(name: 'files' | 'picker' | 'settings', bundle: BuiltBundle, siteDir: string): BundleAssets {
   const script = `assets/${name}-${sha256(bundle.code).slice(0, 8)}.js`;
   const style = `assets/${name}-${sha256(bundle.css).slice(0, 8)}.css`;
   fs.writeFileSync(path.join(siteDir, script), bundle.code);
@@ -486,8 +575,9 @@ function checkScripts(siteDir: string, manifest: Manifest): void {
 
 // The root page holds what the shell needs before and without its script
 // (contracts/site.md step 4).
-function checkShellPage(html: string): void {
+function checkShellPage(html: string, boot: string): void {
   if (!/<head><script>[^<]*data-shell/.test(html)) throw new Error('index.html lacks the inline shell script');
+  if (!html.includes(`${boot}</script>`)) throw new Error("index.html lacks the settings' inline script");
   if (!html.includes('<div id="os"')) throw new Error('index.html lacks #os');
   if (!html.includes('class="no-script"')) throw new Error('index.html lacks the no-script page');
 }
@@ -591,6 +681,8 @@ export async function buildSite(out: string): Promise<SiteManifest> {
 
   // 0. The fonts match the font tokens, and every listed file exists.
   checkFonts();
+  // The presets' CSS is the token output's (012-settings research R4).
+  if (!paletteCssCurrent()) throw new Error(`${path.relative(REPOSITORY_ROOT, PALETTE_CSS_FILE)} is not the token output's: run node packages/web/scripts/palette-css.ts`);
   // The Terminal's spec list, read before both builds so an empty one fails
   // with its own message (006 contracts/site.md), and every listed spec's
   // text (010-files-app FR-014).
@@ -599,21 +691,29 @@ export async function buildSite(out: string): Promise<SiteManifest> {
 
   // The Playground's engine, before the client build empties the site.
   const engine = await buildEngine();
+  // The settings' inline script (012-settings research R3).
+  const boot = await bundleBoot();
 
   // 1. Client build.
   let playground: EngineAssets;
   let program: string;
   let files: BundleAssets;
   let picker: BundleAssets;
+  let settings: BundleAssets;
+  let wallpaper: string;
   try {
     const builtProgram = await buildProgram();
     const builtFiles = await buildBundle('files', FILES_ENTRY);
     const builtPicker = await buildBundle('picker', PICKER_ENTRY);
+    const builtSettings = await buildBundle('settings', SETTINGS_ENTRY);
+    const builtWallpaper = await buildWallpaper();
     await build(clientConfig(siteDir));
     playground = placeEngine(engine, siteDir);
     program = placeProgram(builtProgram, siteDir);
     files = placeBundle('files', builtFiles, siteDir);
     picker = placeBundle('picker', builtPicker, siteDir);
+    settings = placeBundle('settings', builtSettings, siteDir);
+    wallpaper = placeWallpaper(builtWallpaper, siteDir);
   } finally {
     fs.rmSync(engine.dir, { recursive: true, force: true });
   }
@@ -635,7 +735,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
     // 3. Every route's page, each by its own render function. A route with
     // none fails the build, rather than getting a copy of another page.
     const renderers: Record<string, () => string> = {
-      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, picker, specText } }),
+      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, picker, settings, wallpaper, specText }, boot }),
       '/cv': () => render.renderCv({ resume, siteData, assets }),
     };
     const pages: Record<string, string> = {};
@@ -645,7 +745,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
       pages[page.file] = renderPage();
     }
     const shellPage = ROUTES.pages.find((page) => page.path === '/');
-    if (shellPage !== undefined) checkShellPage(pages[shellPage.file]!);
+    if (shellPage !== undefined) checkShellPage(pages[shellPage.file]!, boot);
     pages[ROUTES.notFound.file] = render.renderNotFound({ siteData, assets });
     for (const [file, html] of Object.entries(pages)) fs.writeFileSync(path.join(siteDir, file), html);
   } finally {

@@ -2,10 +2,13 @@
 // the client build and the SSR build from it; it isn't loaded through Vite's
 // config loader, which would write a bundled copy next to this file.
 import path from 'node:path';
+import { composeVisitors } from 'lightningcss';
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
+import { activeTokens } from './scripts/active-tokens.ts';
 import { containerBreakpoints } from './scripts/container-breakpoints.ts';
 import { cvTypesPlugin } from './scripts/cv-types.ts';
+import { motionTwins } from './scripts/motion-twins.ts';
 import { cvFonts, fontAssetName } from './scripts/fonts-plugin.ts';
 import { shellLicenses } from './scripts/shell-licenses.ts';
 import { specListPlugin } from './scripts/spec-list.ts';
@@ -30,16 +33,19 @@ export default defineConfig({
   // owns it.
   logLevel: 'warn',
   // `virtual:cv-types`: the CV's type for the Playground (008 research R10).
-  plugins: [cvFonts(), specListPlugin(), cvTypesPlugin()],
+  // Only the active token combination reaches the scripts (012-settings).
+  plugins: [cvFonts(), specListPlugin(), cvTypesPlugin(), activeTokens()],
   oxc: {
     jsx: { runtime: 'automatic', importSource: 'react' },
   },
   css: {
     // Lightning CSS replaces the token output's `@custom-media` breakpoints
     // at build time (003 research R11), and the visitor does the same for
-    // `@container (--token-breakpoint-…)` (005 research R5).
+    // `@container (--token-breakpoint-…)` (005 research R5). The motion and
+    // transparency twins make Settings' requests do what the system's do
+    // (012-settings research R8).
     transformer: 'lightningcss',
-    lightningcss: { drafts: { customMedia: true }, visitor: containerBreakpoints() },
+    lightningcss: { drafts: { customMedia: true }, visitor: composeVisitors([containerBreakpoints(), motionTwins()]) },
   },
   // The shell worker (006 research R34, R40, contracts/shell-worker.md
   // Build): one ES module file, `assets/shell-<hash>.js`, and its license
