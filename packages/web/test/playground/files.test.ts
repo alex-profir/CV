@@ -494,6 +494,37 @@ describe('010-files-app-FR-056: a shared link opens in the plain Playground and 
   });
 });
 
+describe('010-files-app-FR-056: Reset in a file\'s window resets only the settings', () => {
+  test('it asks in the settings\' words, sets the default options, and leaves the text, the file and the unsaved mark; no Undo', async () => {
+    const page = await openPlaygroundPage(seeded({}, [{ path: `${HOME}/a.ts`, kind: 'file', text: '// a' }]));
+    await openThrough(page, 'a.ts');
+    const a = fileWindow('~/a.ts');
+    await expect.poll(() => codeIn(page, a).catch(() => null)).toBe('// a');
+    await setCode(page, '// a changed', a);
+    await expect.poll(() => titleIn(page, a)).toBe(`~/a.ts${UNSAVED}`);
+    const foot = `${a} .options-foot`;
+    await page.locator(`${a} .playground-toolbar button.options`).click();
+    await page.locator(`${a} input[id^="playground-option-removeComments"]`).check();
+    expect(await page.locator(foot).textContent()).not.toBe(siteText.playground.options.changedNone);
+    await page.keyboard.press('Escape');
+
+    await menu(page, siteText.playground.menu.reset);
+    const popup = `${a} section.playground-popup`;
+    const reset = siteText.playground.popups.reset;
+    await page.waitForSelector(popup);
+    expect([await page.locator(`${popup} h2`).textContent(), await page.locator(`${popup} p`).textContent()]).toEqual(['Reset the settings?', 'The default options come back. The code in this window stays as it is.']);
+    await page.locator(popup).getByRole('button', { name: reset.confirm }).click();
+
+    const message = page.locator(`${a} .playground-message`);
+    await expect.poll(async () => (await message.textContent())?.trim()).toBe('The options were reset to the defaults.');
+    expect(await message.getByRole('button').allTextContents()).not.toContain(siteText.playground.messages.actions.undo);
+    expect(await codeIn(page, a)).toBe('// a changed');
+    expect(await titleIn(page, a)).toBe(`~/a.ts${UNSAVED}`);
+    await page.locator(`${a} .playground-toolbar button.options`).click();
+    expect(await page.locator(foot).textContent()).toBe(siteText.playground.options.changedNone);
+  });
+});
+
 describe('010-files-app-FR-050, 010-files-app-FR-051 and 005-os-shell-FR-012: each file opens in a Playground window of its own', () => {
   test('US4 scenario 3: from Files a file opens in its own window, in front and focused, the plain Playground keeping its code; opened again from Files, the Terminal or Open, its window comes forward and no other opens', async () => {
     const seeds: Seed[] = [

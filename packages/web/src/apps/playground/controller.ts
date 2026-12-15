@@ -411,8 +411,15 @@ export function createPlayground(path?: string) {
   }
 
   // Reset (FR-080): Welcome and the defaults come back; the code is no longer kept.
-  // The open file closes unwritten (010-files-app FR-056).
+  // The open file closes unwritten (010-files-app FR-056). A file's window is left
+  // as it is, and its Reset sets the defaults alone.
   function resetPlayground(): void {
+    // In a file's window only the settings reset; its text and file stay (FR-056).
+    if (me !== plain) {
+      setOptions({});
+      showMessage('done', 'fileResetDone');
+      return;
+    }
     if (asks(resetPlayground)) return;
     closeFile();
     runner.stopRun();

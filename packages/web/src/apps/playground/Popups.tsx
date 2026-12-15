@@ -43,8 +43,8 @@ function ResetPopup() {
   return (
     <div className="playground-scrim">
       <section className="playground-popup" role="dialog" aria-modal="false" aria-labelledby={`playground-reset-heading${x}`} aria-describedby={`playground-reset-text${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-080">
-        <h2 id={`playground-reset-heading${x}`}>{words.reset.heading}</h2>
-        <p id={`playground-reset-text${x}`}>{words.reset.text}</p>
+        <h2 id={`playground-reset-heading${x}`}>{x ? words.reset.fileHeading : words.reset.heading}</h2>
+        <p id={`playground-reset-text${x}`}>{x ? words.reset.fileText : words.reset.text}</p>
         <div className="popup-actions">
           <button
             ref={confirm}

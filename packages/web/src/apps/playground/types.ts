@@ -121,6 +121,7 @@ export type MessageKey =
   | 'sharedReplaced'
   | 'exampleReplaced'
   | 'resetDone'
+  | 'fileResetDone'
   | 'cantKeepCode'
   | 'cantKeepTypeScript'
   | 'codeCopied'

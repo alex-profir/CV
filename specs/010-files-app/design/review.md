@@ -149,3 +149,27 @@ and were made after the icons were coded. Earlier exports still show the old ico
 - Approved by: Alex Profir (project owner)
 - Notes: Approved in chat after viewing the two exports: "yes, keep them flat and I approve the
   design".
+
+## Design update (T118)
+
+**Status**: Approved (2026-12-15).
+
+FR-056 makes Reset in a Playground file window reset only the settings, so 008's popup and done
+message ("The starting example and the default options come back, and your code is no longer kept
+in this browser. Until you edit again, Undo brings your code back." and "The Playground was reset to
+the starting example and the default options.") would be untrue there. Two rows join
+[wireframes.md](wireframes.md)'s Site text; the popup keeps 008's layout and buttons, so no board
+changes and nothing is exported.
+
+| Change | Why | Exports |
+|--------|-----|---------|
+| Site text: a file window's Reset question, "Reset the settings?" with "The default options come back. The code in this window stays as it is.", buttons Reset and Cancel | FR-056 | none |
+| Site text: a file window's Reset done message, "The options were reset to the defaults.", with no Undo | FR-056 | none |
+
+### Sign-off of the update
+
+- Reviewed mockup version: the Penpot page **012 Files — Graphite**, as exported to `exports/`, with
+  the two Site text rows above
+- Date: 2026-12-15
+- Approved by: Alex Profir (project owner)
+- Notes: Approved in chat by picking the suggested words in the owner question of 2026-12-15.

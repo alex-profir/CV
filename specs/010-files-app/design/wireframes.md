@@ -532,6 +532,8 @@ P14 is D22 on a phone: the one line under the header and nothing else. Added by 
 | Save As onto a file open with unsaved changes (T108) | `[name]` is open in another window with unsaved changes. Save or close it there first. |
 | A file window's file gone (T108) | `[name]` was deleted. Your text is still here, unsaved. Save to make a new file. (as File gone) |
 | A file window's file changed (T108) | `[name]` changed elsewhere. Your text is kept; saving replaces that change. (as File changed) |
+| Reset in a file window, question (T118) | Title: Reset the settings? Text: The default options come back. The code in this window stays as it is. Buttons: Reset, Cancel (as 008's popup, D8's layout) |
+| Reset in a file window, done (T118) | The options were reset to the defaults. (no Undo) |
 
 ## Accessibility
 

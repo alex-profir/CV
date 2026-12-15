@@ -62,6 +62,22 @@ to 2 KB by Session 2026-12-14.
   155,402 B, with some parts not yet counted. May the cap go up? → A: Yes, by another 1 KB
   gzipped, to at most 156,426 B.
 
+### Session 2026-12-15
+
+- Q: The `os` script is measured as its gzip less the CV's gzip, so the measure moves with the CV:
+  on the real CV it was 172 B under the cap of 156,426 B, on fixture CVs up to 56 B over. How
+  should SC-013 measure it? → A: Independent of the CV: the CV's object literal is cut out of the
+  script and the rest is gzipped at `-9`. This amends 006 SC-013 and its Session 2026-11-03. The
+  budget is re-based on the new measure, keeping the same 172 B of headroom: 156,477 B on the real
+  CV at `da2783a`, so 156,649 B.
+- Q: What do the popup and the done message of Reset say in a file's Playground window, where 008's
+  words would be untrue (FR-056)? → A: Popup "Reset the settings?" with "The default options come
+  back. The code in this window stays as it is."; done message "The options were reset to the
+  defaults."; no Undo.
+- Q: With 5 Playground windows open the dock still opens a new plain one, and a rename onto a file
+  another window holds unsaved shows that window the "was deleted" notice. Fix them? → A: No;
+  both are rare. They are accepted and recorded in `docs/backlog.md`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the CV and the specs as files (Priority: P1)

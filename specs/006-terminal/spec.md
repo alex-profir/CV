@@ -254,6 +254,9 @@ the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-ap
   script past SC-013's budget, though no code changed. Does the CV's length count? → A: No.
   SC-013 limits the site's code. The script is measured without the CV's text: its gzipped size
   less the CV document's, as compact JSON, at the same level (SC-013).
+  *Amended 2026-12-15 (010-files-app): the CV's object literal is cut out of the script and the
+  rest is gzipped at `-9`, because the subtraction moved with the CV; was: "its gzipped size less
+  the CV document's, as compact JSON, at the same level".*
 - Q: Without the CV's text, `main` at 004e55e, with 009's programs, is already about 490 bytes past
   the old base plus 5%, and passed only because the CV had been shortened. Which base? → A: As 008
   did, the base is re-measured: 147,027 bytes on that `main`, without the CV's text, so the budget

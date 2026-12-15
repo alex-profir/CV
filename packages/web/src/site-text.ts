@@ -438,6 +438,7 @@ export const siteText = deepFreeze({
       sharedReplaced: "This code came from a shared link and hasn't run. Press Run to run it. It replaced the code you had here.",
       exampleReplaced: 'The example {title} replaced your code.',
       resetDone: 'The Playground was reset to the starting example and the default options.',
+      fileResetDone: 'The options were reset to the defaults.',
       cantKeepCode: "This browser can't keep your code, so it stays only while this page is open.",
       cantKeepTypeScript: "This browser can't keep TypeScript for offline use, so the Playground downloads it again on each visit.",
       actions: { undo: 'Undo', run: 'Run', 'share-with': 'Share with…', 'copy-code': 'Copy the code', retry: 'Retry' },
@@ -460,6 +461,9 @@ export const siteText = deepFreeze({
         text: 'The starting example and the default options come back, and your code is no longer kept in this browser. Until you edit again, Undo brings your code back.',
         confirm: 'Reset',
         cancel: 'Cancel',
+        // In a file's window (010-files-app FR-056).
+        fileHeading: 'Reset the settings?',
+        fileText: 'The default options come back. The code in this window stays as it is.',
       },
       keys: {
         heading: 'Keys',

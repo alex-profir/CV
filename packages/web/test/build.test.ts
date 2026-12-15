@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { parseSync } from 'oxc-parser';
-import { OS_BUDGET } from '../scripts/build-site.ts';
+import { OS_BUDGET, osScriptSize } from '../scripts/build-site.ts';
 import { buildCopy, repoCopy } from './helpers/copy.ts';
 import { builtSite } from './helpers/site.ts';
 
@@ -33,6 +33,21 @@ function lastLine(build: { status: number | null; stderr: string }): string {
 }
 
 const append = (root: string, file: string, code: string) => fs.appendFileSync(path.join(root, file), `\n${code}\n`);
+
+describe('006-terminal-SC-013: the os script is measured without the CV', () => {
+  // A script with the CV's literal in it, as the bundler writes it: bare keys, template strings.
+  const script = (cv: string) => `var a=1;${'f(a,"x");'.repeat(300)}var _={$schema:\`s\`,basics:{name:\`${cv}\`}};g(_);`;
+  const long = 'Zq'.repeat(40_000).replace(/(.{7})/g, '$1}{ ');
+
+  test('a longer, odder CV measures the same as a short one', () => {
+    expect(osScriptSize(script(long))).toBe(osScriptSize(script('A')));
+  });
+
+  test('a script holding no CV, or two, cannot be measured', () => {
+    expect(() => osScriptSize('var a=1;')).toThrow('holds 0 CV literals');
+    expect(() => osScriptSize(`${script('A')}${script('B')}`)).toThrow('holds 2 CV literals');
+  });
+});
 
 describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded only by the Terminal', () => {
   test("assets holds one os script and one shell worker, each one file, with no import but the engine's and the program's computed ones", () => {

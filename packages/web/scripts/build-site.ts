@@ -79,14 +79,39 @@ const SSR_ENTRY = 'src/render.tsx';
 // room for the Playground's file windows still to come (T115). Raised again
 // by spec Session 2026-12-14 for the file windows: 156,091 measured after
 // T117, plus the last raise's 5% margin, is past the session's cap, so the
-// budget is the cap, 156,426.
-export const OS_BUDGET = 156_426;
+// budget is the cap, 156,426. Re-based by spec Session 2026-12-15 with the
+// measure itself: osScriptSize now cuts the CV's literal out instead of
+// subtracting its gzip, which put fixture CVs up to 56 bytes over the cap while
+// the real CV was 172 under. 156,477 measured on the real CV at da2783a, plus
+// the same 172 bytes of headroom, is 156,649. T118's Reset in a file's window
+// took 75 of it: 156,552 measured, 97 bytes left.
+export const OS_BUDGET = 156_649;
 
-// The os script's gzipped size without the CV's text (SC-013): the script at
-// `gzip -9`, less the CV document as compact JSON at `gzip -9`, so a longer
-// or shorter CV never moves the measure.
-export function osScriptSize(script: string | Buffer, cv: Resume = resume): number {
-  return zlib.gzipSync(script, { level: 9 }).length - zlib.gzipSync(JSON.stringify(cv), { level: 9 }).length;
+// The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
+// by 010-files-app): the script at `gzip -9` with the CV's object literal cut
+// out and replaced by `{}`, so a longer, shorter or odder CV never moves the
+// measure. (Subtracting the CV's own gzipped JSON, as 006's amendment of
+// 2026-11-03 did, moved it by up to 100 bytes between CVs: gzip sizes don't
+// add.) The CV is the one object literal in the script with the keys `$schema`
+// and `basics`; any other count fails, so a bundler change can't make the
+// measure silently count the CV.
+export function osScriptSize(script: string | Buffer): number {
+  const code = script.toString('utf8');
+  const spans: Array<[number, number]> = [];
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (typeof node !== 'object' || node === null) return;
+    const item = node as { type?: string; start: number; end: number; properties?: Array<{ key?: { name?: string; value?: string } }> };
+    if (item.type === 'ObjectExpression') {
+      const keys = new Set((item.properties ?? []).map((property) => property.key?.name ?? property.key?.value));
+      if (keys.has('$schema') && keys.has('basics')) return void spans.push([item.start, item.end]);
+    }
+    Object.values(node).forEach(visit);
+  };
+  visit(parseSync('os.js', code, { sourceType: 'module' }).program);
+  if (spans.length !== 1) throw new Error(`the os script holds ${spans.length} CV literals, not 1: the size without the CV's text can't be measured`);
+  const [start, end] = spans[0]!;
+  return zlib.gzipSync(`${code.slice(0, start)}{}${code.slice(end)}`, { level: 9 }).length;
 }
 
 // The shell worker's file, and the words only the worker's code holds
