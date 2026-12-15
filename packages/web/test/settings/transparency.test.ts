@@ -19,6 +19,9 @@ const glass = (page: Page) =>
     }),
   );
 
+// The Transparency choice: Motion has a Follow system too.
+const transparency = (page: Page) => page.locator(SETTINGS).getByRole('radiogroup', { name: settingsText.transparency, exact: true });
+
 async function systemReduces(page: Page, reduce: boolean): Promise<void> {
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: reduce ? 'reduce' : 'no-preference' }] });
@@ -34,12 +37,12 @@ describe('012-settings-FR-051: Solid makes the glass solid, as the system’s re
 
     await page.locator('#os .dock-item[data-app="settings"]').click();
     await showSection(page, 'accessibility');
-    await page.locator(SETTINGS).getByRole('radio', { name: settingsText.transparencyValues.solid, exact: true }).click();
+    await transparency(page).getByRole('radio', { name: settingsText.transparencyValues.solid, exact: true }).click();
     await settle(page);
     const solid = await glass(page);
     expect(solid.map((part) => part.filter)).toEqual(['none', 'none']);
 
-    await page.locator(SETTINGS).getByRole('radio', { name: settingsText.transparencyValues.system, exact: true }).click();
+    await transparency(page).getByRole('radio', { name: settingsText.transparencyValues.system, exact: true }).click();
     await settle(page);
     expect(await glass(page)).toEqual(clear);
     await systemReduces(page, true);
