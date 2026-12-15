@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 const ENGINES = ['firefox', 'webkit'];
 
 const ENGINE_TESTS = [
-  ...['sandbox', 'memory', 'keys', 'probe', 'network', 'stuck', 'errors', 'logs', 'stop'].map((name) => `packages/web/test/playground/${name}.test.ts`),
+  ...['sandbox', 'memory', 'keys', 'network', 'stuck', 'errors', 'logs', 'stop'].map((name) => `packages/web/test/playground/${name}.test.ts`),
   // A program's sandbox, stacks, stops and memory depend on the engine too (009 research R15).
   ...['sandbox', 'stacks', 'stop', 'memory'].map((name) => `packages/web/test/terminal/program/${name}.test.ts`),
 ];
@@ -27,9 +27,12 @@ for (const engine of ENGINES) {
   if (result.status !== 0) failed = true;
   const keys = spawnSync('npx', ['vitest', 'run', '--project', 'slow', ...KEY_CASES], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_ENGINE: engine } });
   if (keys.status !== 0) failed = true;
-  // Its tests hold the page to 100 ms (008 SC-005), which other files' browsers decide.
-  const limits = spawnSync('npx', ['vitest', 'run', '--project', 'slow', 'packages/web/test/playground/limits.test.ts'], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_ENGINE: engine } });
-  if (limits.status !== 0) failed = true;
+  // Each runs by itself: `limits` holds the page to 100 ms (008 SC-005) and `probe` grows memory
+  // until a run fails, and what else is at work decides both.
+  for (const name of ['limits', 'probe']) {
+    const alone = spawnSync('npx', ['vitest', 'run', '--project', 'slow', `packages/web/test/playground/${name}.test.ts`], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_ENGINE: engine } });
+    if (alone.status !== 0) failed = true;
+  }
 }
 process.stdout.write('-- timing, alone\n');
 const timed = spawnSync('npx', ['vitest', 'run', '--project', 'slow', 'packages/web/test/playground/performance.test.ts'], { stdio: 'inherit', env: { ...process.env, PLAYGROUND_TIMED: 'alone' } });
