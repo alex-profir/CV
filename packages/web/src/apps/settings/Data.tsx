@@ -13,7 +13,7 @@ import { filesText } from '../files/files-text.ts';
 import { Frame } from '../files/Frame.tsx';
 import { Glyph } from '../files/Glyphs.tsx';
 import { sizeText } from '../files/words.ts';
-import { host, settingsStore, useSettings } from './lent.ts';
+import { host, settingsStore, useKeptWindows, useSettings } from './lent.ts';
 import { settingsText } from './settings-text.ts';
 
 const words = settingsText.data;
@@ -30,9 +30,9 @@ function kept(key: string): string | null {
   }
 }
 
-function Row({ what, value }: { what: string; value: string | null }) {
+function Row({ what, value, req }: { what: string; value: string | null; req?: string }) {
   return (
-    <li>
+    <li data-req={req}>
       <span className="settings-data-what">{what}</span>
       <span className="settings-data-size" data-empty={value === null ? '' : undefined}>
         {value ?? words.nothing}
@@ -45,6 +45,7 @@ export function Data() {
   const files = host().store;
   const shared = useSyncExternalStore(files.subscribe, files.get);
   useSettings();
+  const windows = useKeptWindows();
   const [asking, setAsking] = useState<'files' | 'settings' | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const entries = [...shared.entries.values()];
@@ -69,6 +70,8 @@ export function Data() {
           <Row what={words.files} value={entries.length === 0 ? null : fill(words.withSize, { count: `${count(words.folders, folders)}, ${count(words.fileCount, made)}`, size: sizeText(shared.bytes) })} />
           <Row what={words.playground} value={playground === null ? null : fill(words.withSize, { count: count(words.programs, 1), size: sizeText(playground.length) })} />
           <Row what={words.settings} value={settings === null ? null : count(words.settingsCount, 5)} />
+          {/* The kept layout has no reset of its own: closing windows empties it (FR-079). */}
+          <Row what={words.layout} value={windows === 0 ? null : count(words.windowCount, windows)} req="012-settings-FR-079" />
         </ul>
         <p className="settings-note">
           <Glyph name="info" />

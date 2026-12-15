@@ -7,6 +7,7 @@
 import { idOf } from '@cv/os-core';
 import type { KeptLayout, OsState } from '@cv/os-core';
 import { loadSession, SESSION_KEY } from '../settings/session.ts';
+import { osState } from './os-state.ts';
 import type { Balls, Session } from '../settings/session.ts';
 
 let first: Session | null = null;
@@ -23,6 +24,12 @@ export const layoutOf = (state: OsState): KeptLayout => ({
   focused: state.focused,
   open: state.mobile.open,
 });
+
+// The windows the layout keeps (FR-079): the desktop's, or a phone's open app.
+export function keptWindows(): number {
+  const state = osState();
+  return state === null ? 0 : state.shell === 'mobile' ? Number(state.mobile.open !== null) : state.windows.length;
+}
 
 export function keepFrom(part: Partial<typeof parts>): void {
   Object.assign(parts, part);

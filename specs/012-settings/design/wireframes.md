@@ -161,6 +161,7 @@ opaque at once; Larger grows every text to 115%.
 |                 |  | Your files                    2 folders, 4 files · 38 KB    |   |
 |                 |  | Playground code and options              1 program · 12 KB  |   |
 |                 |  | Settings                                         5 settings |   |
+|                 |  | Open windows                                      3 windows |   |
 |                 |  +-------------------------------------------------------------+   |
 |                 |  ⓘ The site keeps these on this device. None of it leaves your     |
 |                 |    device.                                                          |
@@ -175,6 +176,10 @@ opaque at once; Larger grows every text to 115%.
 ### D13 · Data with nothing saved
 
 Each row reads "nothing saved" in the quieter text colour: no files, no Playground code, no settings.
+
+D12's last row, Open windows (added 2026-12-15, FR-079), counts the windows a reload would bring back,
+with Settings' own among them, so it reads "nothing saved" only on a phone with no app open; it has
+no reset of its own.
 
 ### D14 · Reset my files
 
@@ -362,8 +367,8 @@ is written anywhere else.
 | Transparency hint | Solid makes the dock, menus and windows opaque. |
 | Text size | Text size · Default · Larger · Largest |
 | Text size hint | Scales the text of the shell and its apps. The CV keeps your browser's text size. |
-| Data rows | Your files · Playground code and options · Settings |
-| Data values | {n} folders, {n} files · {size} / {n} program · {size} / {n} settings / nothing saved |
+| Data rows | Your files · Playground code and options · Settings · Open windows (added 2026-12-15) |
+| Data values | {n} folders, {n} files · {size} / {n} program · {size} / {n} settings / {n} windows / nothing saved |
 | Data line | The site keeps these on this device. None of it leaves your device. |
 | Reset my files | Reset my files · Removes the files and folders you made. Settings and the Playground stay. · Reset my files… |
 | Reset settings | Reset settings · Puts every setting back: Graphite, moving wallpaper on, motion and transparency following your system, text size Default. · Reset settings… |

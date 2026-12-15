@@ -78,6 +78,10 @@ section opens full screen with a Back control. The wireframes in `design/` decid
 ### Data
 - The list of what the site remembers, with sizes (FR-060), and the two resets, each opening a
   dialog (FR-061, FR-062). The not-kept notice shows here and nowhere else (FR-063).
+- The kept layout's row, "Open windows", counts the windows a reload would bring back (the
+  desktop's, or a phone's open app), read from the shell's state, which the loader lends the bundle
+  with a way to follow it; "nothing saved" at none. It has no reset: closing windows empties it
+  (FR-079; added 2026-12-15).
 
 ### About
 - The site name, links to `/cv` and the repository, the build, and "Show specs" at the window's top
@@ -101,6 +105,7 @@ wallpaper."), the Data lines, the dialogs, the notice, and the announcement "The
 | The Moving wallpaper switch and its reason | `012-settings-FR-030 012-settings-FR-039 012-settings-FR-040` |
 | The Motion, Transparency and Text size controls | `012-settings-FR-050`, `012-settings-FR-051`, `012-settings-FR-052` |
 | The Data list | `012-settings-FR-060` |
+| The kept layout's row | `012-settings-FR-079` |
 | Reset my files, Reset settings | `012-settings-FR-061`, `012-settings-FR-062` |
 | The not-kept notice | `012-settings-FR-063` |
 | About | `012-settings-FR-004` |

@@ -69,3 +69,7 @@ Mockup version of 2026-12-15 · Signed by: Alex Profir, project owner, who appro
 Data gains one row for the kept layout ("Open windows", saying "nothing saved" when empty), and the
 wallpaper loses its fade. Approved ahead of being seen: the owner said to assume design changes
 approved for an unattended run and reviews them afterwards.
+
+- [ ] Owner: I saw D12's new row, "Open windows" with "{n} window" / "{n} windows" and "nothing
+  saved" (wireframes.md D12, D13 and the Site text table), and the wallpaper with no fade. Added
+  2026-12-15 by the unattended run, for the owner's signature.

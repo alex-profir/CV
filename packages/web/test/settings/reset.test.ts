@@ -75,6 +75,6 @@ describe('012-settings-FR-062: Reset settings returns every default and touches 
     expect(await storedItem(page, 'cv-settings')).toBe(null);
     expect(Object.keys(await kept(page)).sort()).toEqual([`${HOME}/notes`, `${HOME}/notes/a.txt`]);
     expect(await storedItem(page, 'cv-playground')).toBe(PLAYGROUND);
-    expect(await page.locator(`${SETTINGS} .settings-data li`).last().textContent()).toBe(`${settingsText.data.settings}nothing saved`);
+    expect(await page.locator(`${SETTINGS} .settings-data li`).nth(2).textContent()).toBe(`${settingsText.data.settings}nothing saved`);
   });
 });
