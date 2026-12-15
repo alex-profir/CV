@@ -12,6 +12,7 @@ import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId
 import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
+import { followTabs } from '../settings/tabs.ts';
 import { crossFade, viewScroller } from '../inspector/transition.ts';
 import { fill, siteText } from '../site-text.ts';
 import { Desktop } from '../shells/desktop/Desktop.tsx';
@@ -121,6 +122,11 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (state.shell === 'both' || ready.current) return;
     ready.current = true;
     document.getElementById('os')?.setAttribute('data-ready', '');
+    // From now on a change of settings animates (012-settings FR-022): the
+    // root's transition waits for this, so the kept choice, applied before
+    // the first paint, never does. Other tabs' changes are followed.
+    document.documentElement.dataset['ready'] = '';
+    followTabs();
     // The requirement data, once the shell is ready (007 research R9).
     startLoading();
     const early = window.osEarlyView;

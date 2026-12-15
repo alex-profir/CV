@@ -104,6 +104,7 @@ The mockup's own values, to become design tokens when the feature is built (T013
 | `size.settings-window-width` | 760px | the window |
 | `size.settings-window-height` | 620px | the window |
 | `size.settings-sidebar` | 200px | the sidebar |
+| `size.settings-nav-row` | 36px | a sidebar button's height (wireframes, Layout, desktop) |
 | `size.settings-thumb-width` | 160px | the picker's thumbnail (full column width on a phone) |
 | `size.settings-thumb-height` | 100px | the picker's thumbnail |
 | `size.settings-switch-width` | 40px (52px on a phone) | the switch's track |

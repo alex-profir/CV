@@ -25,12 +25,11 @@ describe('012-settings-FR-012: the presets exist once, in the token sources, and
   });
 
   test("each preset's rule holds its swapped colours from the token output, and Graphite's are the registered starting values", () => {
-    for (const preset of ['ocean', 'ember', 'forest', 'violet']) {
+    for (const preset of ['graphite', 'ocean', 'ember', 'forest', 'violet']) {
       const values = combination(preset);
-      expect(declarations(`:root[data-palette="${preset}"]`), preset).toEqual(Object.fromEntries(SWAPPED.map((name) => [property(name), values[name]])));
+      expect(declarations(`\n[data-palette="${preset}"]`), preset).toEqual(Object.fromEntries(SWAPPED.map((name) => [property(name), values[name]])));
     }
-    expect(declarations(':root[data-palette="ocean"]')['--token-color-wallpaper-glow']).toBe('#22d3ee61');
-    expect(declarations(':root[data-palette="graphite"]')).toEqual({});
+    expect(declarations('\n[data-palette="ocean"]')['--token-color-wallpaper-glow']).toBe('#22d3ee61');
     for (const name of SWAPPED) expect(declarations(`@property ${property(name)}`)['initial-value'], name).toBe(combination('graphite')[name]);
   });
 });

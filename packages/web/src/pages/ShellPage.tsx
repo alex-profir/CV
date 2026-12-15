@@ -87,6 +87,7 @@ export function ShellPage({
           data-settings={assets.settings?.script}
           data-settings-style={assets.settings?.style}
           data-wallpaper-bundle={assets.wallpaper}
+          data-build={assets.build}
           data-spec-text={assets.specText}
           dangerouslySetInnerHTML={{ __html: osHtml }}
         />

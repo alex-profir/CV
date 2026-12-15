@@ -46,6 +46,7 @@ import { checkFonts, preloadSources, readFonts } from './fonts-plugin.ts';
 import { bundleProgram, bundleRunner, programPlugin, runnerPlugin } from './runner-scripts.ts';
 import type { RunnerScripts } from './runner-scripts.ts';
 import { buildRequirementData } from './requirements/index.ts';
+import { readCommitDay, readVersion } from './requirements/version.ts';
 import { licensesText, packageDirs } from './shell-licenses.ts';
 import { checkSpecList, checkSpecTexts, specListPlugin } from './spec-list.ts';
 import type { SiteManifest } from '../src/routes.ts';
@@ -192,7 +193,7 @@ export type EngineAssets = { manifest: string; bytes: number };
 
 type BundleAssets = { script: string; style: string };
 
-type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string; files?: BundleAssets; picker?: BundleAssets; settings?: BundleAssets; wallpaper?: string; specText?: string };
+type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: EngineAssets; program?: string; files?: BundleAssets; picker?: BundleAssets; settings?: BundleAssets; wallpaper?: string; build?: string; specText?: string };
 
 type RenderModule = {
   renderShell(input: { resume: Resume; siteData: SiteData; assets: PageAssets; boot: string }): string;
@@ -603,6 +604,10 @@ function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>)
   return `/${file}`;
 }
 
+// The build the site is running, for Settings' About (012-settings FR-004):
+// the commit's short hash and its day.
+const buildStamp = (): string => `${readVersion(REPOSITORY_ROOT).commit.slice(0, 7)} ${readCommitDay(REPOSITORY_ROOT)}`;
+
 function writeRequirementData(siteDir: string): string {
   const text = JSON.stringify(buildRequirementData(REPOSITORY_ROOT));
   const file = `assets/requirements-${sha256(text).slice(0, 8)}.json`;
@@ -735,7 +740,7 @@ export async function buildSite(out: string): Promise<SiteManifest> {
     // 3. Every route's page, each by its own render function. A route with
     // none fails the build, rather than getting a copy of another page.
     const renderers: Record<string, () => string> = {
-      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, picker, settings, wallpaper, specText }, boot }),
+      '/': () => render.renderShell({ resume, siteData, assets: { ...shellAssets(viteManifest, assets), requirements, playground, program, files, picker, settings, wallpaper, build: buildStamp(), specText }, boot }),
       '/cv': () => render.renderCv({ resume, siteData, assets }),
     };
     const pages: Record<string, string> = {};

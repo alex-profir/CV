@@ -69,11 +69,13 @@ export function paletteCss(): string {
   // Reduced motion: the change in one frame (FR-024). Its twin for Always
   // reduce is made by the build's motion twins (R8).
   lines.push('@media (prefers-reduced-motion: reduce) {', '  :root[data-ready] {', '    transition-duration: 0s;', '  }', '}', '');
-  for (const preset of PRESETS) {
-    if (preset === ACTIVE_PRESET) continue;
+  // Each preset on any element that names it: the root, and the picker's
+  // thumbnails, which show a preset inside another (FR-014). The active
+  // preset's rule is there for a thumbnail inside another preset.
+  for (const preset of [ACTIVE_PRESET, ...PRESETS.filter((name) => name !== ACTIVE_PRESET)]) {
     const values = presetValues(preset);
-    lines.push(`:root[data-palette="${preset}"] {`);
-    for (const name of swapped) if (values[name] !== active[name]) lines.push(`  ${cssName(name)}: ${String(values[name])};`);
+    lines.push(`[data-palette="${preset}"] {`);
+    for (const name of swapped) lines.push(`  ${cssName(name)}: ${String(values[name])};`);
     lines.push('}', '');
   }
   for (const [size, scale] of Object.entries(TEXT_SCALES)) {
