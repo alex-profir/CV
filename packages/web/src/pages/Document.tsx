@@ -4,7 +4,8 @@
 // og:url, and may carry structured data about the owner (FR-017, FR-060);
 // the not-found page has neither. The description tags are left out when
 // there is none, so nothing empty is declared (FR-037). The only script with
-// code is the service worker's registration (US4).
+// code is the service worker's registration (US4), which also starts the
+// visit counts on the deployed site.
 import type { ReactNode } from 'react';
 import { structuredDataText } from '../format/meta.ts';
 
