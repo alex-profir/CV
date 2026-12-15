@@ -5,7 +5,7 @@
 // its history entry; a damaged session or blocked storage gives the first load.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
-import { frontWindow, openShell, settle } from '../helpers/shell.ts';
+import { frontWindow, openShell, openShellHeld, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
 import { DESKTOP, PHONE, seeded, seededSession } from '../helpers/settings.ts';
 
@@ -145,5 +145,39 @@ describe('012-settings-FR-078: a damaged session or blocked storage gives the fi
     await settle(page);
     expect((await windows(page)).map(({ view, focused, minimized, maximized }) => ({ view, focused, minimized, maximized }))).toEqual([{ view: 'cv', focused: true, minimized: false, maximized: false }]);
     expect(errors).toEqual([]);
+  });
+});
+
+const TERMINAL = { id: 'terminal', geometry: { x: 120, y: 40, width: 760, height: 536 }, minimized: false, maximized: null, specs: false };
+const KEPT = { layout: { shell: 'desktop', windows: [TERMINAL], focused: 'terminal', open: null } };
+const visibility = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).visibility);
+const restoring = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-restoring'));
+
+describe('012-settings-FR-077: the default layout never shows before the restored one', () => {
+  test.each([
+    ['desktop', DESKTOP, '#os .desktop-area > .window[data-view="cv"]'],
+    ['phone', PHONE, '#os .home .app-grid'],
+  ])('%s: with a layout kept, the pre-rendered default waits unseen until the shell restores it', async (_, shell, selector) => {
+    const { page, release } = await openShellHeld(seededSession(shell, KEPT));
+    expect(await restoring(page)).toBe(true);
+    expect(await visibility(page, selector)).toBe('hidden');
+    await release();
+    expect(await restoring(page)).toBe(false);
+    if (shell === DESKTOP) expect((await windows(page)).map((window) => window.view)).toEqual(['terminal']);
+    else expect(await visibility(page, selector)).toBe('visible');
+  });
+
+  test('a first visit holds nothing back', async () => {
+    const { page } = await openShellHeld(DESKTOP);
+    expect(await restoring(page)).toBe(false);
+    expect(await visibility(page, '#os .desktop-area > .window[data-view="cv"]')).toBe('visible');
+  });
+
+  test('with the shell\'s script never running, CSS alone shows the default window after the reveal\'s delay', async () => {
+    const { page } = await openShellHeld(seededSession(DESKTOP, KEPT));
+    const cv = '#os .desktop-area > .window[data-view="cv"]';
+    expect(await visibility(page, cv)).toBe('hidden');
+    await expect.poll(() => visibility(page, cv), { timeout: 10_000 }).toBe('visible');
+    expect(await restoring(page)).toBe(true);
   });
 });
