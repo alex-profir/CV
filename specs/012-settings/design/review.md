@@ -1,6 +1,6 @@
 # Design Review: Settings
 
-**Status**: Draft
+**Status**: Approved
 
 <!--
   Status moves from Draft to Approved only when the project owner signs off the design
@@ -48,18 +48,18 @@ on a mid-grey tile.
 
 ## Original look
 
-- [ ] The icon, the glyphs and the layout are drawn for this site in its own tokens and fonts.
+- [X] The icon, the glyphs and the layout are drawn for this site in its own tokens and fonts.
   Nothing comes from or traces an Apple, Microsoft or other product's settings app or icon.
 
 ## Owner checks
 
-- [ ] I watched the prototype: the lights' drift, the push and the bounce, the theme change over
+- [X] I watched the prototype: the lights' drift, the push and the bounce, the theme change over
   600 ms, reduced motion, the switch off, and the still wallpaper; and I am happy with the physics
   constants in `contracts/wallpaper.md` (or I changed them there).
-- [ ] I signed the five presets' colours in [README.md](README.md#the-presets).
-- [ ] I saw the wireframes and every export, and the words in the Site text table are the words.
+- [X] I signed the five presets' colours in [README.md](README.md#the-presets).
+- [X] I saw the wireframes and every export, and the words in the Site text table are the words.
 - [X] T001's bundle question is decided: the ceiling is 60 KB gzipped (vgpu is 53.4 KB), by the owner on 2026-12-15.
 
 ## Sign-off
 
-Mockup version of 2026-12-15 · Signed by: _____________ · Date: _____________
+Mockup version of 2026-12-15 · Signed by: Alex Profir, project owner, who approved it in chat and told Claude to record it here · Date: 2026-12-15
