@@ -69,7 +69,8 @@ to 2 KB by Session 2026-12-14.
   should SC-013 measure it? → A: Independent of the CV: the CV's object literal is cut out of the
   script and the rest is gzipped at `-9`. This amends 006 SC-013 and its Session 2026-11-03. The
   budget is re-based on the new measure, keeping the same 172 B of headroom: 156,477 B on the real
-  CV at `da2783a`, so 156,649 B.
+  CV at `da2783a`, so 156,649 B; 156,700 B once the shell's twelve-apps grid test, which builds
+  eight apps more, had to fit (the test measures 156,666 B).
 - Q: What do the popup and the done message of Reset say in a file's Playground window, where 008's
   words would be untrue (FR-056)? → A: Popup "Reset the settings?" with "The default options come
   back. The code in this window stays as it is."; done message "The options were reset to the

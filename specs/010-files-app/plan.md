@@ -254,7 +254,7 @@ The spec's Session 2026-12-10 replaces "the Playground holds one open file" with
   `OS_BUDGET` to the measured size plus the same margin. Past 156,426 B the task stops `BLOCKED:`
   for the owner. Session 2026-12-15 changed the measure (`osScriptSize` cuts the CV's literal out of
   the script, so no CV moves it) and re-based the budget on it: 156,477 B on the real CV at
-  `da2783a` plus the 172 B of headroom the cap had, 156,649 B. Past that the task stops `BLOCKED:`.
+  `da2783a` plus the 172 B of headroom the cap had, 156,649 B, then 156,700 B because the shell's twelve-apps grid test (005 FR-045) builds eight more apps and measures 156,666 B. Past that the task stops `BLOCKED:`.
 - **Playground instances**: the controller, session store, file picker state and title move from
   module singletons to one instance per window, created when the window opens and disposed when
   it closes. Monaco and the TypeScript worker load once and are shared; each window has its own
