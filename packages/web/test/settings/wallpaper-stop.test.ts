@@ -32,7 +32,7 @@ export async function start(host, options) {
 
 // A page that can draw, with the stub for the bundle and no service worker
 // to answer for it.
-function stubbed<T extends Partial<ShellOptions>>(options: T): T & { serviceWorkers: 'block' } {
+function stubbed<T extends Partial<ShellOptions>>(options: T): T & { serviceWorkers: 'block'; beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
   const able = ableToDraw({ ...options, serviceWorkers: 'block' as const });
   return {
     ...able,
