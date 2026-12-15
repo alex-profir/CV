@@ -45,7 +45,7 @@ without, the page shows the still wallpaper and the switch says why, as Settings
 
 | What | Result |
 |------|--------|
-| Bundle, gzipped (vgpu 0.6.0, this prototype's ~5 KB of code included) | **53.4 KB**, against the plan's ceiling of 40 KB |
+| Bundle, gzipped (vgpu 0.6.0, this prototype's ~5 KB of code included) | **53.4 KB**, against the plan's original ceiling of 40 KB, raised to 60 KB by the owner |
 | What is in it | vgpu's own renderer and error catalogue, `@vgpu/core` and `@vgpu/wgsl`. None of vgpu's Node adapter, MCP server, `zod`, `pngjs` or `pixelmatch` (their strings are absent); `three` is not installed |
 | First frame matches the CSS glows | Yes at the start positions (18% 12%, 82% 88%), compared by eye at 1× with the CSS glows held in place of the canvas |
 | First frame | 12 ms after the module ran (`init()` 8 ms) |

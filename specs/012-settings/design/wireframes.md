@@ -26,7 +26,7 @@ site text, set by this design. The full list is under [Site text](#site-text).
 
 | Value | Set to | Spec |
 |-------|--------|------|
-| Name and icon | **Settings**. An original glyph: three horizontal sliders, their knobs periwinkle, rose and mint, on a light silver tile with the shell's 14 px corners. It is the only light tile among the dock's icons, and copies no gear or toggle logo | FR-001 |
+| Name and icon | **Settings**. An original glyph: three horizontal sliders, their knobs white, grey and dark grey, on a light grey tile with the shell's 14 px corners. It is the only light tile among the dock's icons, and copies no gear or toggle logo | FR-001 |
 | Place in the dock and on the home screen | After the CV app, the Terminal, the Playground and Files. On the phone's four-column home grid it begins the second row | FR-001, 005 FR-003 |
 | Window when opened | 760 × 620 px. Its right edge 40 px inside the desktop area's right edge, its top 64 px below the top of the window in front, so that window's title bar and app bar stay visible. Fitted to the area as Files is, and its content scrolls when the area is shorter. With no window open, centered. At 1440 × 900 with the CV window open: x 640, y 88 in the area | FR-001, 005 FR-018 |
 | Layout, desktop | A 200 px sidebar of four buttons (a glyph and a name, 36 px high, the current one tinted with an accent edge), and the chosen section's content in a 24 px padded panel beside it that scrolls on its own | FR-003 |

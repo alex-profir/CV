@@ -11,8 +11,8 @@
 **Design**: an interim local mockup (the constitution's interim provision; no Penpot until the
 provision ends), version of 2026-12-15, built by [mockup/build.mjs](mockup/README.md) from the real
 built site. Settings sits in 005's Graphite shell, beside the CV app, the Terminal, the Playground
-and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a light silver
-icon with three sliders.
+and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a light grey and
+white icon with three sliders.
 
 ## What is reviewed
 
@@ -27,7 +27,7 @@ icon with three sliders.
 ## Design decisions
 
 - **Name and icon**: **Settings**, after the CV app, the Terminal, the Playground and Files. Three
-  horizontal sliders with periwinkle, rose and mint knobs on a light silver tile with the shell's
+  horizontal sliders with white, grey and dark grey knobs on a light grey tile with the shell's
   14 px corners; the only light tile in the dock. It copies no gear, toggle or system-settings logo.
 - **Window**: 760 × 620 px, opened 64 px below the window in front and 40 px inside the right edge.
 - **Layout**: on desktop a 200 px sidebar of four sections and the chosen one beside it; on a phone a
@@ -58,7 +58,7 @@ icon with three sliders.
   constants in `contracts/wallpaper.md` (or I changed them there).
 - [ ] I signed the five presets' colours in [README.md](README.md#the-presets).
 - [ ] I saw the wireframes and every export, and the words in the Site text table are the words.
-- [ ] I decided T001's bundle question (vgpu is 53.4 KB gzipped against the plan's 40 KB ceiling).
+- [X] T001's bundle question is decided: the ceiling is 60 KB gzipped (vgpu is 53.4 KB), by the owner on 2026-12-15.
 
 ## Sign-off
 

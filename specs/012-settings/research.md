@@ -231,8 +231,9 @@ library: pre-1.0, `0.x` releases, WebGPU only. The mitigations, recorded in Comp
 - Pinned exact; the plan's seam is a small `Renderer` interface (`start`, `stop`, `setColours`,
   `setPositions`) in `wallpaper/renderer.ts`, the only file that imports vgpu, so replacing it with
   Canvas2D is one file.
-- A ceiling on the bundle: **40 KB gzipped** (the README claims 25 KB for a complete full-screen
-  effect), enforced by a build check, and measured first in T001.
+- A ceiling on the bundle: **60 KB gzipped**, enforced by a build check. It began at 40 KB (the
+  README claims 25 KB for a complete full-screen effect); T001 measured 53.4 KB and the owner raised it
+  to 60 KB on 2026-12-15.
 - Where `navigator.gpu` is missing, or `init()` rejects, or the device is lost, the starter marks
   the wallpaper unavailable (FR-040) and the still wallpaper stays; vgpu is never loaded when the
   browser can't use it.

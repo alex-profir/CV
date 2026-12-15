@@ -70,19 +70,20 @@ steady frame rate at quarter resolution, and a theme change with four windows op
 task over 50 ms (R5, T039).
 
 **Constraints**: the `os` script's budget, **156,552 of 156,700 bytes at `da2783a`, 148 left** (R1);
-the wallpaper bundle at most **40 KB gzipped** (R10); one file per bundle with no static import
+the wallpaper bundle at most **60 KB gzipped** (R10, raised from 40 KB by the owner on 2026-12-15 after T001); one file per bundle with no static import
 (build-site's existing check, extended to the two new names); no literal colour or duration outside
 the token sources (IV); `/cv` and its stylesheet untouched (FR-018).
 
 **Spike results (T001, 2026-12-15, `design/prototype/`)**: vgpu 0.6.0 bundled with Vite and its WGSL loader
-comes to **53.4 KB gzipped, over the 40 KB ceiling** (the prototype's own code is about 5 KB of that),
+comes to **53.4 KB gzipped, over the original 40 KB ceiling** (the prototype's own code is about 5 KB of that),
 because vgpu's entry point carries its whole renderer and error catalogue and its package has no
 smaller browser entry (`sideEffects: false`, but `init` reaches nearly all of it). None of vgpu's Node
 adapter, MCP server, `zod`, `pngjs` or `pixelmatch` is in the bundle and `three` is not installed. The
 first frame matches the CSS glow at `18% 12%` and `82% 88%` by eye; the first frame is 12 ms after the
-module runs; the JavaScript side costs 0.3 ms per frame. The owner decides whether to raise the
-ceiling (the bundle is lazy and only loaded when the moving wallpaper is on and supported), write the
-renderer against raw WebGPU for about 2 KB, or take the Canvas2D escape route (T001 is `BLOCKED:`).
+module runs; the JavaScript side costs 0.3 ms per frame. The owner decided on 2026-12-15 to raise the
+ceiling to 60 KB (the bundle is lazy and only loaded when the moving wallpaper is on and supported),
+so T001 is done and T003 may go ahead; raw WebGPU and the Canvas2D escape route stay open if vgpu
+disappoints.
 
 **Scale/Scope**: 53 requirements, 2 amended specs, about 70 to 90 tasks; the Settings window's four
 sections and the wallpaper are the largest parts.
@@ -109,7 +110,7 @@ sections and the wallpaper are the largest parts.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| A new dependency, `vgpu` 0.6.0, for two soft balls (X: a dependency needs a reason, and something simpler must have been insufficient) | The owner chose it for its reputation and for a renderer that moves to the GPU, which is also vendor-maintained (Vercel Labs). Contained: lazy bundle, 40 KB ceiling, exact pin, one importing file, and never loaded where WebGPU is missing (R10) | Canvas2D draws the same balls with no dependency and works everywhere, and is the escape route the seam keeps. Rejected by the owner's decision of 2026-12-15 (option A over B and C) |
+| A new dependency, `vgpu` 0.6.0, for two soft balls (X: a dependency needs a reason, and something simpler must have been insufficient) | The owner chose it for its reputation and for a renderer that moves to the GPU, which is also vendor-maintained (Vercel Labs). Contained: lazy bundle, 60 KB ceiling (measured at 53.4 KB in T001), exact pin, one importing file, and never loaded where WebGPU is missing (R10) | Canvas2D draws the same balls with no dependency and works everywhere, and is the escape route the seam keeps. Rejected by the owner's decision of 2026-12-15 (option A over B and C) |
 | An abstraction, the `Renderer` interface in `wallpaper/renderer.ts` (X) | It is the single file importing vgpu, so the dependency can be dropped in one place if it disappoints or breaks (it is `0.x`) | Calling vgpu from the loop directly would spread it through the physics and the starter |
 | Two lazy bundles and an inline script, beyond one (X) | The `os` script has 148 bytes left and FR-001 and FR-042 forbid earlier loading; the inline script is the only way to meet FR-016 | Putting everything in the `os` script breaks its budget by about 8 KB |
 

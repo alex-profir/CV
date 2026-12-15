@@ -19,7 +19,7 @@ npm run serve
 ```
 
 Open the address `serve` prints. The build must print no error; it fails if the `os` script is over
-`OS_BUDGET`, if the wallpaper bundle is over 40 KB gzipped, if either new bundle is not one file,
+`OS_BUDGET`, if the wallpaper bundle is over 60 KB gzipped, if either new bundle is not one file,
 or if the inline script is over 0.6 KB.
 
 ## Scenario 1: choose a theme (FR-010 to FR-026, SC-001, SC-002, SC-004, SC-007)

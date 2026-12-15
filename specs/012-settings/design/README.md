@@ -110,11 +110,15 @@ The mockup's own values, to become design tokens when the feature is built (T013
 | `size.settings-switch-height` | 22px (30px on a phone) | the switch's track |
 | `size.settings-row-touch` | 48px | a phone's list rows, choices and buttons |
 | `size.settings-dialog` | 400px | the dialog, `size.files-dialog` itself |
-| `color.icon.settings-top` | `#e4e6ed` | the icon's tile, top |
-| `color.icon.settings-bottom` | `#b4b9c8` | the icon's tile, bottom |
-| `color.icon.settings-track` | `#2b2d38` | the icon's sliders and the knobs' outline |
+| `color.icon.settings-top` | `#f3f4f6` | the icon's tile, top |
+| `color.icon.settings-bottom` | `#cdd0d6` | the icon's tile, bottom |
+| `color.icon.settings-track` | `#9a9ea8` | the icon's three slider tracks |
+| `color.icon.settings-knob-light` | `#ffffff` | the first knob |
+| `color.icon.settings-knob-mid` | `#b8bcc5` | the second knob |
+| `color.icon.settings-knob-dark` | `#6b6f79` | the third knob |
+| `color.icon.settings-outline` | `#3a3d45` | the knobs' outline |
 
-The icon's knobs are the existing `color.base.periwinkle`, `color.base.rose` and `color.base.mint`.
+The icon is grey and white only: tints of one neutral, no hue, so it sits quietly beside the coloured icons.
 The window's offset is the rule Files uses (right edge 40 px inside, top 64 px below the window in
 front), so it adds no token.
 

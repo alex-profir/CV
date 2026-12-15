@@ -12,9 +12,13 @@
   --settings-row-touch: 48px;
   --settings-switch-width: 40px;
   --settings-switch-height: 22px;
-  --icon-settings-top: #e4e6ed;
-  --icon-settings-bottom: #b4b9c8;
-  --icon-settings-track: #2b2d38;
+  --icon-settings-top: #f3f4f6;
+  --icon-settings-bottom: #cdd0d6;
+  --icon-settings-track: #9a9ea8;
+  --icon-settings-knob-light: #ffffff;
+  --icon-settings-knob-mid: #b8bcc5;
+  --icon-settings-knob-dark: #6b6f79;
+  --icon-settings-outline: #3a3d45;
 }
 
 /* ---- The icon ------------------------------------------------------------ */
@@ -26,10 +30,10 @@
 .settings-glyph .settings-grad-top { stop-color: var(--icon-settings-top); }
 .settings-glyph .settings-grad-bottom { stop-color: var(--icon-settings-bottom); }
 .settings-glyph .settings-track { fill: var(--icon-settings-track); }
-.settings-glyph .settings-knob-a { fill: var(--token-color-base-periwinkle); }
-.settings-glyph .settings-knob-b { fill: var(--token-color-base-rose); }
-.settings-glyph .settings-knob-c { fill: var(--token-color-base-mint); }
-.settings-glyph .settings-knob { stroke: var(--icon-settings-track); stroke-width: 3; }
+.settings-glyph .settings-knob-a { fill: var(--icon-settings-knob-light); }
+.settings-glyph .settings-knob-b { fill: var(--icon-settings-knob-mid); }
+.settings-glyph .settings-knob-c { fill: var(--icon-settings-knob-dark); }
+.settings-glyph .settings-knob { stroke: var(--icon-settings-outline); stroke-width: 3; }
 
 /* ---- The window ---------------------------------------------------------- */
 
