@@ -367,6 +367,32 @@ to `/cv`. Don't widen this.
 
 ---
 
+## Phase 10: Seamless reload (added 2026-12-15 by the owner)
+
+**Purpose**: A reload or return visit carries on where the visitor left, with no fade. Design:
+`docs/superpowers/specs/2026-12-15-seamless-reload-design.md`. Liquid glass and morphing are out.
+The owner approved spec and design changes in advance and reviews them afterwards: where something
+is open, make the reasonable call, note it under the task and go on. The budgets here replace those
+in "Rules for every task": the `os` script at most 160,796, the inline script at most 1,200 bytes.
+Write each test first, with the FR it covers, and follow what `npm run traceability` asks for amended
+requirements.
+
+- [ ] T108 Amend for FR-082 and the changed contracts: `specs/005-os-shell/spec.md`'s "No window, position or scroll position is remembered between visits" (marked `Amended 2026-12-15 (012-settings)`, old words kept), `docs/vision.md` "What the site remembers", `contracts/keeping.md` (the `cv-session` record), `contracts/wallpaper.md` (kept place, no fade), `data-model.md`, `quickstart.md`; extend `amendments.test.ts`. Covers 012-settings-FR-082.
+- [ ] T109 The `cv-session` record: a small module with a parser that never throws (balls: place, velocity, clock; layout: windows, focus, phone's app), unit tests for damaged, foreign and out-of-range values. Covers 012-settings-FR-078.
+- [ ] T110 Balls carry on: `physics.ts` `create` takes a kept place, velocity and clock; the bundle reports them; write them on `pagehide` and `visibilitychange` and when the balls stop; the inline script sets `--wallpaper-glow-x`/`-y` before first paint. Update `wallpaper-stop.test.ts`, which expects the corners after a reload. Covers 012-settings-FR-045 and FR-032.
+- [ ] T111 No fade: remove the canvas's opacity transition and the glows' delayed removal in `desktop.css` and `mobile.css` and the delayed `fade()` in `start.ts`; the swap is one frame both ways, so the glows never show doubled or missing. Test it. Covers 012-settings-FR-046 and FR-042.
+- [ ] T112 [P] A restore action in `packages/os-core` (reducer and tests): the kept windows with their order, focus, states and specs; fitted to the area; unknown views and ids dropped; the other shell's record as `shellChanged` does; an empty layout stays empty. Covers 012-settings-FR-075 and FR-076.
+- [ ] T113 Keep and restore in `Os.tsx`: write the layout on `pagehide`/`visibilitychange`, apply it after hydration with no animation; deleted-file windows as FR-076 says; a link's app on top; a phone reload with an app open keeps its history entry (the mount effect's `history.back()` must not run then). Browser tests in both shells, including Back after a restore. Needs T109 and T112. Covers 012-settings-FR-075, FR-076 and FR-078.
+- [ ] T114 Hold back the default layout: the inline script marks the root only when a layout is kept; CSS hides the pre-rendered window or home screen until restored, and reveals it after a delay by CSS alone. Browser tests: no default window before restore, first visit untouched, and the reveal with the shell's script blocked. Covers 012-settings-FR-077.
+- [ ] T115 Data's row for the kept layout, with its words in `settings-text.ts` and the row added to `design/wireframes.md`; test. Covers 012-settings-FR-060 and FR-079.
+- [ ] T116 Budgets: measure and set `OS_BUDGET` (measurement plus the usual headroom, at most 160,796) and `BOOT_BUDGET` (at most 1,200), with the reason in `build-site.ts`; update the Requirement Coverage table below. Past either cap, mark `BLOCKED:`.
+- [ ] T117 Run `npm run typecheck`, `npm run verify`, `npm run traceability` and `npm run site-check`, and fix what they find.
+- [ ] T118 Run `npm run verify:feature` (GNU bash 5 first on PATH; `--failed` after a fix), push `012-settings` and update PR #72's description: the seamless reload, the new budgets with measurements, what was approved in advance, and drop "A reload starts from the corners again". Do not sign off and do not merge.
+- [ ] T119 By hand, for the owner: in a WebGPU browser, the still glows and the first moving frame match at a kept place, a reload looks seamless, and windows come back.
+  BLOCKED: needs a WebGPU browser and the owner's eye; the test browser has no adapter.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

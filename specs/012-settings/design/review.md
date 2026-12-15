@@ -63,3 +63,9 @@ on a mid-grey tile.
 ## Sign-off
 
 Mockup version of 2026-12-15 · Signed by: Alex Profir, project owner, who approved it in chat and told Claude to record it here · Date: 2026-12-15
+
+## Addendum 2026-12-15: seamless reload
+
+Data gains one row for the kept layout ("Open windows", saying "nothing saved" when empty), and the
+wallpaper loses its fade. Approved ahead of being seen: the owner said to assume design changes
+approved for an unattended run and reviews them afterwards.

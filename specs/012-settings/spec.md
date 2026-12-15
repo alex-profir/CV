@@ -65,6 +65,16 @@
   there, and turning the movement on again starts from there. With reduced motion they stop at once
   and stay. Where they stopped is not kept across reloads. This amends FR-032, FR-039 and FR-042.
   Approved by the owner 2026-12-15.
+- Q: Should a reload, or a later visit, carry on where the visitor left? → A: Yes. The balls keep
+  their place and movement (FR-045), the wallpaper has no fade (FR-046), and the open apps and
+  windows come back (FR-075 to FR-079). Liquid glass and morphing balls were mocked up, rejected and
+  are out. This amends FR-032, FR-042 and FR-060. Design:
+  `docs/superpowers/specs/2026-12-15-seamless-reload-design.md`. Approved by the owner 2026-12-15,
+  who left an unattended run, said to assume spec and design changes approved, and reviews them
+  afterwards.
+- Q: That needs more than the `os` script's cap (158,748) and the inline script's 600 bytes. → A:
+  Both may rise by what is measured plus the usual headroom, the `os` script to at most 160,796 and
+  the inline script to at most 1,200. Same approval.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -340,7 +350,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   the balls MUST start there, so turning the movement on changes nothing at first and the still
   wallpaper turning into the moving one shows no jump. Once the balls have been stopped (FR-039, FR-042), the glows
   MUST sit where they stopped for the rest of the visit, and the balls MUST start from there when
-  the movement goes on again, with no jump; a reload starts from the places above.
+  the movement goes on again, with no jump; a reload starts from the place kept (FR-045), or from the
+  places above when none is kept. *Amended 2026-12-15 (Session 2026-12-15): it said "a reload starts
+  from the places above".*
 - **FR-033**: With no pointer near, the balls MUST drift slowly and never stop completely. Their
   movement MUST be heavily damped, like objects in water: their speed MUST rise and fall
   gradually, never change at once, and never exceed one quarter of the screen's shorter side per
@@ -372,19 +384,27 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 - **FR-042**: The moving wallpaper MUST NOT delay the first paint, when the shell is first
   interactive or when the CV can be opened (Constitution VII). It MUST start only after the shell
   is ready; until then the still wallpaper shows, and the change to the moving one, and back, MUST
-  take the duration of FR-020, or be instant when motion is reduced. What it needs MUST be loaded
+  be immediate, with no fade (FR-046). What it needs MUST be loaded
   only when it is on and the browser can draw it, and MUST be downloaded in the background with
   the site's other files, after the site has loaded, so it is kept for offline use. When the visitor turns the movement off, the balls MUST ease to a halt through
   FR-033's damping, within 2 seconds, and the still wallpaper MUST then show its glows where they
   stopped, with no jump from the last moving frame. When motion becomes reduced, the balls MUST
   stop at once and stay where they are. *Amended
   2026-12-15 (Session 2026-12-15): it said "fetched only when it is on and the browser can draw
-  it, and kept for offline use".*
+  it, and kept for offline use". Amended again 2026-12-15 (Session 2026-12-15): it said the change to
+  the moving one, and back, took "the duration of FR-020, or be instant when motion is reduced".*
 - **FR-043**: With forced colors active the wallpaper, still or moving, MUST NOT be drawn (005
   FR-047). The moving wallpaper MUST NOT be reachable by keyboard or announced by a screen reader.
 - **FR-044**: Over any position of the balls, in every preset, the text and controls of the menu
   bar, dock, windows and home screen MUST keep the contrast of FR-013, measured against the
   brightest part of the balls.
+- **FR-045**: The site MUST keep the first ball's place on the screen, its velocity and the drift's
+  clock, and a reload or later visit MUST carry on from them: the first paint shows the glows at the
+  kept place, and the moving balls go on from there. The kept place applies to the still wallpaper
+  and under reduced motion too. With none kept, or one that can't be read, FR-032's places apply.
+- **FR-046**: The wallpaper MUST NOT fade. The moving balls replace the still glows in one frame, and
+  the glows replace them in one frame, on entering the page and on switching. FR-042's easing to a
+  halt stays, as movement, and FR-020's theme change is unchanged.
 
 **Accessibility preferences**
 
@@ -406,7 +426,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 
 - **FR-060**: Data MUST list, in plain words, what the site keeps on this device: the visitor's
   files with their count and size, the Playground's saved code and options, and the settings,
-  each saying "nothing saved" when it is empty, and MUST say that none of it leaves the device.
+  each saying "nothing saved" when it is empty, and MUST say that none of it leaves the device. It MUST also list the kept layout
+  (FR-078), saying "nothing saved" when there is none. *Amended 2026-12-15 (Session 2026-12-15): the
+  layout was added.*
 - **FR-061**: Data MUST offer Reset my files, which MUST do exactly what Files' Reset my files
   does (010 FR-026), with the same confirmation, and which MUST leave the settings alone.
 - **FR-062**: Data MUST offer Reset settings. After the visitor confirms, in a dialog that says
@@ -438,6 +460,27 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   and at every text size, with the moving wallpaper on and off.
 - **FR-074**: Everything in Settings MUST work offline after one complete online visit, the moving
   wallpaper included wherever the browser can draw it.
+
+**Reopening**
+
+- **FR-075**: The site MUST keep, for each window, its app or document, position, size, minimized and
+  maximized state and whether it shows its specs, with the stacking order and the focused window, and
+  on a phone the open app. A reload or later visit MUST restore them. There is no setting for this.
+  App contents (Terminal output, scroll positions, chosen section or folder, unsaved text) are not
+  kept.
+- **FR-076**: With nothing kept, the first load is as before, with the CV open; with every window
+  closed when the visitor left, the desktop is empty. Windows MUST be fitted to a smaller screen. A
+  window of a deleted file is left out, or, if the files aren't ready at restore, opens and follows
+  010's handling of a deleted file. A layout kept in the other shell follows the shell switch of 005:
+  a phone opens the front window's app if it has a phone version, and the desktop places the phone's
+  app in its default position. A phone reload with an app open MUST reuse its history entry, so Back
+  goes home. A link to an app opens on top of the restored windows. Restoring plays no animation.
+- **FR-077**: The default layout MUST NOT show before the restored one. It is held back only when a
+  layout is kept, and MUST show after a delay through CSS alone if the shell's script never runs.
+- **FR-078**: The layout and the balls' place MUST be kept in the browser only, apart from the
+  settings, written when the page is hidden or left. A damaged or unreadable record, or blocked
+  storage, gives the first load of FR-076 with no error shown. With two tabs, the last one wins.
+- **FR-079**: Data MUST list the kept layout and offer no reset of its own; closing windows empties it.
 
 **Amendments to earlier specs**
 
@@ -542,6 +585,10 @@ both (the motion tokens are previewed the same way, Constitution IV).
 - **SC-012**: After one online visit, every action in Settings works with the network off.
 - **SC-013**: Reset settings returns all five settings to their defaults, and leaves the visitor's
   files and the Playground's code, in 100% of check runs.
+
+- **FR-082**: This feature MUST amend 005-os-shell's assumption "No window, position or scroll
+  position is remembered between visits", so the open windows and apps are kept too, and
+  `docs/vision.md`'s "What the site remembers".
 
 ## Assumptions
 

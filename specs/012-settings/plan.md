@@ -255,3 +255,10 @@ docs/vision.md                                           # the Settings row and 
 bundle; the presets are a token theme group with web-side derived CSS; the five settings live in
 one key and reach the page as attributes on `<html>`. Only the declaration, the host element, a
 small starter and the menu item enter the `os` script.
+
+## Seamless reload (added 2026-12-15)
+
+Spec FR-045, FR-046, FR-075 to FR-079, FR-082; design
+`docs/superpowers/specs/2026-12-15-seamless-reload-design.md`; tasks Phase 10. A separate record
+(`cv-session`) holds the layout and the balls. The inline script places the glows and marks the page
+for holding back the default layout; the reducer applies the record after hydration.
