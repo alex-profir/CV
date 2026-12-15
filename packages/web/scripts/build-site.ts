@@ -94,19 +94,20 @@ export const OS_BUDGET = 156_649;
 // out and replaced by `{}`, so a longer, shorter or odder CV never moves the
 // measure. (Subtracting the CV's own gzipped JSON, as 006's amendment of
 // 2026-11-03 did, moved it by up to 100 bytes between CVs: gzip sizes don't
-// add.) The CV is the one object literal in the script with the keys `$schema`
-// and `basics`; any other count fails, so a bundler change can't make the
-// measure silently count the CV.
+// add.) The CV is the one object literal in the script whose `basics` is an
+// object (the one section every CV holds; `$schema` is optional); any other
+// count fails, so a bundler change can't make the measure silently count the CV.
 export function osScriptSize(script: string | Buffer): number {
   const code = script.toString('utf8');
   const spans: Array<[number, number]> = [];
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) return node.forEach(visit);
     if (typeof node !== 'object' || node === null) return;
-    const item = node as { type?: string; start: number; end: number; properties?: Array<{ key?: { name?: string; value?: string } }> };
-    if (item.type === 'ObjectExpression') {
-      const keys = new Set((item.properties ?? []).map((property) => property.key?.name ?? property.key?.value));
-      if (keys.has('$schema') && keys.has('basics')) return void spans.push([item.start, item.end]);
+    const item = node as { type?: string; start: number; end: number; properties?: Array<{ key?: { name?: string; value?: string }; value?: { type?: string } }> };
+    // The CV's `basics` is an object; the shell's other `basics` (field lists,
+    // a props object) are arrays, calls or expressions.
+    if (item.type === 'ObjectExpression' && (item.properties ?? []).some((property) => (property.key?.name ?? property.key?.value) === 'basics' && property.value?.type === 'ObjectExpression')) {
+      return void spans.push([item.start, item.end]);
     }
     Object.values(node).forEach(visit);
   };

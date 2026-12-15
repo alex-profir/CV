@@ -36,7 +36,7 @@ const append = (root: string, file: string, code: string) => fs.appendFileSync(p
 
 describe('006-terminal-SC-013: the os script is measured without the CV', () => {
   // A script with the CV's literal in it, as the bundler writes it: bare keys, template strings.
-  const script = (cv: string) => `var a=1;${'f(a,"x");'.repeat(300)}var _={$schema:\`s\`,basics:{name:\`${cv}\`}};g(_);`;
+  const script = (cv: string) => `var a=1;${'f(a,"x");'.repeat(300)}var _={basics:{name:\`${cv}\`}};g(_);`;
   const long = 'Zq'.repeat(40_000).replace(/(.{7})/g, '$1}{ ');
 
   test('a longer, odder CV measures the same as a short one', () => {
