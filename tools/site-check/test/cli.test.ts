@@ -100,7 +100,10 @@ const PROGRAM_VARIANT = /^(?:desktop|mobile)\/program-[a-z-]+\/\d+px$/;
 // keyboard flow and its offline steps.
 const FILES_VARIANT = /^(?:desktop|mobile)\/files(?:-[a-z-]+)?\/\d+px$/;
 
-const onRootVariant = (variant: string) => ROOT_VARIANT.test(variant) || TERMINAL_VARIANT.test(variant) || INSPECTOR_VARIANT.test(variant) || PLAYGROUND_VARIANT.test(variant) || PROGRAM_VARIANT.test(variant) || FILES_VARIANT.test(variant);
+// Settings' variants (012): its states, its keyboard flow and its offline steps.
+const SETTINGS_VARIANT = /^(?:desktop|mobile)\/settings(?:-[a-z-]+)?\/\d+px$/;
+
+const onRootVariant = (variant: string) => ROOT_VARIANT.test(variant) || TERMINAL_VARIANT.test(variant) || INSPECTOR_VARIANT.test(variant) || PLAYGROUND_VARIANT.test(variant) || PROGRAM_VARIANT.test(variant) || FILES_VARIANT.test(variant) || SETTINGS_VARIANT.test(variant);
 
 const PLAIN_ON_ROOT = new Set(['lighthouse', 'no-script']);
 

@@ -38,9 +38,11 @@ or if the inline script is over 0.6 KB.
 2. Move the pointer toward the top-left ball from its left: it glides right, and the other glides
    left. Push it down: the other goes up. Push it to the middle: it slides around, and the pair
    never cross. Push it to an edge: both bounce at opposite edges.
-3. Turn the switch off in Appearance: the balls fade to the still glows, with no jump.
-4. Turn on reduced motion (the system's, or Always reduce): the wallpaper is still and the switch
-   is disabled with its reason.
+3. Push the balls away from their corners, then turn the switch off in Appearance: they ease to a
+   halt within 2 seconds and fade to the still glows where they stopped, with no jump. Turn it on:
+   they start from there. Reload: the glows are back at their corners.
+4. Turn on reduced motion (the system's, or Always reduce) while they move: they stop at once where
+   they are, the wallpaper is still, and the switch is disabled with its reason.
 5. In a browser without WebGPU (headless Chromium, Firefox without the flag): the still wallpaper
    shows and the switch says the browser can't draw it.
 6. On a phone (or the mobile preset), drag a finger on the home screen: the balls react and the
@@ -63,11 +65,14 @@ or if the inline script is over 0.6 KB.
 npm run verify
 ```
 
-Runs the quick checks and the tests of what changed. For this feature it covers:
+Runs the quick checks and the tests of what changed. The Terminal's bash-parity test needs GNU bash 5
+and the GNU tools first on `PATH` (on macOS each `/opt/homebrew/opt/*/libexec/gnubin`, then
+`/opt/homebrew/bin`). For this feature it covers:
 
 | Check | Proves |
 |-------|--------|
-| `settings/unit/physics.test.ts` | the mirror, the zone, the walls and the speed cap over an hour of simulated pushes (SC-005) |
+| `settings/unit/physics.test.ts` | the mirror, the zone, the walls and the speed cap over an hour of simulated pushes (SC-005), and the halt from the cap within 2 s |
+| `settings/wallpaper-stop.test.ts` | with a stub bundle: the glows sit where the halt ended, or where the balls were under reduced motion, the next start begins there, and a reload starts from the defaults |
 | `settings/unit/palettes.test.ts` | every preset passes contrast in every pair, the derived CSS matches the token output, every motion and transparency rule has its twin (SC-003) |
 | `settings/unit/settings-core.test.ts` | damaged and unknown stored values (FR-066) |
 | `settings/unit/renderer.test.ts` | the loop against vgpu's mock adapter: uniforms, pause, off, device lost |
