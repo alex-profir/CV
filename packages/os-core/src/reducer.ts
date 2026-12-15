@@ -134,6 +134,39 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       return { ...state, shell: 'desktop', area: newArea, windows, focused: open, mobile, effects: withEffects(focusOn({ kind: 'window-title', view: open })) };
     }
 
+    case 'restore': {
+      // The kept layout, after hydration (012-settings FR-075, FR-076): known
+      // windows only, once each, a document's only for an app that opens
+      // documents; the focused one in front; fitted to this area; a layout
+      // of the other shell then follows the shell switch. Nothing animates,
+      // takes focus or is announced, as on a first load.
+      if (state.shell === 'both') return state;
+      const { layout } = action;
+      const windows: WindowState[] = [];
+      const specs: OsState['specs'] = {};
+      for (const kept of layout.windows) {
+        const view = viewOf(kept.id);
+        const document = view !== kept.id;
+        if (!supports(view, 'desktop', context) || (document && context.apps.find((app) => app.id === view)?.documents !== true) || windows.some((window) => idOf(window) === kept.id)) continue;
+        const window: WindowState = { ...(document ? { id: kept.id } : {}), view, geometry: kept.geometry, minimized: kept.minimized, maximized: kept.maximized && { restore: kept.maximized }, placement: 'set' };
+        windows.push(area !== null && layout.shell === 'desktop' ? fitToArea(window, area, metrics) : window);
+        if (kept.specs) specs[kept.id] = { appScroll: 0 };
+      }
+      const focused = windows.some((window) => idOf(window) === layout.focused && !window.minimized) ? layout.focused : null;
+      const open = layout.shell === 'mobile' && layout.open !== null && supports(layout.open, 'mobile', context) ? layout.open : null;
+      const restored: OsState = {
+        ...state,
+        shell: layout.shell,
+        windows: focused === null ? windows : raise(windows, focused),
+        focused,
+        session: null,
+        specs,
+        mobile: { ...state.mobile, open, historyEntry: open !== null },
+      };
+      const shown = layout.shell === state.shell ? restored : reduce(restored, { type: 'shellChanged', shell: state.shell, area }, context);
+      return { ...shown, effects: state.effects };
+    }
+
     case 'areaResized': {
       if (state.shell !== 'desktop' || (area !== null && area.width === action.area.width && area.height === action.area.height)) return state;
       return { ...state, area: action.area, windows: state.windows.map((window) => fitToArea(window, action.area, metrics)) };
