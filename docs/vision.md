@@ -107,14 +107,15 @@ These need the site to be published at a public address, and Handoff needs a ser
 - Every app's requirements can be read in its inspector view, and followed from there to their
   specs and tests in the repo. In the code, UI elements name their requirements by `data-req`.
 
-There are no analytics (see non-goals), so success is judged by these checks and by the
-conversations the site starts, not by traffic.
+The deployed site counts visits with Vercel Web Analytics (page views and visitors, no
+cookies), to show whether the CV is being read. Success is still judged by these checks and by
+the conversations the site starts, not by traffic.
 
 ## Non-goals for the first release
 
 - A blog or other writing.
 - Games or easter eggs.
-- Visitor analytics or tracking of any kind.
+- Tracking beyond Vercel Web Analytics' visit counts: no ad, profiling or cross-site tracking.
 - Languages other than English.
 - A replica of macOS or iOS. The interaction borrows from them; icons, fonts, wallpapers and
   the overall look do not.
