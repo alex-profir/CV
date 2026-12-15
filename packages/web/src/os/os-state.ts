@@ -30,6 +30,15 @@ export function onScreen(state: OsState | null, view: ViewId): boolean {
   return window !== undefined && !window.minimized && state.specs[view] === undefined;
 }
 
+// The views a change of state opened: a window that was not there, or on
+// mobile the view now open when another, or none, was. Raising, restoring or
+// leaving a view does not open it, nor does the state the build rendered.
+export function openedViews(before: OsState | null, after: OsState): ViewId[] {
+  if (before === null) return [];
+  if (after.shell === 'mobile') return after.mobile.open !== null && after.mobile.open !== before.mobile.open ? [after.mobile.open] : [];
+  return after.windows.filter((window) => !before.windows.some((had) => had.view === window.view)).map((window) => window.view);
+}
+
 export function useOnScreen(view: ViewId): boolean {
   return useSyncExternalStore(subscribe, () => onScreen(current, view), () => false);
 }

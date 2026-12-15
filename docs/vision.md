@@ -108,7 +108,8 @@ These need the site to be published at a public address, and Handoff needs a ser
   specs and tests in the repo. In the code, UI elements name their requirements by `data-req`.
 - People visit it, and the owner can see that. Vercel Web Analytics, enabled on the deployed
   site, counts page views and visitors without cookies, so the owner knows whether the CV is
-  being read and where visitors come from.
+  being read and where visitors come from. It also counts which apps are opened (the app's id
+  only, never what is typed or opened inside it), so the owner knows which parts get used.
 
 Traffic alone is not the measure of success: the checks above and the conversations the site
 starts still decide it. Visit counts show that people are looking, not that the CV is working.
@@ -117,7 +118,8 @@ starts still decide it. Visit counts show that people are looking, not that the 
 
 - A blog or other writing.
 - Games or easter eggs.
-- Tracking beyond Vercel Web Analytics' visit counts: no ad, profiling or cross-site tracking.
+- Tracking beyond Vercel Web Analytics' visit and app-open counts: no ad, profiling or
+  cross-site tracking, and nothing a visitor types or opens inside an app.
 - Languages other than English.
 - A replica of macOS or iOS. The interaction borrows from them; icons, fonts, wallpapers and
   the overall look do not.
