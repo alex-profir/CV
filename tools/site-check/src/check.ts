@@ -30,9 +30,9 @@ import { filesProblems, filesVariant } from './parts/files.ts';
 import { PLAYGROUND_CHECKS, PLAYGROUND_FORCED_STATES, PLAYGROUND_OTHER_SITE_RUNS, firstLoadProblems, playgroundForcedProblems, playgroundMotionProblems, playgroundOfflineProblems, playgroundSideways, playgroundVariant, readEngineManifest } from './parts/playground.ts';
 import type { PlaygroundExpected } from './parts/playground.ts';
 import { fontProblems } from './parts/fonts.ts';
-import { asLinux, desktopKeyboardProblems, filesKeyboardProblems, inspectorKeyboardProblems, keyboardProblems, mobileKeyboardProblems, playgroundKeyboardProblems, terminalKeyboardProblems } from './parts/keyboard.ts';
+import { asLinux, desktopKeyboardProblems, filesKeyboardProblems, settingsKeyboardProblems, inspectorKeyboardProblems, keyboardProblems, mobileKeyboardProblems, playgroundKeyboardProblems, terminalKeyboardProblems } from './parts/keyboard.ts';
 import { LAYOUT_VARIANTS, TEXT_SPACING_CSS, boxScroll, clippedLabels, clippedOrOverlapping, horizontalScroll, isOneColumn, narrowWindow, rootLayoutVariant, zoomText } from './parts/layout.ts';
-import { PROFILES, filesFlowProblems, filesFlows, lighthouseProblems } from './parts/lighthouse.ts';
+import { PROFILES, filesFlowProblems, filesFlows, lighthouseProblems, settingsFlowProblems, settingsFlows } from './parts/lighthouse.ts';
 import { cursorBlinkProblems, forcedColorsProblems, inspectorForcedColorsProblems, motionProblems, shellForcedColorsProblems, shellMotionProblems } from './parts/modes.ts';
 import { noScriptProblems, rootNoScriptProblems } from './parts/no-script.ts';
 import { OFFLINE_VARIANT, offlineProblems, rootOfflineVariants, terminalRows, waitForWorker } from './parts/offline.ts';
@@ -400,6 +400,11 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             for (const variant of variants) results.push(crashed('lighthouse', ROOT, variant, error));
           }
         }
+        // Settings open, with a preset chosen, on each profile (012 FR-073).
+        for (const profile of PROFILES) {
+          const variant = `${profile}/settings-snapshot`;
+          results.push(await run('lighthouse', ROOT, variant, async () => settingsFlowProblems(await settingsFlows(rootUrl, profile), ROOT, profile)));
+        }
       },
       'no-script': async () => {
         for (const width of NO_SCRIPT_WIDTHS) {
@@ -468,6 +473,9 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           const filesVariant = stateVariant(shell, 'files-keyboard', target.width);
           results.push(await run('keyboard', ROOT, filesVariant, () => withShell(chromium, rootUrl, target, {}, (page) => filesKeyboardProblems(page, shell, ROOT, filesVariant))));
         }
+        // Settings' flow (012 FR-070), on the desktop.
+        const settingsVariant = stateVariant('desktop', 'settings-keyboard', desktop.width);
+        results.push(await run('keyboard', ROOT, settingsVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => settingsKeyboardProblems(page, ROOT, settingsVariant))));
       },
       'other-sites': async () => {
         for (const pagePath of allPaths) {

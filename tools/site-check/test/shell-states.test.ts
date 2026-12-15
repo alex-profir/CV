@@ -4,12 +4,14 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { launchChromium } from '../src/browser.ts';
 import { SITE_DIR, readManifest, runCheck } from '../src/check.ts';
-import { ENDLESS_LINE, FILES, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STATES, PLAYGROUND, PLAYGROUND_SHELL_STATES, SHELL, SHELL_STATES, TERMINAL, TERMINAL_STATES, cursorAt, openPlayground, playgroundReady, playgroundRunning, primaryKey, putCode, reachState, shellContext, stateVariant, waitForShell } from '../src/shell-states.ts';
+import { ENDLESS_LINE, FILES, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STATES, PLAYGROUND, PLAYGROUND_SHELL_STATES, SETTINGS, SETTINGS_SHELL_STATES, SHELL, SHELL_STATES, TERMINAL, TERMINAL_STATES, cursorAt, openPlayground, playgroundReady, playgroundRunning, primaryKey, putCode, reachState, shellContext, stateVariant, waitForShell } from '../src/shell-states.ts';
 import type { ShellState } from '../src/shell-states.ts';
 import { renderProblem, renderReport } from '../src/report.ts';
 import { startServer } from '../src/server.ts';
 import { realSiteProject, replaceIn, seededCopy } from './helpers/root.ts';
 import { siteText } from '../../../packages/web/src/site-text.ts';
+import { filesText } from '../../../packages/web/src/apps/files/files-text.ts';
+import { settingsText } from '../../../packages/web/src/apps/settings/settings-text.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -270,8 +272,33 @@ const FILES_SHOWN: Record<string, { place: string; preview: boolean; dialog: str
   ['mobile/files-actions', { place: '~', preview: false, dialog: null, naming: false, menu: true }],
 ]);
 
+// Settings' states (012-settings FR-073): the section shown, whether the
+// phone's list shows, the dialog's heading and the preset on the root.
+const settingsShows = async (page: Page) => ({
+  section: (await count(page, SETTINGS.heading)) === 0 ? null : await page.textContent(SETTINGS.heading),
+  list: await shown(page, SETTINGS.list),
+  dialog: (await count(page, SETTINGS.dialog)) === 0 ? null : await page.textContent(`${SETTINGS.dialog} h2`),
+  palette: await page.getAttribute('html', 'data-palette'),
+});
+
+const SECTION = settingsText.sections;
+
+const SETTINGS_SHOWN: Record<string, { section: string | null; list: boolean; dialog: string | null; palette: string }> = Object.fromEntries([
+  ...(['desktop', 'mobile'] as const).flatMap((shell) => [
+    [`${shell}/settings-appearance`, { section: SECTION.appearance, list: false, dialog: null, palette: 'graphite' }],
+    [`${shell}/settings-preset`, { section: SECTION.appearance, list: false, dialog: null, palette: 'violet' }],
+    [`${shell}/settings-accessibility`, { section: SECTION.accessibility, list: false, dialog: null, palette: 'graphite' }],
+    [`${shell}/settings-data`, { section: SECTION.data, list: false, dialog: null, palette: 'graphite' }],
+    [`${shell}/settings-about`, { section: SECTION.about, list: false, dialog: null, palette: 'graphite' }],
+    [`${shell}/settings-reset-files`, { section: SECTION.data, list: false, dialog: filesText.resetHeading, palette: 'graphite' }],
+    [`${shell}/settings-reset-settings`, { section: SECTION.data, list: false, dialog: settingsText.resetSettings.heading, palette: 'graphite' }],
+  ]),
+  ['mobile/settings-list', { section: null, list: true, dialog: null, palette: 'graphite' }],
+]);
+
 const SHOWS: Record<string, (page: Page) => Promise<unknown>> = {
   ...Object.fromEntries(Object.keys(FILES_SHOWN).map((name) => [name, filesShows])),
+  ...Object.fromEntries(Object.keys(SETTINGS_SHOWN).map((name) => [name, settingsShows])),
   'desktop/first-load': async (page) => ({ cv: await shown(page, SHELL.cvWindow), windows: await count(page, '#os .window'), focused: await page.getAttribute('#os .window[aria-current="true"]', 'data-view') }),
   'desktop/no-window': async (page) => ({ windows: await count(page, '#os .window') }),
   'desktop/about': async (page) => ({ about: await shown(page, SHELL.aboutWindow), windows: await count(page, '#os .window') }),
@@ -293,6 +320,7 @@ const SHOWS: Record<string, (page: Page) => Promise<unknown>> = {
 
 const EXPECTED: Record<string, unknown> = {
   ...FILES_SHOWN,
+  ...SETTINGS_SHOWN,
   'desktop/first-load': { cv: true, windows: 1, focused: 'cv' },
   'desktop/no-window': { windows: 0 },
   'desktop/about': { about: true, windows: 1 },
@@ -314,7 +342,7 @@ const EXPECTED: Record<string, unknown> = {
 
 describe('005-os-shell-FR-048: the checks measure the root in every shell state', () => {
   test("the driver lists data-model.md's states at their sizes, and names each variant", () => {
-    expect(SHELL_STATES.filter((state) => !TERMINAL_STATES.includes(state) && !INSPECTOR_SHELL_STATES.includes(state) && !PLAYGROUND_SHELL_STATES.includes(state) && !FILES_SHELL_STATES.includes(state)).map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
+    expect(SHELL_STATES.filter((state) => !TERMINAL_STATES.includes(state) && !INSPECTOR_SHELL_STATES.includes(state) && !PLAYGROUND_SHELL_STATES.includes(state) && !FILES_SHELL_STATES.includes(state) && !SETTINGS_SHELL_STATES.includes(state)).map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       'desktop/first-load/1440px 900',
       'desktop/no-window/1440px 900',
       'desktop/about/1440px 900',
@@ -448,7 +476,7 @@ describe('005-os-shell-FR-056: the checks cover the root in both shells', () => 
 
   test.skipIf(process.env.CI)('the report lists / under lighthouse on both profiles', { timeout: 600_000 }, async () => {
     const report = await runCheck(realSiteProject(), { parts: ['lighthouse'] });
-    expect(report.results.filter((result) => result.page === '/').map((result) => result.variant)).toEqual(['mobile', 'desktop', 'first-load', 'mobile/files-snapshot', 'mobile/files-timespan', 'desktop/files-snapshot', 'desktop/files-timespan']);
+    expect(report.results.filter((result) => result.page === '/').map((result) => result.variant)).toEqual(['mobile', 'desktop', 'first-load', 'mobile/files-snapshot', 'mobile/files-timespan', 'desktop/files-snapshot', 'desktop/files-timespan', 'mobile/settings-snapshot', 'desktop/settings-snapshot']);
   });
 });
 

@@ -41,6 +41,16 @@ export function Settings({ shell }: SettingsProps) {
   const [moved, setMoved] = useState(false);
   const left = useRef<Section | null>(null);
   const rows = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
+  const root = useRef<HTMLDivElement>(null);
+  // Focus on the first heading, or the list's first row on a phone, once
+  // Settings has loaded, when the shell left it in Settings' window or view:
+  // on a first open the shell focuses the title before the bundle is there
+  // (FR-070, contracts/settings-app.md Focus).
+  useEffect(() => {
+    const frame = root.current?.closest('.window, .full-screen');
+    const focused = document.activeElement;
+    if (focused === null || focused === document.body || (frame?.contains(focused) === true && !root.current!.contains(focused))) root.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus();
+  }, []);
   const go = (next: Section | null) => {
     left.current = section;
     setMoved(true);
@@ -53,7 +63,7 @@ export function Settings({ shell }: SettingsProps) {
   if (shell === 'desktop') {
     const current = section ?? 'appearance';
     return (
-      <div className="files settings" data-shell="desktop" data-req="012-settings-FR-001 012-settings-FR-073">
+      <div ref={root} className="files settings" data-shell="desktop" data-req="012-settings-FR-001 012-settings-FR-073">
         <div className="settings-body">
           <nav className="settings-nav" aria-label={settingsText.label} data-req="012-settings-FR-003">
             {SECTIONS.map((name) => (
@@ -69,7 +79,7 @@ export function Settings({ shell }: SettingsProps) {
     );
   }
   return (
-    <div className="files settings" data-shell="mobile" data-req="012-settings-FR-001 012-settings-FR-073">
+    <div ref={root} className="files settings" data-shell="mobile" data-req="012-settings-FR-001 012-settings-FR-073">
       {section === null ? (
         <nav className="settings-groups" aria-label={settingsText.label} data-req="012-settings-FR-003">
           {SECTIONS.map((name, index) => (

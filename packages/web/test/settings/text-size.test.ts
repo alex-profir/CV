@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
 import { openShell, settle } from '../helpers/shell.ts';
-import { DESKTOP, PHONE, record, seededSettings } from '../helpers/settings.ts';
+import { cutText, DESKTOP, PHONE, record, seededSettings } from '../helpers/settings.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -45,15 +45,7 @@ describe('012-settings-FR-052: Larger and Largest scale the shellsâ€™ and appsâ€
         await settle(page);
         await zoomText(page, 2);
         await settle(page);
-        const found = await page.evaluate(() => {
-          const shown = [...document.querySelectorAll<HTMLElement>('#os *')].filter((part) => part.offsetParent !== null && part.closest('.visually-hidden') === null && [...part.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== ''));
-          const clipped = shown.filter((part) => {
-            const style = getComputedStyle(part);
-            if (style.clipPath !== 'none' || [style.overflowX, style.overflowY].some((overflow) => overflow === 'auto' || overflow === 'scroll')) return false;
-            return (style.overflowX !== 'visible' && part.scrollWidth > part.clientWidth + 1) || (style.overflowY !== 'visible' && part.scrollHeight > part.clientHeight + 1);
-          });
-          return [...clipped.map((part) => part.textContent!.trim().slice(0, 30)), ...(document.scrollingElement!.scrollWidth > innerWidth ? ['the page scrolls sideways'] : [])];
-        });
+        const found = await cutText(page);
         cut.push(...found.map((text) => `${shell.width} ${app}: ${text}`));
       }
     }

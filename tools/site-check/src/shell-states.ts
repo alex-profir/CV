@@ -113,9 +113,18 @@ export const FILES_MOBILE_STATES = ['files-home', 'files-folder', 'files-preview
 
 const FILES_STATES = new Set<string>([...FILES_DESKTOP_STATES, ...FILES_MOBILE_STATES]);
 
-export const DESKTOP_STATES = ['first-load', 'no-window', 'about', 'two-windows', 'site-menu', 'window-menu', 'minimized', 'maximized', 'keyboard-move', 'keyboard-resize', ...TERMINAL_DESKTOP_STATES, ...INSPECTOR_DESKTOP_STATES, ...PLAYGROUND_DESKTOP_STATES, ...FILES_DESKTOP_STATES] as const;
+// Settings' states (012-settings FR-073, tasks.md T086): each section, the
+// picker with a preset other than the default chosen, and each reset's
+// dialog; on a phone, the list of sections too.
+export const SETTINGS_DESKTOP_STATES = ['settings-appearance', 'settings-preset', 'settings-accessibility', 'settings-data', 'settings-about', 'settings-reset-files', 'settings-reset-settings'] as const;
 
-export const MOBILE_STATES = ['home', 'home-landscape', 'cv-app', 'about', ...TERMINAL_MOBILE_STATES, ...INSPECTOR_MOBILE_STATES, ...PLAYGROUND_MOBILE_STATES, ...FILES_MOBILE_STATES] as const;
+export const SETTINGS_MOBILE_STATES = ['settings-list', ...SETTINGS_DESKTOP_STATES] as const;
+
+const SETTINGS_STATES = new Set<string>([...SETTINGS_DESKTOP_STATES, ...SETTINGS_MOBILE_STATES]);
+
+export const DESKTOP_STATES = ['first-load', 'no-window', 'about', 'two-windows', 'site-menu', 'window-menu', 'minimized', 'maximized', 'keyboard-move', 'keyboard-resize', ...TERMINAL_DESKTOP_STATES, ...INSPECTOR_DESKTOP_STATES, ...PLAYGROUND_DESKTOP_STATES, ...FILES_DESKTOP_STATES, ...SETTINGS_DESKTOP_STATES] as const;
+
+export const MOBILE_STATES = ['home', 'home-landscape', 'cv-app', 'about', ...TERMINAL_MOBILE_STATES, ...INSPECTOR_MOBILE_STATES, ...PLAYGROUND_MOBILE_STATES, ...FILES_MOBILE_STATES, ...SETTINGS_MOBILE_STATES] as const;
 
 export type DesktopState = (typeof DESKTOP_STATES)[number];
 
@@ -150,6 +159,9 @@ export const PLAYGROUND_SHELL_STATES: readonly ShellState[] = Object.freeze(SHEL
 
 // Files' states alone, in the same order.
 export const FILES_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => FILES_STATES.has(state)));
+
+// Settings' states alone, in the same order.
+export const SETTINGS_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => SETTINGS_STATES.has(state)));
 
 // The inspector's states alone, in the same order.
 export const INSPECTOR_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => INSPECTOR_STATES.has(state)));
@@ -728,6 +740,10 @@ async function driveInspector(page: Page, shell: Shell, state: string): Promise<
 }
 
 async function drive(page: Page, { shell, state }: ShellState): Promise<void> {
+  if (SETTINGS_STATES.has(state)) {
+    if (shell === 'desktop') await shown(page, SHELL.cvWindow);
+    return driveSettings(page, shell, state);
+  }
   if (FILES_STATES.has(state)) {
     if (shell === 'desktop') await shown(page, SHELL.cvWindow);
     return driveFiles(page, shell, state);
@@ -1191,6 +1207,75 @@ async function driveFiles(page: Page, shell: Shell, state: string): Promise<void
       return shown(page, FILES.dialog);
   }
   throw new Error(`no way to reach ${shell}/${state}`);
+}
+
+// ---- Settings (012-settings contracts/settings-app.md) ------------------------
+
+// Settings' elements, inside its window or full-screen view, by structure:
+// the sections are the sidebar's buttons on the desktop and the list's rows
+// on a phone, in the spec's order (FR-003).
+const SETTINGS_ROOT = '#os .settings';
+
+export const SETTINGS_SECTIONS = ['appearance', 'accessibility', 'data', 'about'] as const;
+
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
+export const SETTINGS = Object.freeze({
+  root: SETTINGS_ROOT,
+  window: '#os .window[data-view="settings"]',
+  fullScreen: '#os .full-screen[data-view="settings"]',
+  dockItem: '#os .dock-item[data-app="settings"]',
+  icon: '#os .home .app-icon[data-view="settings"]',
+  nav: `${SETTINGS_ROOT} .settings-nav`,
+  list: `${SETTINGS_ROOT} .settings-groups`,
+  section: (section: SettingsSection, shell: Shell) => `${SETTINGS_ROOT} ${shell === 'desktop' ? '.settings-nav' : '.settings-groups'} > button:nth-of-type(${SETTINGS_SECTIONS.indexOf(section) + 1})`,
+  back: `${SETTINGS_ROOT} .settings-back`,
+  heading: `${SETTINGS_ROOT} #settings-heading`,
+  picker: `${SETTINGS_ROOT} .settings-presets[role="radiogroup"]`,
+  preset: (palette: string) => `${SETTINGS_ROOT} .settings-presets [role="radio"]:has(> .settings-thumb[data-palette="${palette}"])`,
+  switch: `${SETTINGS_ROOT} [role="switch"]`,
+  choices: `${SETTINGS_ROOT} .settings-seg[role="radiogroup"]`,
+  resetFiles: `${SETTINGS_ROOT} .settings-row:nth-child(1 of .settings-row) .files-button`,
+  resetSettings: `${SETTINGS_ROOT} .settings-row:nth-child(2 of .settings-row) .files-button`,
+  dialog: `${SETTINGS_ROOT} .files-dialog[role="dialog"]`,
+});
+
+// Opens Settings as a visitor does, from the dock or its home screen icon,
+// until its sections show. Its bundle loads on first open (FR-001).
+export async function openSettings(page: Page, shell: Shell): Promise<void> {
+  await press(page, shell, shell === 'desktop' ? SETTINGS.dockItem : SETTINGS.icon);
+  await page.waitForSelector(shell === 'desktop' ? SETTINGS.nav : SETTINGS.list, { timeout: SHELL_LOAD_MS });
+  await settle(page);
+}
+
+// Shows a section: the sidebar's button on the desktop; on a phone the
+// list's row, from the list (Back first when a section is open).
+export async function showSettingsSection(page: Page, shell: Shell, section: SettingsSection): Promise<void> {
+  if (shell === 'mobile' && (await page.locator(SETTINGS.back).count()) > 0) {
+    await page.tap(SETTINGS.back);
+    await shown(page, SETTINGS.list);
+  }
+  await press(page, shell, SETTINGS.section(section, shell));
+  await shown(page, SETTINGS.heading);
+  await settle(page);
+}
+
+async function driveSettings(page: Page, shell: Shell, state: string): Promise<void> {
+  await openSettings(page, shell);
+  if (state === 'settings-list') return;
+  const section = { preset: 'appearance', 'reset-files': 'data', 'reset-settings': 'data' }[state.slice('settings-'.length)] ?? state.slice('settings-'.length);
+  await showSettingsSection(page, shell, section as SettingsSection);
+  switch (state) {
+    case 'settings-preset':
+      // The theme change runs to its end before the state is measured.
+      await press(page, shell, SETTINGS.preset('violet'));
+      await page.waitForFunction(() => document.documentElement.dataset['palette'] === 'violet', undefined, { timeout: WAIT_MS });
+      return settle(page);
+    case 'settings-reset-files':
+    case 'settings-reset-settings':
+      await press(page, shell, state === 'settings-reset-files' ? SETTINGS.resetFiles : SETTINGS.resetSettings);
+      return shown(page, SETTINGS.dialog);
+  }
 }
 
 // Brings a fresh, hydrated page to `target`. Throws, naming the state, when

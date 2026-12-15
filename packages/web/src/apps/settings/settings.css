@@ -17,7 +17,8 @@
   flex: 1;
   min-block-size: 0;
   display: grid;
-  grid-template-columns: var(--token-size-settings-sidebar) 1fr;
+  /* The sidebar grows with its words when the text is zoomed (FR-073). */
+  grid-template-columns: minmax(var(--token-size-settings-sidebar), max-content) minmax(0, 1fr);
 }
 
 /* ---- The desktop's sidebar --------------------------------------------- */
@@ -106,8 +107,11 @@
 
 .settings .settings-presets {
   display: grid;
-  grid-template-columns: repeat(3, var(--token-size-settings-thumb-width));
+  /* Three to a row, fewer when the panel is narrower, as with zoomed text
+     (FR-073). */
+  grid-template-columns: repeat(auto-fill, var(--token-size-settings-thumb-width));
   gap: var(--token-space-4);
+  max-inline-size: calc(3 * var(--token-size-settings-thumb-width) + 2 * var(--token-space-4));
 }
 
 .settings .settings-preset {
@@ -123,8 +127,10 @@
   text-align: start;
 }
 
-.settings .settings-preset:focus-visible {
-  outline: none;
+/* The shell's focus ring, around the whole preset: its thumbnail and name,
+   outside the chosen preset's ring, which is the same colour (FR-070). */
+#os .settings .settings-preset:focus-visible {
+  outline-offset: calc(2 * var(--token-border-thick));
 }
 
 .settings .settings-thumb {
@@ -197,10 +203,6 @@
 .settings .settings-preset[aria-checked="true"] .settings-thumb {
   outline: var(--token-border-thick) solid var(--token-color-shell-accent);
   outline-offset: var(--token-border-thick);
-}
-
-.settings .settings-preset:focus-visible .settings-thumb {
-  box-shadow: 0 0 0 var(--token-border-thick) var(--token-color-shell-surface), 0 0 0 var(--token-space-1) var(--token-color-focus-shell);
 }
 
 .settings .settings-check {
@@ -284,7 +286,9 @@
   background: var(--token-color-base-ink);
 }
 
-.settings :is(.settings-switch, .settings-seg)[aria-disabled="true"] {
+/* Dimmed when it can't change, but not while focused: the dimming would
+   dim the focus ring too (FR-070). */
+.settings :is(.settings-switch, .settings-seg)[aria-disabled="true"]:not(:focus-visible, :has(:focus-visible)) {
   opacity: 0.55;
 }
 
@@ -334,6 +338,14 @@
 
 .settings .settings-seg button:first-child {
   border-inline-start: 0;
+}
+
+/* The group clips what is outside its rounded edge, so a choice's focus ring
+   is drawn inside the choice, a pixel thicker so its area is still the
+   choice's outline at the shell's width (FR-070, WCAG 2.4.13). */
+#os .settings .settings-seg button:focus-visible {
+  outline: calc(var(--token-border-thick) + var(--token-border-thin)) solid var(--token-color-focus-shell);
+  outline-offset: calc(-1 * (var(--token-border-thick) + var(--token-border-thin)));
 }
 
 .settings .settings-seg button[aria-checked="true"] {
@@ -519,19 +531,55 @@
   min-block-size: var(--token-size-settings-row-touch);
 }
 
+/* On a phone the switch is a target as tall as a row (FR-072); its track
+   is drawn inside it at the design's size, centred, and the knob on it. */
 .settings[data-shell="mobile"] .settings-switch {
   inline-size: var(--token-size-settings-switch-width-touch);
-  block-size: var(--token-size-settings-switch-height-touch);
+  block-size: var(--token-size-settings-row-touch);
   min-inline-size: var(--token-size-settings-row-touch);
+  border: 0;
+  border-radius: var(--token-radius-pill);
+  background: none;
+}
+
+.settings[data-shell="mobile"] .settings-switch::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - var(--token-size-settings-switch-height-touch) / 2);
+  block-size: var(--token-size-settings-switch-height-touch);
+  box-sizing: border-box;
+  border: var(--token-border-thin) solid var(--token-color-chrome-border);
+  border-radius: var(--token-radius-pill);
+  background: var(--token-color-shell-raised);
+}
+
+.settings[data-shell="mobile"] .settings-switch[aria-checked="true"]::before {
+  border-color: var(--token-color-shell-accent);
+  background: var(--token-color-shell-accent);
 }
 
 .settings[data-shell="mobile"] .settings-switch::after {
+  inset-block-start: calc(50% - var(--token-space-6) / 2);
+  inset-inline-start: calc(var(--token-space-0-5) + var(--token-border-thin));
   inline-size: var(--token-space-6);
   block-size: var(--token-space-6);
 }
 
 .settings[data-shell="mobile"] .settings-switch[aria-checked="true"]::after {
-  inset-inline-start: var(--token-space-6);
+  inset-inline-start: calc(var(--token-space-6) + var(--token-border-thin));
+}
+
+/* About's links are rows to tap on a phone (FR-072), each beside its
+   label. */
+.settings[data-shell="mobile"] .settings-about {
+  align-items: center;
+}
+
+.settings[data-shell="mobile"] .settings-about a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--token-size-settings-row-touch);
 }
 
 /* ---- Forced colours: every state keeps a visible edge ------------------ */
@@ -542,7 +590,8 @@
     outline: var(--token-border-thin) solid Highlight;
   }
 
-  .settings .settings-switch[aria-checked="true"] {
+  .settings .settings-switch[aria-checked="true"],
+  .settings[data-shell="mobile"] .settings-switch[aria-checked="true"]::before {
     background: Highlight;
   }
 }

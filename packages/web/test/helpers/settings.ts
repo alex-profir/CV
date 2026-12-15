@@ -86,6 +86,35 @@ export function seededSettings<T extends Partial<ShellOptions>>(options: T, raw:
   };
 }
 
+// Options whose page has a stand-in GPU adapter that never gives a device:
+// the switch can change, as in a browser drawing the wallpaper, though
+// nothing is drawn.
+export function ableToDraw<T extends Partial<ShellOptions>>(options: T): T & { beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
+  return {
+    ...options,
+    beforeGoto: async (page) => {
+      await options.beforeGoto?.(page);
+      await page.addInitScript(() => {
+        if ('gpu' in navigator) Object.defineProperty(GPU.prototype, 'requestAdapter', { value: async () => ({ requestDevice: () => new Promise(() => {}) }) });
+      });
+    },
+  };
+}
+
+// The visible text the shell cuts off, by its first 30 characters, and
+// "the page scrolls sideways" when it does. A box that scrolls its own
+// overflow, or clips on purpose, is left out.
+export const cutText = (page: Page) =>
+  page.evaluate(() => {
+    const shown = [...document.querySelectorAll<HTMLElement>('#os *')].filter((part) => part.offsetParent !== null && part.closest('.visually-hidden') === null && [...part.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== ''));
+    const clipped = shown.filter((part) => {
+      const style = getComputedStyle(part);
+      if (style.clipPath !== 'none' || [style.overflowX, style.overflowY].some((overflow) => overflow === 'auto' || overflow === 'scroll')) return false;
+      return (style.overflowX !== 'visible' && part.scrollWidth > part.clientWidth + 1) || (style.overflowY !== 'visible' && part.scrollHeight > part.clientHeight + 1);
+    });
+    return [...clipped.map((part) => part.textContent!.trim().slice(0, 30)), ...(document.scrollingElement!.scrollWidth > innerWidth ? ['the page scrolls sideways'] : [])];
+  });
+
 // Opens Settings from the dock or the home screen and waits for its sections.
 export async function openSettings(page: Page, phone = false): Promise<void> {
   if (phone) await page.locator(HOME_ICON).tap();

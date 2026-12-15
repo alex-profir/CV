@@ -16,7 +16,7 @@ import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import puppeteer from 'puppeteer-core';
 import { ISOLATION_ARGS, chromiumPath } from '../browser.ts';
 import type { Problem } from '../report.ts';
-import { FILES, FILES_HOME, SHELL } from '../shell-states.ts';
+import { FILES, FILES_HOME, SETTINGS, SHELL } from '../shell-states.ts';
 
 export const PROFILES = ['mobile', 'desktop'] as const;
 
@@ -181,4 +181,68 @@ export function filesFlowProblems(flows: readonly FilesFlow[], pageLabel: string
       return value < MIN_SCORE ? [problem('files-timespan', 'low-score', id, `${value} (runs ${listed(values)}: ${shown}) while Files opened a folder, a spec and a text file; needs ${MIN_SCORE}`)] : [];
     }),
   };
+}
+
+// ---- Settings (012-settings FR-073, tasks.md T086) ---------------------------
+//
+// On each profile, one user flow at the root, as Files' is: Settings opened
+// from the dock or its icon, Appearance shown, a preset chosen and its theme
+// change run to its end, then a snapshot whose Accessibility, Best Practices
+// and SEO must score 90 or more. Its line is `<profile>/settings-snapshot`.
+
+// One flow's snapshot category scores, 0 to 100.
+export type SettingsFlow = Record<string, number>;
+
+// How long the theme change may take to end: its 600 ms and some frames.
+const THEME_CHANGE_MS = 1_000;
+
+export async function settingsFlow(url: string, profile: Profile): Promise<SettingsFlow> {
+  const chrome = await chromeLauncher.launch({ chromePath: chromiumPath(), chromeFlags: [...ISOLATION_ARGS, '--headless=new', '--no-sandbox'], logLevel: 'silent' });
+  const browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${chrome.port}`, defaultViewport: null });
+  try {
+    const page = await browser.newPage();
+    const screen = screenEmulationMetrics[profile]!;
+    await page.setViewport({ width: screen.width, height: screen.height, deviceScaleFactor: screen.deviceScaleFactor, isMobile: screen.mobile, hasTouch: screen.mobile });
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForSelector(SHELL.ready, { timeout: FLOW_STEP_MS });
+    const flow = await startFlow(page as unknown as Parameters<typeof startFlow>[0], { config: profile === 'desktop' ? desktopConfig : undefined, flags: { logLevel: 'silent', screenEmulation: { disabled: true } } });
+    const touch = (await page.evaluate(() => document.documentElement.getAttribute('data-shell'))) === 'mobile';
+    const shell = touch ? 'mobile' : 'desktop';
+    const press = (selector: string) => (touch ? page.tap(selector) : page.click(selector));
+    const shows = (selector: string) => page.waitForSelector(selector, { visible: true, timeout: FLOW_STEP_MS });
+    await press(touch ? SETTINGS.icon : SETTINGS.dockItem);
+    await shows(touch ? SETTINGS.list : SETTINGS.nav);
+    if (touch) await press(SETTINGS.section('appearance', shell));
+    await shows(SETTINGS.picker);
+    await press(SETTINGS.preset('violet'));
+    await page.waitForFunction(() => document.documentElement.dataset['palette'] === 'violet', { timeout: FLOW_STEP_MS });
+    await new Promise((resolve) => setTimeout(resolve, THEME_CHANGE_MS));
+    await flow.snapshot();
+    const { steps } = await flow.createFlowResult();
+    const snapshot = steps[0]?.lhr;
+    if (snapshot === undefined) throw new Error(`Lighthouse's flow gave ${steps.length} steps, expected 1`);
+    if (snapshot.runtimeError !== undefined) throw new Error(`Lighthouse could not measure Settings at ${url}: ${snapshot.runtimeError.code} ${snapshot.runtimeError.message}`);
+    return Object.fromEntries(FILES_SNAPSHOT_CATEGORIES.map((id) => [id, Math.round((snapshot.categories[id]?.score ?? 0) * 100)]));
+  } finally {
+    await browser.disconnect();
+    chrome.kill();
+  }
+}
+
+// `runs` flows of the root on one profile, one Chromium each.
+export async function settingsFlows(url: string, profile: Profile, runs = RUNS): Promise<SettingsFlow[]> {
+  const flows: SettingsFlow[] = [];
+  for (let run = 0; run < runs; run += 1) flows.push(await settingsFlow(url, profile));
+  return flows;
+}
+
+// The median of each snapshot category over the flows, and a problem for
+// each under 90, on `<profile>/settings-snapshot`.
+export function settingsFlowProblems(flows: readonly SettingsFlow[], pageLabel: string, profile: Profile): Problem[] {
+  return FILES_SNAPSHOT_CATEGORIES.flatMap((id) => {
+    const values = flows.map((flow) => flow[id] ?? 0);
+    const value = median(values);
+    const listed = [...values].sort((a, b) => a - b).join(', ');
+    return value < MIN_SCORE ? [{ part: 'lighthouse' as const, page: pageLabel, variant: `${profile}/settings-snapshot`, type: 'low-score', subject: id, detail: `${value} with Settings open (runs ${listed}); needs ${MIN_SCORE}` }] : [];
+  });
 }

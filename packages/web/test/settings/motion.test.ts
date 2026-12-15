@@ -10,12 +10,24 @@ import { DESKTOP, openSettingsPage, record, rootSettings, seededSettings, SETTIN
 
 vi.setConfig({ testTimeout: 120_000 });
 
-// The properties the CV window's opening animation moves.
+// The properties the Terminal window's opening animation moves, recorded
+// as each animation starts: a fade with no fill can end, under load, before
+// the page is read again.
 async function openingMoves(page: Page): Promise<string[]> {
+  await page.evaluate(() => {
+    const moves = new Set<string>();
+    (window as unknown as { moves: Set<string> }).moves = moves;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      const animation = animate.apply(this, args);
+      if (this.matches('#os .window[data-view="terminal"]')) for (const frame of (animation.effect as KeyframeEffect).getKeyframes()) for (const key of Object.keys(frame)) if (!['offset', 'easing', 'composite', 'computedOffset'].includes(key)) moves.add(key);
+      return animation;
+    };
+  });
   await page.locator('#os .dock-item[data-app="terminal"]').click();
-  return page.locator('#os .window[data-view="terminal"]').evaluate((element) =>
-    [...new Set(element.getAnimations().flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes().flatMap((frame) => Object.keys(frame).filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))))].sort(),
-  );
+  await page.waitForSelector('#os .window[data-view="terminal"]');
+  await settle(page);
+  return page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves].sort());
 }
 
 describe('012-settings-FR-050: Always reduce does what the system’s request does; the system’s request can’t be overruled', () => {
