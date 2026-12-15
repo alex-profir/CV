@@ -306,6 +306,7 @@ to `/cv`. Don't widen this.
   Done 2026-12-15: `shell-states.ts` gains Settings' states and driver (so the accessibility and inspector parts measure them), `keyboard.ts` `settingsKeyboardProblems` on the desktop, `lighthouse.ts` `settingsFlow` snapshots on both profiles, `offline.ts` `settingsOffline` in both shells after the visit to the root (both bundles in the worker's cache, each preset, every choice, both resets).
 - [ ] T087 [US5] Make T079 to T082 pass; run `npm run verify` and `npm run site-check`.
 - [ ] T088 [US5] Record the US5 result: the quickstart run through once with the network off after one online visit.
+  BLOCKED: the quickstart run through by hand with the network off: a manual check, deferred under the interim provision on deferred manual checks to the final testing phase (T100). The site check's offline part runs Settings offline in both shells automatically (T086).
 
 **Checkpoint**: All five user stories work.
 
