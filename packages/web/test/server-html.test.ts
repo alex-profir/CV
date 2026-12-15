@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { resume } from '@cv/content';
+import { resume, siteData } from '@cv/content';
 import { expectedFields } from '../../../tools/site-check/src/expected.ts';
 import { fieldProblems, mainSequence, unstyledDetail } from '../../../tools/site-check/src/parts/no-script.ts';
 import { openHtml, openPage } from './helpers/browser.ts';
@@ -44,6 +44,10 @@ describe('004-cv-page-FR-016: every page loads everything it uses from the site 
   // A style sheet's `url(#id)` names an element of the page, such as the
   // dock lens's SVG filter (005-os-shell-FR-068), and loads nothing.
   const inPage = (address: string) => /^#[\w-]+$/.test(address);
+  // The canonical link names the page's own address at the domain
+  // (site.json's `origin`); it identifies the page and loads nothing.
+  const ownAddress = (tag: string, address: string) =>
+    /\brel="canonical"/.test(tag) && address.startsWith(`${siteData.origin}/`);
 
   test('every src, resource href and CSS url() in the build is a path on the site or a data: address', () => {
     const files = builtFiles();
@@ -51,7 +55,7 @@ describe('004-cv-page-FR-016: every page loads everything it uses from the site 
     for (const file of files.filter((entry) => entry.type === 'text/html')) {
       for (const [tag] of file.text.matchAll(/<(?:link|script|img|source|iframe|video|audio|embed|object)\b[^>]*>/g)) {
         for (const [, address = ''] of tag.matchAll(/\b(?:src|href|srcset|data)="([^"]*)"/g)) {
-          expect(local(address), `${file.path}: ${tag}`).toBe(true);
+          expect(local(address) || ownAddress(tag, address), `${file.path}: ${tag}`).toBe(true);
           checked += 1;
         }
       }
