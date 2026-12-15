@@ -124,6 +124,14 @@ describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011 007-
     expect(carried.views.get('shell')!.has('010-files-app-FR-002')).toBe(false);
   });
 
+  // Settings' bundle loads by URL too (012-settings research R1).
+  test("Settings carries its bundle's 012 IDs, and the shell doesn't", () => {
+    const settings = carried.views.get('settings')!;
+    // The picker, the switch, a choice, the Data list and the not-kept notice.
+    for (const reference of ['012-settings-FR-010', '012-settings-FR-039', '012-settings-FR-052', '012-settings-FR-060', '012-settings-FR-063']) expect(settings.has(reference), reference).toBe(true);
+    expect(carried.views.get('shell')!.has('012-settings-FR-010')).toBe(false);
+  });
+
   test('every data-req in every module the shell reaches is in at least one view', () => {
     const every = new Set([...carried.views.values()].flatMap((set) => [...set]));
     const modules = reachable(REPO_ROOT, [`${SRC}/client/os.tsx`, `${SRC}/pages/ShellPage.tsx`]);

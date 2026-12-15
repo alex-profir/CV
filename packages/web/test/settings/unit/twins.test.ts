@@ -28,10 +28,11 @@ describe('012-settings-FR-050 012-settings-FR-051: every reduced motion and tran
       const out = rules(file);
       for (const [, feature, value, body] of out.matchAll(QUERY)) {
         found[`${feature} ${value}` as keyof typeof found] += 1;
-        const condition = feature === 'prefers-reduced-transparency' ? ':root[data-transparency="solid"]' : value === 'reduce' ? ':root[data-motion="reduce"]' : ':root:not([data-motion="reduce"])';
-        const inner = (selector: string) => (selector.startsWith(':root') ? `${condition}${selector.slice(':root'.length)}` : `${condition} ${selector}`);
+        const attribute = feature === 'prefers-reduced-transparency' ? '[data-transparency="solid"]' : value === 'reduce' ? '[data-motion="reduce"]' : ':not([data-motion="reduce"])';
+        const condition = `:where(:root${attribute})`;
+        const inner = (selector: string) => (selector.startsWith(':root') ? `:root:where(${attribute})${selector.slice(':root'.length)}` : `${condition} ${selector}`);
         for (const selectors of selectorsIn(body!)) {
-          if (value === 'no-preference') for (const selector of selectors) expect(selector.startsWith(condition), `${file}: ${selector}`).toBe(true);
+          if (value === 'no-preference') for (const selector of selectors) expect(selector.startsWith(condition) || selector.startsWith(`:root:where(${attribute})`), `${file}: ${selector}`).toBe(true);
           else expect(out, file).toContain(`\n${selectors.map(inner).join(', ')} {`);
         }
       }
@@ -40,5 +41,40 @@ describe('012-settings-FR-050 012-settings-FR-051: every reduced motion and tran
     // wallpaper's cross-fade in each shell; the Terminal's cursor and the
     // pocket's keys; the dock, the Terminal and the pocket.
     expect(found).toEqual({ 'prefers-reduced-motion reduce': 5, 'prefers-reduced-motion no-preference': 2, 'prefers-reduced-transparency reduce': 3 });
+  });
+});
+
+describe('012-settings-FR-050: a twin weighs what its rule weighs, as a media query adds nothing to a selector', () => {
+  test('a forced-colors rule after a no-preference rule of the same selector still wins, and a root rule keeps its compound', () => {
+    const code = Buffer.from(
+      '@media (prefers-reduced-motion: no-preference) { .a .b { animation: x 1s } }\n@media (forced-colors: active) { .a .b { animation: none } }\n@media (prefers-reduced-motion: reduce) { :root { --d: 0s } }',
+    );
+    const out = transform({ filename: 'probe.css', code, visitor: motionTwins() }).code.toString();
+    expect(out).toBe(
+      [
+        '@media (prefers-reduced-motion: no-preference) {',
+        '  :where(:root:not([data-motion="reduce"])) .a .b {',
+        '    animation: 1s x;',
+        '  }',
+        '}',
+        '',
+        '@media (forced-colors: active) {',
+        '  .a .b {',
+        '    animation: none;',
+        '  }',
+        '}',
+        '',
+        '@media (prefers-reduced-motion: reduce) {',
+        '  :root {',
+        '    --d: 0s;',
+        '  }',
+        '}',
+        '',
+        ':root:where([data-motion="reduce"]) {',
+        '  --d: 0s;',
+        '}',
+        '',
+      ].join('\n'),
+    );
   });
 });

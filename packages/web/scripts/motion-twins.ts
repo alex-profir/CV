@@ -11,20 +11,26 @@
 //   without a request stops for Always reduce too.
 //
 // A selector that starts at the root (`:root`, `html`) takes the condition on
-// that compound; any other takes it as an ancestor.
+// that compound; any other takes it as an ancestor. Either way inside
+// `:where()`: a media query adds nothing to a selector's weight, so neither
+// does its twin's condition, and a later rule of the same weight, such as
+// forced colors' steady cursor, still wins.
 import { transform } from 'lightningcss';
 import type { MediaQuery, ReturnedRule, Selector, Visitor } from 'lightningcss';
 
 type Component = Selector[number];
 
+// The root's attribute each request is, by feature and value.
 const FEATURES = {
-  'prefers-reduced-motion': { reduce: ':root[data-motion="reduce"]', 'no-preference': ':root:not([data-motion="reduce"])' },
-  'prefers-reduced-transparency': { reduce: ':root[data-transparency="solid"]' },
+  'prefers-reduced-motion': { reduce: '[data-motion="reduce"]', 'no-preference': ':not([data-motion="reduce"])' },
+  'prefers-reduced-transparency': { reduce: '[data-transparency="solid"]' },
 } as const;
 
-// The components of a root condition, such as `:root[data-motion="reduce"]`,
-// parsed by Lightning CSS itself.
-function rootCondition(text: string): Component[] {
+// A condition's components, as an ancestor (`:where(:root[…])`) and on the
+// root's own compound (`:where([…])`), parsed by Lightning CSS itself.
+export type Condition = { ancestor: Component[]; root: Component[] };
+
+function components(text: string): Component[] {
   let found: Component[] | null = null;
   transform({
     filename: 'condition.css',
@@ -42,6 +48,10 @@ function rootCondition(text: string): Component[] {
   return found;
 }
 
+function rootCondition(attribute: string): Condition {
+  return { ancestor: components(`:where(:root${attribute})`), root: components(`:root:where(${attribute})`).slice(1) };
+}
+
 // The rule without its `null` fields: Lightning CSS hands a visitor optional
 // fields as `null` and can't read `null` back where it expects an absent one
 // (as container-breakpoints.ts found).
@@ -54,9 +64,9 @@ function withoutNulls<T>(value: T): T {
 const startsAtRoot = (component: Component | undefined) => (component?.type === 'pseudo-class' && component.kind === 'root') || (component?.type === 'type' && component.name === 'html');
 
 // The selector under the root condition.
-export function scoped(selector: Selector, condition: Component[]): Selector {
-  if (startsAtRoot(selector[0])) return [selector[0]!, ...condition.slice(1), ...selector.slice(1)];
-  return [...condition, { type: 'combinator', value: 'descendant' }, ...selector];
+export function scoped(selector: Selector, condition: Condition): Selector {
+  if (startsAtRoot(selector[0])) return [selector[0]!, ...condition.root, ...selector.slice(1)];
+  return [...condition.ancestor, { type: 'combinator', value: 'descendant' }, ...selector];
 }
 
 // The query's one feature and value, when it is one of FEATURES's, or null.
@@ -71,7 +81,7 @@ export function twinFeature(queries: MediaQuery[]): { name: keyof typeof FEATURE
 }
 
 export function motionTwins(): Visitor<never> {
-  const conditions = new Map<string, Component[]>();
+  const conditions = new Map<string, Condition>();
   const condition = (text: string) => conditions.get(text) ?? conditions.set(text, rootCondition(text)).get(text)!;
   return {
     Rule: {

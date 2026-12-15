@@ -13,8 +13,6 @@ import { SettingsGlyph } from './Glyphs.tsx';
 import { host, settingsStore, useSettings } from './lent.ts';
 import { settingsText } from './settings-text.ts';
 
-const REQ = '012-settings-FR-010 012-settings-FR-014 012-settings-FR-015';
-
 // A preset chosen: kept, applied (the CSS moves every colour together) and
 // announced once, as the change starts (FR-025).
 export function choosePalette(palette: Palette): void {
@@ -28,9 +26,9 @@ export function Picker() {
   const presets = CHOICES.palette;
   const { onKeyDown, ref } = useRoving(presets.length, (index) => choosePalette(presets[index]!));
   return (
-    <div className="settings-presets" role="radiogroup" aria-labelledby="settings-theme-label" aria-describedby="settings-theme-hint" data-req={REQ}>
+    <div className="settings-presets" role="radiogroup" aria-labelledby="settings-theme-label" aria-describedby="settings-theme-hint" data-req="012-settings-FR-010 012-settings-FR-014 012-settings-FR-015">
       {presets.map((preset, index) => (
-        <button key={preset} ref={ref(index)} type="button" role="radio" className="settings-preset" aria-checked={preset === palette} tabIndex={preset === palette ? 0 : -1} data-req={REQ} onClick={() => choosePalette(preset)} onKeyDown={(event) => onKeyDown(event, index)}>
+        <button key={preset} ref={ref(index)} type="button" role="radio" className="settings-preset" aria-checked={preset === palette} tabIndex={preset === palette ? 0 : -1} data-req="012-settings-FR-010 012-settings-FR-014 012-settings-FR-015" onClick={() => choosePalette(preset)} onKeyDown={(event) => onKeyDown(event, index)}>
           <span className="settings-thumb" data-palette={preset} aria-hidden="true">
             <span className="settings-thumb-window">
               <span className="settings-thumb-bar" />

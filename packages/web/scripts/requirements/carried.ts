@@ -33,6 +33,8 @@ export const SHELL_ROOTS = [`${SRC}/client/os.tsx`, `${SRC}/pages/ShellPage.tsx`
 export const LOADED_BUNDLES: Readonly<Record<string, readonly string[]>> = {
   files: [`${SRC}/apps/files/bundle.tsx`],
   playground: [`${SRC}/apps/files/picker.tsx`],
+  // Settings' window (012-settings research R1).
+  settings: [`${SRC}/apps/settings/bundle.tsx`],
 };
 
 // Modules that can hold UI. Style sheets and JSON are bundled too, but hold
