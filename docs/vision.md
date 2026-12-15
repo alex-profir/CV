@@ -47,7 +47,7 @@ The site makes the process something a visitor can see, not just read about.
 | **Spotlight** | Both | Search apps, CV sections, files, Terminal commands and actions such as downloading the CV. It opens from the keyboard on desktop and by swiping down on the home screen on phones, and it works offline. |
 | **React Native showcase** | Both | Live React Native examples, the owner's main field. On desktop a QR code opens them on a phone; on a phone they open there directly. They need the network, so offline the app says so instead. |
 | **Contact** | Both | A way to reach the owner. Its spec decides how it works. |
-| **Settings** | Both | Theme, wallpaper and accessibility preferences such as reduced motion. |
+| **Settings** | Both | Five dark themes as presets of the wallpaper's glows and the shared accents, a moving wallpaper, motion, transparency and text size for this site, and Data: what the site keeps on the device, with Reset my files and Reset settings (012). |
 
 Each app's spec confirms its shells, and says what the other shell shows instead. An app that
 needs the network shows its own offline state; the shell has no offline indicator.
@@ -68,8 +68,10 @@ Files the visitor makes and their settings are kept in their browser, on their d
 be reset. The visitor's files are kept this way, as Files (010) sets: those made in Files, the
 Terminal or the Playground stay between visits until the visitor resets them, and every app sees
 the same ones. The TypeScript playground (008) keeps the visitor's code and its options the same
-way. The OS shell (005) and the Terminal (006) remember nothing else between visits today, such as
-open windows or the Terminal's output; the feature that adds settings amends their specs.
+way. The visitor's settings are kept the same way, as Settings (012) sets, and Settings' Data
+lists all of it and resets the files or the settings. The OS shell (005) and the Terminal (006)
+remember nothing else between visits, such as open windows or the Terminal's output; Settings
+amended their specs to say so.
 
 ### Showing the process
 

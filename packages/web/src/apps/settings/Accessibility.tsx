@@ -17,14 +17,14 @@ export function Accessibility() {
   return (
     <>
       <Choices label={settingsText.motion} hint={systemReduces ? settingsText.motionHintSystem : settingsText.motionHint} options={options(settingsText.motionValues)} value={settings.motion} onChoose={(motion) => set({ motion })} data-req="012-settings-FR-050">
-        {systemReduces && (
+        {systemReduces ? (
           <div className="settings-seg" role="radiogroup" aria-labelledby="settings-motion-label" aria-describedby="settings-motion-hint" aria-disabled="true" data-req="012-settings-FR-050">
             <button type="button" role="radio" aria-checked="true" aria-disabled="true" tabIndex={0}>
               <Glyph name="lock" />
               {settingsText.motionBySystem}
             </button>
           </div>
-        )}
+        ) : undefined}
       </Choices>
       <Choices label={settingsText.transparency} hint={settingsText.transparencyHint} options={options(settingsText.transparencyValues)} value={settings.transparency} onChoose={(transparency) => set({ transparency })} data-req="012-settings-FR-051" />
       <Choices label={settingsText.text} hint={settingsText.textHint} options={options(settingsText.textValues)} value={settings.text} onChoose={(text) => set({ text })} data-req="012-settings-FR-052" />

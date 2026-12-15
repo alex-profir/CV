@@ -1,0 +1,132 @@
+// Settings test helpers (012-settings): opening Settings in either shell on
+// the real build, choosing as a visitor does, seeding what a later visit
+// finds kept, and reading the swapped colours the page computes.
+import type { Page } from 'playwright';
+import { themeValues } from '@cv/tokens';
+import { settingsText } from '../../src/apps/settings/settings-text.ts';
+import { KEY } from '../../src/settings/core.ts';
+import type { Palette, Settings } from '../../src/settings/core.ts';
+import { openShell, settle } from './shell.ts';
+import type { ShellOptions } from './shell.ts';
+
+export { DESKTOP, PHONE, SHELLS, isPhone } from './files.ts';
+
+export const SETTINGS = '#os .settings';
+export const SETTINGS_WINDOW = '#os .window[data-view="settings"]';
+export const SETTINGS_VIEW = '#os .full-screen[data-view="settings"]';
+export const PICKER = `${SETTINGS} .settings-presets[role="radiogroup"]`;
+export const DIALOG = `${SETTINGS} .files-dialog[role="dialog"]`;
+export const NOTICE = `${SETTINGS} .files-notice`;
+export const DOCK_ITEM = '#os .dock-item[data-app="settings"]';
+export const HOME_ICON = '#os .home .app-icon[data-view="settings"]';
+
+// The tokens a preset changes (contracts/palettes.md); the two `-text`
+// tokens are audited too but are the same in every preset.
+export const SWAPPED = ['color.code.selection', 'color.focus-shell', 'color.playground.primary', 'color.shell-accent', 'color.terminal-selection', 'color.wallpaper-glow', 'color.wallpaper-glow-second'] as const;
+export type Swapped = (typeof SWAPPED)[number];
+
+export const property = (token: string) => `--token-${token.replace(/\./g, '-')}`;
+
+// A preset's value of a token, from the token output.
+export function presetValue(palette: Palette, token: Swapped): string {
+  return (themeValues as unknown as Record<string, Record<string, string>>)[`mode/light + motion/standard + palette/${palette}`]![token]!;
+}
+
+export type Rgba = [number, number, number, number];
+
+// `#rrggbb`, `#rrggbbaa`, `rgb()` or `rgba()` as four numbers, the alpha to
+// two places, as the browser serializes it.
+export function rgba(text: string): Rgba {
+  const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})([\da-f]{2})?$/i.exec(text.trim());
+  if (hex !== null) return [parseInt(hex[1]!, 16), parseInt(hex[2]!, 16), parseInt(hex[3]!, 16), Math.round((hex[4] === undefined ? 255 : parseInt(hex[4], 16)) / 2.55) / 100];
+  const fn = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)$/.exec(text.trim());
+  if (fn === null) throw new Error(`not a colour this helper reads: ${JSON.stringify(text)}`);
+  return [Math.round(Number(fn[1])), Math.round(Number(fn[2])), Math.round(Number(fn[3])), fn[4] === undefined ? 1 : Math.round(Number(fn[4]) * 100) / 100];
+}
+
+export const presetRgba = (palette: Palette, token: Swapped): Rgba => rgba(presetValue(palette, token));
+
+// Every swapped colour as a preset gives it.
+export const presetColours = (palette: Palette): Record<Swapped, Rgba> => Object.fromEntries(SWAPPED.map((token) => [token, presetRgba(palette, token)])) as Record<Swapped, Rgba>;
+
+// The swapped colours the root computes now.
+export async function rootColours(page: Page): Promise<Record<Swapped, Rgba>> {
+  const raw = await page.evaluate((names) => Object.fromEntries(names.map(([token, name]) => [token, getComputedStyle(document.documentElement).getPropertyValue(name)])), SWAPPED.map((token) => [token, property(token)] as const));
+  return Object.fromEntries(Object.entries(raw).map(([token, value]) => [token, rgba(value)])) as Record<Swapped, Rgba>;
+}
+
+// The five attributes on the root, as the page has them.
+export const rootSettings = (page: Page) =>
+  page.evaluate(() => {
+    const { palette, wallpaper, motion, transparency, text } = document.documentElement.dataset;
+    return { palette, wallpaper, motion, transparency, text };
+  });
+
+export const DEFAULTS: Settings = { palette: 'graphite', wallpaper: 'moving', motion: 'system', transparency: 'system', text: 'default' };
+
+// The kept record a visitor who chose these would have.
+export const record = (settings: Partial<Settings>) => JSON.stringify({ format: 1, ...DEFAULTS, ...settings });
+
+// Options whose page finds `raw` kept under `cv-settings` at its first
+// script, once: a reload finds what the visit left.
+export function seededSettings<T extends Partial<ShellOptions>>(options: T, raw: string): T & { beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
+  return {
+    ...options,
+    beforeGoto: async (page) => {
+      await options.beforeGoto?.(page);
+      await page.addInitScript(
+        ([key, value]) => {
+          if (sessionStorage.getItem('seeded') !== null) return;
+          sessionStorage.setItem('seeded', '1');
+          localStorage.setItem(key, value);
+        },
+        [KEY, raw] as const,
+      );
+    },
+  };
+}
+
+// Opens Settings from the dock or the home screen and waits for its sections.
+export async function openSettings(page: Page, phone = false): Promise<void> {
+  if (phone) await page.locator(HOME_ICON).tap();
+  else await page.locator(DOCK_ITEM).click();
+  await page.waitForSelector(`${SETTINGS} nav`);
+  await settle(page);
+}
+
+// The root opened in a shell, with Settings open.
+export async function openSettingsPage(options: Partial<ShellOptions>): Promise<Page> {
+  const page = await openShell({ width: 1440, height: 900, ...options });
+  await openSettings(page, options.hasTouch === true);
+  return page;
+}
+
+// Goes to a section: the sidebar's button on desktop, the list's row on a
+// phone (from the list; Back first when a section is open).
+export async function showSection(page: Page, section: keyof typeof settingsText.sections, phone = false): Promise<void> {
+  const name = settingsText.sections[section];
+  if (phone) {
+    const back = page.locator(`${SETTINGS} .settings-back`);
+    if ((await back.count()) > 0) await back.tap();
+    await page.locator(`${SETTINGS} .settings-groups`).getByRole('button', { name, exact: true }).tap();
+  } else {
+    await page.locator(`${SETTINGS} .settings-nav`).getByRole('button', { name, exact: true }).click();
+  }
+  await page.waitForFunction((heading) => document.querySelector('#os .settings #settings-heading')?.textContent === heading, name);
+  await settle(page);
+}
+
+// A preset's radio in the picker.
+export const presetRadio = (page: Page, palette: Palette) => page.locator(PICKER).getByRole('radio', { name: settingsText.presets[palette], exact: true });
+
+// Chooses a preset by clicking, or tapping on a phone, its thumbnail.
+export async function choosePreset(page: Page, palette: Palette, phone = false): Promise<void> {
+  if (phone) await presetRadio(page, palette).tap();
+  else await presetRadio(page, palette).click();
+}
+
+// Waits for the theme change's 600 ms to be over.
+export async function themeSettled(page: Page): Promise<void> {
+  await page.waitForTimeout(800);
+  await settle(page);
+}

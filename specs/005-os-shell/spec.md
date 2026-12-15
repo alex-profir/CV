@@ -25,6 +25,13 @@ windows of their own, as the Playground does, has a window per open file beside 
 and the Assumptions; see Clarifications, Session 2026-12-10). Approved with 010-files-app's spec
 (Constitution XI).
 
+**Amended**: 2026-12-15 by 012-settings: Settings is among the apps (FR-003); the visitor's
+settings are kept between visits beside their files; there are five themes and a still or moving
+wallpaper, chosen in Settings; a visitor asks for reduced motion or transparency by the system or by
+Settings (FR-046, FR-068); and themes, wallpapers and preferences are no longer out of scope (the
+Assumptions; see Clarifications, Session 2026-12-15). Approved with 012-settings' spec
+(Constitution XI, 012-settings FR-080).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -119,6 +126,17 @@ and the Assumptions; see Clarifications, Session 2026-12-10). Approved with 010-
   most one window per open file beside its own, and its dock item brings its own window forward,
   or opens it (FR-012, the assumption "One window per app"). Approved with 010's revision of
   2026-12-10 (010-files-app FR-060).
+
+### Session 2026-12-15 (amended by 012-settings)
+
+- Q: 012-settings keeps the visitor's settings in their browser between visits and lets them choose
+  one of five themes and a still or moving wallpaper, where this spec assumes one theme and one
+  wallpaper and nothing but the visitor's files kept. Which holds? → A: 012's. The settings are
+  kept beside the files; no window, position or scroll position is kept, as before (Assumptions).
+  Approving 012's spec approved it (012-settings FR-080).
+- Q: 012-settings offers "Always reduce" for motion and "Solid" for transparency in Settings, where
+  FR-046 and FR-068 follow the visitor's system. Which holds? → A: both. The visitor asks by the
+  system or by Settings (012-settings FR-050, FR-051), and FR-046 and FR-068 apply either way.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -493,7 +511,9 @@ references `005-os-shell-FR-###`. UI implementing a requirement carries
   shells it supports (Constitution V). The dock and the home screen MUST each show exactly the
   apps that declare support for that shell, in the order the approved design sets, and no
   placeholder for an app that doesn't exist yet. In this feature the CV app is the only app, and
-  it declares both shells.
+  it declares both shells. Settings is among the apps, after Files, in both shells (012-settings
+  FR-001). Amended 2026-12-15 (012-settings): it said "In this feature the CV app is the only
+  app, and it declares both shells."
 
 **The CV app**
 
@@ -655,7 +675,9 @@ references `005-os-shell-FR-###`. UI implementing a requirement carries
   that can't MUST show the same glass without the bending, and nothing else about the dock may
   change between them. Whatever is behind the dock, a window's content included (FR-010), every
   dock item's name MUST keep a contrast of at least 4.5:1, and its icon and open mark at least
-  3:1. When the visitor asks for reduced transparency, the dock MUST be solid. The glass is the
+  3:1. When the visitor asks for reduced transparency, by the system or by Settings' "Solid"
+  (012-settings FR-051), the dock MUST be solid. Amended 2026-12-15 (012-settings): it said "When
+  the visitor asks for reduced transparency, the dock MUST be solid." The glass is the
   site's own drawing (FR-044). The menu bar, the menus and the mobile shell keep their look.
 - **FR-069**: Minimizing a window MUST animate it shrinking from its box into its app's dock
   item, passing behind the dock (FR-010), and restoring it MUST animate it growing back out of
@@ -730,11 +752,13 @@ references `005-os-shell-FR-###`. UI implementing a requirement carries
 - **FR-045**: Both shells MUST match the approved mockup for each shell (Constitution II). Every
   design value MUST come from tokens, and motion values from the motion token source. The token
   check (003) MUST pass over the shells with no exception added for them.
-- **FR-046**: When the visitor asks for reduced motion, every non-essential animation of the
-  shells, such as windows or apps opening, closing, minimizing, restoring and maximizing
-  (FR-069, FR-070), and menus appearing, MUST be removed or
-  replaced with one that doesn't move or scale (Constitution VIII). A window being dragged MUST
-  still follow the pointer.
+- **FR-046**: When the visitor asks for reduced motion, by the system or by Settings' "Always
+  reduce" (012-settings FR-050), every non-essential animation of the shells, such as windows or
+  apps opening, closing, minimizing, restoring and maximizing (FR-069, FR-070), and menus
+  appearing, MUST be removed or replaced with one that doesn't move or scale (Constitution
+  VIII). A window being dragged MUST still follow the pointer. Amended 2026-12-15 (012-settings):
+  it said "When the visitor asks for reduced motion, every non-essential animation of the
+  shells".
 - **FR-047**: With forced colors active, every shell element MUST stay visible and
   distinguishable, including window edges, title bars, controls, the focused window, the dock's
   open marks, menus and focus indicators. No shell element may rely on a background image or a
@@ -932,9 +956,10 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
   desktop. On mobile, the visitor goes home to open another app.
 - **No window, position or scroll position is remembered between visits**: each visit starts at
   first load, with no windows restored and no positions kept. Mobile keeps an app's scroll position
-  only within a visit. The visitor's files are kept as 010-files-app sets (its FR-020). Remembering
-  preferences belongs to the Settings feature. Amended 2026-12-10 (010-files-app): it said "Nothing
-  is remembered between visits".
+  only within a visit. The visitor's files are kept as 010-files-app sets (its FR-020). Their
+  settings are kept as 012-settings sets (its FR-016). Amended 2026-12-15 (012-settings): it said
+  "Remembering preferences belongs to the Settings feature." Amended 2026-12-10 (010-files-app): it
+  said "Nothing is remembered between visits".
 - **Shortcuts, keyboard moves and resizes**: the exact keys, the step sizes of a keyboard move
   and a keyboard resize, a window's minimum size, and the non-dragging pointer alternatives for
   moving and resizing (FR-020, FR-062) are set by the design within FR-024 to FR-030 and FR-061
@@ -942,9 +967,11 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
 - **Site name**: the site is named after the owner, "Alex Profir", read from the CV document
   (FR-066). This settles the vision's open question about the name ("AboutThisDev" or "Alex
   Profir").
-- **Theme and wallpaper**: one theme and one wallpaper, set by the design. Choosing them belongs
-  to the Settings feature, as does a site-level reduced-motion setting. This feature follows the
-  visitor's system setting.
+- **Theme and wallpaper**: five dark themes, Graphite by default, and a still or moving
+  wallpaper, chosen in Settings, with a site-level reduced-motion setting there too (012-settings
+  FR-010, FR-030, FR-050). Amended 2026-12-15 (012-settings): it said "one theme and one wallpaper,
+  set by the design. Choosing them belongs to the Settings feature, as does a site-level
+  reduced-motion setting. This feature follows the visitor's system setting."
 - **Printing**: printing the shell is not designed. The CV app links to `/cv`, which prints a
   clean CV (004).
 - **The page shown without scripts**: the shells need scripting. Without it, the root links to
@@ -959,7 +986,8 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
   - Several windows per app, desktop icons, right-click menus, drag and drop between apps,
     several desktops, search, notifications, sounds, lock or sign-in screens and an app switcher
     on mobile.
-  - Themes, wallpapers and preferences, which belong to Settings.
+  - ~~Themes, wallpapers and preferences, which belong to Settings.~~ Amended 2026-12-15
+    (012-settings): in scope since 012-settings, which adds them.
   - Installing the site as an app, or any install prompt (Constitution VII).
   - The PDF download, publishing at a public URL and choosing the domain, later features.
   - Games, easter eggs and translations, non-goals in the vision.

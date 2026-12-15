@@ -37,6 +37,10 @@ visitor's files outside `/tmp` are kept between visits and shared with every app
 the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-app)). Approved with
 010-files-app's spec (Constitution XI).
 
+**Amended**: 2026-12-15 by 012-settings: the visitor's settings are kept between visits beside
+their files (the Assumptions; see Clarifications, Session 2026-12-15 (amended by 012-settings)).
+Approved with 012-settings' spec (Constitution XI, 012-settings FR-081).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -274,6 +278,14 @@ the Assumptions; see Clarifications, Session 2026-12-10 (amended by 010-files-ap
   home folder, and `open` with any other word takes it as a path, an app name winning over a file
   of the same name (FR-014, 010 FR-041), and `help`'s `open` row says so (FR-008). Approving 010's
   spec approved both (010-files-app FR-061).
+
+### Session 2026-12-15 (amended by 012-settings)
+
+- Q: 012-settings keeps the visitor's settings in their browser between visits, where the
+  assumption "What is remembered between visits" names only their files. Which holds? → A: 012's.
+  The settings are kept beside the files; the Terminal's output, history, variables and `/tmp`
+  still last only while it is open (FR-021). The Terminal takes the preset's selection colour and
+  adds no setting of its own. Approving 012's spec approved it (012-settings FR-081).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -1594,7 +1606,9 @@ plain server-rendered page.
   noise for a screen reader, so the Terminal never does it, with or without reduced motion
   (FR-032).
 - **What is remembered between visits**: the visitor's files outside `/tmp`, kept as 010-files-app
-  sets (its FR-020). The output, the command history, variables and `/tmp` last only while the
+  sets (its FR-020), and their settings, kept as 012-settings sets (its FR-016). Amended 2026-12-15
+  (012-settings): it said "the visitor's files outside `/tmp`, kept as 010-files-app sets (its
+  FR-020)." The output, the command history, variables and `/tmp` last only while the
   Terminal is open in the visit (FR-021), and no window or position is remembered, as in 005.
   Amended 2026-12-10 (010-files-app): it said "Nothing is remembered between visits: as in 005. The
   output, the command history, variables and the visitor's files last only while the Terminal is

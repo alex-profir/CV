@@ -6,8 +6,16 @@
 }
 
 /* Monaco's own chrome in the body font, not the system's UI font; the
-   code sets its own. */
+   code sets its own. The theme's colours a preset swaps (012-settings
+   FR-015, FR-026) are the page's tokens, not the values the theme was
+   defined with, so the editor follows a preset and its 600 ms change with
+   the rest of the page, with no new theme in script. */
 .playground :is(.monaco-editor, .monaco-component) {
+  --vscode-editor-selectionBackground: var(--token-color-code-selection);
+  --vscode-editor-inactiveSelectionBackground: var(--token-color-code-selection);
+  --vscode-focusBorder: var(--token-color-focus-shell);
+  --vscode-peekView-border: var(--token-color-focus-shell);
+  --vscode-editorSuggestWidget-highlightForeground: var(--token-color-focus-shell);
   font-family: var(--token-font-family-body);
 }
 

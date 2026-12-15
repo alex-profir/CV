@@ -14,10 +14,10 @@ const DOCK_ITEM = '#os .dock-item[data-app="files"]';
 describe('010-files-app-FR-001: Files is an app of both shells, opening, closing and coming to the front as every app does', () => {
   test('the dock and the home screen read CV, Terminal, Playground, Files', async () => {
     const desktop = await openShell(DESKTOP);
-    expect(await desktop.locator('#os .dock .dock-item').evaluateAll((items) => items.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground', 'files']);
+    expect(await desktop.locator('#os .dock .dock-item').evaluateAll((items) => items.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground', 'files', 'settings']);
     expect((await desktop.locator(`${DOCK_ITEM} .dock-name`).textContent())?.trim()).toBe(siteText.os.views.files);
     const phone = await openShell(PHONE);
-    expect(await phone.locator('#os .app-grid .app-icon').evaluateAll((icons) => icons.map((icon) => icon.getAttribute('data-view')))).toEqual(['cv', 'terminal', 'playground', 'files']);
+    expect(await phone.locator('#os .app-grid .app-icon').evaluateAll((icons) => icons.map((icon) => icon.getAttribute('data-view')))).toEqual(['cv', 'terminal', 'playground', 'files', 'settings']);
   });
 
   test('on desktop it opens one window at ~ with focus in the list; opened again, the same window comes to the front', async () => {

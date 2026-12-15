@@ -1,5 +1,8 @@
 // The editor's theme, read from the token output (research R22), passed to
 // the engine, which holds no design value of its own (contracts/engine.md).
+// The selection and focus colours a preset swaps are the active preset's
+// here; editor.css points Monaco's variables for them at the page's tokens,
+// so the editor follows a later choice (012-settings FR-026).
 import { tokenValue } from '@cv/tokens';
 import type { CssVarTokenName } from '@cv/tokens';
 import type { EditorTheme } from './engine/contract.ts';

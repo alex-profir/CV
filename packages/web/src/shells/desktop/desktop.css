@@ -16,9 +16,14 @@ html[data-shell="desktop"] body {
   inset: 0;
   overflow: clip;
   background-color: var(--token-color-wallpaper);
-  background-image:
+  /* The two glows in the chosen preset's colours (012-settings FR-017), in
+     one property, so the moving wallpaper can hide them without restating
+     the background (research R9). */
+  --shell-glows:
     radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
-    radial-gradient(var(--token-size-wallpaper-glow) at 88% 86%, var(--token-color-wallpaper-glow-second), transparent 60%),
+    radial-gradient(var(--token-size-wallpaper-glow) at 88% 86%, var(--token-color-wallpaper-glow-second), transparent 60%);
+  background-image:
+    var(--shell-glows),
     radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),
     linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
   background-size: auto, auto, var(--token-size-wallpaper-dots) var(--token-size-wallpaper-dots), auto;

@@ -94,8 +94,11 @@ const SSR_ENTRY = 'src/render.tsx';
 // is 156,700, 51 over the 156,649 the owner's headroom gave. Raised by
 // 012-settings (spec Session 2026-12-15: up to 2,048 bytes more, to at most
 // 158,748, for Settings' declaration, icon, loader and menu item, the
-// wallpaper's host and starter, `reducedMotion()` and their words): set to the
-// cap while Settings is built, and to the measurement plus headroom by T034.
+// wallpaper's host and starter, `reducedMotion()` and their words): 157,848
+// measured after US1 (Settings' declaration, icon, loader, menu item, the tab
+// listener and `data-ready`), 900 under the cap. The wallpaper's host and
+// starter (US2) still go in this script, so the budget stays at the cap until
+// they are measured; it is never raised past it.
 export const OS_BUDGET = 158_748;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
