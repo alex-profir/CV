@@ -59,12 +59,36 @@ colours and the shared accents.
 - `off` → `loading`: the shell is ready, the choice is `moving`, the browser has WebGPU, motion is
   not reduced.
 - `loading` → `running`: the bundle is in, `init()` resolved and the first frame is drawn;
-  `data-wallpaper-live` is set and the canvas fades in (R9).
+  `data-wallpaper-live` is set and the canvas replaces the glows in one frame (FR-046; amended
+  2026-12-15, it said "and the canvas fades in (R9)").
 - `running` ↔ `paused`: the tab is hidden, or a phone's full-screen app covers it (FR-041).
-- `running`/`paused` → `off`: the switch goes off, or motion becomes reduced. The canvas fades out
-  (or goes at once under reduced motion); everything is released.
+- `running`/`paused` → `off`: the switch goes off (after the halt), or motion becomes reduced. The
+  glows replace the canvas in one frame; everything is released (FR-046; amended 2026-12-15, it said
+  "The canvas fades out (or goes at once under reduced motion)").
 - any → `unavailable`: `init()` rejects, the device is lost, or the bundle fails to load. The still
   wallpaper shows, and the switch says why (FR-040). A reload tries again.
+
+## Session (kept; added 2026-12-15)
+
+One record, key `cv-session` in `localStorage`, apart from the settings, written whole when the page
+is hidden or left and when the balls stop (FR-078). The shape and its reading are in
+[contracts/keeping.md](./contracts/keeping.md#the-session-the-layout-and-the-balls-fr-045-fr-075-to-fr-079-added-2026-12-15).
+
+| Field | Values | Notes |
+|-------|--------|-------|
+| `format` | `1` | Another format is ignored whole |
+| `balls` | `{ x, y, vx, vy, t }` or absent | Ball a's place as fractions, velocity in shorter sides per second, the drift's clock (FR-045) |
+| `layout.shell` | `desktop` \| `mobile` | The shell it was kept in; the other shell follows `shellChanged` (FR-076) |
+| `layout.windows` | front first: `{ id, geometry, minimized, maximized, specs }` | `maximized`: the box it goes back to, or `null` (FR-075) |
+| `layout.focused` | a window id or `null` | Must be a shown window, or nothing is focused |
+| `layout.open` | a view or `null` | A phone's open app |
+
+**Restored** by the reducer's `restore` (os-core): unknown views and ids dropped, fitted to the area,
+no animation, no effects (FR-076). **Listed** in Data as the open windows (FR-079), read from the
+shell's state, which is what the next write keeps.
+
+Page attribute: `data-restoring` on `<html>`, set by the inline script when a layout is kept, removed
+by the `os` script once the layout is applied (FR-077).
 
 ## Reads for Data (not owned)
 

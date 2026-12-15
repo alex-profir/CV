@@ -69,9 +69,11 @@ be reset. The visitor's files are kept this way, as Files (010) sets: those made
 Terminal or the Playground stay between visits until the visitor resets them, and every app sees
 the same ones. The TypeScript playground (008) keeps the visitor's code and its options the same
 way. The visitor's settings are kept the same way, as Settings (012) sets, and Settings' Data
-lists all of it and resets the files or the settings. The OS shell (005) and the Terminal (006)
-remember nothing else between visits, such as open windows or the Terminal's output; Settings
-amended their specs to say so.
+lists all of it and resets the files or the settings. The open windows and apps, and where the
+wallpaper's glows are, are kept the same way, so a reload or a later visit carries on where the
+visitor left, as Settings (012) sets; Data lists them too. Nothing else is remembered between
+visits, such as scroll positions or the Terminal's output; Settings amended the OS shell's (005)
+and the Terminal's (006) specs to say so.
 
 ### Showing the process
 

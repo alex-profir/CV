@@ -30,10 +30,12 @@ function update() { wants() ? load() : stop(); }
 ## The bundle (`assets/wallpaper-<hash>.js`)
 
 ```ts
-export function start(host: HTMLElement, options: { signal: AbortSignal; from?: Vec2 }): Promise<Handle>;   // `from`: where ball a starts, as fractions
+export function start(host: HTMLElement, options: { signal: AbortSignal; from?: Vec2; kept?: Balls }): Promise<Handle>;
+// `from`: where ball a starts, as fractions; `kept`: the session's balls (keeping.md), place, velocity and clock
 type Handle = { stop(): void; pause(): void; resume(): void; colours(): void;
   settle(): Promise<Vec2>;   // eases to a halt (no drift, no push), resolves with where the balls stopped, as fractions of the screen
   position(): Vec2;          // where ball a is now, as fractions, without waiting
+  balls(): Balls;            // place, velocity (shorter sides per second) and clock, for the session (FR-045)
 };
 ```
 
@@ -125,8 +127,8 @@ screen, each at least the keep-out radius from the centre, and the speed under t
 | Motion reduced (the system or Always reduce) | `update()` reads `position()`, writes it to the glow variables below and stops it; the canvas goes at once; the still wallpaper shows with its glows where the balls were; the switch is disabled with the reason (FR-039) |
 | Tab hidden | `pause()`; `resume()` on visible, continuing from the same state with a clamped first `dt` (FR-041) |
 | A phone's full-screen app open | `pause()` through `data-covered`; `resume()` when it closes (FR-041) |
-| Switch off | `settle()` (water damping with no drift and no push, until the speed is under `0.002` shorter sides per second or `2` s have passed, whichever is first), write the result to the glow variables below, show the glows there, fade the canvas out over `motion.duration.theme`, then `stop()` (FR-042) |
-| Switch on, or the reduction lifted | pass the place last written to the glow variables as `from` (none before the first stop); the first frame equals the still wallpaper, so there is no jump (FR-032) |
+| Switch off | `settle()` (water damping with no drift and no push, until the speed is under `0.002` shorter sides per second or `2` s have passed, whichever is first), write the result to the glow variables below and to the session, and in the same frame show the glows there and remove the canvas: `stop()` (FR-042, FR-046) |
+| Switch on, or the reduction lifted | pass the place last written to the glow variables as `from` (the session's place before the first stop, FR-045); the first frame equals the still wallpaper, and the canvas replaces the glows in one frame once it is drawn, so there is no jump and no fade (FR-032, FR-046) |
 | Forced colors | never loaded, nothing drawn (FR-043) |
 | Device lost, `init()` rejected, bundle failed | `unavailable`; the still wallpaper; no error shown (FR-040) |
 
@@ -137,6 +139,23 @@ The still wallpaper's glow positions are two custom properties on the root, `--w
 `calc(100% - var(--wallpaper-glow-x))` and `calc(100% - var(--wallpaper-glow-y))` (the defaults give
 `82% 88%`). `desktop.css` and `mobile.css` read them. The starter writes them from `settle()` or
 `position()` when the movement stops and passes the same place as `from` when it starts, so a stop and a
-start are the same picture. They are not stored: a reload starts from the defaults. The physics gains
+start are the same picture. They are kept in the session (keeping.md, FR-045; amended 2026-12-15, it
+said "They are not stored: a reload starts from the defaults"). The physics gains
 `create(world, from)` and `settle(body, c)`; `settle` runs `calm` (`step` with no drift, no pointers and the halt's time constant) until
 the speed is under `0.002` shorter sides per second or `2` s of simulated time have passed.
+
+## Carrying on and no fade (FR-045, FR-046; added 2026-12-15)
+
+- **The kept place**: the inline script sets `--wallpaper-glow-x` and `-y` from the session's balls
+  before the first paint, so the still glows are already at the kept place. The starter passes the
+  session's balls as `kept` on its first start: `create(world, from, clock, velocity)` puts ball a at
+  the place with the kept velocity (shorter sides per second, scaled to this screen) and the drift's
+  clock, then applies the walls and the zone, and the balls go on from there. The kept place applies
+  to the still wallpaper and under reduced motion too, through the same two properties.
+- **Kept when**: on `pagehide`, on `visibilitychange` to hidden (the bundle's `balls()`, or the
+  place where they stopped with no velocity when the canvas isn't running), and when the balls stop
+  (FR-078).
+- **No fade**: the host has no opacity transition and the glows no delayed removal. The canvas
+  draws its first frame unseen; `data-wallpaper-live` then shows it and hides the glows in one style
+  change, and removing it shows the glows and hides the canvas in one style change, the canvas
+  removed with it (FR-046). The halt stays: it is movement (FR-042).

@@ -74,3 +74,54 @@ No request carries a setting; there is no cookie; no setting is sent in a URL; t
 appear in the Vercel Web Analytics events (FR-065, SC-010). A test records every request of a
 session in which every setting was changed and checks none of the five values appears in a URL,
 header or body.
+
+## The session: the layout and the balls (FR-045, FR-075 to FR-079; added 2026-12-15)
+
+`localStorage['cv-session']`, a JSON object apart from `cv-settings`, so Reset settings never
+touches it and it has no reset of its own (FR-079):
+
+```json
+{
+  "format": 1,
+  "balls": { "x": 0.25, "y": 0.375, "vx": 0.012, "vy": -0.02, "t": 132.5 },
+  "layout": {
+    "shell": "desktop",
+    "windows": [
+      { "id": "terminal", "geometry": { "x": 120, "y": 40, "width": 720, "height": 460 }, "minimized": false, "maximized": null, "specs": false },
+      { "id": "cv", "geometry": { "x": 200, "y": 24, "width": 880, "height": 700 }, "minimized": false, "maximized": null, "specs": true }
+    ],
+    "focused": "terminal",
+    "open": null
+  }
+}
+```
+
+- `balls`: ball a's place as fractions of the screen (`0` to `1`), its velocity in shorter sides
+  per second (each axis at most `0.25`, FR-033's ceiling) and the drift's clock in seconds. Ball b is
+  its mirror. Absent before the balls have a place of their own.
+- `layout`: the shell it was kept in; the windows front first, each with its id (`cv`, or a view and
+  a document, `playground:~%2Ffizzbuzz.ts`), its box in CSS pixels of the desktop area, whether it is
+  minimized, the box a maximized window goes back to (or `null`) and whether it shows its specs; the
+  focused window; and on a phone the open app (or `null`). App contents are not kept (FR-075).
+- **Written** whole, inside `try`, on `pagehide` and on `visibilitychange` to hidden, and when the
+  balls stop, never on each frame. One function writes it: it asks the shell for the layout and the
+  wallpaper for the balls, so neither part overwrites the other with an old value. With two tabs,
+  the last write wins (FR-078). A refused write is ignored: the visit goes on.
+- **Reading** (`readSession(raw: string | null): Session`, `src/settings/session.ts`): `null`,
+  unparseable text, a non-object or a `format` other than `1` give `{ balls: null, layout: null }`;
+  otherwise each part alone. Balls with a place outside `0` to `1`, a velocity over the ceiling or a
+  clock that isn't a finite number from `0` give `null`. A layout whose shell, window list, focus or
+  open app has the wrong type gives `null`; a window with a damaged id or box is dropped. It never
+  throws (FR-078).
+- **The inline script** reads the record too: with balls kept it sets `--wallpaper-glow-x` and `-y`
+  on the root before the first paint (FR-045); with a layout kept it sets `data-restoring` on the
+  root, which holds back the pre-rendered CV window and the home screen's icons until the shell has
+  restored the layout, and which CSS alone lifts after `motion.duration.reveal` (3 s, a token added
+  for it) if the shell's script never runs (FR-077). The `os` script removes it once it has decided, whether it
+  restored anything or not.
+- **Restoring** is the reducer's `restore` action, dispatched with `hydrated`, before the first
+  paint after hydration, with no animation and no focus move or announcement (FR-076). Unknown views
+  and ids, a document window of an app that has none, and repeated ids are dropped; windows are fitted
+  to the area; a layout of the other shell follows `shellChanged`. A link to an app is applied after
+  it, so its window is in front. A document window opens whatever its file: the os script can't see
+  the site's files before Files' bundle, so 010's handling of a deleted file applies (010 FR-054).

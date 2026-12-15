@@ -20,7 +20,7 @@ npm run serve
 
 Open the address `serve` prints. The build must print no error; it fails if the `os` script is over
 `OS_BUDGET`, if the wallpaper bundle is over 60 KB gzipped, if either new bundle is not one file,
-or if the inline script is over 0.6 KB.
+or if the inline script is over `BOOT_BUDGET` (1.2 KB at most).
 
 ## Scenario 1: choose a theme (FR-010 to FR-026, SC-001, SC-002, SC-004, SC-007)
 
@@ -39,14 +39,26 @@ or if the inline script is over 0.6 KB.
    left. Push it down: the other goes up. Push it to the middle: it slides around, and the pair
    never cross. Push it to an edge: both bounce at opposite edges.
 3. Push the balls away from their corners, then turn the switch off in Appearance: they ease to a
-   halt within 2 seconds and fade to the still glows where they stopped, with no jump. Turn it on:
-   they start from there. Reload: the glows are back at their corners.
+   halt within 2 seconds and the still glows take their place in one frame, with no jump and no
+   fade. Turn it on: they start from there. Reload: the glows are where they stopped (FR-045).
 4. Turn on reduced motion (the system's, or Always reduce) while they move: they stop at once where
    they are, the wallpaper is still, and the switch is disabled with its reason.
 5. In a browser without WebGPU (headless Chromium, Firefox without the flag): the still wallpaper
    shows and the switch says the browser can't draw it.
 6. On a phone (or the mobile preset), drag a finger on the home screen: the balls react and the
    home screen's own gestures still work. Open an app full screen: the loop pauses.
+
+## Scenario 2b: carrying on after a reload (FR-045, FR-046, FR-075 to FR-079)
+
+1. On desktop, open the Terminal and Files, move and resize them, minimize Files, maximize the
+   Terminal, show the CV's specs, and leave the balls moving away from their corners.
+2. Reload. The first paint shows the glows where the balls were; the CV window never shows in its
+   default place; the windows come back as they were, with no opening animation, and the balls go
+   on moving from there with no fade.
+3. Close every window and reload: the desktop is empty. Open a link to the Playground: it opens in
+   front of the restored windows.
+4. On a phone (or the mobile preset), open an app and reload: it is still open, and Back goes home.
+5. Settings' Data lists the open windows; it has no reset for them.
 
 ## Scenario 3: accessibility, data and keeping (FR-050 to FR-066, SC-007, SC-010, SC-013)
 
@@ -72,7 +84,10 @@ and the GNU tools first on `PATH` (on macOS each `/opt/homebrew/opt/*/libexec/gn
 | Check | Proves |
 |-------|--------|
 | `settings/unit/physics.test.ts` | the mirror, the zone, the walls and the speed cap over an hour of simulated pushes (SC-005), and the halt from the cap within 2 s |
-| `settings/wallpaper-stop.test.ts` | with a stub bundle: the glows sit where the halt ended, or where the balls were under reduced motion, the next start begins there, and a reload starts from the defaults |
+| `settings/wallpaper-stop.test.ts` | with a stub bundle: the glows sit where the halt ended, or where the balls were under reduced motion, the next start begins there, and a reload starts there too |
+| `settings/unit/session.test.ts` | the `cv-session` record's reading: damaged, foreign and out-of-range values (FR-078) |
+| `os-core` `restore.test.ts` | the restore action: order, focus, states, specs, fitting, unknown ids, the other shell (FR-075, FR-076) |
+| `settings/reopen.test.ts` | a reload in both shells: windows back with no animation, the hold-back, Back after a phone reload (FR-075 to FR-077) |
 | `settings/unit/palettes.test.ts` | every preset passes contrast in every pair, the derived CSS matches the token output, every motion and transparency rule has its twin (SC-003) |
 | `settings/unit/settings-core.test.ts` | damaged and unknown stored values (FR-066) |
 | `settings/unit/renderer.test.ts` | the loop against vgpu's mock adapter: uniforms, pause, off, device lost |

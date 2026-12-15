@@ -212,6 +212,7 @@
   --token-motion-duration-cursor-blink: 1000ms;
   --token-motion-duration-cursor-idle: 5000ms;
   --token-motion-duration-fast: 150ms;
+  --token-motion-duration-reveal: 3000ms;
   --token-motion-duration-slow: 500ms;
   --token-motion-duration-theme: 600ms;
   --token-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);

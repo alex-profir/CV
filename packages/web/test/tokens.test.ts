@@ -150,7 +150,7 @@ describe('004-cv-page-FR-043: the export holds the approved tokens, and the site
     for (const color of reviewColors) expect(exported, color).toContain(color);
   });
 
-  test('the motion token source is 003’s, with the cursor’s two durations 006 added and the theme change’s 012 added', () => {
+  test('the motion token source is 003’s, with the cursor’s two durations 006 added, and the theme change’s and the held-back layout’s reveal 012 added', () => {
     expect(tokensOf(readJson(MOTION_FILE)).map(({ name, value }) => [name, value])).toEqual([
       ['motion.duration.fast', '150ms'],
       ['motion.duration.base', '250ms'],
@@ -158,6 +158,7 @@ describe('004-cv-page-FR-043: the export holds the approved tokens, and the site
       ['motion.duration.cursor-blink', '1000ms'],
       ['motion.duration.cursor-idle', '5000ms'],
       ['motion.duration.theme', '600ms'],
+      ['motion.duration.reveal', '3000ms'],
       ['motion.easing.standard', [0.2, 0, 0, 1]],
     ]);
   });

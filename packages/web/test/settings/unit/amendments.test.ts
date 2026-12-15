@@ -67,3 +67,20 @@ describe('012-settings-FR-081: 006 keeps the settings beside the files', () => {
     expect(remembered).toContain(`${MARK} "the visitor's files outside \`/tmp\`, kept as 010-files-app sets (its FR-020)."`);
   });
 });
+
+describe('012-settings-FR-082: 005 and the vision keep the open windows and apps', () => {
+  test('005 has a header line, a session question and the assumption with the new words and the old', () => {
+    const spec = read('specs/005-os-shell/spec.md');
+    expect(spec).toContain('**Amended**: 2026-12-15 by 012-settings, again: the open windows and apps come back');
+    expect(spec).toContain('012-settings brings the open windows and apps back on a reload or a later visit');
+    const kept = bullet(spec, '- **No window, position or scroll position is remembered between visits**', '## Assumptions');
+    expect(kept).toContain('the open windows and apps come back on a reload or a later visit, with their places, sizes, states, stacking order and focus, and on a phone the open app, as 012-settings sets (its FR-075 to FR-079)');
+    expect(kept).toContain('Amended 2026-12-15 (012-settings, FR-082): it said "each visit starts at first load, with no windows restored and no positions kept."');
+  });
+
+  test('the vision says the windows are kept and no longer that the shell remembers nothing else', () => {
+    const vision = read('docs/vision.md').replace(/\s+/g, ' ');
+    expect(vision).toContain('The open windows and apps, and where the wallpaper\'s glows are, are kept the same way, so a reload or a later visit carries on where the visitor left, as Settings (012) sets');
+    expect(vision).not.toContain('remember nothing else between visits, such as open windows');
+  });
+});

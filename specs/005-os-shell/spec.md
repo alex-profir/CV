@@ -32,6 +32,11 @@ Settings (FR-046, FR-068); and themes, wallpapers and preferences are no longer 
 Assumptions; see Clarifications, Session 2026-12-15). Approved with 012-settings' spec
 (Constitution XI, 012-settings FR-080).
 
+**Amended**: 2026-12-15 by 012-settings, again: the open windows and apps come back on a reload or a
+later visit (the Assumptions; see Clarifications, Session 2026-12-15). Approved by the owner in
+advance for the unattended run of 2026-12-15, reviewed afterwards (Constitution XI, 012-settings
+FR-082).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -137,6 +142,10 @@ Assumptions; see Clarifications, Session 2026-12-15). Approved with 012-settings
 - Q: 012-settings offers "Always reduce" for motion and "Solid" for transparency in Settings, where
   FR-046 and FR-068 follow the visitor's system. Which holds? → A: both. The visitor asks by the
   system or by Settings (012-settings FR-050, FR-051), and FR-046 and FR-068 apply either way.
+- Q: 012-settings brings the open windows and apps back on a reload or a later visit (its FR-075 to
+  FR-079), where this spec assumes no window or position is remembered. Which holds? → A: 012's. The
+  windows, their places, sizes, states and order, and a phone's open app are kept; scroll positions
+  and what is inside an app are not (Assumptions; 012-settings FR-082).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -954,10 +963,14 @@ and on mobile it is one tap away. Without scripts the root links to `/cv`
   forward an app's only window. More than one window per app is not needed by any planned app."
 - **No desktop icons and no app switcher on mobile**: the dock is the way to open apps on
   desktop. On mobile, the visitor goes home to open another app.
-- **No window, position or scroll position is remembered between visits**: each visit starts at
-  first load, with no windows restored and no positions kept. Mobile keeps an app's scroll position
+- **No window, position or scroll position is remembered between visits**: the open windows and
+  apps come back on a reload or a later visit, with their places, sizes, states, stacking order and
+  focus, and on a phone the open app, as 012-settings sets (its FR-075 to FR-079); with nothing kept,
+  a visit starts at first load. No scroll position is kept: mobile keeps an app's scroll position
   only within a visit. The visitor's files are kept as 010-files-app sets (its FR-020). Their
-  settings are kept as 012-settings sets (its FR-016). Amended 2026-12-15 (012-settings): it said
+  settings are kept as 012-settings sets (its FR-016). Amended 2026-12-15 (012-settings, FR-082): it
+  said "each visit starts at first load, with no windows restored and no positions kept." Amended
+  2026-12-15 (012-settings): it said
   "Remembering preferences belongs to the Settings feature." Amended 2026-12-10 (010-files-app): it
   said "Nothing is remembered between visits".
 - **Shortcuts, keyboard moves and resizes**: the exact keys, the step sizes of a keyboard move
