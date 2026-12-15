@@ -96,10 +96,9 @@ const SSR_ENTRY = 'src/render.tsx';
 // 158,748, for Settings' declaration, icon, loader and menu item, the
 // wallpaper's host and starter, `reducedMotion()` and their words): 157,848
 // measured after US1 (Settings' declaration, icon, loader, menu item, the tab
-// listener and `data-ready`), 900 under the cap. The wallpaper's host and
-// starter (US2) still go in this script, so the budget stays at the cap until
-// they are measured; it is never raised past it.
-export const OS_BUDGET = 158_748;
+// listener and `data-ready`), and 158,291 with US2's wallpaper hosts and
+// starter, plus the same 172 bytes of headroom, is 158,463, under the cap.
+export const OS_BUDGET = 158_463;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
 // by 010-files-app): the script at `gzip -9` with the CV's object literal cut

@@ -94,6 +94,8 @@ export function Desktop(props: ShellProps & { active: boolean }) {
 
   return (
     <div className="desktop" data-req="005-os-shell-FR-005 005-os-shell-FR-010 005-os-shell-FR-024 005-os-shell-FR-025 005-os-shell-FR-037">
+      {/* The moving wallpaper's place, under everything (012-settings R9). */}
+      <div className="wallpaper" aria-hidden="true" data-req="012-settings-FR-030 012-settings-FR-034 012-settings-FR-043" />
       <MenuBar {...props} />
       <main ref={area} className="desktop-area" aria-label={siteText.desktop.area}>
         {order.current.map((view) => {

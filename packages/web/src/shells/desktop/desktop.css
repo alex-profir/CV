@@ -21,12 +21,43 @@ html[data-shell="desktop"] body {
      the background (research R9). */
   --shell-glows:
     radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
-    radial-gradient(var(--token-size-wallpaper-glow) at 88% 86%, var(--token-color-wallpaper-glow-second), transparent 60%);
+    radial-gradient(var(--token-size-wallpaper-glow) at 82% 88%, var(--token-color-wallpaper-glow-second), transparent 60%);
   background-image:
     var(--shell-glows),
     radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),
     linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
   background-size: auto, auto, var(--token-size-wallpaper-dots) var(--token-size-wallpaper-dots), auto;
+}
+
+/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042):
+   over the background, under everything else, taking no pointer. Its canvas
+   fades in over the still glows once its first frame, the same picture, is
+   drawn; the glows go when the fade is over, and come back at once when it
+   is turned off, the canvas fading out over them. */
+.desktop > .wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--token-motion-duration-theme) var(--token-motion-easing-standard);
+}
+
+.desktop > .wallpaper[data-wallpaper-live] {
+  opacity: 1;
+}
+
+.desktop:has(> .wallpaper[data-wallpaper-live]) {
+  --shell-glows: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
+  transition: --shell-glows 0s var(--token-motion-easing-standard) var(--token-motion-duration-theme) allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop > .wallpaper,
+  .desktop:has(> .wallpaper[data-wallpaper-live]) {
+    transition: none;
+  }
 }
 
 /* Glass: the menu bar and the dock blur what is behind them. Without

@@ -15,7 +15,9 @@ export function Mobile(props: ShellProps & { onHome: () => void }) {
     settled.current = true;
   }, []);
   return (
-    <div className="mobile" data-req="005-os-shell-FR-031 005-os-shell-FR-036 005-os-shell-FR-037">
+    // `data-covered` while an app covers the home screen: the moving wallpaper
+    // pauses under it (012-settings FR-041).
+    <div className="mobile" data-covered={open === null ? undefined : ''} data-req="005-os-shell-FR-031 005-os-shell-FR-036 005-os-shell-FR-037">
       <main className="mobile-main">
         <HomeScreen {...props} />
         {open !== null && <FullScreenView key={open} {...props} view={open} animate={settled.current} />}

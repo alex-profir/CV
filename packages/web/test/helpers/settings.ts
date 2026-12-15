@@ -130,3 +130,14 @@ export async function themeSettled(page: Page): Promise<void> {
   await page.waitForTimeout(800);
   await settle(page);
 }
+
+// The wallpaper bundles the page has asked for.
+export const wallpaperRequests = (page: Page) => page.evaluate(() => performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((name) => /\/assets\/wallpaper-/.test(name)));
+
+// The Moving wallpaper switch as a screen reader has it: checked, disabled and its description.
+export const switchState = (page: Page) =>
+  page.locator(`${SETTINGS} [role="switch"]`).evaluate((control) => ({
+    checked: control.getAttribute('aria-checked'),
+    disabled: control.getAttribute('aria-disabled'),
+    reason: document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent ?? null,
+  }));

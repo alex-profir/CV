@@ -13,6 +13,7 @@ import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
 import { followTabs } from '../settings/tabs.ts';
+import { startWallpaper } from '../wallpaper/start.ts';
 import { crossFade, viewScroller } from '../inspector/transition.ts';
 import { fill, siteText } from '../site-text.ts';
 import { Desktop } from '../shells/desktop/Desktop.tsx';
@@ -127,6 +128,8 @@ export function Os({ resume, siteData, apps }: OsProps) {
     // the first paint, never does. Other tabs' changes are followed.
     document.documentElement.dataset['ready'] = '';
     followTabs();
+    // The moving wallpaper, only now, after the shell is ready (FR-042).
+    startWallpaper();
     // The requirement data, once the shell is ready (007 research R9).
     startLoading();
     const early = window.osEarlyView;

@@ -47,8 +47,11 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
   let loop: FrameLoopHandle | null = null;
   let last: number | null = null;
   let stopped = false;
-  void gpu.lost.then(() => {
+  // The device's own `lost`, which the browser settles when it takes the
+  // device away, or vgpu's where the device has none.
+  void (gpu.gpu.lost ?? gpu.lost).then(() => {
     if (stopped) return;
+    loop?.stop();
     loop = null;
     for (const listener of [...lost]) listener();
   });

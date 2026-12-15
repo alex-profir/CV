@@ -68,13 +68,13 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     };
     expect(read(workers[0]!).dynamicImports).toEqual([]);
     const { code, dynamicImports } = read(os[0]!);
-    // The Playground's engine, the program bundle, and Files' and the
-    // picker's bundles (010) through the loader's one import, each by a
-    // computed address.
-    expect(dynamicImports).toHaveLength(3);
+    // The Playground's engine, the program bundle, Files', the picker's and
+    // Settings' bundles (010, 012) through the loader's one import, and the
+    // moving wallpaper's (012), each by a computed address.
+    expect(dynamicImports).toHaveLength(4);
     for (const { moduleRequest: { start, end } } of dynamicImports) {
       expect(code.slice(start - 7, start)).toBe('import(');
-      expect(code.slice(start, end)).not.toMatch(/^[`'"]|shell-|program-|files-/);
+      expect(code.slice(start, end)).not.toMatch(/^[`'"]|shell-|program-|files-|settings-|wallpaper-/);
     }
   });
 
