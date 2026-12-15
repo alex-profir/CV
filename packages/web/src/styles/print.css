@@ -202,6 +202,10 @@
     padding-block-start: var(--token-space-1);
   }
 
+  .timeline:has(> li:first-child > h3:first-child) {
+    --timeline-line-start: calc(var(--token-space-1) + var(--token-typography-h3-narrow-font-size) * var(--token-typography-h3-narrow-line-height) / 2);
+  }
+
   .timeline > li:has(> h3:first-child)::before {
     inset-block-start: calc(var(--token-space-1) + (var(--token-typography-h3-narrow-font-size) * var(--token-typography-h3-narrow-line-height) - var(--token-size-timeline-dot)) / 2 - var(--token-border-thick));
   }

@@ -128,7 +128,20 @@ main.not-found {
    phone indent, 22 px in the exports, is derived from the spacing scale. */
 .timeline {
   --timeline-indent: calc(var(--token-space-5) + var(--token-space-0-5));
+  /* The line starts at the first dot's centre, so it never pokes out above it. */
+  --timeline-line-start: calc(var(--token-typography-date-font-size) * var(--token-typography-date-line-height) / 2);
+  position: relative;
   padding-inline-start: var(--timeline-indent);
+  /* An invisible border keeps the entries and dots where they were; the
+     line itself is drawn by ::before. */
+  border-inline-start: var(--token-border-thin) solid transparent;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--timeline-line-start) 0;
+  inset-inline-start: calc(-1 * var(--token-border-thin));
   border-inline-start: var(--token-border-thin) solid var(--token-color-rule-subtle);
 }
 
