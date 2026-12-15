@@ -35,14 +35,25 @@ export const CONSTANTS = {
 // `82% 88%` (FR-032).
 export const START: Vec2 = { x: 0.18, y: 0.12 };
 
-// The pair at rest with ball a at `from`, as fractions of the screen: the
-// still glows' place, where the balls last stopped or `START` (FR-032).
-export function create(world: World, from: Vec2 = START, seed = 0): Body {
-  return { world: { ...world }, p: { x: from.x * world.width, y: from.y * world.height }, v: { x: 0, y: 0 }, t: seed, pointers: new Map() };
+// The pair with ball a at `from`, as fractions of the screen: the still
+// glows' place, where the balls last stopped, the session's or `START`
+// (FR-032, FR-045). It moves at `velocity`, in shorter sides per second, so a
+// screen of another size keeps the pace, with the drift's clock at `clock`.
+export function create(world: World, from: Vec2 = START, clock = 0, velocity: Vec2 = { x: 0, y: 0 }): Body {
+  const S = Math.min(world.width, world.height);
+  return { world: { ...world }, p: { x: from.x * world.width, y: from.y * world.height }, v: { x: velocity.x * S, y: velocity.y * S }, t: clock, pointers: new Map() };
 }
 
 // Where ball a is, as fractions of the screen.
 export const position = (body: Body): Vec2 => ({ x: body.p.x / body.world.width, y: body.p.y / body.world.height });
+
+// What the session keeps (FR-045): the place, the velocity in shorter sides
+// per second and the drift's clock, as `create` takes them back.
+export type Kept = Vec2 & { vx: number; vy: number; t: number };
+export function kept(body: Body): Kept {
+  const S = Math.min(body.world.width, body.world.height);
+  return { ...position(body), vx: body.v.x / S, vy: body.v.y / S, t: body.t };
+}
 
 // One step of the halt: the water's damping, no drift and no pointers (FR-042).
 export function calm(body: Body, seconds: number, c = CONSTANTS): void {

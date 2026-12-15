@@ -10,26 +10,34 @@
 // halt first and the still glows take their place there; with motion reduced
 // they stop at once where they are; turned on again, they start from there
 // (FR-032, FR-039, FR-042). The place is two custom properties on the root,
-// for the visit only.
+// which the inline script sets from the session before the first paint; the
+// balls start from the session's place, velocity and clock, and the session
+// keeps them when the page is left and when they stop (FR-045).
 import { durationMs } from '@cv/tokens';
 import { reducedMotion } from '../os/motion.ts';
+import { keepFrom, keepSession, keptSession } from '../os/session.ts';
+import type { Kept, Vec2 } from './physics.ts';
 
-type Vec2 = { x: number; y: number };
-type Handle = { drawn: Promise<void>; stop(): void; settle(): Promise<Vec2>; position(): Vec2 };
-type Bundle = { start(host: HTMLElement, options: { signal: AbortSignal; onLost(): void; from?: Vec2 }): Promise<Handle | null> };
+type Handle = { drawn: Promise<void>; stop(): void; settle(): Promise<Vec2>; position(): Vec2; balls(): Kept };
+type Bundle = { start(host: HTMLElement, options: { signal: AbortSignal; onLost(): void; kept?: Kept }): Promise<Handle | null> };
 
 export function startWallpaper(): void {
   const root = document.documentElement;
   const forced = matchMedia('(forced-colors: active)');
   let running: { host: HTMLElement; stop(): void } | null = null;
-  // Where the balls last stopped, and a halt under way: the next start
-  // waits for it, and reduced motion ends it at once.
-  let from: Vec2 | undefined;
+  // Where the balls are kept: the session's, then where they last stopped;
+  // the balls drawn now, if any; and a halt under way: the next start waits
+  // for it, and reduced motion ends it at once.
+  let balls: Kept | null = keptSession().balls;
+  let live: Handle | null = null;
+  keepFrom({ balls: () => live?.balls() ?? balls });
   let halting: Promise<unknown> = Promise.resolve();
   let hurry = () => {};
-  const place = (where: Vec2) => {
-    from = where;
+  const place = (where: Vec2, moving: Handle) => {
+    balls = { ...where, vx: 0, vy: 0, t: moving.balls().t };
+    live = null;
     for (const axis of ['x', 'y'] as const) root.style.setProperty(`--wallpaper-glow-${axis}`, `${where[axis] * 100}%`);
+    keepSession();
   };
   const unavailable = () => {
     root.dataset['wallpaperAvailable'] = 'false';
@@ -56,14 +64,14 @@ export function startWallpaper(): void {
       stop() {
         const moving = handle;
         if (moving === null || root.dataset['wallpaper'] === 'moving' || reducedMotion()) {
-          if (moving !== null) place(moving.position());
+          if (moving !== null) place(moving.position(), moving);
           return fade();
         }
         // Turned off: the balls ease to a halt, and the glows show there.
         halting = new Promise((done) => {
           let end = (where = moving.position()) => {
             end = hurry = () => {};
-            place(where);
+            place(where, moving);
             fade();
             done(0);
           };
@@ -77,11 +85,11 @@ export function startWallpaper(): void {
       .then(() => navigator.gpu.requestAdapter())
       .then((adapter) => adapter ?? Promise.reject(new Error('no adapter')))
       .then(() => import(/* @vite-ignore */ document.getElementById('os')!.dataset['wallpaperBundle']!) as Promise<Bundle>)
-      .then((bundle) => bundle.start(host, { signal: controller.signal, onLost: unavailable, ...(from && { from }) }))
+      .then((bundle) => bundle.start(host, { signal: controller.signal, onLost: unavailable, ...(balls && { kept: balls }) }))
       .then((started) => {
         // Null after a stop asked for is no failure.
         if (started === null) return controller.signal.aborted || unavailable();
-        handle = started;
+        handle = live = started;
         void started.drawn.then(() => controller.signal.aborted || (host.dataset['wallpaperLive'] = ''));
       }, unavailable);
   };

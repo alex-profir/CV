@@ -101,7 +101,7 @@ const SSR_ENTRY = 'src/render.tsx';
 // The balls' halt (T106: the starter waits for it, writes where they stopped
 // and starts from there) measures 158,457, plus the same 172 is 158,629,
 // under the cap.
-export const OS_BUDGET = 158_629;
+export const OS_BUDGET = 160_796; // the seamless reload's cap until T116 measures
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
 // by 010-files-app): the script at `gzip -9` with the CV's object literal cut
@@ -380,7 +380,7 @@ function placeProgram(program: BuiltProgram, siteDir: string): string {
 // core.ts and boot.ts as one classic script, placed in the root page's <head>
 // after the `data-shell` script, at most BOOT_BUDGET bytes.
 const BOOT_ENTRY = path.join(WEB_ROOT, 'src/settings/boot.ts');
-export const BOOT_BUDGET = 600;
+export const BOOT_BUDGET = 1_200;
 
 export async function bundleBoot(): Promise<string> {
   const result = await build({

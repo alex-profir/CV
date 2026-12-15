@@ -5,7 +5,7 @@
 // both balls; idle, they drift and never stop, and speed changes only as the
 // water's damping allows; a resize keeps it all.
 import { describe, expect, test } from 'vitest';
-import { balls, CONSTANTS, create, resize, settle, START, step } from '../../../src/wallpaper/physics.ts';
+import { balls, CONSTANTS, create, kept, resize, settle, START, step } from '../../../src/wallpaper/physics.ts';
 import type { Body, Pointer, World } from '../../../src/wallpaper/physics.ts';
 
 // A seeded random source, so a failure can be run again.
@@ -187,5 +187,17 @@ describe('012-settings-FR-032 012-settings-FR-033 012-settings-FR-042: turned of
   test('create(world, from) puts ball a exactly at from and ball b at its mirror', () => {
     const { a, b } = balls(create({ width: 1000, height: 800 }, { x: 0.25, y: 0.375 }));
     expect({ a, b }).toEqual({ a: { x: 250, y: 300 }, b: { x: 750, y: 500 } });
+  });
+});
+
+describe('012-settings-FR-045: the balls carry on from the kept place, velocity and clock', () => {
+  test('kept() gives back what create() took, the velocity in shorter sides per second, and the balls go on that way', () => {
+    const body = create({ width: 1000, height: 800 }, { x: 0.25, y: 0.375 }, 132.5, { x: 0.1, y: -0.05 });
+    expect(body.v).toEqual({ x: 80, y: -40 });
+    expect(kept(body)).toEqual({ x: 0.25, y: 0.375, vx: 0.1, vy: -0.05, t: 132.5 });
+    step(body, { pointers: [] }, 0.016);
+    expect(body.p.x).toBeGreaterThan(250);
+    expect(body.p.y).toBeLessThan(300);
+    expect(body.t).toBeCloseTo(132.516, 9);
   });
 });

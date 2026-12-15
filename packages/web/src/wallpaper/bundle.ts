@@ -6,8 +6,8 @@
 // whenever it moves, touch and pen while in contact), a hidden tab or a
 // covering app pauses it, a resize rescales it, and while a theme change runs
 // the balls take the root's interpolated glow colours frame by frame.
-import { balls, calm, CONSTANTS, create, halted, position, resize, step } from './physics.ts';
-import type { Pointer, Vec2 } from './physics.ts';
+import { balls, calm, CONSTANTS, create, halted, kept, position, resize, step } from './physics.ts';
+import type { Kept, Pointer, Vec2 } from './physics.ts';
 import { startRenderer } from './renderer.ts';
 import type { Colour, RendererOptions } from './renderer.ts';
 
@@ -23,14 +23,17 @@ export type Handle = {
   settle(): Promise<Vec2>;
   // Where ball a is now, as fractions of the screen (FR-039).
   position(): Vec2;
+  // The place, velocity and clock, for the session (FR-045).
+  balls(): Kept;
 };
 
 export type StartOptions = {
   signal: AbortSignal;
   // Called when the device is lost: the wallpaper is unavailable.
   onLost(): void;
-  // Where ball a starts, as fractions of the screen: the still glows' place.
-  from?: Vec2;
+  // Where ball a starts, as fractions of the screen, how fast it moves and
+  // the drift's clock: the still glows' place, or the session's (FR-045).
+  kept?: Kept;
   // vgpu's mock `init`, in a test.
   init?: RendererOptions['init'];
 };
@@ -48,7 +51,8 @@ export function colour(text: string): Colour {
 export async function start(host: HTMLElement, options: StartOptions): Promise<Handle | null> {
   const root = document.documentElement;
   const screen = () => ({ width: innerWidth, height: innerHeight });
-  const body = create(screen(), options.from);
+  const from = options.kept;
+  const body = create(screen(), from, from?.t, from && { x: from.vx, y: from.vy });
   // While halting: the seconds so far and what to tell when it's over.
   let halt: { seconds: number; done(where: Vec2): void } | null = null;
   // Once halted the balls stay where they are until the canvas goes.
@@ -165,5 +169,5 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
       };
       if (still || paused()) finish();
     });
-  return { drawn, stop, settle, position: () => position(body) };
+  return { drawn, stop, settle, position: () => position(body), balls: () => kept(body) };
 }

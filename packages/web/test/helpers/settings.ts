@@ -6,6 +6,7 @@ import { themeValues } from '@cv/tokens';
 import { settingsText } from '../../src/apps/settings/settings-text.ts';
 import { KEY } from '../../src/settings/core.ts';
 import type { Palette, Settings } from '../../src/settings/core.ts';
+import { SESSION_KEY } from '../../src/settings/session.ts';
 import { openShell, settle } from './shell.ts';
 import type { ShellOptions } from './shell.ts';
 
@@ -67,24 +68,30 @@ export const DEFAULTS: Settings = { palette: 'graphite', wallpaper: 'moving', mo
 // The kept record a visitor who chose these would have.
 export const record = (settings: Partial<Settings>) => JSON.stringify({ format: 1, ...DEFAULTS, ...settings });
 
-// Options whose page finds `raw` kept under `cv-settings` at its first
-// script, once: a reload finds what the visit left.
-export function seededSettings<T extends Partial<ShellOptions>>(options: T, raw: string): T & { beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
+// Options whose page finds `raw` kept under `key` at its first script,
+// once: a reload finds what the visit left.
+export function seeded<T extends Partial<ShellOptions>>(options: T, key: string, raw: string): T & { beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
   return {
     ...options,
     beforeGoto: async (page) => {
       await options.beforeGoto?.(page);
       await page.addInitScript(
-        ([key, value]) => {
-          if (sessionStorage.getItem('seeded') !== null) return;
-          sessionStorage.setItem('seeded', '1');
-          localStorage.setItem(key, value);
+        ([name, value]) => {
+          if (sessionStorage.getItem(`seeded:${name}`) !== null) return;
+          sessionStorage.setItem(`seeded:${name}`, '1');
+          localStorage.setItem(name, value);
         },
-        [KEY, raw] as const,
+        [key, raw] as const,
       );
     },
   };
 }
+
+// The same with `raw` kept as the settings, `cv-settings`.
+export const seededSettings = <T extends Partial<ShellOptions>>(options: T, raw: string) => seeded(options, KEY, raw);
+
+// The same with a session (contracts/keeping.md The session), `cv-session`.
+export const seededSession = <T extends Partial<ShellOptions>>(options: T, session: Record<string, unknown>) => seeded(options, SESSION_KEY, JSON.stringify({ format: 1, ...session }));
 
 // Options whose page has a stand-in GPU adapter that never gives a device:
 // the switch can change, as in a browser drawing the wallpaper, though

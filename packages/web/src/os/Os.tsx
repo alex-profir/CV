@@ -14,6 +14,7 @@ import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
 import { followTabs } from '../settings/tabs.ts';
 import { startWallpaper } from '../wallpaper/start.ts';
+import { keepOnLeaving } from './session.ts';
 import { crossFade, viewScroller } from '../inspector/transition.ts';
 import { fill, siteText } from '../site-text.ts';
 import { Desktop } from '../shells/desktop/Desktop.tsx';
@@ -128,8 +129,10 @@ export function Os({ resume, siteData, apps }: OsProps) {
     // the first paint, never does. Other tabs' changes are followed.
     document.documentElement.dataset['ready'] = '';
     followTabs();
-    // The moving wallpaper, only now, after the shell is ready (FR-042).
+    // The moving wallpaper, only now, after the shell is ready (FR-042), and
+    // the session kept when the page is hidden or left (FR-045, FR-078).
     startWallpaper();
+    keepOnLeaving();
     // The requirement data, once the shell is ready (007 research R9).
     startLoading();
     const early = window.osEarlyView;
