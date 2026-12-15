@@ -112,11 +112,9 @@ The mockup's own values, to become design tokens when the feature is built (T013
 | `size.settings-dialog` | 400px | the dialog, `size.files-dialog` itself |
 | `color.icon.settings-top` | `#f3f4f6` | the icon's tile, top |
 | `color.icon.settings-bottom` | `#cdd0d6` | the icon's tile, bottom |
-| `color.icon.settings-track` | `#9a9ea8` | the icon's three slider tracks |
-| `color.icon.settings-knob-light` | `#ffffff` | the first knob |
-| `color.icon.settings-knob-mid` | `#b8bcc5` | the second knob |
-| `color.icon.settings-knob-dark` | `#6b6f79` | the third knob |
-| `color.icon.settings-outline` | `#3a3d45` | the knobs' outline |
+| `color.icon.settings-cog` | `#5b5f69` | the cog's teeth and ring |
+| `color.icon.settings-hub` | `#8b8f98` | the cog's hub |
+| `color.icon.settings-hole` | `#e9eaee` | the hole in the hub |
 
 The icon is grey and white only: tints of one neutral, no hue, so it sits quietly beside the coloured icons.
 The window's offset is the rule Files uses (right edge 40 px inside, top 64 px below the window in

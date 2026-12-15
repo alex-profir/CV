@@ -12,7 +12,7 @@
 provision ends), version of 2026-12-15, built by [mockup/build.mjs](mockup/README.md) from the real
 built site. Settings sits in 005's Graphite shell, beside the CV app, the Terminal, the Playground
 and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a light grey and
-white icon with three sliders.
+white icon, a plain cog.
 
 ## What is reviewed
 
@@ -27,8 +27,8 @@ white icon with three sliders.
 ## Design decisions
 
 - **Name and icon**: **Settings**, after the CV app, the Terminal, the Playground and Files. Three
-  horizontal sliders with white, grey and dark grey knobs on a light grey tile with the shell's
-  14 px corners; the only light tile in the dock. It copies no gear, toggle or system-settings logo.
+  an eight-toothed cog in two greys on a light grey tile with the shell's
+  14 px corners; the only light tile in the dock. The cog is drawn for this site and traces no system settings logo.
 - **Window**: 760 × 620 px, opened 64 px below the window in front and 40 px inside the right edge.
 - **Layout**: on desktop a 200 px sidebar of four sections and the chosen one beside it; on a phone a
   grouped list, each section full screen with a Back row.
