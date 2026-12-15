@@ -30,8 +30,11 @@ function update() { wants() ? load() : stop(); }
 ## The bundle (`assets/wallpaper-<hash>.js`)
 
 ```ts
-export function start(host: HTMLElement, options: { signal: AbortSignal }): Promise<Handle>;
-type Handle = { stop(): void; pause(): void; resume(): void; colours(): void };
+export function start(host: HTMLElement, options: { signal: AbortSignal; from?: Vec2 }): Promise<Handle>;   // `from`: where ball a starts, as fractions
+type Handle = { stop(): void; pause(): void; resume(): void; colours(): void;
+  settle(): Promise<Vec2>;   // eases to a halt (no drift, no push), resolves with where the balls stopped, as fractions of the screen
+  position(): Vec2;          // where ball a is now, as fractions, without waiting
+};
 ```
 
 - Creates one `<canvas>` in `host`, at **a quarter of the screen's size** in each dimension, scaled
@@ -118,9 +121,21 @@ screen, each at least the keep-out radius from the centre, and the speed under t
 
 | Situation | What happens |
 |-----------|--------------|
-| Motion reduced (the system or Always reduce) | `update()` stops it; the canvas goes at once; the still wallpaper shows; the switch is disabled with the reason (FR-039) |
+| Motion reduced (the system or Always reduce) | `update()` reads `position()`, writes it to the glow variables below and stops it; the canvas goes at once; the still wallpaper shows with its glows where the balls were; the switch is disabled with the reason (FR-039) |
 | Tab hidden | `pause()`; `resume()` on visible, continuing from the same state with a clamped first `dt` (FR-041) |
 | A phone's full-screen app open | `pause()` through `data-covered`; `resume()` when it closes (FR-041) |
-| Switch off | fade the canvas out over `motion.duration.theme`, then `stop()` and show the glows again (FR-042) |
+| Switch off | `settle()` (water damping with no drift and no push, until the speed is under `0.002` shorter sides per second or `2` s have passed, whichever is first), write the result to the glow variables below, show the glows there, fade the canvas out over `motion.duration.theme`, then `stop()` (FR-042) |
+| Switch on, or the reduction lifted | read the glow variables and pass them as `from`; the first frame equals the still wallpaper, so there is no jump (FR-032) |
 | Forced colors | never loaded, nothing drawn (FR-043) |
 | Device lost, `init()` rejected, bundle failed | `unavailable`; the still wallpaper; no error shown (FR-040) |
+
+## Where the balls stop (FR-032, FR-039, FR-042; added 2026-12-15)
+
+The still wallpaper's glow positions are two custom properties on the root, `--wallpaper-glow-x` and
+`--wallpaper-glow-y`, defaulting to `18%` and `12%`; the second glow sits at their mirror,
+`calc(100% - var(--wallpaper-glow-x))` and `calc(100% - var(--wallpaper-glow-y))` (the defaults give
+`82% 88%`). `desktop.css` and `mobile.css` read them. The starter writes them from `settle()` or
+`position()` when the movement stops and reads them to pass `from` when it starts, so a stop and a
+start are the same picture. They are not stored: a reload starts from the defaults. The physics gains
+`create(world, from)` and `settle(body, c)`; `settle` runs `step` with no drift and no pointers until
+the speed is under `0.002` shorter sides per second or `2` s of simulated time have passed.

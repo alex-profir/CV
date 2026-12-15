@@ -60,6 +60,11 @@
   Must the moving wallpaper's code be downloaded only when it is used? → A: No. It is *loaded*
   only when the switch is on and the browser can draw it, and downloaded in the background with
   the rest so it works offline. This amends FR-042. Approved by the owner 2026-12-15.
+- Q: If the balls are moving and the visitor turns the moving wallpaper off, what happens to them?
+  → A: They ease to a halt, smoothly, and stay where they stopped: the still wallpaper's glows sit
+  there, and turning the movement on again starts from there. With reduced motion they stop at once
+  and stay. Where they stopped is not kept across reloads. This amends FR-032, FR-039 and FR-042.
+  Approved by the owner 2026-12-15.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -221,7 +226,8 @@ and with touch; then turn the network off and repeat.
   says the settings won't be kept (FR-063). Browsers give no reliable sign of a private window, so
   no promise is made there.
 - **Motion becomes reduced while the wallpaper moves** (the system changes, or the visitor sets
-  Always reduce): the movement stops, and the still wallpaper returns at once (FR-039). The visitor's
+  Always reduce): the movement stops at once, and the still wallpaper shows at once with its glows where the balls
+  were (FR-039, FR-042). The visitor's
   switch setting is kept, so lifting the reduction brings the movement back.
 - **Reset settings while a theme change is running**: it retargets as a new choice does (FR-023).
 - **The screen is resized or the phone rotated while the balls move**: the pair keeps its mirror
@@ -332,7 +338,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   pixel. A push on either ball MUST move both.
 - **FR-032**: The still wallpaper's two glows MUST sit opposite each other about the centre, and
   the balls MUST start there, so turning the movement on changes nothing at first and the still
-  wallpaper turning into the moving one shows no jump.
+  wallpaper turning into the moving one shows no jump. Once the balls have been stopped (FR-039, FR-042), the glows
+  MUST sit where they stopped for the rest of the visit, and the balls MUST start from there when
+  the movement goes on again, with no jump; a reload starts from the places above.
 - **FR-033**: With no pointer near, the balls MUST drift slowly and never stop completely. Their
   movement MUST be heavily damped, like objects in water: their speed MUST rise and fall
   gradually, never change at once, and never exceed one quarter of the screen's shorter side per
@@ -366,7 +374,10 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   is ready; until then the still wallpaper shows, and the change to the moving one, and back, MUST
   take the duration of FR-020, or be instant when motion is reduced. What it needs MUST be loaded
   only when it is on and the browser can draw it, and MUST be downloaded in the background with
-  the site's other files, after the site has loaded, so it is kept for offline use. *Amended
+  the site's other files, after the site has loaded, so it is kept for offline use. When the visitor turns the movement off, the balls MUST ease to a halt through
+  FR-033's damping, within 2 seconds, and the still wallpaper MUST then show its glows where they
+  stopped, with no jump from the last moving frame. When motion becomes reduced, the balls MUST
+  stop at once and stay where they are. *Amended
   2026-12-15 (Session 2026-12-15): it said "fetched only when it is on and the browser can draw
   it, and kept for offline use".*
 - **FR-043**: With forced colors active the wallpaper, still or moving, MUST NOT be drawn (005

@@ -322,6 +322,18 @@ to `/cv`. Don't widen this.
 
 ---
 
+## Phase 8b: Where the balls stop (added 2026-12-15 by the owner; amends FR-032, FR-039, FR-042)
+
+**Purpose**: If the balls are moving and the movement is turned off, they ease to a halt and stay where they stopped; turning it on again starts from there. Contract: contracts/wallpaper.md "Where the balls stop".
+
+- [ ] T103 [P] [US2] Unit test in `packages/web/test/settings/unit/` (the physics file's test), covers 012-settings-FR-032, FR-033 and FR-042: `settle` from the speed cap, with no drift and no pointers, reaches a speed under `0.002` shorter sides per second within 2 s of simulated time, its speed never rises, the pair keeps its mirror and its keep-out zone and stays on screen throughout, and `create(world, from)` starts ball a exactly at `from` with the mirror for ball b.
+- [ ] T104 [P] [US2] Browser test `packages/web/test/settings/wallpaper-stop.test.ts`, covers 012-settings-FR-032, FR-039 and FR-042 with the wallpaper bundle's module replaced by a stub that reports a position (the headless browser has no WebGPU adapter): turning the switch off writes the stub's `settle()` result to `--wallpaper-glow-x` and `-y`, and the still glows' computed positions equal it and its mirror; reduced motion writes `position()` at once; turning the switch on passes the same place as `from`; with nothing written the glows are at `18% 12%` and `82% 88%`; after a reload they are back at those.
+- [ ] T105 [US2] Implement `settle` and `create(world, from)` in `packages/web/src/wallpaper/physics.ts`, expose `settle()` and `position()` on the bundle's handle and `from` in its `start` options (`bundle.ts`), and make `renderer.ts` keep drawing until `settle` resolves. The speed and zone rules of FR-033 and FR-035 hold throughout. Needs T103.
+- [ ] T106 [US2] The starter and the stylesheets: make the two glows' positions in `desktop.css` and `mobile.css` read `--wallpaper-glow-x` and `-y` (defaults `18%` and `12%`, the second at the mirror), and in `start.ts` on switch off wait for `settle()`, write the variables, then fade as now; on reduced motion write `position()` and stop at once; on start read the variables and pass `from`. Add the new custom properties to the tokens or style sources wherever the tokens check requires. Needs T104 and T105.
+- [ ] T107 [P] Update `specs/012-settings/design/wireframes.md` ("The still wallpaper" row of the design values) to say the glows sit where the balls stopped after a stop, and add a by-hand step to T100's list: move the balls, switch the wallpaper off and watch them ease to a halt and the glows stay there, switch it on and watch them start from there, and the same with Always reduce (instant, no jump).
+
+---
+
 ## Phase 9: Polish & Constitution Verification
 
 **Purpose**: Cross-cutting checks the constitution requires before merge
@@ -425,17 +437,17 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-026 | T024, T036 |
 | 012-settings-FR-030 | T043, T057 |
 | 012-settings-FR-031 | T041, T042, T049 |
-| 012-settings-FR-032 | T043, T050, T054, T055 |
+| 012-settings-FR-032 | T043, T050, T054, T055, T103, T104, T106 |
 | 012-settings-FR-033 | T041, T049 |
 | 012-settings-FR-034 | T045, T052 |
 | 012-settings-FR-035 | T041, T049 |
 | 012-settings-FR-036 | T041, T049 |
 | 012-settings-FR-037 | T041, T043, T052 |
 | 012-settings-FR-038 | T043 |
-| 012-settings-FR-039 | T043, T057 |
+| 012-settings-FR-039 | T043, T057, T104, T106 |
 | 012-settings-FR-040 | T042, T044, T051, T053, T057 |
 | 012-settings-FR-041 | T042, T051, T052, T056 |
-| 012-settings-FR-042 | T046, T053, T055 |
+| 012-settings-FR-042 | T046, T053, T055, T103, T104, T106 |
 | 012-settings-FR-043 | T047, T053 |
 | 012-settings-FR-044 | T021, T042, T058 |
 | 012-settings-FR-050 | T018, T062, T067 |
