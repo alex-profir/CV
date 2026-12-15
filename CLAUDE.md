@@ -1,7 +1,13 @@
 # CLAUDE.md
 
-## Commits and pull requests
+## Checks
 
-- Never add Claude attribution to commits or pull requests. That means no `Co-Authored-By: Claude`
-  trailer, no "Generated with Claude Code" line, and no other mention of Claude or AI assistance
-  in commit messages, PR titles or PR descriptions.
+- Text-only CV edits: run `npm run content-check` and the affected tests, not the full suite. CI runs the full suite.
+- Other changes: run `npm run typecheck`, then `npm run verify`.
+
+## CV writing
+
+- No invented metrics and no obvious claims.
+- Show drafts before applying them.
+- Never name the source site or personal products.
+- Use the owner's recorded facts (titles, timeline, team sizes) instead of guessing.
