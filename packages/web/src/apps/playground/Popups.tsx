@@ -5,12 +5,12 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { fill, siteText } from '../../site-text.ts';
-import { focusEditor, resetPlayground, stopCode } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { CloseGlyph } from './Glyphs.tsx';
 import { hoverKey, KEY_COMMANDS, KEY_GROUPS, KEY_GROUPS_FIRST_COLUMN, keyLabel, keysFor, keysShown, tabFocusKey } from './keys.ts';
 import type { KeyCommand, KeyGroup } from './keys.ts';
-import { STUCK_SECONDS, keepWaiting } from './running.ts';
-import { session, useSession } from './session.ts';
+import { STUCK_SECONDS } from './running.ts';
+import { useSession } from './session.ts';
 import { onLinux, onMac } from './text.ts';
 
 const words = siteText.playground.popups;
@@ -24,6 +24,7 @@ const focusMenuTitle = () => requestAnimationFrame(() => document.querySelector<
 let popupGoesBack: () => void = focusMenuTitle;
 
 function ResetPopup() {
+  const { s: session, z: resetPlayground, f: focusEditor, i: x } = usePlayground();
   const confirm = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     popupGoesBack = focusMenuTitle;
@@ -41,9 +42,9 @@ function ResetPopup() {
   };
   return (
     <div className="playground-scrim">
-      <section className="playground-popup" role="dialog" aria-modal="false" aria-labelledby="playground-reset-heading" aria-describedby="playground-reset-text" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-080">
-        <h2 id="playground-reset-heading">{words.reset.heading}</h2>
-        <p id="playground-reset-text">{words.reset.text}</p>
+      <section className="playground-popup" role="dialog" aria-modal="false" aria-labelledby={`playground-reset-heading${x}`} aria-describedby={`playground-reset-text${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-080">
+        <h2 id={`playground-reset-heading${x}`}>{x ? words.reset.fileHeading : words.reset.heading}</h2>
+        <p id={`playground-reset-text${x}`}>{x ? words.reset.fileText : words.reset.text}</p>
         <div className="popup-actions">
           <button
             ref={confirm}
@@ -72,6 +73,7 @@ function ResetPopup() {
 // focus goes back where it was. It closes by itself when the code pauses or
 // the run ends.
 function StuckPopup() {
+  const { k: keepWaiting, t: stopCode, i: x } = usePlayground();
   const stop = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
   // Read while rendering, while a popup this one replaces still holds focus;
@@ -110,19 +112,19 @@ function StuckPopup() {
         className="playground-popup"
         role="alertdialog"
         aria-modal="false"
-        aria-labelledby="playground-stuck-heading"
-        aria-describedby="playground-stuck-text"
+        aria-labelledby={`playground-stuck-heading${x}`}
+        aria-describedby={`playground-stuck-text${x}`}
         onKeyDown={onKeyDown}
         data-req="008-typescript-playground-FR-048 008-typescript-playground-FR-049 008-typescript-playground-FR-050 008-typescript-playground-FR-051"
       >
-        <h2 id="playground-stuck-heading">{words.stuck.heading}</h2>
-        <p id="playground-stuck-text">{fill(words.stuck.text, { seconds: STUCK_SECONDS })}</p>
+        <h2 id={`playground-stuck-heading${x}`}>{words.stuck.heading}</h2>
+        <p id={`playground-stuck-text${x}`}>{fill(words.stuck.text, { seconds: STUCK_SECONDS })}</p>
         <div className="popup-actions">
           <button
             ref={stop}
             type="button"
             className="button danger"
-            onClick={stopCode}
+            onClick={() => stopCode()}
           >
             {words.stuck.stop}
           </button>
@@ -178,6 +180,7 @@ function KeyTable({ group, mac, linux }: { group: KeyGroup; mac: boolean; linux:
 // It goes back where it came from: the editor for `Alt+F1`, the menu bar's
 // title for the menu's `Keys…`.
 function KeysPopup() {
+  const { s: session, f: focusEditor, i: x } = usePlayground();
   const close = useRef<HTMLButtonElement>(null);
   const fromEditor = useRef(document.activeElement?.closest('.playground-editor') != null);
   useEffect(() => {
@@ -199,14 +202,14 @@ function KeysPopup() {
   };
   return (
     <div className="playground-scrim">
-      <section className="playground-popup keys" role="dialog" aria-modal="false" aria-labelledby="playground-keys-heading" aria-describedby="playground-keys-text" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-083 008-typescript-playground-FR-085">
+      <section className="playground-popup keys" role="dialog" aria-modal="false" aria-labelledby={`playground-keys-heading${x}`} aria-describedby={`playground-keys-text${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-083 008-typescript-playground-FR-085">
         <div className="popup-head">
-          <h2 id="playground-keys-heading">{words.keys.heading}</h2>
+          <h2 id={`playground-keys-heading${x}`}>{words.keys.heading}</h2>
           <button ref={close} type="button" className="icon-button" aria-label={words.keys.close} onClick={done}>
             <CloseGlyph />
           </button>
         </div>
-        <div id="playground-keys-text">
+        <div id={`playground-keys-text${x}`}>
           <p>{mac ? words.keys.lede.mac : words.keys.lede.other}</p>
           <p>{fill(mac ? words.keys.help.mac : words.keys.help.other, { tab: tabFocusKey(mac), hover: hoverKey(mac) })}</p>
         </div>

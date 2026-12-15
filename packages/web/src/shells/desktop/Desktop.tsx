@@ -8,8 +8,8 @@
 // content does (FR-022). The keyboard shortcuts live here, so they work
 // only while the desktop is shown (Constitution V).
 import { useEffect, useRef } from 'react';
-import type { ViewId } from '@cv/os-core';
-import { matchShortcut } from '@cv/os-core';
+import type { WindowId, WindowState } from '@cv/os-core';
+import { idOf, matchShortcut } from '@cv/os-core';
 import type { ShellProps } from '../../os/shell-props.ts';
 import { siteText } from '../../site-text.ts';
 import { Dock } from './Dock.tsx';
@@ -18,7 +18,7 @@ import { Window } from './Window.tsx';
 
 // The windows' DOM order: the last order, without closed windows, with
 // newly opened ones first in their stacking order.
-export function domOrder(previous: readonly ViewId[], stacked: readonly ViewId[]): ViewId[] {
+export function domOrder(previous: readonly WindowId[], stacked: readonly WindowId[]): WindowId[] {
   const kept = previous.filter((view) => stacked.includes(view));
   return [...stacked.filter((view) => !kept.includes(view)), ...kept];
 }
@@ -26,7 +26,7 @@ export function domOrder(previous: readonly ViewId[], stacked: readonly ViewId[]
 export function Desktop(props: ShellProps & { active: boolean }) {
   const { state, dispatch, active, mac } = props;
   const area = useRef<HTMLElement>(null);
-  const order = useRef<ViewId[]>([]);
+  const order = useRef<WindowId[]>([]);
   // Windows mounted with the shell, at hydration or a shell switch, don't
   // animate; those opened later do (research R13). Children's effects run
   // before this one, so they see `false` on the shell's first commit.
@@ -35,10 +35,10 @@ export function Desktop(props: ShellProps & { active: boolean }) {
     settled.current = true;
   }, []);
   const canAnimate = () => settled.current;
-  order.current = domOrder(
-    order.current,
-    state.windows.map((window) => window.view),
-  );
+  // By the window's first id, so a window whose id changes (010-files-app
+  // `rekey`) stays the same element.
+  const keyOf = (window: WindowState) => window.key ?? idOf(window);
+  order.current = domOrder(order.current, state.windows.map(keyOf));
 
   // The area's size, as the viewport changes (FR-021, FR-065).
   useEffect(() => {
@@ -66,7 +66,7 @@ export function Desktop(props: ShellProps & { active: boolean }) {
       if (shortcut === null) return;
       const current = latest.current;
       const focused = current.focused;
-      const window = focused === null ? undefined : current.windows.find((candidate) => candidate.view === focused);
+      const window = focused === null ? undefined : current.windows.find((candidate) => idOf(candidate) === focused);
       if (shortcut.needs !== 'none' && (focused === null || window === undefined)) return;
       if (shortcut.needs === 'restored-window' && window?.maximized != null) return;
       event.preventDefault();
@@ -97,7 +97,7 @@ export function Desktop(props: ShellProps & { active: boolean }) {
       <MenuBar {...props} />
       <main ref={area} className="desktop-area" aria-label={siteText.desktop.area}>
         {order.current.map((view) => {
-          const index = state.windows.findIndex((window) => window.view === view);
+          const index = state.windows.findIndex((window) => keyOf(window) === view);
           return <Window key={view} {...props} window={state.windows[index]!} depth={state.windows.length - index} canAnimate={canAnimate} />;
         })}
         {state.session !== null && (

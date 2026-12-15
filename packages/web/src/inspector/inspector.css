@@ -258,6 +258,15 @@
 
 /* ---- A spec's group --------------------------------------------------- */
 
+/* The fading copy of a spec view (transition.ts) lays out only the groups in
+   sight: About's copy of every spec took most of SC-005's 100 ms. A group out
+   of sight stands at a screen's height, so a copy scrolled far down can fade
+   from another place in the list (docs/backlog.md). */
+[data-spec-swap] .spec-group {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 100vh;
+}
+
 .spec-group {
   margin-block-start: var(--token-space-8);
 }

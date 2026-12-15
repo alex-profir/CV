@@ -120,6 +120,8 @@ The command sits at the top of the view and the output scrolls inside the window
 and alias is a control. After the site's commands comes a group of the standard commands (FR-008,
 FR-068), names only. The frame shows the start of the output; the export shows it scrolled to its
 end, with the standard commands and the new prompt. Export: `exports/desktop-2-after-help-1440.png`.
+Amended 2026-12-10 for 010-files-app FR-041 and 006 FR-008 and FR-014: the `open` row read
+`open <name>`, "Open cv, playground or about in the shell". The export stops above it.
 
 ```
 #==================================================================#
@@ -151,8 +153,8 @@ end, with the standard commands and the new prompt. Export: `exports/desktop-2-a
 # _vim_ [path | -]               Read a file in vim. - reads what  #
 #                                is piped in                       #
 # _pwd_                          Show the current folder           #
-# _open_ <name>                  Open cv, playground or about in #
-#                                the shell                       v #
+# _open_ <name | path>           Open cv, playground, about,     #
+#                                files or a path                 v #
 #==================================================================#
   (scrolled further: history, clear, exit, the standard commands, then a new prompt)
 ```
@@ -1154,6 +1156,6 @@ mode the keyboard opens and the strip shows `Esc`. Exports: `exports/phone-7-vim
 | `cd` on a file | `[path] is a file. Try cat [path].` with `cat [path]` as a control |
 | `cat` on a folder | `[path] is a folder. Try ls [path].` with `ls [path]` as a control |
 | Wrong arguments (FR-017) | `[command] takes [what]. Usage: [usage]`, the usage as `help` shows it |
-| `open` with another name | `open takes cv, playground or about.` with the three as controls. Amended 2026-10-30 for 008-typescript-playground FR-087 and 006 FR-014: it read `open takes cv or about.` with both as controls |
+| `open` with another name | `open takes cv, playground, about or files.` with the four as controls. Amended 2026-12-10 for 010-files-app FR-041: it read `open takes cv, playground or about.` with the three as controls. Amended 2026-10-30 for 008-typescript-playground FR-087 and 006 FR-014: it read `open takes cv or about.` with both as controls |
 | Pocket case | `cv-os pocket`, and `[name]` from the CV document, set in capitals and spaced out (decoration, hidden from screen readers) |
 | Key names | `help`, `about`, `work`, `projects`, `cv`, `ls`, `clear`, and `Tab ⇥`, named `Tab, complete`; in the vim view `j`, `k`, `za`, `/`, `n`, `gg`, `G`, `i`, `u`, `:w`, `:q`, named for screen readers `Down`, `Up`, `Open or close fold`, `Search`, `Next match`, `Top`, `Bottom`, `Insert`, `Undo`, `Write`, `Quit`; in insert mode `Esc`, named `Esc, back to normal mode`. Amended 2026-10-30: `skills` instead of `Tab ⇥`, and no `i`, `u`, `:w` or `Esc` |

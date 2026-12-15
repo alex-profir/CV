@@ -11,14 +11,14 @@ describe('008-typescript-playground-FR-001: the Playground is an app of both she
   test('the dock reads CV, Terminal, Playground, with the Playground named from site text', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const items = page.locator('#os .dock .dock-item');
-    expect(await items.evaluateAll((list) => list.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground']);
-    expect(await items.evaluateAll((list) => list.map((item) => item.querySelector('.dock-name')?.textContent?.trim()))).toEqual(['CV', 'Terminal', siteText.os.views.playground]);
+    expect(await items.evaluateAll((list) => list.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground', 'files']);
+    expect(await items.evaluateAll((list) => list.map((item) => item.querySelector('.dock-name')?.textContent?.trim()))).toEqual(['CV', 'Terminal', siteText.os.views.playground, siteText.os.views.files]);
   });
 
   test('the home screen at 375 reads the same', async () => {
     const page = await openShell({ width: 375, height: 812, hasTouch: true, userAgent: PHONE_USER_AGENT });
     const icons = page.locator('#os .app-grid .app-icon');
-    expect(await icons.evaluateAll((list) => list.map((icon) => icon.getAttribute('data-view')))).toEqual(['cv', 'terminal', 'playground']);
+    expect(await icons.evaluateAll((list) => list.map((icon) => icon.getAttribute('data-view')))).toEqual(['cv', 'terminal', 'playground', 'files']);
     expect((await icons.nth(2).textContent())?.trim()).toBe(siteText.os.views.playground);
   });
 
@@ -36,6 +36,6 @@ describe('008-typescript-playground-FR-001: the Playground is an app of both she
     expect(playground).toBeDefined();
     expect([...playground!.shells].sort()).toEqual(['desktop', 'mobile']);
     expect(playground!.needsNetwork).toBe(false);
-    expect(APPS.map((app) => app.id)).toEqual(['cv', 'terminal', 'playground']);
+    expect(APPS.map((app) => app.id)).toEqual(['cv', 'terminal', 'playground', 'files']);
   });
 });

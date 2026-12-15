@@ -7,22 +7,22 @@ import { Component, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { siteText } from '../../site-text.ts';
 import type { Resume } from '@cv/content';
-import { currentEngine, onEngine, readAddressLink, setCvDocument, setEditorView, startEngine } from './controller.ts';
+import { readAddressLink, setCvDocument, usePlayground } from './controller.ts';
+import type { Playground as Instance } from './controller.ts';
 import { ExamplesPanel } from './ExamplesPanel.tsx';
+import { FileDialog } from './files.tsx';
 import { Loading } from './Loading.tsx';
 import { emptyLogBook } from './logbook.ts';
 import { Message } from './Message.tsx';
 import { OptionsPanel } from './OptionsPanel.tsx';
 import { Panes } from './Panes.tsx';
 import { Popups } from './Popups.tsx';
-import { session, useSession } from './session.ts';
+import { Here, useSession } from './session.ts';
 import { StatusBar } from './StatusBar.tsx';
 import { onMac } from './text.ts';
 import { Toolbar } from './Toolbar.tsx';
 
 const words = siteText.playground;
-
-const engineReady = () => currentEngine() !== null;
 
 // The engine's manifest and size, as the page writes them on `#os`
 // (contracts/site.md step 4).
@@ -39,6 +39,7 @@ function engineAssets(): { manifest: string; bytes: number } | null {
 function Editor() {
   const element = useRef<HTMLDivElement>(null);
   const checking = useSession((state) => state.checking);
+  const { s: session, e: currentEngine, v: setEditorView } = usePlayground();
   useEffect(() => {
     const engine = currentEngine();
     const host = element.current;
@@ -84,7 +85,7 @@ function Workspace() {
 // A failure while rendering stays in this window: without this React would
 // empty the whole of `#os` (FR-039, FR-040). Whatever went wrong may be in
 // what the logs hold, so Try again starts them over.
-class Contained extends Component<{ children: ReactNode }, { failed: boolean }> {
+class Contained extends Component<{ children: ReactNode; s: Instance['s'] }, { failed: boolean }> {
   override state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -101,7 +102,7 @@ class Contained extends Component<{ children: ReactNode }, { failed: boolean }> 
           type="button"
           className="button primary playground-retry"
           onClick={() => {
-            session.update({ logs: emptyLogBook() });
+            this.props.s.update({ logs: emptyLogBook() });
             this.setState({ failed: false });
           }}
         >
@@ -112,26 +113,33 @@ class Contained extends Component<{ children: ReactNode }, { failed: boolean }> 
   }
 }
 
-export function Playground({ resume }: { resume: Resume }) {
-  const ready = useSyncExternalStore(onEngine, engineReady, engineReady);
+// The window's content, around its own Playground `p` (010-files-app plan.md
+// "Playground instances").
+export function Playground({ resume, p }: { resume: Resume; p: Instance }) {
+  const ready = useSyncExternalStore(p.l, () => p.e() !== null);
   // The code's `cv` is a copy of this document at each run (research R10).
   useEffect(() => setCvDocument(resume), [resume]);
   useEffect(() => {
     // A link opened on a phone opens once the shell widens (FR-061).
     readAddressLink();
     const assets = engineAssets();
-    if (assets !== null) startEngine({ ...assets, mac: onMac() });
+    if (assets !== null) p.b({ ...assets, mac: onMac() });
   }, []);
   return (
     <section
+      ref={p.a}
       className={ready ? 'playground' : 'playground is-loading'}
+      onKeyDown={ready ? p.fk : undefined}
       aria-label={words.label}
       data-req="008-typescript-playground-FR-003 008-typescript-playground-FR-068 008-typescript-playground-FR-071 008-typescript-playground-FR-072 008-typescript-playground-FR-074"
     >
-      <Contained>
-        {ready ? <Workspace /> : <Loading />}
-        <Popups />
-      </Contained>
+      <Here.Provider value={p}>
+        <Contained s={p.s}>
+          {ready ? <Workspace /> : <Loading />}
+          <Popups />
+          <FileDialog />
+        </Contained>
+      </Here.Provider>
     </section>
   );
 }

@@ -26,12 +26,13 @@ import { shellLineProblems, terminalProblems, terminalVariants } from './parts/t
 import { INSPECTOR_VIEWS, elementProblems, inspectorVariants, inspectorViewProblems, readInspectorExpected, sweepProblems } from './parts/inspector.ts';
 import type { InspectorExpected } from './parts/inspector.ts';
 import { PROGRAM_CHECKS, programVariant } from './parts/program.ts';
+import { filesProblems, filesVariant } from './parts/files.ts';
 import { PLAYGROUND_CHECKS, PLAYGROUND_FORCED_STATES, PLAYGROUND_OTHER_SITE_RUNS, firstLoadProblems, playgroundForcedProblems, playgroundMotionProblems, playgroundOfflineProblems, playgroundSideways, playgroundVariant, readEngineManifest } from './parts/playground.ts';
 import type { PlaygroundExpected } from './parts/playground.ts';
 import { fontProblems } from './parts/fonts.ts';
-import { asLinux, desktopKeyboardProblems, inspectorKeyboardProblems, keyboardProblems, mobileKeyboardProblems, playgroundKeyboardProblems, terminalKeyboardProblems } from './parts/keyboard.ts';
+import { asLinux, desktopKeyboardProblems, filesKeyboardProblems, inspectorKeyboardProblems, keyboardProblems, mobileKeyboardProblems, playgroundKeyboardProblems, terminalKeyboardProblems } from './parts/keyboard.ts';
 import { LAYOUT_VARIANTS, TEXT_SPACING_CSS, boxScroll, clippedLabels, clippedOrOverlapping, horizontalScroll, isOneColumn, narrowWindow, rootLayoutVariant, zoomText } from './parts/layout.ts';
-import { PROFILES, lighthouseProblems } from './parts/lighthouse.ts';
+import { PROFILES, filesFlowProblems, filesFlows, lighthouseProblems } from './parts/lighthouse.ts';
 import { cursorBlinkProblems, forcedColorsProblems, inspectorForcedColorsProblems, motionProblems, shellForcedColorsProblems, shellMotionProblems } from './parts/modes.ts';
 import { noScriptProblems, rootNoScriptProblems } from './parts/no-script.ts';
 import { OFFLINE_VARIANT, offlineProblems, rootOfflineVariants, terminalRows, waitForWorker } from './parts/offline.ts';
@@ -41,7 +42,7 @@ import { PAPER_SIZES, printProblems } from './parts/print.ts';
 import { PARTS } from './report.ts';
 import type { CheckResult, Part, Problem, Report } from './report.ts';
 import { startServer } from './server.ts';
-import { CV_APP_ROOT, INSPECTOR, INSPECTOR_SHELL_STATES, SHELL, SHELL_SIZES, SHELL_STATES, findState, openCvApp, openTerminal, openView, reachState, runCommand, shellContext, showSpecs, stateVariant, waitForShell } from './shell-states.ts';
+import { CV_APP_ROOT, FILES_SHELL_STATES, INSPECTOR, INSPECTOR_SHELL_STATES, SHELL, SHELL_SIZES, SHELL_STATES, findState, openCvApp, openTerminal, openView, reachState, runCommand, shellContext, showSpecs, stateVariant, waitForShell } from './shell-states.ts';
 import type { InspectorView, Shell, ShellState } from './shell-states.ts';
 
 // Where the built site and the CV document are, from the repository root.
@@ -344,6 +345,16 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           }
         }
       },
+      files: async () => {
+        // As `program`: with no shell at the root, there's no Files.
+        if (!shellRoot) {
+          results.push(result('files', '-', '-', []));
+          return;
+        }
+        const target = shellAt('desktop');
+        const variant = filesVariant(target.width);
+        results.push(await run('files', ROOT, variant, () => withShell(chromium, rootUrl, target, {}, async (page) => (await filesProblems(page)).map((found) => ({ part: 'files' as const, page: ROOT, variant, ...found })))));
+      },
       accessibility: async () => {
         for (const pagePath of allPaths) {
           for (const width of ACCESSIBILITY_WIDTHS) {
@@ -378,6 +389,17 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
         // The root's first load leaves TypeScript alone (008 SC-009).
         if (!shellRoot) return;
         results.push(await run('lighthouse', ROOT, 'first-load', () => withShell(chromium, rootUrl, shellAt('mobile'), {}, (page) => firstLoadProblems(page, 'first-load'))));
+        // Files open, on each profile (010 FR-071): the snapshot's and the
+        // timespan's lines, from the same flows.
+        for (const profile of PROFILES) {
+          const variants = [`${profile}/files-snapshot`, `${profile}/files-timespan`] as const;
+          try {
+            const { snapshot, timespan } = filesFlowProblems(await filesFlows(rootUrl, profile), ROOT, profile);
+            results.push(result('lighthouse', ROOT, variants[0], snapshot), result('lighthouse', ROOT, variants[1], timespan));
+          } catch (error) {
+            for (const variant of variants) results.push(crashed('lighthouse', ROOT, variant, error));
+          }
+        }
       },
       'no-script': async () => {
         for (const width of NO_SCRIPT_WIDTHS) {
@@ -440,6 +462,12 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
         // The Playground's flow (008 FR-077), on the desktop.
         const playgroundVariant = stateVariant('desktop', 'playground-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, playgroundVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => playgroundKeyboardProblems(page, ROOT, playgroundVariant))));
+        // Files' flow (010 FR-035, FR-071), in each shell.
+        for (const shell of SHELLS) {
+          const target = shellAt(shell);
+          const filesVariant = stateVariant(shell, 'files-keyboard', target.width);
+          results.push(await run('keyboard', ROOT, filesVariant, () => withShell(chromium, rootUrl, target, {}, (page) => filesKeyboardProblems(page, shell, ROOT, filesVariant))));
+        }
       },
       'other-sites': async () => {
         for (const pagePath of allPaths) {
@@ -752,6 +780,20 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
               withShell(chromium, rootUrl, desktop, { forcedColors: 'active' }, async (page) => {
                 await reachState(page, findState('desktop', state));
                 return playgroundForcedProblems(page, state, variant);
+              }),
+            ),
+          );
+        }
+        // Files' states with forced colors and reduced motion at once (010
+        // Constitution VIII): nothing painted away, no motion.
+        for (const state of FILES_SHELL_STATES) {
+          const variant = stateVariant(state.shell, state.state, state.width);
+          results.push(
+            await run('modes', ROOT, variant, () =>
+              withShell(chromium, rootUrl, state, { forcedColors: 'active', reducedMotion: 'reduce' }, async (page) => {
+                await reachState(page, state);
+                const motion = await motionProblems(page, ROOT, variant);
+                return [...motion, ...(await forcedColorsProblems(page, ROOT)).map((problem) => ({ ...problem, variant }))];
               }),
             ),
           );

@@ -1,7 +1,7 @@
 // Shared fixtures and checks for os-core's tests (plan, Dependencies: core
 // test helpers). Design values are written here as plain numbers, as
 // data-model.md's Metrics table gives them: tests may hold literals.
-import { initialState, osReducer } from '../src/index.ts';
+import { idOf, initialState, osReducer } from '../src/index.ts';
 import type { AppDeclaration, Metrics, OsAction, OsState, OsText, ReducerContext } from '../src/index.ts';
 
 export const METRICS: Metrics = {
@@ -31,6 +31,10 @@ export const METRICS: Metrics = {
   playgroundHeight: 648,
   playgroundMargin: 40,
   playgroundOffset: 64,
+  filesWidth: 880,
+  filesHeight: 580,
+  filesMargin: 40,
+  filesOffset: 64,
 };
 
 export const TEXT: OsText = {
@@ -97,11 +101,13 @@ function check(holds: boolean, invariant: string, state: OsState): void {
 
 // Every row of data-model.md's Invariants table, naming the one that fails.
 export function assertInvariants(state: OsState, metrics: Metrics, apps: readonly AppDeclaration[] = APPS): void {
-  const views = state.windows.map((window) => window.view);
-  check(new Set(views).size === views.length, 'at most one window per view (FR-012)', state);
+  // One window per view, or per document for an app that opens documents
+  // (FR-012, amended by 010-files-app FR-060).
+  const ids = state.windows.map(idOf);
+  check(new Set(ids).size === ids.length, 'at most one window per id (FR-012)', state);
   if (state.focused !== null) {
     const front = state.windows[0];
-    check(front !== undefined && front.view === state.focused && !front.minimized, 'focused is windows[0], not minimized (FR-017)', state);
+    check(front !== undefined && idOf(front) === state.focused && !front.minimized, 'focused is windows[0], not minimized (FR-017)', state);
   }
   const area = state.area;
   if (area !== null) {
@@ -120,7 +126,7 @@ export function assertInvariants(state: OsState, metrics: Metrics, apps: readonl
     }
   }
   if (state.session !== null) {
-    const window = state.windows.find((candidate) => candidate.view === state.session!.view);
+    const window = state.windows.find((candidate) => idOf(candidate) === state.session!.view);
     check(state.focused === state.session.view && window !== undefined && window.maximized === null && !window.minimized, 'session names a focused, non-maximized window (FR-027, FR-062, FR-065)', state);
   }
   if (state.mobile.open !== null) {

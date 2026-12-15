@@ -7,6 +7,7 @@
 import { INITIAL_STATE, NO_FILES } from './shell/protocol.ts';
 import type { Completion, FromWorker, Limit, RunRequest, RunResult, ShellState, ToWorker, VisitorFiles, WriteOutcome, WriteRequest } from './shell/protocol.ts';
 import type { FileChanges } from './program/messages.ts';
+import { homeOf, joined, tmpOf } from './files-sync.ts';
 
 // The contract's numbers, not design values.
 export const TIMING = {
@@ -47,6 +48,15 @@ export type ShellClient = {
   setStatus(state: ShellState): void;
   // What it changed; the files after, or null with no shell to answer.
   apply(id: number, changes: FileChanges): Promise<VisitorFiles | null>;
+  // The page's files under home in place of the worker's (010-files-app
+  // research R6), `/tmp` kept unless `emptyTmp`. False when no worker is
+  // ready to take them: nothing was sent.
+  sync(files: VisitorFiles, emptyTmp: boolean): boolean;
+  // What a restarted worker is given, in place of the last files it had: the
+  // store's home and the session's `/tmp`.
+  setRestore(files: () => VisitorFiles): void;
+  // The worker's protected paths under home, once it is ready (FR-027).
+  site(): readonly string[] | null;
 };
 
 type Pending = { request: RunRequest; resolve: (result: RunResult) => void; timer: ReturnType<typeof setTimeout> };
@@ -78,6 +88,8 @@ export function createShellClient(makeWorker: () => WorkerLike = newWorker): She
   // What a restarted worker is given back (research R26).
   let state: ShellState | null = null;
   let files: VisitorFiles = NO_FILES;
+  let restoring: (() => VisitorFiles) | null = null;
+  let site: readonly string[] | null = null;
   const listeners = new Set<() => void>();
 
   const setStatus = (next: ClientStatus) => {
@@ -122,6 +134,7 @@ export function createShellClient(makeWorker: () => WorkerLike = newWorker): She
 
   const onMessage = (message: FromWorker) => {
     if (message.type === 'ready') {
+      if (message.site !== undefined) site = message.site;
       clearReady();
       setStatus('ready');
       return;
@@ -176,7 +189,7 @@ export function createShellClient(makeWorker: () => WorkerLike = newWorker): She
     };
     readyTimer = setTimeout(fail, TIMING.ready);
     next.postMessage({ type: 'start', data: {} });
-    if (restore && state !== null) next.postMessage({ type: 'restore', state, files });
+    if (restore && state !== null) next.postMessage({ type: 'restore', state, files: restoring?.() ?? files });
   };
 
   // Ends the running line as stopped and starts over from the last result.
@@ -275,6 +288,16 @@ export function createShellClient(makeWorker: () => WorkerLike = newWorker): She
         worker.postMessage({ type: 'apply', id, changes });
       });
     },
+    sync(home, emptyTmp) {
+      if (worker === null || status !== 'ready') return false;
+      files = joined(homeOf(home), emptyTmp ? homeOf(NO_FILES) : tmpOf(files));
+      worker.postMessage({ type: 'files', files: home, emptyTmp });
+      return true;
+    },
+    setRestore(given) {
+      restoring = given;
+    },
+    site: () => site,
     reset() {
       state = null;
       files = NO_FILES;

@@ -9,7 +9,7 @@ import type { ProgramRequest } from '../../../../src/apps/terminal/program/messa
 
 const HASH = 'abc';
 const FOLDER = `/playground/${HASH}`;
-const MANIFEST: EngineManifest = { api: 2, version: HASH, typescript: '5.9.3', entry: `${FOLDER}/e.js`, style: `${FOLDER}/s.css`, compiler: `${FOLDER}/t.js`, files: [{ path: `${FOLDER}/e.js`, bytes: 400 }, { path: `${FOLDER}/t.js`, bytes: 600 }], total: 1000 };
+const MANIFEST: EngineManifest = { api: 3, version: HASH, typescript: '5.9.3', entry: `${FOLDER}/e.js`, style: `${FOLDER}/s.css`, compiler: `${FOLDER}/t.js`, files: [{ path: `${FOLDER}/e.js`, bytes: 400 }, { path: `${FOLDER}/t.js`, bytes: 600 }], total: 1000 };
 const REQUEST: ProgramRequest = { command: 'ts-node', script: '/home/guest/a.ts', code: null, print: false, args: [], cwd: '/home/guest', env: {}, files: { entries: [{ path: '/home/guest/a.ts', kind: 'file', owner: 'guest', protected: false, text: 'x' }, { path: '/home/guest/b.bin', kind: 'file', owner: 'guest', protected: false, text: 'y', binary: true }, { path: '/home/guest/d', kind: 'folder', owner: 'guest', protected: false }], bytes: 1 } };
 
 function memoryCache() {
@@ -117,7 +117,7 @@ describe('009-terminal-node-FR-037: TypeScript comes from the Playground\'s copy
   });
 
   test('an older copy of api 1, or one with no compiler, is not used', async () => {
-    const { env, requests } = world({ older: { hash: 'old', manifest: { ...MANIFEST, api: 1 as 2, version: 'old', compiler: undefined as unknown as string } } });
+    const { env, requests } = world({ older: { hash: 'old', manifest: { ...MANIFEST, api: 1 as 3, version: 'old', compiler: undefined as unknown as string } } });
     expect((await compileProgram(env, REQUEST, () => undefined, NEVER)).kind).toBe('done');
     expect(requests).toContain(`${FOLDER}/files.json`);
     const missing = world({ stored: { ...MANIFEST, compiler: undefined as unknown as string } });

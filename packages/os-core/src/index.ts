@@ -7,7 +7,7 @@
 export type * from './types.ts';
 export { appsFor, shellQuery } from './shell.ts';
 export { initialState } from './state.ts';
-export { osReducer, viewName } from './reducer.ts';
+export { idOf, osReducer, viewName, viewOf } from './reducer.ts';
 export { clampMove, clampResize, fitToArea, placeBeside, placeWindow, revealMove } from './geometry.ts';
 export { SHORTCUTS, matchShortcut, shortcutLabel } from './shortcuts.ts';
 export type { KeyEventLike } from './shortcuts.ts';

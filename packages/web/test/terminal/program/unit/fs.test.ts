@@ -175,16 +175,18 @@ describe('009-terminal-node-FR-029: the Terminal\'s rules', () => {
     const entries: SnapshotEntry[] = [{ path: HOME, kind: 'folder', owner: 'guest', protected: false }, { path: `${HOME}/b.bin`, kind: 'file', owner: 'guest', protected: false, text: 'ÿ\u0000þ', binary: true }];
     const run = await runProgram({ ...request({}), script: `${HOME}/main.js`, files: { entries: [...entries, { path: `${HOME}/main.js`, kind: 'file', owner: 'guest', protected: false, text: `${EACH}console.log(fs.readFileSync('b.bin'));\nfs.writeFileSync('c.bin', Buffer.from([0xff, 0x01]));\nconsole.log(fs.readFileSync('c.bin'));\n` }], bytes: 0 } });
     expect(run.stdout).toBe('<Buffer ff 00 fe>\n<Buffer ff 01>\n');
-    expect(run.messages).toContainEqual({ file: `${HOME}/c.bin`, text: 'ÿ\u0001', binary: true });
+    // `time` since 010-files-app FR-063 (research R7).
+    expect(run.messages).toContainEqual({ file: `${HOME}/c.bin`, text: 'ÿ\u0001', binary: true, time: expect.any(Number) });
   });
 });
 
 describe('009-terminal-node-FR-030: each change is sent at once, as a whole', () => {
   test('files as their whole new text or a removal, folders as made or removed', async () => {
     const run = await output(`${EACH}fs.writeFileSync('a', 'one');\nfs.appendFileSync('a', ' two');\nfs.mkdirSync('d');\nfs.unlinkSync('a');\nfs.rmdirSync('d');\n`);
+    // A written file's `time` since 010-files-app FR-063 (research R7).
     expect(run.messages.filter((each) => 'file' in each || 'folder' in each)).toEqual([
-      { file: `${HOME}/a`, text: 'one' },
-      { file: `${HOME}/a`, text: 'one two' },
+      { file: `${HOME}/a`, text: 'one', time: expect.any(Number) },
+      { file: `${HOME}/a`, text: 'one two', time: expect.any(Number) },
       { folder: `${HOME}/d`, made: true },
       { file: `${HOME}/a`, removed: true },
       { folder: `${HOME}/d`, made: false },
@@ -231,5 +233,22 @@ describe('009-terminal-node-FR-029: outside the home and temporary folders', () 
     const made = script("const fs = require('fs');\nprocess.chdir('/bin');\nconsole.log(fs.existsSync('/bin'), fs.readdirSync('.'), fs.readFileSync('ls', 'utf8'), fs.readdirSync('/').includes('bin'));\ntry { fs.writeFileSync('/bin/x', 'y'); } catch (error) { console.log(error.code); }\n");
     const run = await runProgram({ ...made, files: { ...made.files, entries: [...made.files.entries, BIN, LS] } });
     expect(run.stdout).toBe("true [ 'ls' ] stub true\nEACCES\n");
+  });
+});
+
+describe('010-files-app-FR-024: the page’s changes reach a running program', () => {
+  test('a `files` message is applied before its next file call, and nothing of it is sent back', async () => {
+    const source = `const fs = require('fs');
+console.log('ready');
+setTimeout(() => {
+  console.log(fs.readFileSync('page.txt', 'utf8'), fs.existsSync('gone.txt'), fs.existsSync('d/in.txt'), fs.statSync('page.txt').mtime.getTime());
+  fs.writeFileSync('mine.txt', 'm');
+}, 300);`;
+    const files = [{ path: `${HOME}/page.txt`, text: 'from files', time: 5000 }, { path: `${HOME}/gone.txt`, removed: true }, { path: `${HOME}/d`, removed: true }];
+    const run = await runProgram(script(source, 'main.js', [], { 'gone.txt': 'g', 'd/in.txt': 'i' }), { signals: [{ afterOutput: 'ready', message: { files } }] });
+    expect(run.stdout).toBe('ready\nfrom files false false 5000\n');
+    const named = run.messages.filter((message) => 'file' in message || 'folder' in message).map((message) => message['file'] ?? message['folder']);
+    expect(named).toEqual([`${HOME}/mine.txt`]);
+    expect(typeof run.messages.find((message) => message['file'] === `${HOME}/mine.txt`)!['time']).toBe('number');
   });
 });

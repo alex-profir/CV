@@ -52,6 +52,17 @@ async function acted(page: Page, key: string): Promise<boolean> {
   return page.evaluate(() => (window as unknown as { lastKey: KeyboardEvent | null }).lastKey?.defaultPrevented === true);
 }
 
+// Open, Save and Save As show their dialog once the picker bundle has loaded,
+// which takes a moment the first time: load it first, so the dialog a key
+// opens is there for the Escape that follows (010-files-app FR-050).
+const FILE_DIALOG = '#os section.playground .files-dialog';
+async function loadPicker(page: Page): Promise<void> {
+  await menu(page, words.menu.saveAs);
+  await page.waitForSelector(FILE_DIALOG);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(FILE_DIALOG, { state: 'detached' });
+}
+
 const palette = (page: Page) => page.locator(`${EDITOR} .quick-input-widget`);
 const openPalette = async (page: Page) => {
   await page.keyboard.press('F1');
@@ -77,7 +88,9 @@ async function paletteRows(page: Page): Promise<Map<string, string>> {
 }
 
 // Keys of the table that Monaco's palette has no row for, on any system.
-const NOT_IN_PALETTE: ReadonlySet<string> = new Set(['undo', 'redo', 'cursorWordPart']);
+// Open, Save and Save As are the window's, not the editor's (010-files-app
+// FR-050): the palette lists what the editor offers it (FR-085).
+const NOT_IN_PALETTE: ReadonlySet<string> = new Set(['undo', 'redo', 'cursorWordPart', 'playground.open', 'playground.save', 'playground.saveAs']);
 const UNLISTED_BY_PALETTE: ReadonlySet<string> = new Set(['editor.action.revealDefinition', 'editor.action.peekDefinition', 'editor.action.goToReferences', 'editor.action.quickFix', 'editor.action.toggleTabFocusMode']);
 // Keys that act only in the find box, which the editor's own focus can't show.
 const FIND_BOX_KEYS: ReadonlySet<string> = new Set(['Enter', 'Shift+Enter']);
@@ -107,6 +120,7 @@ describe('008-typescript-playground-FR-083: the editor uses VS Code\'s keys for 
   for (const mac of systems) {
     test(`on ${named(mac)}, each key reaches the editor and acts`, async () => {
       const page = await openPlaygroundPage(fake(mac));
+      await loadPicker(page);
       await focusEditor(page);
       await setCode(page, 'const one = 1;\nconst two = one + 1;\nconsole.log(two);\n');
       await waitChecked(page);
@@ -121,6 +135,7 @@ describe('008-typescript-playground-FR-083: the editor uses VS Code\'s keys for 
           await page.waitForTimeout(150);
           await page.keyboard.press('Escape');
           await expect.poll(() => page.locator(POPUP).count(), { message: key }).toBe(0);
+          await expect.poll(() => page.locator(FILE_DIALOG).count(), { message: key }).toBe(0);
           await page.keyboard.press('Escape');
         }
       }
@@ -223,6 +238,7 @@ describe('008-typescript-playground-FR-083: on Linux the listed keys are the one
 
   test('each listed key reaches the editor and acts, and no reserved key does', async () => {
     const page = await openPlaygroundPage(linux);
+    await loadPicker(page);
     await code(page, 'const one = 1;\nconst two = one + 1;\nconsole.log(two);\n');
     const missed: string[] = [];
     for (const command of KEY_COMMANDS) {
@@ -233,6 +249,7 @@ describe('008-typescript-playground-FR-083: on Linux the listed keys are the one
         await page.waitForTimeout(150);
         await page.keyboard.press('Escape');
         await expect.poll(() => page.locator(POPUP).count(), { message: key }).toBe(0);
+        await expect.poll(() => page.locator(FILE_DIALOG).count(), { message: key }).toBe(0);
         await page.keyboard.press('Escape');
       }
     }

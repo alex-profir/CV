@@ -3,7 +3,7 @@
 // the network is gone. The editor appears only once the download is
 // complete.
 import { fill, siteText } from '../../site-text.ts';
-import { retryDownload } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { DownloadGlyph, OfflineGlyph } from './Glyphs.tsx';
 import { useSession } from './session.ts';
 import { megabytes } from './text.ts';
@@ -11,6 +11,7 @@ import { megabytes } from './text.ts';
 const words = siteText.playground.loading;
 
 export function Loading() {
+  const { y: retryDownload } = usePlayground();
   const download = useSession((state) => state.download);
   if (download.kind === 'offline') {
     return (
@@ -18,7 +19,7 @@ export function Loading() {
         <OfflineGlyph />
         <h2>{download.wontOpen === true ? words.wontOpen : download.stopped ? words.stopped : words.offline}</h2>
         <p>{fill(download.wontOpen === true ? words.wontOpenText : download.stopped ? words.stoppedText : words.offlineText, { total: megabytes(download.total) })}</p>
-        <button type="button" className="button primary playground-retry" onClick={retryDownload} data-req="008-typescript-playground-FR-011">
+        <button type="button" className="button primary playground-retry" onClick={() => retryDownload()} data-req="008-typescript-playground-FR-011">
           {words.retry}
         </button>
       </div>

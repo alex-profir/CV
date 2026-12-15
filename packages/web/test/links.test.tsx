@@ -53,7 +53,8 @@ describe('004-cv-page-FR-012: the email, profiles and every address in the CV do
     const profile = page.locator('main .profiles li', { hasText: 'urlless-user' });
     expect(await profile.count()).toBe(1);
     expect(await profile.locator('a').count()).toBe(0);
-    expect(await page.locator('main a').count()).toBe(0);
+    // Only 011's download link, a site element, is left (011 FR-006).
+    expect(await page.locator('main a:not([data-site-element] a)').count()).toBe(0);
   });
 
   test('no link opens a new window', async () => {

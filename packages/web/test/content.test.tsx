@@ -158,7 +158,8 @@ describe('004-cv-page-FR-004: an empty or absent section, and an absent field, l
 
   test('nothing-optional.json has no contact row, label, separator or empty element', async () => {
     const page = await openHtml(renderFixtureHtml(fixture('nothing-optional')));
-    expect(await page.locator('main dl, main dt, main dd, main .profiles, main .contact-block, main .summary').count()).toBe(0);
+    // The intro block still holds 011's download link, a site element (011 FR-006).
+    expect(await page.locator('main dl, main dt, main dd, main .profiles, main .summary, main .contact-block > :not([data-site-element])').count()).toBe(0);
     const main = (await page.locator('main').textContent())!;
     for (const label of [siteText.basedIn, siteText.email, siteText.website]) expect(main).not.toContain(label);
     const empty = await page.locator('main').evaluate((element) =>

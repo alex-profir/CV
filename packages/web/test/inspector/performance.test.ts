@@ -4,7 +4,10 @@
 // document, and from the click on Back to the frame after the app is back.
 // Measured in the page, from the click's event, so the test's own round
 // trips don't count. The data file is in before the click, as it is once
-// the shell has been ready a moment (research R9).
+// the shell has been ready a moment (research R9). A timing says nothing with
+// other browsers at work beside it, so `npm test` and CI only log the times,
+// and `npm run test:engines`, in the local full run, holds them to their
+// budgets with this file running alone (INSPECTOR_TIMED=alone).
 import type { Page } from 'playwright';
 import { describe, expect, test, vi } from 'vitest';
 import { openView, specViewSelector, viewSelector } from '../helpers/inspector.ts';
@@ -17,6 +20,8 @@ vi.setConfig({ testTimeout: 240_000 });
 const SHOW_MS = 300;
 
 const BACK_MS = 100;
+
+const ALONE = process.env.INSPECTOR_TIMED === 'alone';
 
 declare global {
   interface Window {
@@ -89,10 +94,9 @@ describe('performance (SC-005)', () => {
     const back = await timeClick(page, shell, `${spec} button.spec-back`, spec);
     expect(await page.locator(spec).count()).toBe(0);
     console.log(`SC-005 ${shell} ${view}: show ${show} ms, back ${back} ms`);
-    // The budget is for a machine Lighthouse's slowdown is meant for. CI's
-    // shared runners start slower, so there the times are only logged, as
-    // the other checks' timing tests do.
-    if (!process.env.CI) {
+    // The budget is for a machine Lighthouse's slowdown is meant for, with
+    // nothing else at work.
+    if (ALONE) {
       expect(show).toBeLessThan(SHOW_MS);
       expect(back).toBeLessThan(BACK_MS);
     }

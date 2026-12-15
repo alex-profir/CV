@@ -1,6 +1,7 @@
 // Monaco, set up as the Playground's editor (research R1, R6, R9, R10, R12,
 // R14, R23): only the features FR-015 and FR-081 to FR-085 need, Monaco's
-// TypeScript language features over our worker, one model for the code.
+// TypeScript language features over our worker, one model for each window's
+// code (010-files-app FR-050, FR-057), all sharing Monaco and the worker.
 // Monaco's TypeScript features first: through their worker manager they
 // register every editor contribution and its services, which must happen
 // before `monaco-editor/editor` starts the editor's services, or a
@@ -76,13 +77,30 @@ const CHECK_LIMIT_MS = 15_000;
 
 let set = false;
 
-// The engines holding the one model. An engine given up on while it started
-// is disposed only when it finishes, perhaps with a newer one already using
-// the model, so the last to go disposes it.
-let modelUsers = 0;
+// The engines holding each model, by its address. An engine given up on
+// while it started is disposed only when it finishes, perhaps with a newer
+// one already using the model, so the last to go disposes it.
+const modelUsers = new Map<string, number>();
 
-// Monaco's workers, from the engine's own folder (research R3, R6).
-function setUp(theme: EditorTheme): void {
+// The windows' code models (010-files-app FR-050): the only models typed in
+// and checked. Anything else an editor shows, as Peek shows `cv`'s types,
+// is read only.
+const codeModels = new Set<editor.ITextModel>();
+const isCode = (model: editor.ITextModel | null) => model !== null && codeModels.has(model);
+
+// The compiler options set in the worker, shared by every window (FR-057),
+// and each engine's way to start its check over when they change.
+let optionsSet = '';
+const restarts = new Set<() => void>();
+
+const worker = async (uri: Uri): Promise<WorkerProxy> => {
+  const get = await getTypeScriptWorker();
+  return (await get(uri)) as unknown as WorkerProxy;
+};
+
+// Monaco's workers, from the engine's own folder (research R3, R6), and what
+// serves every window's model alike, registered once.
+function setUp(init: EngineInit): void {
   if (set) return;
   set = true;
   (globalThis as { MonacoEnvironment?: unknown }).MonacoEnvironment = {
@@ -91,25 +109,8 @@ function setUp(theme: EditorTheme): void {
   languages.register({ id: OUTPUT_LANGUAGE });
   languages.setLanguageConfiguration(OUTPUT_LANGUAGE, conf as languages.LanguageConfiguration);
   languages.setMonarchTokensProvider(OUTPUT_LANGUAGE, language as languages.IMonarchLanguage);
-  defineTheme(theme);
-}
-
-type WorkerProxy = {
-  getCheck(fileName: string, packagesMessage: string): Promise<CheckResult | null>;
-  getNameKinds(fileName: string, start: number, length: number): Promise<number[]>;
-  getRunnable(fileName: string): Promise<Runnable | null>;
-  getRefactors(fileName: string, start: number, end: number, invoked: boolean): Promise<Refactor[]>;
-  getVersion(): Promise<string>;
-};
-
-const SEVERITY: Record<string, MarkerSeverity> = { error: MarkerSeverity.Error, warning: MarkerSeverity.Warning };
-
-export type Editing = ReturnType<typeof createEditing>;
-
-export function createEditing(init: EngineInit) {
-  setUp(init.theme);
+  defineTheme(init.theme);
   typescriptDefaults.setEagerModelSync(true);
-  typescriptDefaults.setCompilerOptions(compilerOptions(init.options) as never);
   typescriptDefaults.setExtraLibs([
     { content: init.cvTypes, filePath: 'file:///cv.d.ts' },
     { content: init.globalsTypes, filePath: 'file:///playground-globals.d.ts' },
@@ -130,28 +131,19 @@ export function createEditing(init: EngineInit) {
     codeActions: true,
     inlayHints: false,
   });
-  const model = editor.getModel(CODE_URI) ?? editor.createModel(init.code, 'typescript', CODE_URI);
-  modelUsers += 1;
-  model.updateOptions({ tabSize: 2, insertSpaces: true });
-  let view: editor.IStandaloneCodeEditor | null = null;
-  let checking: symbol | null = null;
-  let optionsSet = JSON.stringify(compilerOptions(init.options));
-  let again = false;
-
-  const changes = model.onDidChangeContent(() => init.onChange(model.getVersionId()));
 
   // Names colored by what TypeScript knows they are (FR-068): the theme's
   // `function`, `property` and `type` rules, for what the tokenizer can't
   // tell from the text alone. TypeScript's 2020 kinds, by their number.
   const NAME_KINDS = ['type', 'type', 'type', 'type', 'type', 'type', 'parameter', 'variable', 'property', 'property', 'function', 'function'];
   const legend = { tokenTypes: [...new Set(NAME_KINDS)], tokenModifiers: [] };
-  const names = languages.registerDocumentRangeSemanticTokensProvider('typescript', {
+  languages.registerDocumentRangeSemanticTokensProvider('typescript', {
     getLegend: () => legend,
     provideDocumentRangeSemanticTokens: async (asked, range) => {
-      if (asked.uri.toString() !== model.uri.toString()) return null;
+      if (!isCode(asked)) return null;
       const version = asked.getVersionId();
       const start = asked.getOffsetAt(range.getStartPosition());
-      const spans = await (await worker()).getNameKinds(asked.uri.toString(), start, asked.getOffsetAt(range.getEndPosition()) - start);
+      const spans = await (await worker(asked.uri)).getNameKinds(asked.uri.toString(), start, asked.getOffsetAt(range.getEndPosition()) - start);
       if (asked.isDisposed() || asked.getVersionId() !== version) return null;
       const data: number[] = [];
       let lastLine = 0;
@@ -172,9 +164,9 @@ export function createEditing(init: EngineInit) {
 
   // A definition in another file, as `cv`'s or `console`'s, can't open in an
   // editor of its own: it shows in place, as Peek shows it (FR-081).
-  const opener = editor.registerEditorOpener({
+  editor.registerEditorOpener({
     openCodeEditor: (source, resource) => {
-      if (resource.toString() === model.uri.toString()) return false;
+      if ([...codeModels].some((model) => model.uri.toString() === resource.toString())) return false;
       source.trigger('playground', 'editor.action.peekDefinition', null);
       return true;
     },
@@ -182,29 +174,23 @@ export function createEditing(init: EngineInit) {
 
   // What Peek shows of another file can't be typed in: only the code has a
   // check, and a change there would show nowhere (FR-015, FR-029).
-  const peeks = editor.onDidCreateEditor((created) => {
-    const lock = (shown: ReturnType<typeof created.getModel>) => {
-      if (shown !== null && shown !== model) (created as editor.IStandaloneCodeEditor).updateOptions({ readOnly: true });
-      else if (shown === model) (created as editor.IStandaloneCodeEditor).updateOptions({ readOnly: false });
-    };
-    created.onDidChangeModel(() => lock(created.getModel()));
+  editor.onDidCreateEditor((created) => {
+    created.onDidChangeModel(() => {
+      const shown = created.getModel() as editor.ITextModel | null;
+      if (shown !== null) (created as editor.IStandaloneCodeEditor).updateOptions({ readOnly: !isCode(shown) });
+    });
   });
-
-  const worker = async (): Promise<WorkerProxy> => {
-    const get = await getTypeScriptWorker();
-    return (await get(model.uri)) as unknown as WorkerProxy;
-  };
 
   // TypeScript's refactorings, at the selection, from the keyboard and the
   // lightbulb (FR-082): Monaco's own features ask only for fixes to marked errors.
-  const refactors = languages.registerCodeActionProvider(
+  languages.registerCodeActionProvider(
     'typescript',
     {
       provideCodeActions: async (asked, range, context) => {
-        if (asked.uri.toString() !== model.uri.toString()) return { actions: [], dispose: () => undefined };
+        if (!isCode(asked)) return { actions: [], dispose: () => undefined };
         const version = asked.getVersionId();
         const start = asked.getOffsetAt(range.getStartPosition());
-        const found = await (await worker()).getRefactors(asked.uri.toString(), start, asked.getOffsetAt(range.getEndPosition()), context.trigger === languages.CodeActionTriggerType.Invoke);
+        const found = await (await worker(asked.uri)).getRefactors(asked.uri.toString(), start, asked.getOffsetAt(range.getEndPosition()), context.trigger === languages.CodeActionTriggerType.Invoke);
         if (asked.isDisposed() || asked.getVersionId() !== version) return { actions: [], dispose: () => undefined };
         return {
           actions: found.map((action) => ({
@@ -224,11 +210,57 @@ export function createEditing(init: EngineInit) {
     },
     { providedCodeActionKinds: ['refactor'] },
   );
+}
+
+// Sets the compiler options every window shares (FR-057). Setting them
+// restarts the worker, so only when they differ, and a check out on the old
+// worker gives way, in every window, to one with the new options: true then.
+function shareOptions(options: ChangedOptions): boolean {
+  const key = JSON.stringify(compilerOptions(options));
+  if (key === optionsSet) return false;
+  optionsSet = key;
+  typescriptDefaults.setCompilerOptions(compilerOptions(options) as never);
+  return true;
+}
+
+type WorkerProxy = {
+  getCheck(fileName: string, packagesMessage: string): Promise<CheckResult | null>;
+  getNameKinds(fileName: string, start: number, length: number): Promise<number[]>;
+  getRunnable(fileName: string): Promise<Runnable | null>;
+  getRefactors(fileName: string, start: number, end: number, invoked: boolean): Promise<Refactor[]>;
+  getVersion(): Promise<string>;
+};
+
+const SEVERITY: Record<string, MarkerSeverity> = { error: MarkerSeverity.Error, warning: MarkerSeverity.Warning };
+
+export type Editing = ReturnType<typeof createEditing>;
+
+export function createEditing(init: EngineInit) {
+  setUp(init);
+  shareOptions(init.options);
+  const uri = init.uri === undefined ? CODE_URI : Uri.parse(init.uri);
+  const model = editor.getModel(uri) ?? editor.createModel(init.code, 'typescript', uri);
+  const address = uri.toString();
+  modelUsers.set(address, (modelUsers.get(address) ?? 0) + 1);
+  codeModels.add(model);
+  model.updateOptions({ tabSize: 2, insertSpaces: true });
+  let view: editor.IStandaloneCodeEditor | null = null;
+  let checking: symbol | null = null;
+  let again = false;
+
+  const changes = model.onDidChangeContent(() => init.onChange(model.getVersionId()));
+  const restart = () => {
+    checking = null;
+    check();
+  };
+  restarts.add(restart);
+
+  const ownWorker = () => worker(model.uri);
 
   // Whether a result came. One past the limit still counts while it's for the
   // code and options as they are; only a worker that restarted never answers.
   async function checkOnce(asked: symbol, optionsAsked: string): Promise<boolean> {
-    const result = await (await worker()).getCheck(CODE_URI.toString(), init.text.packages);
+    const result = await (await ownWorker()).getCheck(address, init.text.packages);
     if (model.isDisposed()) return true;
     const late = asked !== checking;
     if (late && (result === null || optionsAsked !== optionsSet || result.version !== model.getVersionId())) return true;
@@ -448,15 +480,8 @@ export function createEditing(init: EngineInit) {
   }
 
   function setOptions(options: ChangedOptions): void {
-    // Setting them restarts the worker, so only when they differ, and a check
-    // out on the old worker gives way to one with the new options.
-    const key = JSON.stringify(compilerOptions(options));
-    if (key !== optionsSet) {
-      optionsSet = key;
-      typescriptDefaults.setCompilerOptions(compilerOptions(options) as never);
-      checking = null;
-    }
-    check();
+    if (shareOptions(options)) for (const restartOne of [...restarts]) restartOne();
+    else check();
   }
 
   function reveal(line: number, column: number): void {
@@ -487,7 +512,7 @@ export function createEditing(init: EngineInit) {
 
   return {
     model,
-    worker,
+    worker: ownWorker,
     check,
     mountEditor,
     mountOutput,
@@ -501,13 +526,14 @@ export function createEditing(init: EngineInit) {
     version: () => model.getVersionId(),
     dispose: () => {
       view?.dispose();
-      names.dispose();
-      opener.dispose();
-      peeks.dispose();
-      refactors.dispose();
       changes.dispose();
-      modelUsers -= 1;
-      if (modelUsers === 0) model.dispose();
+      restarts.delete(restart);
+      const users = (modelUsers.get(address) ?? 1) - 1;
+      modelUsers.set(address, users);
+      if (users > 0) return;
+      modelUsers.delete(address);
+      codeModels.delete(model);
+      model.dispose();
     },
   };
 }

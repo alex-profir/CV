@@ -39,7 +39,7 @@ describe('006-terminal-FR-017: a wrong argument gets the usage reply', () => {
   test('work 2020, open alone, vim alone, help work extra give it on stderr with status 2', async () => {
     const cases: [string, string][] = [
       ['work 2020', 'work takes no arguments. Usage: work'],
-      ['open', 'open takes one name, cv or about. Usage: open <name>'],
+      ['open', 'open takes one name or path. Usage: open <name | path>'],
       ['vim', 'vim takes one path, or - with piped input. Usage: vim [path | -]'],
       ['help work extra', 'help takes at most one command. Usage: help [command]'],
     ];

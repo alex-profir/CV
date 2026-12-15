@@ -1,11 +1,13 @@
 // The Playground's session (data-model.md Session, research R2): one store
-// per visit, outside React, so unmounting for Show specs, minimizing and a
+// per window (010-files-app plan.md "Playground instances"), outside React, so unmounting for Show specs, minimizing and a
 // shell switch lose nothing (FR-005, FR-061). Closing the window ends the
 // run and empties what the window showed; the code and options stay kept
 // (FR-019, FR-046). Components read it with useSyncExternalStore.
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 import { emptyLogBook } from './logbook.ts';
 import type { ChangedOptions } from './compiler-options.ts';
+import type { ReactNode } from 'react';
+import type { PlaygroundFile } from '../files/host.ts';
 import type { CheckResult, DownloadState, LogBook, Message, Pane, Panel, Popup, ReadLink, Run } from './types.ts';
 
 export type PlaygroundSession = {
@@ -26,6 +28,11 @@ export type PlaygroundSession = {
   tabMovesFocus: boolean;
   // The editor's cursor, for the status bar.
   cursor: { line: number; column: number };
+  // The open file, the window's title for it, and the picker's dialog, all
+  // set by the picker bundle (010-files-app research R14); none before it loads.
+  file?: PlaygroundFile | null;
+  title?: string | null;
+  fileDialog?: ReactNode;
 };
 
 export const initialSession = (): PlaygroundSession => ({
@@ -77,10 +84,10 @@ export function createStore(start: PlaygroundSession = initialSession()): Store 
   };
 }
 
-// The site's one session.
-export const session: Store = createStore();
+// The window's Playground, provided around its content; `s` is its session.
+export const Here = createContext<{ s: Store }>(null!);
 
-export function useSession<T>(select: (state: PlaygroundSession) => T, store: Store = session): T {
+export function useSession<T>(select: (state: PlaygroundSession) => T, store: Store = useContext(Here).s): T {
   return useSyncExternalStore(
     store.subscribe,
     () => select(store.get()),

@@ -24,6 +24,9 @@ function fakeClient(status: ClientStatus = 'ready'): FakeClient {
   const client: FakeClient = {
     setStatus: () => undefined,
     apply: async () => null,
+    sync: () => false,
+    setRestore: () => undefined,
+    site: () => null,
     resets: 0,
     sent: [],
     status: () => now,

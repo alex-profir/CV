@@ -123,7 +123,7 @@ describe("008-typescript-playground-FR-076: nothing of the Playground's own goes
 
   test('a copy whose Run fetches an outside address fails, naming the state', async () => {
     const address = 'https://example.com/run';
-    const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/playground/controller.ts', 'export function runCode(): void {\n', `export function runCode(): void {\n  void fetch('${address}').catch(() => undefined);\n`));
+    const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/playground/controller.ts', '  function runCode(): void {\n', `  function runCode(): void {\n    void fetch('${address}').catch(() => undefined);\n`));
     const report = await runCheck(root, { parts: ['other-sites'] });
     expect(report.problems.map(renderProblem)).toEqual([`other-sites / desktop/playground-running/1440px other-site-request ${address}: requested by the page`]);
   });

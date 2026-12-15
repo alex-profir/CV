@@ -21,6 +21,7 @@ import type { RunResult } from '../../../src/apps/terminal/shell/protocol.ts';
 import { readSpecList } from '../../../scripts/spec-list.ts';
 import type { SpecList } from '../../../scripts/spec-list.ts';
 import type { FsNode } from '../../../src/apps/terminal/engine/files.ts';
+import type { OpenTarget } from '../../../src/files/kinds.ts';
 import { fixture } from '../../helpers/fixtures.ts';
 import type { FixtureName } from '../../helpers/fixtures.ts';
 
@@ -49,7 +50,7 @@ export type Shown =
   | { kind: 'output'; block: Block; announce: Announcement; result: RunResult }
   | { kind: 'clear' }
   | { kind: 'open-vim'; file: VimSource }
-  | { kind: 'os'; action: { open: 'cv' | 'playground' | 'about' } | { exit: true }; block: Block }
+  | { kind: 'os'; action: { open: 'cv' | 'playground' | 'about' | 'files'; target?: OpenTarget } | { exit: true }; block: Block }
   | { kind: 'cd'; folder: Path; block: Block; announce: Announcement };
 
 export function output(shown: Shown): Block {
@@ -79,7 +80,7 @@ export async function run(line: string, context: RunContext): Promise<Shown> {
   if (result.end === 'exited') return { kind: 'os', action: { exit: true }, block };
   const effect = result.effects.find((entry) => entry.kind !== 'clear-history');
   if (effect?.kind === 'vim') return { kind: 'open-vim', file: { file: effect.file, pipe: effect.pipe, text: effect.text, type: effect.type } };
-  if (effect?.kind === 'open') return { kind: 'os', action: { open: effect.view }, block };
+  if (effect?.kind === 'open') return { kind: 'os', action: effect.target === undefined ? { open: effect.view } : { open: effect.view, target: effect.target }, block };
   if (effect?.kind === 'clear') return { kind: 'clear' };
   if (result.state.cwd !== context.cwd) return { kind: 'cd', folder: folderOf(result.state.cwd), block, announce };
   return { kind: 'output', block, announce, result };

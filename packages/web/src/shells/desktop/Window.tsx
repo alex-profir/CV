@@ -9,6 +9,7 @@
 // the dock (FR-069).
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
+import { idOf, viewOf } from '@cv/os-core';
 import type { WindowState } from '@cv/os-core';
 import { byPointer, elementOf } from '../../os/focus.ts';
 import { FOCUS_REACH } from '../../os/metrics.ts';
@@ -22,7 +23,8 @@ import { TitleBar, windowTitleId } from './TitleBar.tsx';
 
 export function Window(props: ShellProps & { window: WindowState; depth: number; canAnimate: () => boolean }) {
   const { window, depth, state, dispatch, apps, resume, siteData, mac, canAnimate } = props;
-  const { view, geometry, placement, minimized, maximized } = window;
+  const { geometry, placement, minimized, maximized } = window;
+  const view = idOf(window);
   const section = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   // The spec view starts at the top; the app comes back where it was (007 research R3).
@@ -45,7 +47,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
     if (opening) {
       if (!minimized && canAnimate()) animateIn(element);
     } else if (minimized !== was.minimized) {
-      const target = view === 'about' ? elementOf({ kind: 'site-menu' }) : (elementOf({ kind: 'dock-item', app: view })?.querySelector('.dock-icon') ?? null);
+      const target = view === 'about' ? elementOf({ kind: 'site-menu' }) : (elementOf({ kind: 'dock-item', app: viewOf(view) })?.querySelector('.dock-icon') ?? null);
       if (minimized) {
         element.setAttribute('data-leaving', '');
         element.inert = true;

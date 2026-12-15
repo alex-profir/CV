@@ -104,9 +104,18 @@ export const PLAYGROUND_MOBILE_STATES = ['playground-best-on-desktop', 'playgrou
 
 const PLAYGROUND_STATES = new Set<string>([...PLAYGROUND_DESKTOP_STATES, ...PLAYGROUND_MOBILE_STATES]);
 
-export const DESKTOP_STATES = ['first-load', 'no-window', 'about', 'two-windows', 'site-menu', 'window-menu', 'minimized', 'maximized', 'keyboard-move', 'keyboard-resize', ...TERMINAL_DESKTOP_STATES, ...INSPECTOR_DESKTOP_STATES, ...PLAYGROUND_DESKTOP_STATES] as const;
+// Files' states (010-files-app FR-071, research R17): its home folder, a
+// folder, a spec in the preview, a new file in the editor with unsaved text,
+// the name field, and each dialog; on a phone, the Actions menu too.
+export const FILES_DESKTOP_STATES = ['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'] as const;
 
-export const MOBILE_STATES = ['home', 'home-landscape', 'cv-app', 'about', ...TERMINAL_MOBILE_STATES, ...INSPECTOR_MOBILE_STATES, ...PLAYGROUND_MOBILE_STATES] as const;
+export const FILES_MOBILE_STATES = ['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-actions', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'] as const;
+
+const FILES_STATES = new Set<string>([...FILES_DESKTOP_STATES, ...FILES_MOBILE_STATES]);
+
+export const DESKTOP_STATES = ['first-load', 'no-window', 'about', 'two-windows', 'site-menu', 'window-menu', 'minimized', 'maximized', 'keyboard-move', 'keyboard-resize', ...TERMINAL_DESKTOP_STATES, ...INSPECTOR_DESKTOP_STATES, ...PLAYGROUND_DESKTOP_STATES, ...FILES_DESKTOP_STATES] as const;
+
+export const MOBILE_STATES = ['home', 'home-landscape', 'cv-app', 'about', ...TERMINAL_MOBILE_STATES, ...INSPECTOR_MOBILE_STATES, ...PLAYGROUND_MOBILE_STATES, ...FILES_MOBILE_STATES] as const;
 
 export type DesktopState = (typeof DESKTOP_STATES)[number];
 
@@ -138,6 +147,9 @@ export const TERMINAL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES
 
 // The Playground's states alone, in the same order.
 export const PLAYGROUND_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => PLAYGROUND_STATES.has(state)));
+
+// Files' states alone, in the same order.
+export const FILES_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => FILES_STATES.has(state)));
 
 // The inspector's states alone, in the same order.
 export const INSPECTOR_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => INSPECTOR_STATES.has(state)));
@@ -716,6 +728,10 @@ async function driveInspector(page: Page, shell: Shell, state: string): Promise<
 }
 
 async function drive(page: Page, { shell, state }: ShellState): Promise<void> {
+  if (FILES_STATES.has(state)) {
+    if (shell === 'desktop') await shown(page, SHELL.cvWindow);
+    return driveFiles(page, shell, state);
+  }
   if (PLAYGROUND_STATES.has(state)) {
     if (shell === 'desktop') await shown(page, SHELL.cvWindow);
     return drivePlayground(page, shell, state);
@@ -1009,6 +1025,170 @@ async function drivePlayground(page: Page, shell: Shell, state: string): Promise
       await page.mouse.up();
       return;
     }
+  }
+  throw new Error(`no way to reach ${shell}/${state}`);
+}
+
+// ---- Files (010-files-app contracts/files-app.md) ---------------------------
+
+// The home folder, `~`.
+export const FILES_HOME = '/home/guest';
+
+// Files' elements, inside its window or full-screen view.
+const FILES_ROOT = '#os .files';
+const FILES_LIST = `${FILES_ROOT} .files-list[role="listbox"]`;
+
+export const FILES = Object.freeze({
+  root: FILES_ROOT,
+  window: '#os .window[data-view="files"]',
+  fullScreen: '#os .full-screen[data-view="files"]',
+  dockItem: '#os .dock-item[data-app="files"]',
+  icon: '#os .home .app-icon[data-view="files"]',
+  list: FILES_LIST,
+  rows: `${FILES_LIST} [role="option"]`,
+  row: (path: string) => `${FILES_LIST} [role="option"][data-path="${path}"]`,
+  preview: `${FILES_ROOT} .files-preview`,
+  specText: `${FILES_ROOT} .files-preview pre.files-code`,
+  editor: `${FILES_ROOT} .files-editor`,
+  save: `${FILES_ROOT} .files-preview .files-save`,
+  saveState: `${FILES_ROOT} .files-preview .files-save-state`,
+  back: `${FILES_ROOT} .files-preview .files-back`,
+  closePreview: `${FILES_ROOT} .files-preview .files-close-preview`,
+  nameField: `${FILES_ROOT} .files-name-field`,
+  dialog: `${FILES_ROOT} .files-dialog[role="dialog"]`,
+  saveAs: `${FILES_ROOT} .files-save-as[role="dialog"]`,
+  notice: (kind: string) => `${FILES_ROOT} .files-notice[data-kind="${kind}"]`,
+  newFolder: `${FILES_ROOT} .files-new-folder`,
+  newFile: `${FILES_ROOT} .files-new-file`,
+  actionsButton: `${FILES_ROOT} .files-actions-button`,
+  actionsMenu: `${FILES_ROOT} .files-actions-menu[role="menu"]`,
+  actionsItem: (action: FilesAction) => `${FILES_ROOT} .files-actions-item[data-action="${action}"]`,
+});
+
+export type FilesAction = 'newFolder' | 'newFile' | 'rename' | 'delete' | 'reset';
+
+// The key a visitor's file is kept under (010-files-app research R4).
+export const filesKey = (path: string) => `cv-files:${path}`;
+
+// Opens Files as a visitor does, from the dock or its home screen icon,
+// until its list shows. Its bundle loads on first open (FR-006).
+export async function openFiles(page: Page, shell: Shell): Promise<void> {
+  if (shell === 'desktop') await page.click(FILES.dockItem);
+  else await page.tap(FILES.icon);
+  await page.waitForSelector(FILES.list, { timeout: SHELL_LOAD_MS });
+  await settle(page);
+}
+
+// Opens an entry: a double click on the desktop, a tap on a phone.
+export async function openFilesEntry(page: Page, shell: Shell, path: string): Promise<void> {
+  if (shell === 'desktop') await page.dblclick(FILES.row(path));
+  else await page.tap(FILES.row(path));
+  await settle(page);
+}
+
+// One of Files' actions: the toolbar's tools on the desktop for New Folder
+// and New File, the window's menu for the rest, and Actions on a phone.
+export async function filesAction(page: Page, shell: Shell, action: FilesAction): Promise<void> {
+  if (shell === 'mobile') {
+    await page.tap(FILES.actionsButton);
+    await shown(page, FILES.actionsMenu);
+    await page.tap(FILES.actionsItem(action));
+  } else if (action === 'newFolder' || action === 'newFile') {
+    await page.click(action === 'newFolder' ? FILES.newFolder : FILES.newFile);
+  } else {
+    await page.click(SHELL.appMenuTitle);
+    await page.locator('#os .menu[role="menu"]:visible .menu-item', { hasText: siteText.files.menu[action] }).first().click();
+  }
+  await settle(page);
+}
+
+// On a phone the preview replaces the list: Back shows the list again.
+export async function filesToList(page: Page, shell: Shell): Promise<void> {
+  if (shell === 'mobile' && (await page.locator(FILES.back).isVisible())) {
+    await page.tap(FILES.back);
+    await settle(page);
+  }
+}
+
+// A new file in the folder shown, named, then open in the editor.
+export async function makeFilesFile(page: Page, shell: Shell, name: string): Promise<void> {
+  await filesAction(page, shell, 'newFile');
+  await shown(page, FILES.nameField);
+  await page.locator(FILES.nameField).fill(name);
+  await page.locator(FILES.nameField).press('Enter');
+  await shown(page, FILES.editor);
+  await settle(page);
+}
+
+// Types at the end of the editor's text.
+export async function typeInFiles(page: Page, text: string): Promise<void> {
+  await page.locator(FILES.editor).focus();
+  await page.locator(FILES.editor).evaluate((editor: HTMLTextAreaElement) => editor.setSelectionRange(editor.value.length, editor.value.length));
+  await page.keyboard.type(text);
+}
+
+// The first spec in `~/specs`, opened in the preview, its full text shown.
+export async function openFilesSpec(page: Page, shell: Shell): Promise<string> {
+  await openFilesEntry(page, shell, `${FILES_HOME}/specs`);
+  await shown(page, FILES.rows);
+  const path = (await page.locator(FILES.rows).first().getAttribute('data-path'))!;
+  await openFilesEntry(page, shell, path);
+  await page.waitForSelector(`${FILES.specText}[aria-busy="false"]`, { timeout: WAIT_MS });
+  return path;
+}
+
+// A visitor's file in another tab of the same browser, as when the visitor
+// deletes it there (010-files-app FR-025).
+async function removeInOtherTab(page: Page, path: string): Promise<void> {
+  const other = await page.context().newPage();
+  try {
+    await other.goto(new URL('/missing-page', page.url()).href, { waitUntil: 'load' });
+    await other.evaluate((key) => localStorage.removeItem(key), filesKey(path));
+  } finally {
+    await other.close();
+  }
+}
+
+const FILES_NOTE = `${FILES_HOME}/notes.txt`;
+
+async function driveFiles(page: Page, shell: Shell, state: string): Promise<void> {
+  await openFiles(page, shell);
+  switch (state) {
+    case 'files-home':
+      return;
+    case 'files-folder':
+      await openFilesEntry(page, shell, `${FILES_HOME}/work`);
+      return shown(page, FILES.rows);
+    case 'files-preview':
+      return void (await openFilesSpec(page, shell));
+    case 'files-naming':
+      await filesAction(page, shell, 'newFolder');
+      return shown(page, FILES.nameField);
+    case 'files-actions':
+      await page.tap(FILES.actionsButton);
+      return shown(page, FILES.actionsMenu);
+    case 'files-editor':
+    case 'files-unsaved':
+    case 'files-save-as':
+      await makeFilesFile(page, shell, 'notes.txt');
+      await typeInFiles(page, 'A note');
+      if (state === 'files-unsaved') {
+        await page.locator(shell === 'mobile' ? FILES.back : FILES.closePreview).click();
+        return shown(page, FILES.dialog);
+      }
+      if (state === 'files-save-as') {
+        await removeInOtherTab(page, FILES_NOTE);
+        await shown(page, FILES.notice('gone'));
+        await page.locator(FILES.save).click();
+        return shown(page, FILES.saveAs);
+      }
+      return;
+    case 'files-delete':
+    case 'files-reset':
+      await makeFilesFile(page, shell, 'notes.txt');
+      await filesToList(page, shell);
+      await filesAction(page, shell, state === 'files-delete' ? 'delete' : 'reset');
+      return shown(page, FILES.dialog);
   }
   throw new Error(`no way to reach ${shell}/${state}`);
 }

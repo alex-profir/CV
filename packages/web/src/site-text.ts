@@ -4,6 +4,11 @@
 // site file.
 import { deepFreeze } from './freeze.ts';
 
+// The open file changed or went elsewhere (010-files-app FR-017, FR-054):
+// Files' notice and the Playground's message, written once.
+const FILE_GONE = '{name} was deleted. Your text is still here, unsaved. Save to make a new file.';
+const FILE_CHANGED = '{name} changed elsewhere. Your text is kept; saving replaces that change.';
+
 export const siteText = deepFreeze({
   // The h1 and the title when the CV document has no name (FR-023, FR-037).
   siteHeading: 'CV',
@@ -59,7 +64,7 @@ export const siteText = deepFreeze({
   // Patterns hold `{key}` placeholders, filled by `fill`.
   os: {
     // Window, app and view names.
-    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site' },
+    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site', files: 'Files' },
     // Between the app's name and the site name in the title (FR-042).
     titleSeparator: ' – ',
     // The CV app's link to /cv (FR-007).
@@ -433,11 +438,15 @@ export const siteText = deepFreeze({
       sharedReplaced: "This code came from a shared link and hasn't run. Press Run to run it. It replaced the code you had here.",
       exampleReplaced: 'The example {title} replaced your code.',
       resetDone: 'The Playground was reset to the starting example and the default options.',
+      fileResetDone: 'The options were reset to the defaults.',
       cantKeepCode: "This browser can't keep your code, so it stays only while this page is open.",
       cantKeepTypeScript: "This browser can't keep TypeScript for offline use, so the Playground downloads it again on each visit.",
       actions: { undo: 'Undo', run: 'Run', 'share-with': 'Share with…', 'copy-code': 'Copy the code', retry: 'Retry' },
       codeCopied: 'Code copied.',
       codeRefused: "This code is too long to share as a link, and it couldn't be copied.",
+      // The open file changed or went elsewhere (010-files-app FR-054).
+      fileGone: FILE_GONE,
+      fileChanged: FILE_CHANGED,
       dismiss: 'Dismiss',
     },
     popups: {
@@ -452,6 +461,9 @@ export const siteText = deepFreeze({
         text: 'The starting example and the default options come back, and your code is no longer kept in this browser. Until you edit again, Undo brings your code back.',
         confirm: 'Reset',
         cancel: 'Cancel',
+        // In a file's window (010-files-app FR-056).
+        fileHeading: 'Reset the settings?',
+        fileText: 'The default options come back. The code in this window stays as it is.',
       },
       keys: {
         heading: 'Keys',
@@ -540,6 +552,10 @@ export const siteText = deepFreeze({
     // The commands in the list of keys, by the editor's command id (FR-085).
     keyLabels: {
       'playground.run': 'Run the code',
+      // The open file (010-files-app FR-050), as the menu names them (design D17).
+      'playground.open': 'Open…',
+      'playground.save': 'Save',
+      'playground.saveAs': 'Save As…',
       'editor.action.quickCommand': 'Command palette',
       'editor.action.triggerSuggest': 'Suggestions',
       'editor.action.triggerParameterHints': 'Parameter hints',
@@ -631,7 +647,14 @@ export const siteText = deepFreeze({
       palette: 'Command palette',
       keys: 'Keys…',
       reset: 'Reset…',
+      // The open file (010-files-app FR-050, design D17).
+      open: 'Open…',
+      save: 'Save',
+      saveAs: 'Save As…',
     },
+    // A file with 5 Playground windows open (010-files-app FR-050, design
+    // D27): the dialog's text, and the Terminal's `open` reply.
+    tooMany: "{name} didn't open: 5 Playground windows are open. Close one, then open it again.",
     announce: {
       downloadStarted: 'Downloading TypeScript.',
       downloadStep: 'TypeScript download {percent}% done.',
@@ -643,6 +666,27 @@ export const siteText = deepFreeze({
       runningAgain: 'The code is running again.',
       timers: { none: 'No timers left.', one: '{n} timer left.', other: '{n} timers left.' },
     },
+  },
+  // Files (010-files-app design/wireframes.md Site text). Only the words the
+  // `os` script shows: the menu, and what the Playground shares with Files;
+  // every other word is in the bundle's files-text.ts.
+  files: {
+    // The window's menu items (design D16).
+    menu: {
+      newFolder: 'New Folder',
+      newFile: 'New File',
+      rename: 'Rename',
+      delete: 'Delete',
+      up: 'Up',
+      home: 'Home',
+      reset: 'Reset my files…',
+    },
+    // Files' bundle didn't load (design D22, P14).
+    failed: "Files couldn't load.",
+    tryAgain: 'Try again',
+    // The open file changed or went elsewhere (FR-017, FR-054).
+    fileGone: FILE_GONE,
+    fileChanged: FILE_CHANGED,
   },
   // The root without scripts (FR-049).
   noScript: {

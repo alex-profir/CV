@@ -95,18 +95,19 @@ export async function documentStart(page: Page): Promise<string> {
   return (await onMac(page)) ? 'Meta+ArrowUp' : 'Control+Home';
 }
 
-// Focuses the editor by a click on its text.
-export async function focusEditor(page: Page): Promise<void> {
-  await page.locator(`${EDITOR} .view-lines`).click();
+// Focuses the editor by a click on its text: the only Playground's, or the
+// one inside `root`, such as a file's window (010-files-app FR-050).
+export async function focusEditor(page: Page, root = PLAYGROUND): Promise<void> {
+  await page.locator(`${root} .playground-editor .view-lines`).click();
 }
 
 // Replaces the editor's code as a visitor pastes it: select all, then paste
 // from the clipboard. Engines without Playwright's clipboard permission get
 // the same paste event, carrying the text (inserted as an input, a long text
 // came in twice in Firefox and mangled in WebKit).
-export async function setCode(page: Page, code: string): Promise<void> {
+export async function setCode(page: Page, code: string, root = PLAYGROUND): Promise<void> {
   const key = await primary(page);
-  await focusEditor(page);
+  await focusEditor(page, root);
   await page.keyboard.press(`${key}+A`);
   if (engine() === 'chromium') {
     await page.evaluate((value) => navigator.clipboard.writeText(value), code);
@@ -208,9 +209,22 @@ export async function chooseExample(page: Page, title: string): Promise<void> {
 
 // Chooses an item of the Playground window's menu in the menu bar, such as
 // `Reset…`, with the Playground's window in front.
+// The item is matched by its label alone: an item with a key has the key in
+// its accessible name too, and an item's note is left out.
 export async function menu(page: Page, item: string): Promise<void> {
   await page.click('#menu-title-app');
-  await page.getByRole('menuitem', { name: item, exact: true }).click();
+  const items = page.locator('#os .menu[role="menu"]:visible .menu-item');
+  await items.first().waitFor();
+  const labels = await items.evaluateAll((elements) =>
+    elements.map((element) => {
+      const label = element.querySelector('.label')?.cloneNode(true) as HTMLElement | undefined;
+      label?.querySelector('.note')?.remove();
+      return label?.textContent?.trim() ?? '';
+    }),
+  );
+  const index = labels.indexOf(item);
+  if (index === -1) throw new Error(`the menu has no item ${item}: ${labels.join(', ')}`);
+  await items.nth(index).click();
 }
 
 // Holds every response under `/playground/` until `release` is called, so

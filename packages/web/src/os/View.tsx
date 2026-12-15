@@ -7,26 +7,41 @@
 import { useMemo } from 'react';
 import type { Dispatch } from 'react';
 import type { Resume, SiteData } from '@cv/content';
-import type { OsAction, ShellName, ViewId } from '@cv/os-core';
+import { viewOf } from '@cv/os-core';
+import type { OsAction, ShellName, WindowId } from '@cv/os-core';
 import type { App, AppOs } from '../apps/index.ts';
 import { SpecView } from '../inspector/SpecView.tsx';
 import { About } from './About.tsx';
+import { sendTarget } from '../apps/targets.ts';
+import { setOs } from '../apps/files/loader.tsx';
+import { openFile } from '../apps/playground/instances.ts';
 
-type ViewProps = { view: ViewId; apps: readonly App[]; resume: Resume; siteData: SiteData; shell: ShellName; mac: boolean; dispatch: Dispatch<OsAction>; onHome?: (() => void) | undefined; showingSpecs: boolean; name: string };
+type ViewProps = { view: WindowId; apps: readonly App[]; resume: Resume; siteData: SiteData; shell: ShellName; mac: boolean; dispatch: Dispatch<OsAction>; onHome?: (() => void) | undefined; showingSpecs: boolean; name: string };
 
 export function View({ view, apps, resume, siteData, shell, mac, dispatch, onHome, showingSpecs, name }: ViewProps) {
+  // The bundles open apps through the handle last made (010 contracts/files-app.md).
   const os: AppOs = useMemo(
-    () => ({
-      shell,
-      open: (target) => dispatch(shell === 'desktop' ? { type: 'open', view: target } : { type: 'mobileOpen', view: target }),
-      exit: () => (shell === 'desktop' ? dispatch({ type: 'close', view }) : onHome?.()),
-    }),
+    () =>
+      setOs({
+        shell,
+        open: (opened, target) => {
+          // A code file opens in its own window (010 FR-012, FR-050).
+          if (target?.app == 'playground') return openFile(target.path, (id) => dispatch({ type: 'open', view: id }));
+          // With a target the app shows itself, not its specs (010 research R11).
+          if (target !== undefined) {
+            sendTarget(opened, target);
+            dispatch({ type: 'showApp', view: opened });
+          }
+          dispatch(shell === 'desktop' ? { type: 'open', view: opened } : { type: 'mobileOpen', view: opened });
+        },
+        exit: () => (shell === 'desktop' ? dispatch({ type: 'close', view }) : onHome?.()),
+      }),
     [shell, dispatch, onHome, view],
   );
   if (showingSpecs) return <SpecView view={view} name={name} siteData={siteData} dispatch={dispatch} />;
   if (view === 'about') return <About resume={resume} siteData={siteData} withShortcuts={shell === 'desktop'} mac={mac} />;
-  const app = apps.find((candidate) => candidate.id === view);
+  const app = apps.find((candidate) => candidate.id === viewOf(view));
   if (app === undefined) return null;
   const Content = app.Content;
-  return <Content resume={resume} siteData={siteData} os={os} />;
+  return <Content resume={resume} siteData={siteData} os={os} window={view} />;
 }

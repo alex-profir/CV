@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createHost } from '../../../../src/apps/terminal/program/host.ts';
 import type { FrameLike, HostEnv, PortLike } from '../../../../src/apps/terminal/program/host.ts';
 import { OUTPUT_LIMIT } from '../../../../src/apps/terminal/program/messages.ts';
-import type { OutputChunk, ProgramEnd, ProgramRequest } from '../../../../src/apps/terminal/program/messages.ts';
+import type { FileChanges, OutputChunk, ProgramEnd, ProgramRequest } from '../../../../src/apps/terminal/program/messages.ts';
 
 export const REQUEST: ProgramRequest = { command: 'node', script: '/home/guest/a.js', code: null, print: false, args: [], cwd: '/home/guest', env: {}, files: { entries: [], bytes: 0 } };
 
@@ -41,11 +41,20 @@ export function fakeHost(overrides: Partial<HostEnv> = {}, request: ProgramReque
   };
   const ended: ProgramEnd[] = [];
   const flushes: (readonly OutputChunk[])[] = [];
-  const handle = createHost(env).start(request, { onOutput: (chunks) => void flushes.push(chunks), onProgress: () => {}, onEnded: (end) => void ended.push(end) });
+  const batches: FileChanges[] = [];
+  const handle = createHost(env).start(request, {
+    onOutput: (chunks, changes) => {
+      flushes.push(chunks);
+      if (changes !== undefined) batches.push(changes);
+    },
+    onProgress: () => {},
+    onEnded: (end) => void ended.push(end),
+  });
   return {
     handle,
     ended,
     flushes,
+    batches,
     sent,
     toFrame,
     removed: () => removed,
@@ -355,5 +364,38 @@ describe('009-terminal-node-FR-021 and 009-terminal-node-FR-037: a TypeScript pr
     const { frames } = made(async () => ({ kind: 'done', result: { diagnostics: [], outputs: {} } }));
     await tick();
     expect(frames).toHaveLength(1);
+  });
+});
+
+describe('010-files-app-FR-024 and 010-files-app-FR-040: changes ride with the output batches', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  test('each batch carries the changes since the last, with their time, even with no output; the end what none carried', () => {
+    const host = fakeHost();
+    host.fromWorker({ out: 'stdout', text: 'a', nonce: 'n' });
+    host.fromWorker({ file: '/home/guest/a', text: 'one', time: 7, nonce: 'n' });
+    vi.advanceTimersByTime(100);
+    expect(host.flushes).toEqual([[{ stream: 'stdout', text: 'a' }]]);
+    expect(host.batches).toEqual([[{ path: '/home/guest/a', text: 'one', time: 7 }]]);
+    host.fromWorker({ folder: '/home/guest/d', made: true, nonce: 'n' });
+    vi.advanceTimersByTime(100);
+    expect(host.batches[1]).toEqual([{ path: '/home/guest/d', made: true }]);
+    // Made in an earlier batch, so its removal reaches the page.
+    host.fromWorker({ file: '/home/guest/a', removed: true, nonce: 'n' });
+    host.fromWorker({ exit: 0, nonce: 'n' });
+    expect(host.batches).toHaveLength(2);
+    expect(host.ended[0]!.changes).toEqual([{ path: '/home/guest/a', removed: true }]);
+  });
+
+  test('the page’s changes go to the runtime, and the program’s removal of one reaches the page', () => {
+    const host = fakeHost();
+    host.load();
+    host.fromFrame({ worker: 'started', nonce: 'n' });
+    host.handle.files([{ path: '/home/guest/page.txt', text: 'p', time: 3 }]);
+    expect(host.sent.at(-1)).toEqual({ files: [{ path: '/home/guest/page.txt', text: 'p', time: 3 }], nonce: 'n' });
+    host.fromWorker({ file: '/home/guest/page.txt', removed: true, nonce: 'n' });
+    host.handle.close();
+    expect(host.ended[0]!.changes).toEqual([{ path: '/home/guest/page.txt', removed: true }]);
   });
 });

@@ -23,7 +23,10 @@ describe('007-requirement-inspector-FR-025: /cv stays the plain page, with no in
   test('its HTML holds no show-specs, spec-view or data-requirements, and names no script but the registration', () => {
     const html = cvHtml();
     for (const word of ['show-specs', 'spec-view', 'data-requirements', 'requirements-']) expect(html.includes(word), word).toBe(false);
-    const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => /\bsrc="([^"]*)"/.exec(tag)?.[1] ?? 'inline');
+    // The page's JSON-LD (alexprofir.dev's search-engine data) is data, not a script that runs.
+    const scripts = [...html.matchAll(/<script\b[^>]*>/g)]
+      .filter(([tag]) => !/\btype="application\/ld\+json"/.test(tag))
+      .map(([tag]) => /\bsrc="([^"]*)"/.exec(tag)?.[1] ?? 'inline');
     expect(scripts).toHaveLength(1);
     expect(scripts[0]).toMatch(REGISTRATION);
   });

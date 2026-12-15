@@ -51,6 +51,10 @@ export type EngineText = {
 export type EngineCommand = 'playground.run' | 'playground.keys';
 
 export type EngineInit = {
+  // The window's code model's address (010-files-app FR-050): each window has
+  // its own, checked and run as its own file (FR-057). The plain
+  // Playground's, `file:///playground.ts`, when left out.
+  uri?: string;
   code: string;
   options: ChangedOptions;
   cvTypes: string;
@@ -102,4 +106,4 @@ export type Engine = {
   dispose(): void;
 };
 
-export type EngineModule = { api: 2; createEngine(init: EngineInit): Promise<Engine> };
+export type EngineModule = { api: 3; createEngine(init: EngineInit): Promise<Engine> };

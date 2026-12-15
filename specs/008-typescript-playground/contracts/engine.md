@@ -6,12 +6,17 @@ modules; it loads the engine through the loader and calls only what is below. `a
 contract: a change that breaks it raises the number, and the loader then refuses older stored
 engines (R4).
 
+Amended 2026-12-14 by 010-files-app (its FR-057, plan.md "Playground instances", research R20): the
+contract is `api: 3` (009-terminal-node raised it to 2), where it was `api: 1`. `EngineInit` gains
+`uri?`, the model's address: each Playground window makes its own engine with its own `uri` on the
+one Monaco and TypeScript worker, and with none the model is `file:///playground.ts` as before.
+
 ## Files
 
 ```text
 <site>/playground/<engine-hash>/
 ├── files.json                 # EngineManifest (data-model.md)
-├── engine-<hash>.js           # the entry: export const api = 1; export function createEngine
+├── engine-<hash>.js           # the entry: export const api = 1; export function createEngine (api = 3 since 2026-12-14, 010-files-app)
 ├── engine-<hash>.css          # Monaco's styles and ours (engine/editor.css)
 ├── editor.worker-<hash>.js    # Monaco's editor worker
 ├── ts.worker-<hash>.js        # our TypeScript worker (R6)
@@ -43,11 +48,12 @@ function loadEngine(manifestPath: string, totalBytes: number, events: LoaderEven
 
 ```ts
 type EngineModule = {
-  api: 1;
+  api: 1;                             // 3 since 2026-12-14 (010-files-app)
   createEngine(init: EngineInit): Promise<Engine>;
 };
 
 type EngineInit = {
+  uri?: string;                       // added 2026-12-14 by 010-files-app: the model's address, one per window
   code: string;                       // what the editor starts with
   options: ChangedOptions;
   cvTypes: string;                    // the CV declaration file (R10)

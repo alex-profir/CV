@@ -7,9 +7,11 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { siteText } from '../../site-text.ts';
-import { chooseExample, exampleList } from './controller.ts';
+import { exampleList, usePlayground } from './controller.ts';
 import type { Example } from './examples/index.ts';
-import { session, useSession } from './session.ts';
+import { useSession } from './session.ts';
+import type { Store } from './session.ts';
+import { focusButton } from './Toolbar.tsx';
 
 const words = siteText.playground.examples;
 
@@ -25,19 +27,18 @@ export const EXAMPLES_PANEL_ID = 'playground-examples';
 // takes focus; a panel shown again after Show specs leaves focus alone.
 let focusOnOpen = false;
 
-const focusExamplesButton = () => document.querySelector<HTMLElement>('#os section.playground .playground-toolbar button.examples')?.focus();
-
-export function openExamplesPanel(): void {
+export function openExamplesPanel(session: Store): void {
   focusOnOpen = true;
   session.update({ panel: 'examples' });
 }
 
-export function closeExamplesPanel(): void {
+export function closeExamplesPanel(session: Store): void {
+  focusButton('examples');
   session.update({ panel: 'none' });
-  requestAnimationFrame(focusExamplesButton);
 }
 
 export function ExamplesPanel() {
+  const { s, c: chooseExample, i: x } = usePlayground();
   const current = useSession((state) => state.example);
   const panel = useRef<HTMLElement>(null);
   const list = exampleList();
@@ -50,19 +51,19 @@ export function ExamplesPanel() {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    closeExamplesPanel();
+    closeExamplesPanel(s);
   };
   return (
-    <section ref={panel} id={EXAMPLES_PANEL_ID} className="examples-panel" aria-labelledby="playground-examples-heading" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
-      <h2 id="playground-examples-heading" className="visually-hidden">
+    <section ref={panel} id={EXAMPLES_PANEL_ID + x} className="examples-panel" aria-labelledby={`playground-examples-heading${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
+      <h2 id={`playground-examples-heading${x}`} className="visually-hidden">
         {words.heading}
       </h2>
       <div className="examples-list">
         {COLUMNS.map((groups) => (
           <div key={groups.join()} className="examples-column">
             {groups.map((group) => (
-              <section key={group} aria-labelledby={`playground-examples-${group}`}>
-                <h3 id={`playground-examples-${group}`}>{words.groups[group]}</h3>
+              <section key={group} aria-labelledby={`playground-examples-${group}${x}`}>
+                <h3 id={`playground-examples-${group}${x}`}>{words.groups[group]}</h3>
                 <ul>
                   {list
                     .filter((example) => example.group === group)

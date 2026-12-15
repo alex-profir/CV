@@ -5,6 +5,7 @@
 // stops it at the minimum size and the desktop area's edges.
 import { useRef } from 'react';
 import type { Dispatch, PointerEvent as ReactPointerEvent } from 'react';
+import { idOf } from '@cv/os-core';
 import type { Edge, Geometry, OsAction, WindowState } from '@cv/os-core';
 import { Grip } from '../../os/icons/Grip.tsx';
 import { useFrameBatch } from './frame-batch.ts';
@@ -30,7 +31,7 @@ function resized(start: Geometry, edge: Edge, dx: number, dy: number): Geometry 
 export function ResizeHandles({ window, dispatch }: { window: WindowState; dispatch: Dispatch<OsAction> }) {
   const drag = useRef<{ pointer: number; edge: Edge; startX: number; startY: number; start: Geometry } | null>(null);
   const schedule = useFrameBatch();
-  const { view } = window;
+  const view = idOf(window);
 
   const onPointerDown = (edge: Edge) => (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;

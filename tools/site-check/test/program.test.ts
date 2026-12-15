@@ -19,8 +19,8 @@ const FAULTS: readonly { what: string; check: string; file: string; from: string
     what: 'output held until the program ends',
     check: 'streaming',
     file: `${TERMINAL}/program/host.ts`,
-    from: 'flushTimer ??= setTimeout(flush, FLUSH_MS);',
-    to: '',
+    from: '      }\n      flushTimer ??= setTimeout(flush, FLUSH_MS);',
+    to: '      }',
     line: /^program \/ desktop\/program-streaming\/1440px streaming node tick\.js: tick 1 /,
   },
   {

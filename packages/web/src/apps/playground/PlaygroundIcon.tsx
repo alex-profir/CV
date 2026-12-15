@@ -1,6 +1,6 @@
 // The Playground's icon in the dock and on the home screen: an original
-// glyph, braces around a play mark, night on an amber-to-rose tile
-// (design/wireframes.md, FR-001). Its colors come from the style sheet,
+// glyph, braces around a play mark, white on a blue tile
+// (design/wireframes.md, FR-001; docs/backlog.md). Its colors come from the style sheet,
 // through classes. Like every app icon it is one of the shell's own SVG
 // components (005 FR-044).
 import { useId } from 'react';

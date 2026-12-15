@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { siteText } from '../../site-text.ts';
 import { announce } from '../../os/announce.ts';
-import { copyCode, dismissMessage, retryDownload, runCode, shareWith, undoReplacement } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { CloseGlyph, ErrorMark, InfoMark, OkMark, WarnMark } from './Glyphs.tsx';
 import { useSession } from './session.ts';
 import { messageText } from './text.ts';
@@ -15,16 +15,19 @@ const words = siteText.playground.messages;
 
 const MARKS = { done: OkMark, warn: WarnMark, error: ErrorMark, info: InfoMark };
 
-// What each action does; the stories that add an action add it here.
-const ACTIONS: Partial<Record<MessageAction, () => void>> = {
-  undo: undoReplacement,
-  retry: retryDownload,
-  run: runCode,
-  'share-with': shareWith,
-  'copy-code': () => void copyCode(),
+// What each action does, by its key on the window's Playground (Undo, Retry,
+// Run, Share with…, Copy the code); the stories that add
+// an action add it here.
+const ACTIONS: Partial<Record<MessageAction, 'u' | 'y' | 'r' | 'sw' | 'cc'>> = {
+  undo: 'u',
+  retry: 'y',
+  run: 'r',
+  'share-with': 'sw',
+  'copy-code': 'cc',
 };
 
 export function Message() {
+  const playground = usePlayground();
   const message = useSession((state) => state.message);
   const text = message === null ? '' : messageText(message);
   const field = useRef<HTMLInputElement>(null);
@@ -47,11 +50,14 @@ export function Message() {
       <div className="message-actions">
         {message.link !== undefined && <input ref={field} className="message-link" type="text" readOnly value={message.link} aria-label={words.linkFieldName} />}
         {message.actions.map((action) => (
-          <button key={action} type="button" className="text-button" onClick={() => ACTIONS[action]?.()}>
+          <button key={action} type="button" className="text-button" onClick={() => {
+              const name = ACTIONS[action];
+              if (name !== undefined) void playground[name]();
+            }}>
             {words.actions[action]}
           </button>
         ))}
-        <button type="button" className="icon-button dismiss" aria-label={words.dismiss} onClick={dismissMessage}>
+        <button type="button" className="icon-button dismiss" aria-label={words.dismiss} onClick={playground.d}>
           <CloseGlyph />
         </button>
       </div>

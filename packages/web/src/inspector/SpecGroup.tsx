@@ -2,14 +2,14 @@
 // title and status, how many of its requirements the view doesn't list,
 // the link to the spec, and the requirements it does list.
 import type { SiteData } from '@cv/content';
-import type { ViewId } from '@cv/os-core';
+import type { WindowId } from '@cv/os-core';
 import { fileUrl } from '../format/repository.ts';
 import { counted, fill, siteText } from '../site-text.ts';
 import type { SpecGroupModel } from './derive.ts';
 import { Requirement } from './Requirement.tsx';
 import { Arrow } from '../cv/Arrow.tsx';
 
-export function SpecGroup({ view, group, commit, siteData }: { view: ViewId; group: SpecGroupModel; commit: string; siteData: SiteData }) {
+export function SpecGroup({ view, group, commit, siteData }: { view: WindowId; group: SpecGroupModel; commit: string; siteData: SiteData }) {
   const { spec, requirements, notShown } = group;
   const text = siteText.inspector;
   const headingId = `spec-${view}-${spec.number}`;

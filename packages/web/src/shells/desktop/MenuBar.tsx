@@ -6,8 +6,8 @@
 // chosen, on Escape, on a pointer down outside and when focus leaves.
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { SHORTCUTS } from '@cv/os-core';
-import type { Shortcut, ViewId } from '@cv/os-core';
+import { SHORTCUTS, idOf, viewOf } from '@cv/os-core';
+import type { Shortcut, WindowId } from '@cv/os-core';
 import { showSpecs } from '../../inspector/ShowSpecs.tsx';
 import { moveFocus } from '../../os/focus.ts';
 import { SiteMark } from '../../os/icons/SiteMark.tsx';
@@ -40,7 +40,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   const bar = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const focused = state.focused;
-  const focusedWindow = focused === null ? undefined : state.windows.find((window) => window.view === focused);
+  const focusedWindow = focused === null ? undefined : state.windows.find((window) => idOf(window) === focused);
 
   // A menu that opens animates in and takes focus on its first item; one
   // that closes while focus was in it gives focus back to its title.
@@ -137,15 +137,15 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   const own = siteText.desktop.ownMenu;
   const maximized = focusedWindow?.maximized != null;
   // The focused app's own items come first, then a separator (006 contracts/shell.md).
-  const appItems = focused === null ? [] : (apps.find((app) => app.id === focused)?.menuItems ?? []);
+  const appItems = focused === null ? [] : (apps.find((app) => app.id === viewOf(focused))?.menuItems ?? []);
   const itemEntries: MenuEntry[] = appItems.flatMap((item): MenuEntry[] => [
     ...(item.separatorBefore === true ? [{ kind: 'separator' as const, key: `before-${item.key}` }] : []),
-    { kind: 'action', key: `app-${item.key}`, label: item.label, onChoose: item.run, keys: typeof item.shortcut === 'function' ? item.shortcut() : item.shortcut, disabled: item.disabled?.() === true, 'data-req': item['data-req'] },
+    { kind: 'action', key: `app-${item.key}`, label: item.label, onChoose: () => item.run(focused!), keys: typeof item.shortcut === 'function' ? item.shortcut() : item.shortcut, disabled: item.disabled?.(focused!) === true, 'data-req': item['data-req'] },
     ...(item.separatorAfter === true ? [{ kind: 'separator' as const, key: `after-${item.key}` }] : []),
   ]);
   // "Show specs", or "Back to [view]" while it shows them, after the app's
   // own commands and in their group (007 research R4).
-  const specsEntry = (view: ViewId): MenuEntry =>
+  const specsEntry = (view: WindowId): MenuEntry =>
     state.specs[view] === undefined
       ? {
           kind: 'action',
@@ -183,16 +183,17 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
     { kind: 'action', key: 'dock', label: siteText.desktop.goToDock, shortcut: shortcut('dock'), onChoose: () => requestAnimationFrame(focusDock) },
     { kind: 'action', key: 'next', label: siteText.desktop.nextWindow, shortcut: shortcut('next-window'), onChoose: () => dispatch({ type: 'next' }) },
     ...(state.windows.length === 0 ? [] : [{ kind: 'separator' as const, key: 'windows' }]),
-    ...state.windows.map(
-      (window): MenuEntry => ({
+    ...state.windows.map((window): MenuEntry => {
+      const id = idOf(window);
+      return {
         kind: 'action',
-        key: `window-${window.view}`,
-        label: viewName(window.view),
-        checked: state.focused === window.view,
+        key: `window-${id}`,
+        label: viewName(id),
+        checked: state.focused === id,
         ...(window.minimized ? { note: siteText.desktop.minimizedNote } : {}),
-        onChoose: () => dispatch({ type: 'open', view: window.view }),
-      }),
-    ),
+        onChoose: () => dispatch({ type: 'open', view: id }),
+      };
+    }),
   ];
 
   const titleProps = (index: number, id: MenuId) => ({

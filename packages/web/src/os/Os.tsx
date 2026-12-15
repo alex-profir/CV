@@ -7,8 +7,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Resume, SiteData } from '@cv/content';
-import { initialState, osReducer, shellQuery, viewName as nameOf } from '@cv/os-core';
-import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId } from '@cv/os-core';
+import { idOf, initialState, osReducer, shellQuery, viewName as nameOf, viewOf } from '@cv/os-core';
+import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId, WindowId } from '@cv/os-core';
 import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
@@ -18,7 +18,7 @@ import { Desktop } from '../shells/desktop/Desktop.tsx';
 import { Mobile } from '../shells/mobile/Mobile.tsx';
 import { Announcer } from './Announcer.tsx';
 import { onAnnounce } from './announce.ts';
-import { publishOsState } from './os-state.ts';
+import { publishOsState, setOsAct } from './os-state.ts';
 import type { Announcement } from './Announcer.tsx';
 import { focusTarget, watchInput } from './focus.ts';
 import { METRICS } from './metrics.ts';
@@ -36,7 +36,7 @@ export type OsProps = { resume: Resume; siteData: SiteData; apps: readonly App[]
 
 const TEXT: OsText = { aboutName: siteText.os.views.about, ...siteText.os.announce };
 
-const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'about';
+const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'files' || value === 'about';
 
 // The first app in the shell that says this address is its own.
 export function appFromAddress(apps: readonly App[], href: string, shell: 'desktop' | 'mobile'): App | undefined {
@@ -80,13 +80,15 @@ export function Os({ resume, siteData, apps }: OsProps) {
   const homing = useRef(false);
   // Windows closing, until their animation ends (research R13). Minimizing
   // doesn't wait: the window animates on its own (FR-071).
-  const leaving = useRef(new Map<ViewId, { stop: () => void; action: OsAction }>());
+  const leaving = useRef(new Map<WindowId, { stop: () => void; action: OsAction }>());
+  // Windows whose app has answered its close, so it closes without asking again.
+  const allowed = useRef(new Set<WindowId>());
 
-  const viewName = useCallback((view: ViewId) => nameOf(view, context), [context]);
+  const viewName = useCallback((view: WindowId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
   // (007 research R4).
   const viewTitle = useCallback(
-    (view: ViewId) => (state.specs[view] === undefined ? viewName(view) : fill(siteText.inspector.windowTitle, { view: viewName(view) })),
+    (view: WindowId) => (state.specs[view] === undefined ? viewName(view) : fill(siteText.inspector.windowTitle, { view: viewName(view) })),
     [state.specs, viewName],
   );
 
@@ -98,9 +100,9 @@ export function Os({ resume, siteData, apps }: OsProps) {
   // app's `onClose` runs, whatever started it (006 contracts/shell.md).
   const finish = useCallback(
     (action: OsAction) => {
-      const closing = action.type === 'close' && current.current.windows.some((window) => window.view === action.view);
+      const closing = action.type === 'close' && current.current.windows.some((window) => idOf(window) === action.view);
       dispatch(action);
-      if (closing) apps.find((app) => app.id === action.view)?.onClose?.();
+      if (closing) apps.find((app) => app.id === viewOf(action.view))?.onClose?.(action.view);
     },
     [apps],
   );
@@ -251,6 +253,14 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (action.type === 'close') {
       const { view } = action;
       if (leaving.current.has(view)) return;
+      // An app may hold its close while it asks (010-files-app
+      // contracts/files-app.md): it closes once the app answers.
+      const answered = allowed.current.delete(view);
+      const app = apps.find((candidate) => candidate.id === viewOf(view));
+      if (!answered && app?.beforeClose?.(() => {
+        allowed.current.add(view);
+        actRef.current(action);
+      }, view) === 'wait') return;
       let done = false;
       const stop = animateOut(document.querySelector(`#os .desktop .window[data-view="${view}"]`), () => {
         done = true;
@@ -271,7 +281,10 @@ export function Os({ resume, siteData, apps }: OsProps) {
       return;
     }
     dispatch(action);
-  }, [finish, context]);
+  }, [finish, context, apps]);
+  const actRef = useRef(act);
+  actRef.current = act;
+  setOsAct(act);
 
   const shellProps: ShellProps = { state, dispatch: act, apps, resume, siteData, mac, viewName, viewTitle };
   return (

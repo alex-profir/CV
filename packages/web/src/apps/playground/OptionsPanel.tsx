@@ -6,12 +6,13 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { counted, fill, siteText } from '../../site-text.ts';
-import { setOptions } from './controller.ts';
+import { usePlayground } from './controller.ts';
 import { CloseGlyph } from './Glyphs.tsx';
 import { OPTIONS, changedOptions, differingNames, settle, withStrict } from './options.ts';
 import type { DescribedOption, OptionGroup, Target } from './options.ts';
-import { session, useSession } from './session.ts';
-import { focusOptionsButton } from './Toolbar.tsx';
+import { useSession } from './session.ts';
+import type { Store } from './session.ts';
+import { focusButton } from './Toolbar.tsx';
 
 const words = siteText.playground.options;
 
@@ -21,35 +22,36 @@ const GROUPS: readonly OptionGroup[] = ['language', 'strict', 'checks', 'output'
 // takes focus; a panel shown again after Show specs leaves focus alone.
 let focusOnOpen = false;
 
-export function openOptionsPanel(): void {
+export function openOptionsPanel(session: Store): void {
   focusOnOpen = true;
   session.update({ panel: 'options' });
 }
 
-export function closeOptionsPanel(): void {
+export function closeOptionsPanel(session: Store): void {
+  focusButton('options');
   session.update({ panel: 'none' });
-  requestAnimationFrame(focusOptionsButton);
 }
 
-const controlId = (name: string) => `playground-option-${name}`;
-const descriptionId = (name: string) => `playground-option-${name}-description`;
+const controlId = (name: string, x: string) => `playground-option-${name}${x}`;
+const descriptionId = (name: string, x: string) => `playground-option-${name}-description${x}`;
 
 function OptionRow({ option, value }: { option: DescribedOption; value: boolean | Target }) {
-  const changed = session.get().options;
+  const { s, p: setOptions, i: x } = usePlayground();
+  const changed = s.get().options;
   if (option.kind === 'choice') {
     return (
       <div className="option select-row">
-        <label htmlFor={controlId(option.name)}>
+        <label htmlFor={controlId(option.name, x)}>
           <code>{option.name}</code>
         </label>
-        <select id={controlId(option.name)} className="select" value={value as Target} aria-describedby={descriptionId(option.name)} onChange={(event) => setOptions({ ...changed, target: event.target.value as Target })}>
+        <select id={controlId(option.name, x)} className="select" value={value as Target} aria-describedby={descriptionId(option.name, x)} onChange={(event) => setOptions({ ...changed, target: event.target.value as Target })}>
           {option.values.map((target) => (
             <option key={target} value={target}>
               {target}
             </option>
           ))}
         </select>
-        <span className="option-description" id={descriptionId(option.name)}>
+        <span className="option-description" id={descriptionId(option.name, x)}>
           {option.description}
         </span>
       </div>
@@ -60,19 +62,20 @@ function OptionRow({ option, value }: { option: DescribedOption; value: boolean 
     <div className={option.underStrict ? 'option is-sub' : 'option'}>
       {/* The box is drawn 16 px; its label around it is the 24 px target (FR-067). */}
       <label className="option-box">
-        <input type="checkbox" id={controlId(option.name)} checked={value as boolean} aria-describedby={descriptionId(option.name)} onChange={(event) => toggle(event.target.checked)} />
+        <input type="checkbox" id={controlId(option.name, x)} checked={value as boolean} aria-describedby={descriptionId(option.name, x)} onChange={(event) => toggle(event.target.checked)} />
       </label>
       <span className="option-text">
-        <label htmlFor={controlId(option.name)}>
+        <label htmlFor={controlId(option.name, x)}>
           <code>{option.name}</code>
         </label>
-        <span id={descriptionId(option.name)}>{option.description}</span>
+        <span id={descriptionId(option.name, x)}>{option.description}</span>
       </span>
     </div>
   );
 }
 
 export function OptionsPanel() {
+  const { s, p: setOptions, i: x } = usePlayground();
   const options = useSession((state) => state.options);
   const values = settle(options);
   const panel = useRef<HTMLElement>(null);
@@ -86,16 +89,16 @@ export function OptionsPanel() {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    closeOptionsPanel();
+    closeOptionsPanel(s);
   };
   return (
-    <section ref={panel} className="options-panel" aria-labelledby="playground-options-heading" onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026">
+    <section ref={panel} className="options-panel" aria-labelledby={`playground-options-heading${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026">
       <div className="options-head">
-        <h2 id="playground-options-heading">{words.heading}</h2>
+        <h2 id={`playground-options-heading${x}`}>{words.heading}</h2>
         <button type="button" className="text-button options-defaults" onClick={() => setOptions({})}>
           {words.defaults}
         </button>
-        <button type="button" className="icon-button" aria-label={words.close} onClick={closeOptionsPanel}>
+        <button type="button" className="icon-button" aria-label={words.close} onClick={() => closeOptionsPanel(s)}>
           <CloseGlyph />
         </button>
       </div>

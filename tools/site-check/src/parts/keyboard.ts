@@ -7,8 +7,9 @@ import type { BrowserContext, Page } from 'playwright';
 import { tokenValue } from '@cv/tokens';
 import { siteText } from '../../../../packages/web/src/site-text.ts';
 import type { Problem } from '../report.ts';
-import { INSPECTOR, PLAYGROUND, SHELL, TERMINAL, cursorAt, openTerminal, playgroundReady, primaryKey, settle, shown, typeLine, vimEntry, vimKeys, waitForShell } from '../shell-states.ts';
-import type { InspectorView } from '../shell-states.ts';
+import { filesText } from '../../../../packages/web/src/apps/files/files-text.ts';
+import { FILES, FILES_HOME, INSPECTOR, PLAYGROUND, SHELL, TERMINAL, cursorAt, openTerminal, playgroundReady, primaryKey, settle, shown, typeLine, vimEntry, vimKeys, waitForShell } from '../shell-states.ts';
+import type { InspectorView, Shell } from '../shell-states.ts';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -1212,5 +1213,82 @@ export async function playgroundKeyboardProblems(page: Page, pageLabel: string, 
     await step('close the window', { keys: ['Alt+Shift+W'], done: async () => (await count(page, P.window)) === 0, failed: { subject: 'Alt+Shift+W', detail: 'the window did not close' }, target: SHELL.cvTitle, targetName: "the CV window's title, the window now in front" });
   };
   await steps();
+  return problems;
+}
+
+
+// ---- Files (010-files-app FR-035, FR-071) --------------------------------------
+
+// Files' flow in each shell, by keys alone, through its states: home, a
+// folder, a spec in the preview, the name field, the editor, and the unsaved,
+// delete and reset dialogs, with research R13's keys and Tab for what has no
+// key. Each step checks where focus lands and its indicator.
+export async function filesKeyboardProblems(page: Page, shell: Shell, pageLabel: string, variant: string): Promise<Problem[]> {
+  const { problems, step } = flow(page, pageLabel, variant);
+  const F = FILES;
+  const mac = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform));
+  const selected = () => page.locator(`${F.rows}[aria-selected="true"]`).first().getAttribute('data-path');
+  const pressTo = async (key: string, target: string, limit = 40) => {
+    for (let presses = 0; presses < limit && !(await focusOn(page, target)); presses += 1) await page.keyboard.press(key);
+  };
+  // Moves the list's selection to `path`, from the top.
+  const select = async (path: string) => {
+    await page.keyboard.press('Home');
+    for (let presses = 0; presses < 40 && (await selected()) !== path; presses += 1) await page.keyboard.press('ArrowDown');
+  };
+  const list = { target: F.list, targetName: "Files' list" };
+  const inFiles = { target: F.root, targetName: 'an element of Files', inside: true };
+  const inDialog = { target: F.dialog, targetName: "the dialog's safe button", inside: true };
+  const dialogShown = () => visible(page, F.dialog);
+  const dialogGone = async () => (await count(page, F.dialog)) === 0;
+  // The preview's way back: Back on a phone, Close on the desktop.
+  const leave = shell === 'mobile' ? F.back : F.closePreview;
+  const leaveName = shell === 'mobile' ? "the preview's Back" : "the preview's Close";
+  // An action that has no key: the toolbar's tool on the desktop, Actions on a phone.
+  const viaActions = async (action: 'newFile' | 'reset') => {
+    await pressTo('Shift+Tab', F.actionsButton);
+    await page.keyboard.press('Enter');
+    await until(() => visible(page, F.actionsMenu));
+    await pressTo('ArrowDown', F.actionsItem(action), 10);
+    await page.keyboard.press('Enter');
+  };
+  const name = 'keys.txt';
+  const made = `${FILES_HOME}/${name}`;
+  const run = async (): Promise<void> => {
+    const open = shell === 'desktop'
+      ? async () => {
+          await page.keyboard.press('Alt+Shift+D');
+          await until(() => focusIn(page, '#os .dock'));
+          await pressTo('ArrowRight', F.dockItem, 8);
+          await page.keyboard.press('Enter');
+        }
+      : () => tabTo(page, F.icon, 20, false).then(() => page.keyboard.press('Enter'));
+    if (!(await step('open Files', { act: open, done: () => visible(page, F.list), failed: { subject: 'Enter', detail: 'Files did not open' }, ...list }))) return;
+    if (!(await step('select a folder', { act: () => select(`${FILES_HOME}/work`), done: async () => (await selected()) === `${FILES_HOME}/work`, failed: { subject: 'ArrowDown', detail: 'the selection did not reach ~/work' }, ...list }))) return;
+    if (!(await step('open the folder', { keys: ['Enter'], done: () => visible(page, `${F.rows}[data-path^="${FILES_HOME}/work/"]`), failed: { subject: 'Enter', detail: '~/work did not open' }, ...list }))) return;
+    if (!(await step('go up', { keys: ['Backspace'], done: () => visible(page, F.row(`${FILES_HOME}/work`)), failed: { subject: 'Backspace', detail: 'Files did not go up to ~' }, ...list }))) return;
+    if (!(await step('open the specs', { act: async () => { await select(`${FILES_HOME}/specs`); await page.keyboard.press('Enter'); }, done: () => visible(page, `${F.rows}[data-path^="${FILES_HOME}/specs/"]`), failed: { subject: 'Enter', detail: '~/specs did not open' }, ...list }))) return;
+    if (!(await step('open a spec', { keys: ['Home', 'Enter'], done: () => visible(page, `${F.specText}[aria-busy="false"]`), failed: { subject: 'Enter', detail: "the spec's text did not show" }, ...inFiles }))) return;
+    if (!(await step('reach the way back', { act: () => pressTo('Tab', leave), target: leave, targetName: leaveName }))) return;
+    if (!(await step('close the preview', { keys: ['Enter'], done: async () => (await count(page, F.preview)) === 0, failed: { subject: 'Enter', detail: 'the preview did not close' }, ...inFiles }))) return;
+    if (!(await step('back to the list', { act: () => pressTo('Tab', F.list), ...list }))) return;
+    if (!(await step('go up again', { keys: ['Backspace'], done: () => visible(page, F.row(`${FILES_HOME}/specs`)), failed: { subject: 'Backspace', detail: 'Files did not go up to ~' }, ...list }))) return;
+    const newFile = shell === 'desktop' ? async () => { await pressTo('Shift+Tab', F.newFile); await page.keyboard.press('Enter'); } : () => viaActions('newFile');
+    if (!(await step('New File', { act: newFile, done: () => visible(page, F.nameField), failed: { subject: 'Enter', detail: 'New File showed no name field' }, target: F.nameField, targetName: 'the name field' }))) return;
+    if (!(await step('name it', { act: async () => { await page.keyboard.type(name); await page.keyboard.press('Enter'); }, done: () => visible(page, F.editor), failed: { subject: 'Enter', detail: 'the new file did not open in the editor' }, ...inFiles }))) return;
+    if (!(await step('reach the editor', { act: () => pressTo('Tab', F.editor), target: F.editor, targetName: 'the editor' }))) return;
+    await page.keyboard.type('typed by keys');
+    if (!(await step('ask before leaving unsaved text', { act: async () => { await pressTo('Shift+Tab', leave); await page.keyboard.press('Enter'); }, done: dialogShown, failed: { subject: 'Enter', detail: 'leaving unsaved text did not ask' }, ...inDialog }))) return;
+    if (!(await step('Escape keeps the text', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, target: leave, targetName: leaveName }))) return;
+    if (!(await step('save', { act: async () => { await pressTo('Tab', F.editor); await page.keyboard.press(mac ? 'Meta+KeyS' : 'Control+KeyS'); }, done: async () => (await page.locator(F.saveState).textContent()) === filesText.saved, failed: { subject: mac ? 'Meta+S' : 'Control+S', detail: 'the file was not saved' }, target: F.editor, targetName: 'the editor' }))) return;
+    if (!(await step('close the file', { act: async () => { await pressTo('Shift+Tab', leave); await page.keyboard.press('Enter'); }, done: async () => (await count(page, F.preview)) === 0, failed: { subject: 'Enter', detail: 'the preview did not close' }, ...inFiles }))) return;
+    if (!(await step('select the file', { act: async () => { await pressTo('Tab', F.list); await select(made); }, done: async () => (await selected()) === made, failed: { subject: 'ArrowDown', detail: `the selection did not reach ~/${name}` }, ...list }))) return;
+    if (!(await step('Delete asks', { keys: ['Delete'], done: dialogShown, failed: { subject: 'Delete', detail: 'Delete did not ask' }, ...inDialog }))) return;
+    if (!(await step('Escape keeps it', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, ...list }))) return;
+    const reset = shell === 'desktop' ? () => ownMenuCommand(page, siteText.files.menu.reset) : () => viaActions('reset');
+    if (!(await step('Reset my files asks', { act: reset, done: dialogShown, failed: { subject: 'Enter', detail: 'Reset my files did not ask' }, ...inDialog }))) return;
+    await step('Escape keeps them', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, target: '#os', targetName: 'an element of the shell', inside: true });
+  };
+  await run();
   return problems;
 }

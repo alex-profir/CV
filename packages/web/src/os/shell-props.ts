@@ -3,7 +3,7 @@
 // visitor is on a Mac, for shortcut labels.
 import type { Dispatch } from 'react';
 import type { Resume, SiteData } from '@cv/content';
-import type { OsAction, OsState, ViewId } from '@cv/os-core';
+import type { OsAction, OsState, WindowId } from '@cv/os-core';
 import type { App } from '../apps/index.ts';
 
 export type ShellProps = {
@@ -14,10 +14,10 @@ export type ShellProps = {
   siteData: SiteData;
   mac: boolean;
   // A view's name: its app's, or About this site's.
-  viewName: (view: ViewId) => string;
+  viewName: (view: WindowId) => string;
   // A view's title: its name, or `[view] · Specs` while it shows its specs
   // (007 research R4).
-  viewTitle: (view: ViewId) => string;
+  viewTitle: (view: WindowId) => string;
   // Going home, on mobile: what Home does, and an app's `os.exit()` there
   // (006 contracts/shell.md).
   onHome?: () => void;

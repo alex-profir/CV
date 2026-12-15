@@ -154,9 +154,23 @@ describe('004-cv-page-FR-046: the fonts are declared without a literal the token
     }
   });
 
-  test('each built style sheet holds one @font-face per fonts.json file', () => {
-    const sheets = builtSheets().filter((sheet) => !sheet.file.startsWith('/playground/'));
-    expect(sheets.length).toBeGreaterThan(0);
+  // A page's own sheet, linked from its HTML (/cv's and the shell's), declares
+  // every face. The sheets the shell's apps load with their bundles (Files'
+  // and the Playground's file picker, 010-files-app) only ever join the
+  // shell's page, whose sheet already declares every face their
+  // `--token-font-family-*` names, so they declare none.
+  test('each page style sheet holds one @font-face per fonts.json file, and an app bundle sheet none', () => {
+    const { dir, manifest } = builtSite();
+    const linked = new Set(
+      [...manifest.routes.pages.map((page) => page.file), manifest.routes.notFound.file].flatMap((file) =>
+        [...fs.readFileSync(path.join(dir, file), 'utf8').matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!),
+      ),
+    );
+    const others = builtSheets().filter((sheet) => !sheet.file.startsWith('/playground/') && !linked.has(sheet.file));
+    expect(others.map((sheet) => sheet.file.replace(/-[\w-]{8}\.css$/, '')).sort()).toEqual(['/assets/files', '/assets/picker']);
+    for (const sheet of others) expect(fontFaces(sheet.css), sheet.file).toEqual([]);
+    const sheets = builtSheets().filter((sheet) => linked.has(sheet.file));
+    expect(sheets).toHaveLength(2);
     const family = (face: string) => /font-family:\s*(["']?)([^;"'}]+)\1/.exec(face)?.[2]?.trim();
     for (const sheet of sheets) {
       const faces = fontFaces(sheet.css);

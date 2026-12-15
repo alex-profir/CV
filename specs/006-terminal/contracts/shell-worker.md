@@ -1,7 +1,14 @@
 # Contract: The Shell Worker
 
 Added 2026-10-29 (research R25 to R34). The Terminal's interface and its shell talk through this
-protocol and nothing else. Types are in [data-model.md](../data-model.md#run-request-and-result-contractsshell-workermd).
+protocol and nothing else.
+
+Amended 2026-12-10 by 010-files-app (its FR-061, research R6 and
+[contracts/terminal.md](../../010-files-app/contracts/terminal.md)): the visitor's files under home
+live in the page's shared files store, kept between visits (010 FR-020), and the worker's copy is
+synced from it. A new `files` message carries them; `restore` holds the store's home and the
+session's `/tmp`; `result`, `wrote` and `applied` carry `files.times`. Closing the Terminal still
+sends `reset`, which no longer empties the store, so the visitor's files under home outlast it. Types are in [data-model.md](../data-model.md#run-request-and-result-contractsshell-workermd).
 
 ## Files
 
@@ -33,7 +40,8 @@ From the page to the worker:
 | `{ type: 'start', data: ShellData }` | Once, after `new Worker` | `{ type: 'ready' }` after the warm-up line, or `{ type: 'failed', reason }` |
 | `{ type: 'run', request: RunRequest }` | A line, when `ready` and nothing runs | `{ type: 'result', result: RunResult }` |
 | `{ type: 'restore', state: ShellState, files: VisitorFiles }` | After a restart, before the next `run` | `{ type: 'ready' }` |
-| `{ type: 'reset' }` | The Terminal closed (FR-021) | `{ type: 'ready' }` |
+| `{ type: 'reset' }` | The Terminal closed (FR-021): empties the shell's state, `/tmp` and the worker's copy of the visitor's files, which the next open syncs from the store again (amended 2026-12-10 by 010-files-app; the store keeps them) | `{ type: 'ready' }` |
+| `{ type: 'files', files: VisitorFiles, emptyTmp: boolean }` | Added 2026-12-10 by 010-files-app: before a `run`, `complete`, `write` or program when the store's version isn't the one the worker last had. Replaces the visitor's entries under home, keeps `/tmp` unless `emptyTmp` | `{ type: 'ready' }` |
 | `{ type: 'complete', request: CompleteRequest }` | Tab, or the pocket Tab key, when `ready` and nothing runs (added 2026-10-30, research R44) | `{ type: 'completion', completion: Completion }` |
 | `{ type: 'write', request: WriteRequest }` | `:w` and its kin in the vim view (added 2026-10-30, research R49) | `{ type: 'wrote', outcome: WriteOutcome }` |
 

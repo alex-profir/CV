@@ -15,6 +15,7 @@ import termios
 
 PROMPT = '<<PROMPT>>'
 MARK = '\x18\x18'  # Ctrl+X Ctrl+X, bound below to print the line and cursor.
+LIST_QUIET = 0.6
 
 
 def read_until(fd, pattern, timeout=5.0):
@@ -69,7 +70,9 @@ def main():
         send('\x05\x15')  # to the line's end, then empty the line
         read_quiet(fd)
         send(line + '\t\t')
-        listed = read_quiet(fd)
+        # A list that is late reads as no list, so this wait is the longer one:
+        # a loaded machine answers past the others' moment.
+        listed = read_quiet(fd, LIST_QUIET)
         if 'possibilities?' in listed:
             send('n')
             read_quiet(fd)

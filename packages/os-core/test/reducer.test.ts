@@ -1,9 +1,9 @@
 // The OS reducer (data-model.md Actions and transitions). Every case runs on
 // frozen states and checks every invariant after each action (helpers.ts).
 import { describe, expect, test } from 'vitest';
-import { initialState } from '../src/index.ts';
+import { initialState, viewName } from '../src/index.ts';
 import { APPS, AREA, METRICS, THREE_APPS, THREE_CONTEXT, desktop, mobile, run } from './helpers.ts';
-import { FOUR_APPS, FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
+import { FIVE_CONTEXT, FOUR_APPS, FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
 
 describe('005-os-shell-FR-005: the CV window is open and focused on first load, and the phone starts on its home screen', () => {
   test('initialState has the CV window open, placed by CSS until measured, focused, with no effect', () => {
@@ -612,3 +612,109 @@ describe('008-typescript-playground-FR-003: the Playground window works as every
     expect(FOUR_APPS.slice(0, THREE_APPS.length)).toEqual(THREE_APPS);
   });
 });
+
+describe("010-files-app-FR-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
+  const five = (actions: Parameters<typeof run>[1], area = AREA) => run(desktop(area, FIVE_CONTEXT), actions, FIVE_CONTEXT);
+
+  test('880 × 580, its right edge 40 px inside the area and its top 64 px below the window in front', () => {
+    const state = five([{ type: 'open', view: 'files' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['files', 'cv']);
+    expect(state.windows[0]!.geometry).toEqual({ x: 520, y: 88, width: 880, height: 580 });
+    expect(state.focused).toBe('files');
+  });
+
+  test('centered with no window open', () => {
+    const state = five([{ type: 'close', view: 'cv' }, { type: 'open', view: 'files' }]);
+    expect(state.windows[0]!.geometry).toEqual({ x: 280, y: 92, width: 880, height: 580 });
+  });
+
+  test("fitted to a small area as the Playground's window is", () => {
+    const area = { width: 1024, height: 504 };
+    const state = five([{ type: 'open', view: 'files' }], area);
+    const box = state.windows[0]!.geometry;
+    expect(box).toEqual({ x: 104, y: 88, width: 880, height: 392 });
+  });
+
+  test('opening it again brings the same window to the front', () => {
+    const state = five([{ type: 'open', view: 'files' }, { type: 'effectsDone' }, { type: 'open', view: 'terminal' }, { type: 'effectsDone' }, { type: 'open', view: 'files' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['files', 'terminal', 'cv']);
+    expect(state.focused).toBe('files');
+  });
+
+  test('on a phone it opens full screen', () => {
+    const phone = run(mobile(FIVE_CONTEXT), [{ type: 'mobileOpen', view: 'files' }], FIVE_CONTEXT);
+    expect(phone.mobile.open).toBe('files');
+    expect(phone.effects).toEqual([{ kind: 'focus', target: { kind: 'mobile-title', view: 'files' } }]);
+  });
+});
+
+describe('010-files-app-FR-060 005-os-shell-FR-012: an app that opens documents has a window per document beside its own', () => {
+  // The Playground opens documents; the Terminal doesn't.
+  const DOCS = { ...FIVE_CONTEXT, apps: FIVE_CONTEXT.apps.map((app) => (app.id === 'playground' ? { ...app, documents: true } : app)) };
+  const A = 'playground:/home/guest/a.ts';
+  const B = 'playground:/home/guest/b.ts';
+  const three = () =>
+    run(desktop(AREA, DOCS), [{ type: 'open', view: 'playground' }, { type: 'open', view: A }, { type: 'open', view: B }, { type: 'effectsDone' }], DOCS);
+
+  test("the app's own window and two file windows, each cascading from the Playground window in front", () => {
+    const state = three();
+    expect(state.windows.map((window) => [window.id, window.view, window.geometry])).toEqual([
+      [B, 'playground', { x: 400, y: 216, width: 1040, height: 524 }],
+      [A, 'playground', { x: 400, y: 152, width: 1040, height: 588 }],
+      [undefined, 'playground', { x: 360, y: 88, width: 1040, height: 648 }],
+      [undefined, 'cv', { x: 220, y: 24, width: 1000, height: 716 }],
+    ]);
+    expect(state.focused).toBe(B);
+    expect(run(desktop(AREA, DOCS), [{ type: 'open', view: 'terminal:/home/guest/a.ts' }], DOCS).windows.map((window) => window.view)).toEqual(['cv']);
+  });
+
+  test("the dock's open of the app focuses its own window and leaves the file windows open", () => {
+    const state = run(three(), [{ type: 'open', view: 'playground' }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual(['playground', B, A, 'cv']);
+    expect(state.focused).toBe('playground');
+  });
+
+  test('closing one file window leaves the others, and focus goes to the window in front', () => {
+    const state = run(three(), [{ type: 'close', view: B }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual([A, 'playground', 'cv']);
+    expect(state.focused).toBe(A);
+    expect(state.effects).toEqual([{ kind: 'focus', target: { kind: 'window-title', view: A } }]);
+  });
+
+  test('a second open of an open file brings its window to the front, focused, and opens no other', () => {
+    const state = run(three(), [{ type: 'open', view: A }], DOCS);
+    expect(state.windows.map((window) => window.id ?? window.view)).toEqual([A, B, 'playground', 'cv']);
+    expect(state.focused).toBe(A);
+  });
+
+  test('a rekey gives the window its new id, focus and spec view following, and keeps its first id as its key across rekeys', () => {
+    const C = 'playground:/home/guest/c.ts';
+    const shown = run(three(), [{ type: 'showSpecs', view: B, appScroll: 7 }], DOCS);
+    const state = run(shown, [{ type: 'rekey', view: B, to: C }], DOCS);
+    expect(state.windows.map((window) => [window.id ?? window.view, window.key])).toEqual([[C, B], [A, undefined], ['playground', undefined], ['cv', undefined]]);
+    expect([state.focused, state.specs]).toEqual([C, { [C]: { appScroll: 7 } }]);
+    const again = run(state, [{ type: 'rekey', view: C, to: 'playground:/home/guest/d.ts' }], DOCS);
+    expect(again.windows[0]!.key).toBe(B);
+    // The plain Playground's window becomes a file's.
+    const plain = run(three(), [{ type: 'rekey', view: 'playground', to: C }], DOCS);
+    expect(plain.windows.map((window) => window.id ?? window.view)).toEqual([B, A, C, 'cv']);
+    // A new plain window then has a key of its own: the moved one holds `playground`.
+    const reopened = run(plain, [{ type: 'open', view: 'playground' }], DOCS);
+    expect(reopened.windows.slice(0, 1).map((window) => [window.id ?? window.view, window.key])).toEqual([['playground', 'playground+']]);
+    expect(reopened.windows.find((window) => window.id === C)!.key).toBe('playground');
+  });
+
+  test("a rekey onto another window's id closes that window", () => {
+    const state = run(three(), [{ type: 'rekey', view: B, to: A }], DOCS);
+    expect(state.windows.map((window) => [window.id ?? window.view, window.key])).toEqual([[A, B], ['playground', undefined], ['cv', undefined]]);
+    expect(state.focused).toBe(A);
+  });
+
+  test("a document window's name is its document's, decoded from the id, which the DOM's ids and selectors can hold", () => {
+    expect(viewName('playground:~%2Fmy%20code%2F%22a%22.ts', DOCS)).toBe('~/my code/"a".ts');
+    expect(viewName('playground', DOCS)).toBe('Playground');
+    // A window that lost its file holds no place: it is named as its app.
+    expect(viewName('playground:2', DOCS)).toBe('Playground');
+  });
+});
+
