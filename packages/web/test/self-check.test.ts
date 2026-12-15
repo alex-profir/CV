@@ -16,12 +16,14 @@ import { REPO_ROOT } from './helpers/copy.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-// The site's files outside its tests: what both checks must read.
+// The site's files outside its tests: what both checks must read. Generated
+// files (since 012, the presets' CSS derived from the tokens) are skipped by
+// name everywhere by both checks (002), not for the site.
 function siteSource(dir = 'packages/web'): string[] {
   return fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
     if (entry.isDirectory()) return ['test', 'dist', 'node_modules'].includes(entry.name) ? [] : siteSource(file);
-    return [file];
+    return entry.name.includes('.generated.') ? [] : [file];
   });
 }
 
@@ -39,10 +41,9 @@ describe('004-cv-page-FR-003: the content check passes over the site with no exc
 
   test("the check searches every file of the site's source, and none of its exclusions names packages/web", () => {
     const searched = new Set(searchFiles(REPO_ROOT, [RESUME_FILE]).files.map((file) => file.file));
-    // README and license notices, and generated files (since 012, the
-    // presets' CSS derived from the tokens), are skipped by name everywhere
-    // (002), not for the site.
-    const source = siteSource().filter((file) => !/^(?:README|LICENSE|LICENCE|COPYING)(?:\..*)?$/i.test(path.basename(file)) && !path.basename(file).includes('.generated.'));
+    // README and license notices are skipped by name everywhere (002), not
+    // for the site.
+    const source = siteSource().filter((file) => !/^(?:README|LICENSE|LICENCE|COPYING)(?:\..*)?$/i.test(path.basename(file)));
     expect(source.length).toBeGreaterThan(20);
     expect(source.filter((file) => !searched.has(file))).toEqual([]);
     for (const text of CHECK_SOURCES) expect(text).not.toMatch(/packages\/web/);
