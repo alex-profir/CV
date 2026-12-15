@@ -495,6 +495,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 - **FR-081**: This feature MUST amend 006-terminal's assumption "What is remembered between
   visits", recording the change with this feature named, so the visitor's settings are kept between
   visits beside their files.
+- **FR-082**: This feature MUST amend 005-os-shell's assumption "No window, position or scroll
+  position is remembered between visits", so the open windows and apps are kept too, and
+  `docs/vision.md`'s "What the site remembers".
 
 ### Key Entities
 
@@ -585,10 +588,6 @@ both (the motion tokens are previewed the same way, Constitution IV).
 - **SC-012**: After one online visit, every action in Settings works with the network off.
 - **SC-013**: Reset settings returns all five settings to their defaults, and leaves the visitor's
   files and the Playground's code, in 100% of check runs.
-
-- **FR-082**: This feature MUST amend 005-os-shell's assumption "No window, position or scroll
-  position is remembered between visits", so the open windows and apps are kept too, and
-  `docs/vision.md`'s "What the site remembers".
 
 ## Assumptions
 
