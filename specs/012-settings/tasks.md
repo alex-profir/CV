@@ -393,7 +393,8 @@ requirements.
   Note: Done 2026-12-15: the inline script sets `data-restoring` when the session holds a layout (1,176 bytes in all); shell.css hides the pre-rendered windows and the home screen (not its wallpaper) under it and shows them after `motion.duration.reveal` with a `visibility` animation, which no reduced-motion rule touches; the shell removes the mark once the layout is drawn, whether it restored anything or not. reopen.test.ts: held in both shells until restored, a first visit holds nothing back, and with the shell's script held for good the CV window shows after the delay.
 - [X] T115 Data's row for the kept layout, with its words in `settings-text.ts` and the row added to `design/wireframes.md`; test. Covers 012-settings-FR-060 and FR-079.
   Note: Done 2026-12-16: Data's last row, "Open windows", counts `keptWindows()` (session.ts: the desktop's windows, or 1 for a phone's open app), which the loader lends the bundle with `subscribeOsState` to follow it; "nothing saved" at none, no control in the row. data.test.ts: the rows on a seeded and a first visit, closing the CV leaves 1 window and Reset settings leaves `cv-session` alone, the phone's 1 window; reset.test.ts reads the Settings row by place. Decided: the row counts the live layout, which is what a reload would bring back, rather than the record written when the page was last left; wireframes D12, the Site text table, contracts/settings-app.md and an owner line in review.md's addendum.
-- [ ] T116 Budgets: measure and set `OS_BUDGET` (measurement plus the usual headroom, at most 160,796) and `BOOT_BUDGET` (at most 1,200), with the reason in `build-site.ts`; update the Requirement Coverage table below. Past either cap, mark `BLOCKED:`.
+- [X] T116 Budgets: measure and set `OS_BUDGET` (measurement plus the usual headroom, at most 160,796) and `BOOT_BUDGET` (at most 1,200), with the reason in `build-site.ts`; update the Requirement Coverage table below. Past either cap, mark `BLOCKED:`.
+  Note: Done 2026-12-16 on 6048421: the os script measures 159,590 (the twelve-apps grid build 159,630), so `OS_BUDGET` is 159,762 with the usual 172 bytes; the inline script measures 1,176, so `BOOT_BUDGET` stays at the cap, 1,200. Coverage rows added for FR-045, FR-046, FR-075 to FR-079 and FR-082, and T110, T111 and T115 added to FR-032, FR-042 and FR-060. build.test.ts read the inline script up to its first `<`, which the session's range checks now hold; it reads up to `</script>` now.
 - [ ] T117 Run `npm run typecheck`, `npm run verify`, `npm run traceability` and `npm run site-check`, and fix what they find.
 - [ ] T118 Run `npm run verify:feature` (GNU bash 5 first on PATH; `--failed` after a fix), push `012-settings` and update PR #72's description: the seamless reload, the new budgets with measurements, what was approved in advance, and drop "A reload starts from the corners again". Do not sign off and do not merge.
 - [ ] T119 By hand, for the owner: in a WebGPU browser, the still glows and the first moving frame match at a kept place, a reload looks seamless, and windows come back.
@@ -487,7 +488,7 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-026 | T024, T036 |
 | 012-settings-FR-030 | T043, T057 |
 | 012-settings-FR-031 | T041, T042, T049 |
-| 012-settings-FR-032 | T043, T050, T054, T055, T103, T104, T106 |
+| 012-settings-FR-032 | T043, T050, T054, T055, T103, T104, T106, T110 |
 | 012-settings-FR-033 | T041, T049 |
 | 012-settings-FR-034 | T045, T052 |
 | 012-settings-FR-035 | T041, T049 |
@@ -497,14 +498,16 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-039 | T043, T057, T104, T106 |
 | 012-settings-FR-040 | T042, T044, T051, T053, T057 |
 | 012-settings-FR-041 | T042, T051, T052, T056 |
-| 012-settings-FR-042 | T046, T053, T055, T103, T104, T106 |
+| 012-settings-FR-042 | T046, T053, T055, T103, T104, T106, T111 |
 | 012-settings-FR-043 | T047, T053 |
 | 012-settings-FR-044 | T021, T042, T058 |
+| 012-settings-FR-045 | T110 |
+| 012-settings-FR-046 | T111 |
 | 012-settings-FR-050 | T018, T062, T067 |
 | 012-settings-FR-051 | T018, T063, T067 |
 | 012-settings-FR-052 | T017, T064, T066, T067, T068 |
 | 012-settings-FR-053 | T022, T065, T067 |
-| 012-settings-FR-060 | T071, T074 |
+| 012-settings-FR-060 | T071, T074, T115 |
 | 012-settings-FR-061 | T072, T075 |
 | 012-settings-FR-062 | T072, T076 |
 | 012-settings-FR-063 | T027, T073, T031 |
@@ -516,8 +519,14 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-072 | T081, T085 |
 | 012-settings-FR-073 | T080, T082, T085, T086 |
 | 012-settings-FR-074 | T082, T086, T095 |
+| 012-settings-FR-075 | T112, T113 |
+| 012-settings-FR-076 | T112, T113 |
+| 012-settings-FR-077 | T114 |
+| 012-settings-FR-078 | T109, T113 |
+| 012-settings-FR-079 | T115 |
 | 012-settings-FR-080 | T089, T092 |
 | 012-settings-FR-081 | T090, T092 |
+| 012-settings-FR-082 | T108 |
 
 ---
 

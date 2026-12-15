@@ -283,7 +283,8 @@ describe("012-settings: Settings' and the wallpaper's bundles, and the settings'
   test("012-settings-FR-016: the root's head holds the settings' inline script after the shell's, within its budget; /cv and the not-found page don't", () => {
     const { dir } = builtSite();
     const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-    const script = /^<!doctype html><html[^>]*><head><script>([^<]*)<\/script>/.exec(index)?.[1] ?? '';
+    // The script may hold `<` (the session's range checks); only `</` ends it.
+    const script = /^<!doctype html><html[^>]*><head><script>([\s\S]*?)<\/script>/.exec(index)?.[1] ?? '';
     const boot = script.slice(script.indexOf('(function(){'));
     expect(script.indexOf('data-shell')).toBeLessThan(script.indexOf('(function(){'));
     expect(boot).toContain('cv-settings');

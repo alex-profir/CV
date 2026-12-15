@@ -100,8 +100,12 @@ const SSR_ENTRY = 'src/render.tsx';
 // starter, plus the same 172 bytes of headroom, is 158,463, under the cap.
 // The balls' halt (T106: the starter waits for it, writes where they stopped
 // and starts from there) measures 158,457, plus the same 172 is 158,629,
-// under the cap.
-export const OS_BUDGET = 160_796; // the seamless reload's cap until T116 measures
+// under the cap. Raised by 012-settings' seamless reload (spec Session
+// 2026-12-15: at most 160,796, for the `cv-session` record, the kept balls,
+// the restore and its hold-back, and Data's kept-layout row): 159,590 measured
+// after T115, plus the same 172 bytes of headroom, is 159,762, under the cap;
+// the twelve-apps grid test builds 159,630.
+export const OS_BUDGET = 159_762;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
 // by 010-files-app): the script at `gzip -9` with the CV's object literal cut
@@ -378,7 +382,10 @@ function placeProgram(program: BuiltProgram, siteDir: string): string {
 
 // The settings' inline script (012-settings research R3, contracts/keeping.md):
 // core.ts and boot.ts as one classic script, placed in the root page's <head>
-// after the `data-shell` script, at most BOOT_BUDGET bytes.
+// after the `data-shell` script, at most BOOT_BUDGET bytes. 1,200 is the
+// seamless reload's cap (spec Session 2026-12-15), raised from 600 for the
+// kept balls' glow places and the `data-restoring` mark: 1,176 measured after
+// T115, 24 under it, so the budget stays the cap.
 const BOOT_ENTRY = path.join(WEB_ROOT, 'src/settings/boot.ts');
 export const BOOT_BUDGET = 1_200;
 
