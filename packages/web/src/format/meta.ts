@@ -33,3 +33,34 @@ export function shellTitle(resume: { basics?: ResumeBasics | undefined }, appNam
   const site = siteName(resume);
   return appName === undefined ? site : `${appName}${siteText.os.titleSeparator}${site}`;
 }
+
+// A page's full public address: the site's origin, then the route's path
+// (004 FR-017, FR-060). None without an origin, so nothing is declared
+// before the site has one.
+export function pageAddress(origin: string | undefined, routePath: string): string | undefined {
+  return shown(origin) ? `${origin}${routePath}` : undefined;
+}
+
+// Who the site is about, as schema.org structured data, so a search engine
+// can tie the owner's name to the site (FR-060). Built from the CV document
+// alone: the name, the role and the profile links. The email is left out.
+// None without a name or an origin.
+export function personData(basics: ResumeBasics | undefined, origin: string | undefined): object | undefined {
+  const { name, label, profiles } = basics ?? {};
+  if (!shown(name) || !shown(origin)) return undefined;
+  const sameAs = (profiles ?? []).map((profile) => profile.url).filter(shown);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name,
+    ...(shown(label) ? { jobTitle: label } : {}),
+    url: `${origin}/`,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+// Structured data as the text of a script element: `<` escaped, so no value
+// can close the element early.
+export function structuredDataText(data: object): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}

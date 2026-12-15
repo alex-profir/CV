@@ -2,8 +2,8 @@
 
 Alex Profir's public CV, presented as a browser operating system.
 
-**Live site: [alexprofir.vercel.app](https://alexprofir.vercel.app)** · Plain CV page:
-[alexprofir.vercel.app/cv](https://alexprofir.vercel.app/cv)
+**Live site: [alexprofir.dev](https://alexprofir.dev)** · Plain CV page:
+[alexprofir.dev/cv](https://alexprofir.dev/cv)
 
 On desktop the site is a macOS-style desktop with windows, a dock and a menu bar. On phones it is
 an iOS-style home screen with full-screen apps. The interaction is inspired by both, and the look

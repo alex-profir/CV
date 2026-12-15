@@ -107,15 +107,18 @@ These need the site to be published at a public address, and Handoff needs a ser
   and desktop.
 - Every app's requirements can be read in its inspector view, and followed from there to their
   specs and tests in the repo. In the code, UI elements name their requirements by `data-req`.
+- People visit it, and the owner can see that. Vercel Web Analytics, enabled on the deployed
+  site, counts page views and visitors without cookies, so the owner knows whether the CV is
+  being read and where visitors come from.
 
-There are no analytics (see non-goals), so success is judged by these checks and by the
-conversations the site starts, not by traffic.
+Traffic alone is not the measure of success: the checks above and the conversations the site
+starts still decide it. Visit counts show that people are looking, not that the CV is working.
 
 ## Non-goals for the first release
 
 - A blog or other writing.
 - Games or easter eggs.
-- Visitor analytics or tracking of any kind.
+- Tracking beyond Vercel Web Analytics' visit counts: no ad, profiling or cross-site tracking.
 - Languages other than English.
 - A replica of macOS or iOS. The interaction borrows from them; icons, fonts, wallpapers and
   the overall look do not.

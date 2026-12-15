@@ -9,6 +9,9 @@
 // R6).
 import './download.ts';
 
+// Visit counts, on the deployed site only (docs/vision.md).
+import './analytics.ts';
+
 const WORKER_URL = '/sw.js';
 
 const SCOPE = '/';

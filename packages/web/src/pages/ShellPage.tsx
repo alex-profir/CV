@@ -3,7 +3,8 @@
 // the shell, rendered by React's renderToString so the client can hydrate
 // it inside `#os`.
 import type { ReactNode } from 'react';
-import type { PageAssets } from './Document.tsx';
+import { IdentityTags } from './Document.tsx';
+import type { PageAssets, PageIdentity } from './Document.tsx';
 
 // The page's only inline script, the first thing in <head>. It picks the
 // shell from the space available before the first paint, then records the
@@ -32,12 +33,14 @@ export function withShellPicker(html: string, query: string): string {
 export function ShellPage({
   title,
   description,
+  identity,
   assets,
   noScript,
   osHtml,
 }: {
   title: string;
   description?: string | undefined;
+  identity?: PageIdentity;
   assets: PageAssets;
   noScript: ReactNode;
   osHtml: string;
@@ -54,6 +57,7 @@ export function ShellPage({
         {description !== undefined && <meta property="og:description" content={description} />}
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary" />
+        <IdentityTags {...identity} />
         <link rel="icon" href="data:," />
         {assets.preloadFonts.map((href) => (
           <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="" href={href} />

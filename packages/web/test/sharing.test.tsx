@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { resume } from '@cv/content';
+import { resume, siteData } from '@cv/content';
 import type { Resume, ResumeBasics } from '@cv/content';
 import { openHtml } from './helpers/browser.ts';
 import { fixture } from './helpers/fixtures.ts';
@@ -25,6 +25,9 @@ type Head = {
   ogImage: number;
   ogUrl: number;
   canonical: number;
+  ogUrls: (string | null)[];
+  canonicals: (string | null)[];
+  structuredData: unknown[];
   emptyContent: string[];
 };
 
@@ -44,6 +47,9 @@ async function readHead(html: string): Promise<Head> {
       ogImage: count('meta[property^="og:image"], meta[name^="twitter:image"]'),
       ogUrl: count('meta[property="og:url"]'),
       canonical: count('link[rel~="canonical"]'),
+      ogUrls: contents('meta[property="og:url"]'),
+      canonicals: [...document.head.querySelectorAll('link[rel~="canonical"]')].map((element) => element.getAttribute('href')),
+      structuredData: [...document.querySelectorAll('script[type="application/ld+json"]')].map((element) => JSON.parse(element.textContent ?? '')),
       emptyContent: [...document.querySelectorAll('meta[content]')].filter((element) => (element.getAttribute('content') ?? '').trim() === '').map((element) => element.outerHTML),
     };
   });
@@ -70,13 +76,11 @@ describe("004-cv-page-FR-036: the title holds the name and role, the description
     expect(head.ogDescription).toEqual([resume.basics!.summary]);
   });
 
-  test('the real /cv declares og:type website and twitter:card summary, and no image, address or canonical link', async () => {
+  test('the real /cv declares og:type website and twitter:card summary, and no image', async () => {
     const head = await readHead(builtHtml('cv.html'));
     expect(head.ogType).toEqual(['website']);
     expect(head.twitterCard).toEqual(['summary']);
     expect(head.ogImage).toBe(0);
-    expect(head.ogUrl).toBe(0);
-    expect(head.canonical).toBe(0);
     expect(head.emptyContent).toEqual([]);
   });
 
@@ -144,5 +148,41 @@ describe('004-cv-page-FR-037: a missing name, role or summary falls back to what
     expect(head.twitterCard).toEqual(['summary']);
     expect(head.ogImage + head.ogUrl + head.canonical).toBe(0);
     expect(head.emptyContent).toEqual([]);
+  });
+});
+
+describe('004-cv-page-FR-017 004-cv-page-FR-060: each page declares its address at the domain and who the site is about', () => {
+  const person = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Alex Profir',
+    jobTitle: 'Senior Full-Stack Engineer',
+    url: 'https://alexprofir.dev/',
+    sameAs: ['https://github.com/alex-profir', 'https://ro.linkedin.com/in/alex-profir-410a6a221'],
+  };
+
+  test('the built /cv and site root declare their own address as canonical and og:url, and the owner without the email', async () => {
+    const cv = await readHead(builtHtml('cv.html'));
+    expect(cv.canonicals).toEqual(['https://alexprofir.dev/cv']);
+    expect(cv.ogUrls).toEqual(['https://alexprofir.dev/cv']);
+    expect(cv.structuredData).toEqual([person]);
+    const root = await readHead(builtHtml('index.html'));
+    expect(root.canonicals).toEqual(['https://alexprofir.dev/']);
+    expect(root.ogUrls).toEqual(['https://alexprofir.dev/']);
+    expect(root.structuredData).toEqual([person]);
+  });
+
+  test('with no origin in the site data, the page declares no address and no structured data', async () => {
+    const { origin: _origin, ...noOrigin } = siteData;
+    const head = await readHead(renderFixtureHtml(resume, noOrigin));
+    expect(head.canonical + head.ogUrl).toBe(0);
+    expect(head.structuredData).toEqual([]);
+  });
+
+  test('a name that holds </script> stays inside the structured data', async () => {
+    const changed = structuredClone(resume) as Resume;
+    changed.basics = { ...changed.basics, name: 'A</script><b>B' };
+    const head = await readHead(renderFixtureHtml(changed));
+    expect(head.structuredData).toEqual([{ ...person, name: 'A</script><b>B' }]);
   });
 });

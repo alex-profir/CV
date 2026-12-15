@@ -97,8 +97,9 @@ Open `/cv` once online. In the browser's developer tools, set the network to off
 ## 10. Sharing
 
 Open `packages/web/dist/site/cv.html` and read the head. Expected: the title
-`Alex Profir — Software Engineer`, the summary as description and `og:description`, and no
-canonical address, `og:url` or image (US5, FR-017, FR-036).
+`Alex Profir — Software Engineer`, the summary as description and `og:description`, the
+canonical link and `og:url` `https://alexprofir.dev/cv`, a `Person` structured data script, and no
+image (US5, FR-017, FR-036, FR-060). `robots.txt` and `sitemap.xml` sit beside it.
 
 ## 11. After Penpot is back (the interim provision's follow-up)
 
