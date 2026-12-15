@@ -74,6 +74,16 @@ the wallpaper bundle at most **40 KB gzipped** (R10); one file per bundle with n
 (build-site's existing check, extended to the two new names); no literal colour or duration outside
 the token sources (IV); `/cv` and its stylesheet untouched (FR-018).
 
+**Spike results (T001, 2026-12-15, `design/prototype/`)**: vgpu 0.6.0 bundled with Vite and its WGSL loader
+comes to **53.4 KB gzipped, over the 40 KB ceiling** (the prototype's own code is about 5 KB of that),
+because vgpu's entry point carries its whole renderer and error catalogue and its package has no
+smaller browser entry (`sideEffects: false`, but `init` reaches nearly all of it). None of vgpu's Node
+adapter, MCP server, `zod`, `pngjs` or `pixelmatch` is in the bundle and `three` is not installed. The
+first frame matches the CSS glow at `18% 12%` and `82% 88%` by eye; the first frame is 12 ms after the
+module runs; the JavaScript side costs 0.3 ms per frame. The owner decides whether to raise the
+ceiling (the bundle is lazy and only loaded when the moving wallpaper is on and supported), write the
+renderer against raw WebGPU for about 2 KB, or take the Canvas2D escape route (T001 is `BLOCKED:`).
+
 **Scale/Scope**: 53 requirements, 2 amended specs, about 70 to 90 tasks; the Settings window's four
 sections and the wallpaper are the largest parts.
 

@@ -96,13 +96,19 @@ ceilings:
 
 | Rule | Value | Spec |
 |------|-------|------|
-| Speed cap | `0.25` shorter sides per second (the ceiling; tuning may go lower) | FR-033 |
-| Keep-out radius | `0.10` of the shorter side at least | FR-035 |
-| Wall restitution | `0.5` to `0.7` | FR-036 |
-| Water damping | linear, time constant `1.2` to `2.5` s | FR-033 |
-| Pointer reach and falloff | `0.35` of the shorter side, smooth to zero | FR-034 |
-| Pointer lag | a low-pass of `0.25` to `0.6` s | FR-034 |
-| Ambient drift | smooth noise, amplitude set so it covers at most 5% of the shorter side per second | FR-033 |
+| Speed cap | `0.20` shorter sides per second (ceiling `0.25`) | FR-033 |
+| Keep-out radius | `0.12` of the shorter side (at least `0.10`) | FR-035 |
+| Wall restitution | `0.6` | FR-036 |
+| Water damping | linear, time constant `1.6` s | FR-033 |
+| Pointer reach and falloff | `0.35` of the shorter side, smooth to zero (a smoothstep of `1 - d / reach`) | FR-034 |
+| Pointer push | up to `0.20` shorter sides per second at touching distance | FR-034 |
+| Pointer lag | a low-pass of `0.35` s | FR-034 |
+| Ambient drift | smooth noise of three sines with unrelated periods, amplitude `0.035` shorter sides per second (at most `0.05`) | FR-033 |
+| Walls | a ball's centre stays `0.06` of the shorter side inside the screen | FR-036 |
+
+These are the prototype's defaults (`design/prototype/src/physics.js`), run for an hour of simulated
+play with the top speed at 0.176, the idle speed at 0.028 and the nearest approach to the middle at
+0.120 of the shorter side. The owner may tune them by feel in the prototype before T011 signs.
 
 A test drives `step` for an hour of simulated time at random `dt`, with pointers pushing from every
 side, and asserts after every step: `a + b = centre * 2` within 1 CSS px, both centres inside the

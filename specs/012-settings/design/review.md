@@ -1,0 +1,65 @@
+# Design Review: Settings
+
+**Status**: Draft
+
+<!--
+  Status moves from Draft to Approved only when the project owner signs off the design
+  (Constitution II). Until then, no code is written for this feature. T011 is the owner's: set
+  Status to Approved, fill in the sign-off line and tick the boxes under "Owner checks".
+-->
+
+**Design**: an interim local mockup (the constitution's interim provision; no Penpot until the
+provision ends), version of 2026-12-15, built by [mockup/build.mjs](mockup/README.md) from the real
+built site. Settings sits in 005's Graphite shell, beside the CV app, the Terminal, the Playground
+and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a light silver
+icon with three sliders.
+
+## What is reviewed
+
+| Artifact | File |
+|----------|------|
+| Wireframes: every desktop and mobile state, the design values the spec leaves to the design, accessibility and site text | [wireframes.md](wireframes.md) |
+| Exports: desktop at 1440 × 900, 20 states | `exports/desktop-*-1440.png` |
+| Exports: phone at 375 × 812 (13 states), 320 × 568 (the list and Appearance) and 812 × 375 in landscape (Appearance) | `exports/phone-*.png` |
+| Notes, the five presets' colours with their contrast, proposed tokens | [README.md](README.md) |
+| The running prototype of the two lights and the theme change | [prototype/README.md](prototype/README.md) |
+
+## Design decisions
+
+- **Name and icon**: **Settings**, after the CV app, the Terminal, the Playground and Files. Three
+  horizontal sliders with periwinkle, rose and mint knobs on a light silver tile with the shell's
+  14 px corners; the only light tile in the dock. It copies no gear, toggle or system-settings logo.
+- **Window**: 760 × 620 px, opened 64 px below the window in front and 40 px inside the right edge.
+- **Layout**: on desktop a 200 px sidebar of four sections and the chosen one beside it; on a phone a
+  grouped list, each section full screen with a Back row.
+- **The picker**: five thumbnails (the preset's wallpaper at its start positions, a small window in
+  its accent and a dock pill); the selected one has a ring, a check and a bold name.
+- **The switch and the reasons**: Moving wallpaper is a switch; when it can't be on it shows off,
+  dimmed, with one line saying why (reduced motion, or this browser can't draw it).
+- **Accessibility**: Motion, Transparency and Text size as segmented choices with the chosen one
+  filled and ticked; Motion is one fixed "Reduced by your system" when the system asks.
+- **Data**: a list of what the site keeps with its size, a line that none of it leaves the device,
+  and the two resets, each in a dialog. The not-kept notice is in Data only.
+- **The presets**: Graphite keeps today's colours. Ocean, Ember, Forest and Violet are proposed in
+  [README.md](README.md#the-presets); every contrast pair of `contracts/palettes.md` passes for all five.
+- **The still wallpaper**: its second glow moves from `88% 86%` to `82% 88%` so the two sit opposite
+  each other (FR-032).
+- **New tokens**: listed in [README.md](README.md#proposed-tokens).
+
+## Original look
+
+- [ ] The icon, the glyphs and the layout are drawn for this site in its own tokens and fonts.
+  Nothing comes from or traces an Apple, Microsoft or other product's settings app or icon.
+
+## Owner checks
+
+- [ ] I watched the prototype: the lights' drift, the push and the bounce, the theme change over
+  600 ms, reduced motion, the switch off, and the still wallpaper; and I am happy with the physics
+  constants in `contracts/wallpaper.md` (or I changed them there).
+- [ ] I signed the five presets' colours in [README.md](README.md#the-presets).
+- [ ] I saw the wireframes and every export, and the words in the Site text table are the words.
+- [ ] I decided T001's bundle question (vgpu is 53.4 KB gzipped against the plan's 40 KB ceiling).
+
+## Sign-off
+
+Mockup version of 2026-12-15 · Signed by: _____________ · Date: _____________

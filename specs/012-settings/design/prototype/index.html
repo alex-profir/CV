@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-palette="graphite">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings prototype (throwaway): moving wallpaper and theme change</title>
+  <link rel="stylesheet" href="/src/prototype.css">
+</head>
+<body>
+  <div id="still" aria-hidden="true"></div>
+  <div id="wallpaper" aria-hidden="true"><canvas id="canvas"></canvas></div>
+
+  <main class="stage">
+    <section class="window cv" aria-label="A light window, like the CV">
+      <h1>Alex Profir</h1>
+      <p>This is a throwaway prototype. It is not the site: it runs the two lights and the theme change so you can judge how they move. Push the lights with your pointer. They keep away from the middle of the screen, where windows sit.</p>
+    </section>
+
+    <section class="window panel" aria-label="Settings controls">
+      <h2>Prototype controls</h2>
+      <div class="field">
+        <span class="label" id="theme-label">Theme</span>
+        <div class="presets" role="radiogroup" aria-labelledby="theme-label">
+          <button type="button" role="radio" aria-checked="true" data-preset="graphite">Graphite</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="ocean">Ocean</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="ember">Ember</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="forest">Forest</button>
+          <button type="button" role="radio" aria-checked="false" data-preset="violet">Violet</button>
+        </div>
+      </div>
+      <div class="field row">
+        <div><span class="label" id="mw-label">Moving wallpaper</span><p class="hint" id="mw-reason" hidden></p></div>
+        <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="mw-label" id="mw"></button>
+      </div>
+      <label class="check"><input type="checkbox" id="reduce"> Always reduce motion (the same as your system asking)</label>
+      <label class="check"><input type="checkbox" id="nogpu"> Pretend this browser can't draw the moving wallpaper</label>
+      <button type="button" id="compare" class="hold">Hold to see the still wallpaper's own glows instead</button>
+
+      <details>
+        <summary>Tune the physics (shorter sides per second unless noted)</summary>
+        <div id="tuning"></div>
+      </details>
+      <pre id="readout" aria-live="off"></pre>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
