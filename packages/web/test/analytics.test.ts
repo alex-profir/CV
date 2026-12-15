@@ -1,8 +1,6 @@
 // Visit counts run on the deployed site only: a copy served from the
 // developer's machine loads nothing from `/_vercel/`, which only Vercel serves.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { OsState, ViewId } from '@cv/os-core';
-import { openedViews } from '../src/os/os-state.ts';
 
 type FakeScript = { src: string; defer: boolean; dataset: Record<string, string> };
 
@@ -33,23 +31,5 @@ describe('visit counts', () => {
 
   test.each(['localhost', '127.0.0.1', '[::1]', 'cv.localhost'])('a copy served from %s loads nothing', async (hostname) => {
     expect(await visit(hostname)).toEqual([]);
-  });
-});
-
-// Only the fields `openedViews` reads.
-const desktop = (...views: ViewId[]) => ({ shell: 'desktop', windows: views.map((view) => ({ view })), mobile: { open: null } }) as unknown as OsState;
-const mobile = (open: ViewId | null) => ({ shell: 'mobile', windows: [{ view: 'cv' }], mobile: { open } }) as unknown as OsState;
-
-describe('app opens', () => {
-  test('a window that was not there is an open; raising one, or the first render, is not', () => {
-    expect(openedViews(desktop('cv'), desktop('terminal', 'cv'))).toEqual(['terminal']);
-    expect(openedViews(desktop('terminal', 'cv'), desktop('cv', 'terminal'))).toEqual([]);
-    expect(openedViews(null, desktop('cv'))).toEqual([]);
-  });
-
-  test('on mobile the view that becomes the open one is an open, going home is not', () => {
-    expect(openedViews(mobile(null), mobile('playground'))).toEqual(['playground']);
-    expect(openedViews(mobile('playground'), mobile(null))).toEqual([]);
-    expect(openedViews(mobile('cv'), mobile('cv'))).toEqual([]);
   });
 });

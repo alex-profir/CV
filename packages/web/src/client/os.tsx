@@ -5,7 +5,6 @@ import { hydrateRoot } from 'react-dom/client';
 import { resume, siteData } from '@cv/content';
 import { APPS } from '../apps/index.ts';
 import { Os } from '../os/Os.tsx';
-import './usage.ts';
 
 const root = document.getElementById('os');
 if (root !== null) hydrateRoot(root, <Os resume={resume} siteData={siteData} apps={APPS} />);
