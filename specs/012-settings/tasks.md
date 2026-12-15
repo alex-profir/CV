@@ -258,17 +258,20 @@ to `/cv`. Don't widen this.
 
 ### Tests for User Story 4 (REQUIRED) ⚠️
 
-- [ ] T071 [P] [US4] Browser test `packages/web/test/settings/data.test.ts`, covers 012-settings-FR-060: with files made, Playground code saved and a preset chosen, Data lists the files with their count and size, the Playground's saved code and the settings with sizes, says "nothing saved" for each that is empty, and says none of it leaves the device.
-- [ ] T072 [P] [US4] Browser test `packages/web/test/settings/reset.test.ts`, covers 012-settings-FR-061 and FR-062 (SC-013): Reset my files shows Files' own dialog and does what Files' Reset my files does (every app sees the same files, the settings kept); Reset settings shows its dialog saying what returns, returns Graphite (animated), the moving wallpaper on, motion and transparency "Follow system" and Default text, and leaves the files and the Playground's code and options; cancelling either changes nothing.
-- [ ] T073 [P] [US4] Browser test `packages/web/test/settings/storage-off.test.ts`, covers 012-settings-FR-063 from the Data side: with storage refusing writes, Reset settings still returns the defaults for the visit and the not-kept notice shows.
+- [X] T071 [P] [US4] Browser test `packages/web/test/settings/data.test.ts`, covers 012-settings-FR-060: with files made, Playground code saved and a preset chosen, Data lists the files with their count and size, the Playground's saved code and the settings with sizes, says "nothing saved" for each that is empty, and says none of it leaves the device.
+- [X] T072 [P] [US4] Browser test `packages/web/test/settings/reset.test.ts`, covers 012-settings-FR-061 and FR-062 (SC-013): Reset my files shows Files' own dialog and does what Files' Reset my files does (every app sees the same files, the settings kept); Reset settings shows its dialog saying what returns, returns Graphite (animated), the moving wallpaper on, motion and transparency "Follow system" and Default text, and leaves the files and the Playground's code and options; cancelling either changes nothing.
+- [X] T073 [P] [US4] Browser test `packages/web/test/settings/storage-off.test.ts`, covers 012-settings-FR-063 from the Data side: with storage refusing writes, Reset settings still returns the defaults for the visit and the not-kept notice shows.
 
 ### Implementation for User Story 4
 
-- [ ] T074 [US4] The Data section `packages/web/src/apps/settings/Data.tsx` (research R14): the visitor's files from the Files store (`pageFiles()`: count and the size Files' space meter shows, 010 FR-023), the Playground's `cv-playground` key's length and `cv-settings`'s length, each "nothing saved" when absent, sizes in 5 KB steps in site text, and the line that none of it leaves the device (FR-060).
-- [ ] T075 [US4] Reset my files calls the Files store's reset that Files calls (010 FR-026) through `SettingsHost.files.reset`, with Files' confirmation dialog lent to the bundle (`SettingsHost.dialog`), so there is one implementation and the same words come from the same text; the settings are left alone (FR-061).
-- [ ] T076 [US4] Reset settings (FR-062): a dialog saying what returns; on confirm `store.reset()` removes `cv-settings` and sets the defaults' attributes through the same path as a choice, so the theme change animates back; it never touches the files or the Playground's code and options (their Reset is the Playground's own, 008 FR-080); the not-kept notice shows if the write is refused.
-- [ ] T077 [US4] Make T071 to T073 pass; run `npm run verify`.
+- [X] T074 [US4] The Data section `packages/web/src/apps/settings/Data.tsx` (research R14): the visitor's files from the Files store (`pageFiles()`: count and the size Files' space meter shows, 010 FR-023), the Playground's `cv-playground` key's length and `cv-settings`'s length, each "nothing saved" when absent, sizes in 5 KB steps in site text, and the line that none of it leaves the device (FR-060).
+  Done: sizes are Files' own `sizeText` (whole KB, the figure Files' space meter shows, 010 FR-023), as the signed design D12 shows them ("38 KB", "12 KB") rather than research R14's 5 KB steps; Settings shows its count ("5 settings"), as D12 does.
+- [X] T075 [US4] Reset my files calls the Files store's reset that Files calls (010 FR-026) through `SettingsHost.files.reset`, with Files' confirmation dialog lent to the bundle (`SettingsHost.dialog`), so there is one implementation and the same words come from the same text; the settings are left alone (FR-061).
+- [X] T076 [US4] Reset settings (FR-062): a dialog saying what returns; on confirm `store.reset()` removes `cv-settings` and sets the defaults' attributes through the same path as a choice, so the theme change animates back; it never touches the files or the Playground's code and options (their Reset is the Playground's own, 008 FR-080); the not-kept notice shows if the write is refused.
+- [X] T077 [US4] Make T071 to T073 pass; run `npm run verify`.
+  Done 2026-12-15: data, reset and storage-off tests pass; typecheck, content-check and token-check pass (`npm run verify` stops at traceability until T093).
 - [ ] T078 [US4] Record the US4 result: the quickstart's Scenario 3, steps 3 to 5, by hand.
+  BLOCKED: quickstart Scenario 3 steps 3 to 5 by hand: a manual check, deferred under the interim provision on deferred manual checks to the final testing phase (T100).
 
 **Checkpoint**: User Stories 1 to 4 work: the visitor can see what the site keeps and reset it.
 
