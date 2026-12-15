@@ -4,10 +4,12 @@
 
 **Input**: Feature specification from `/specs/012-settings/spec.md`
 
-**Design**: not yet made. `design/review.md` is the design gate's output (Constitution II): the
-wireframes, the interim local mockup's exports for both shells in all five presets, a running
-prototype of the ball motion and the theme change (the spec's Design section), and the owner's
-sign-off. No UI task starts before it exists.
+**Design**: [design/review.md](./design/review.md), signed by the owner on 2026-12-15 (Constitution
+II): an interim local mockup (the constitution's interim provision) with its wireframes
+([design/wireframes.md](./design/wireframes.md)), its exports for both shells in all five presets
+(`design/exports/`), the running prototype of the ball motion and the theme change
+([design/prototype/README.md](./design/prototype/README.md)) and the five presets' colours
+([design/README.md](./design/README.md#the-presets)). Confirmed by T012.
 
 ## Summary
 
@@ -95,7 +97,7 @@ sections and the wallpaper are the largest parts.
 | # | Principle | Check | Status | Evidence |
 |---|-----------|-------|--------|----------|
 | I | Spec First | spec.md `Status: Approved`; this plan holds the "how", the spec holds none | Pass | Approved by the owner 2026-12-15; vgpu, the storage key, attributes and bundles are named only here |
-| II | Design Gate | design/ has wireframe, PNGs, Penpot link, signed review.md; or an interim local mockup with PNGs and signed review.md | Pending | Not started. T006 to T012 make it; the gate blocks every UI task (every UI task after T012). It includes a running prototype of the motion (spec Design) |
+| II | Design Gate | design/ has wireframe, PNGs, Penpot link, signed review.md; or an interim local mockup with PNGs and signed review.md | Pass | Interim local mockup: `wireframes.md`, 36 PNG exports, the prototype's README and `review.md` signed 2026-12-15 (T011); confirmed by T012. No Penpot link while the interim provision holds |
 | III | Traceable Requirements | Every FR has a planned test and, if UI, a `data-req` target | Pass | Requirement Traceability below; targets in [contracts/settings-app.md](contracts/settings-app.md) |
 | IV | One Source of Truth | CV data from `packages/content`; styles use tokens only | Pass | Presets are token sets (R2); the theme duration a motion token (R5); no literal colour in components; the About text reads the CV document |
 | V | Shared Core, Per-Shell Scope | Apps declare shells; shared logic in `os-core`; matches spec Shell Scope | Pass, with a note | `settingsApp` declares both shells; `os-core` gains `settings` in `ViewId` and its metrics. The physics is in the web package, not `os-core`, because `os-core` is in the `os` script and the budget (R11) |

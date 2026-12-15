@@ -11,15 +11,25 @@ Each `palette-<name>` set defines **exactly** the same token names, no more (FR-
 check's same-names rule), with values that are `{reference}`s to `color.base.*` where a base colour
 exists and literal colours in the set where it doesn't:
 
-| Token | What it is | Used by |
-|-------|------------|---------|
-| `color.wallpaper-glow` | the first ball and glow | wallpaper, still and moving |
-| `color.wallpaper-glow-second` | the second ball and glow | wallpaper |
-| `color.shell-accent` | the shell's accent | menus, dock marks, controls |
-| `color.focus-shell` | the shell's focus indicator | every focus ring on the dark shell |
-| `color.terminal-selection`, `color.terminal-selection-text` | the Terminal's selection | Terminal |
-| `color.code.selection` | the code's selection | Playground, Files' editor |
-| `color.playground.primary`, `color.playground.primary-text` | the Playground's primary button | Playground |
+| Token | What it is | Uses in `packages/web/src` (audited by T005, 2026-12-15) |
+|-------|------------|------------------------------------------------------------|
+| `color.wallpaper-glow` | the first ball and glow | `shells/desktop/desktop.css` and `shells/mobile/mobile.css`: the shell's background gradient; the moving wallpaper's shader colour |
+| `color.wallpaper-glow-second` | the second ball and glow | the same two gradients; the shader's second colour |
+| `color.shell-accent` | the shell's accent | `os/shell.css` (2), `shells/desktop/desktop.css`, `shells/mobile/mobile.css`, `inspector/inspector.css` (4), `apps/files/files.css`, `apps/playground/playground.css` (2): marks, active controls, the inspector's current requirement |
+| `color.focus-shell` | the shell's focus indicator | `os/shell.css` (`#os :focus-visible`), `shells/desktop/desktop.css`, `apps/files/files.css` (2), `apps/playground/playground.css` (2), `apps/playground/engine/editor.css` |
+| `color.terminal-selection`, `color.terminal-selection-text` | the Terminal's selection | `apps/terminal/terminal.css` |
+| `color.code.selection` | the code's selection | `apps/playground/engine/editor.css` (the Playground's and Files' editor) |
+| `color.playground.primary`, `color.playground.primary-text` | the Playground's primary button | `apps/playground/playground.css` (10 and 2), `apps/playground/engine/editor.css` (3), `apps/files/files.css` (2 and 1) |
+
+Kept out of the presets, with the reason:
+
+| Token | Uses | Why it is not swapped |
+|-------|------|-----------------------|
+| `color.focus` | `styles/base.css` (every page's focus ring), `os/shell.css` (`#os .cv a:focus-visible`) | `/cv` and the CV app's links use it (FR-018) |
+| `color.text.accent` | `styles/cv.css` (5) | the CV page and the CV app only (FR-018) |
+| `color.link-underline` | `styles/base.css` (2), `styles/cv.css`, `apps/terminal/terminal.css` (2) | `/cv`'s links use it (FR-018); the Terminal's link underline is the CV's link look |
+| `color.selection`, `color.selection-text` | `shells/desktop/desktop.css`: the menu item's focus fill (`.menu-item:focus`) and the Pad's Done button | dark-shell-only, but a fill that carries white text at 4.5:1; the signed design (README "The presets") has no value for it per preset, so it stays Graphite's indigo in every preset. Adding it needs the owner to sign four colours first (Constitution II) |
+| `color.pocket-key-accent` | `apps/terminal/pocket.css`: the phone Terminal's accented key | the same: no signed value per preset; it stays indigo |
 
 **Audit (T005)**: before the sets are written, every use of each of these, and of the tokens that
 look alike (`color.focus`, `color.selection`, `color.selection-text`, `color.text.accent`,
