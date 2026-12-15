@@ -11,8 +11,8 @@
 **Design**: an interim local mockup (the constitution's interim provision; no Penpot until the
 provision ends), version of 2026-12-15, built by [mockup/build.mjs](mockup/README.md) from the real
 built site. Settings sits in 005's Graphite shell, beside the CV app, the Terminal, the Playground
-and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a light grey and
-white icon, a plain cog.
+and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a white cog
+on a mid-grey tile.
 
 ## What is reviewed
 
@@ -27,8 +27,8 @@ white icon, a plain cog.
 ## Design decisions
 
 - **Name and icon**: **Settings**, after the CV app, the Terminal, the Playground and Files. Three
-  an eight-toothed cog in two greys on a light grey tile with the shell's
-  14 px corners; the only light tile in the dock. The cog is drawn for this site and traces no system settings logo.
+  a six-toothed white cog on a mid-grey tile with the shell's
+  14 px corners; the only grey tile in the dock. The cog is drawn for this site and traces no system settings logo.
 - **Window**: 760 × 620 px, opened 64 px below the window in front and 40 px inside the right edge.
 - **Layout**: on desktop a 200 px sidebar of four sections and the chosen one beside it; on a phone a
   grouped list, each section full screen with a Back row.

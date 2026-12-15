@@ -12,11 +12,9 @@
   --settings-row-touch: 48px;
   --settings-switch-width: 40px;
   --settings-switch-height: 22px;
-  --icon-settings-top: #f3f4f6;
-  --icon-settings-bottom: #cdd0d6;
-  --icon-settings-cog: #5b5f69;
-  --icon-settings-hub: #8b8f98;
-  --icon-settings-hole: #e9eaee;
+  --icon-settings-top: #a4a8b1;
+  --icon-settings-bottom: #6f737d;
+  --icon-settings-cog: #ffffff;
 }
 
 /* ---- The icon ------------------------------------------------------------ */
@@ -27,9 +25,7 @@
 }
 .settings-glyph .settings-grad-top { stop-color: var(--icon-settings-top); }
 .settings-glyph .settings-grad-bottom { stop-color: var(--icon-settings-bottom); }
-.settings-glyph .settings-cog { fill: var(--icon-settings-cog); }
-.settings-glyph .settings-hub { fill: var(--icon-settings-hub); }
-.settings-glyph .settings-hub-hole { fill: var(--icon-settings-hole); }
+.settings-glyph .settings-cog { fill: var(--icon-settings-cog); stroke: var(--icon-settings-cog); stroke-width: 2.2; stroke-linejoin: round; }
 
 /* ---- The window ---------------------------------------------------------- */
 

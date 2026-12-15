@@ -110,13 +110,11 @@ The mockup's own values, to become design tokens when the feature is built (T013
 | `size.settings-switch-height` | 22px (30px on a phone) | the switch's track |
 | `size.settings-row-touch` | 48px | a phone's list rows, choices and buttons |
 | `size.settings-dialog` | 400px | the dialog, `size.files-dialog` itself |
-| `color.icon.settings-top` | `#f3f4f6` | the icon's tile, top |
-| `color.icon.settings-bottom` | `#cdd0d6` | the icon's tile, bottom |
-| `color.icon.settings-cog` | `#5b5f69` | the cog's teeth and ring |
-| `color.icon.settings-hub` | `#8b8f98` | the cog's hub |
-| `color.icon.settings-hole` | `#e9eaee` | the hole in the hub |
+| `color.icon.settings-top` | `#a4a8b1` | the icon's tile, top |
+| `color.icon.settings-bottom` | `#6f737d` | the icon's tile, bottom |
+| `color.icon.settings-cog` | `#ffffff` | the cog, with a 2.2 px round join so its teeth are soft |
 
-The icon is grey and white only: tints of one neutral, no hue, so it sits quietly beside the coloured icons.
+The icon is grey and white only: a white cog on a mid-grey tile, no hue, so it sits quietly beside the coloured icons.
 The window's offset is the rule Files uses (right edge 40 px inside, top 64 px below the window in
 front), so it adds no token.
 
