@@ -62,7 +62,9 @@ describe('012-settings-FR-042 012-settings-FR-032: turned off, the balls halt an
   ])('%s: the halt\'s place is written and the glows show there and at its mirror', async (_, shell, selector, phone) => {
     const page = await openShell(stubbed(shell));
     await live(page);
-    expect(await glows(page, selector)).toEqual(['at 18% 12%', 'at 82% 88%']);
+    // The canvas shows, so the glows are hidden, with no place of their own yet.
+    expect(await glows(page, selector)).toBeNull();
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wallpaper-glow-x'))).toBe('');
     await turnOff(page, phone);
     await expect.poll(() => glows(page, selector)).toEqual(['at 25% 37.5%', 'at 75% 62.5%']);
     expect(await page.evaluate(() => [document.documentElement.style.getPropertyValue('--wallpaper-glow-x'), document.documentElement.style.getPropertyValue('--wallpaper-glow-y')])).toEqual(['25%', '37.5%']);
@@ -118,5 +120,42 @@ describe('012-settings-FR-045: the balls carry on from the session', () => {
   test('a session with the balls off the screen gives the defaults', async () => {
     const { page } = await openShellHeld(stubbed(seededSession(DESKTOP, { balls: { x: 1.5, y: 0.6, vx: 0, vy: 0, t: 1 } })));
     expect(await glows(page, '#os .desktop')).toEqual(['at 18% 12%', 'at 82% 88%']);
+  });
+});
+
+// Every frame from the page's first: whether the canvas's host shows at all
+// and how many still glows are drawn, in the shell's root `selector`.
+const RECORD_SWAP = (selector: string) => {
+  const frames: { shown: boolean; glows: number }[] = [];
+  Object.assign(window, { swapFrames: frames });
+  const frame = () => {
+    const host = document.querySelector(`${selector} > .wallpaper`);
+    const root = document.querySelector(selector);
+    if (host !== null && root !== null && document.querySelector('#os[data-ready]') !== null)
+      frames.push({ shown: Number(getComputedStyle(host).opacity) > 0, glows: getComputedStyle(root).backgroundImage.match(/at [\d.]+% [\d.]+%/g)?.length ?? 0 });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
+
+describe('012-settings-FR-046 012-settings-FR-042: the canvas and the still glows swap in one frame both ways, with no fade', () => {
+  test.each([
+    ['desktop', DESKTOP, '#os .desktop', false],
+    ['phone', PHONE, '#os .home', true],
+  ])('%s: no frame shows both or neither, on starting and on turning off', async (_, shell, selector, phone) => {
+    const able = stubbed(shell);
+    const page = await openShell({ ...able, beforeGoto: async (target) => {
+      await target.addInitScript(RECORD_SWAP, selector);
+      await able.beforeGoto(target);
+    } });
+    await live(page);
+    await turnOff(page, phone);
+    await expect.poll(() => page.locator('#os .wallpaper canvas').count()).toBe(0);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const frames = await page.evaluate(() => (window as unknown as { swapFrames: { shown: boolean; glows: number }[] }).swapFrames.slice());
+    // Both states were seen, in order: the glows, the canvas, the glows again.
+    const states = frames.map((frame) => (frame.shown ? 'canvas' : 'glows')).filter((state, index, all) => state !== all[index - 1]);
+    expect(states).toEqual(['glows', 'canvas', 'glows']);
+    expect(frames.filter((frame) => frame.shown === (frame.glows === 2) || (frame.glows !== 0 && frame.glows !== 2))).toEqual([]);
   });
 });

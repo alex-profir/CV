@@ -31,11 +31,11 @@
   color: var(--token-color-shell-text);
 }
 
-/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042):
-   over the background, under everything else, taking no pointer. Its canvas
-   fades in over the still glows once its first frame, the same picture, is
-   drawn; the glows go when the fade is over, and come back at once when it
-   is turned off, the canvas fading out over them. */
+/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042,
+   FR-046): over the background, under everything else, taking no pointer.
+   Its canvas draws its first frame, the same picture as the still glows,
+   unseen; then it shows and the glows go in one style change, and turned
+   off the glows come back and it goes in one style change. No fade. */
 .home > .wallpaper {
   position: absolute;
   inset: 0;
@@ -43,7 +43,6 @@
   overflow: clip;
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--token-motion-duration-theme) var(--token-motion-easing-standard);
 }
 
 .home > .wallpaper[data-wallpaper-live] {
@@ -52,19 +51,11 @@
 
 .home:has(> .wallpaper[data-wallpaper-live]) {
   --shell-glows: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
-  transition: --shell-glows 0s var(--token-motion-easing-standard) var(--token-motion-duration-theme) allow-discrete;
 }
 
 /* Nothing of it shows, or runs, while an app covers it (FR-041). */
 .mobile[data-covered] .home > .wallpaper {
   display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home > .wallpaper,
-  .home:has(> .wallpaper[data-wallpaper-live]) {
-    transition: none;
-  }
 }
 
 .site-name {

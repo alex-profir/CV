@@ -4,8 +4,8 @@
 // motion is not reduced, forced colors are off and the browser has WebGPU
 // and an adapter (FR-042, FR-043); it decides again whenever one of those
 // changes. The bundle's first frame matches the still glows, so
-// `data-wallpaper-live` fades the canvas in over them and then hides them;
-// turning it off fades back first. A failure marks the wallpaper unavailable for the visit
+// `data-wallpaper-live` shows the canvas and hides them in one frame, and
+// turning it off swaps back in one frame, with no fade (FR-046). A failure marks the wallpaper unavailable for the visit
 // (FR-040), which Settings shows as the reason. Turned off, the balls ease to a
 // halt first and the still glows take their place there; with motion reduced
 // they stop at once where they are; turned on again, they start from there
@@ -13,7 +13,6 @@
 // which the inline script sets from the session before the first paint; the
 // balls start from the session's place, velocity and clock, and the session
 // keeps them when the page is left and when they stop (FR-045).
-import { durationMs } from '@cv/tokens';
 import { reducedMotion } from '../os/motion.ts';
 import { keepFrom, keepSession, keptSession } from '../os/session.ts';
 import type { Kept, Vec2 } from './physics.ts';
@@ -54,10 +53,10 @@ export function startWallpaper(): void {
     if (!wanted || running !== null) return;
     const controller = new AbortController();
     let handle: Handle | null = null;
-    // The glows come back at once; the canvas fades over them, then goes.
-    const fade = () => {
+    // The glows come back and the canvas goes in the same frame.
+    const swap = () => {
       delete host.dataset['wallpaperLive'];
-      setTimeout(() => controller.abort(), reducedMotion() ? 0 : durationMs('motion.duration.theme'));
+      controller.abort();
     };
     running = {
       host,
@@ -65,14 +64,14 @@ export function startWallpaper(): void {
         const moving = handle;
         if (moving === null || root.dataset['wallpaper'] === 'moving' || reducedMotion()) {
           if (moving !== null) place(moving.position(), moving);
-          return fade();
+          return swap();
         }
         // Turned off: the balls ease to a halt, and the glows show there.
         halting = new Promise((done) => {
           let end = (where = moving.position()) => {
             end = hurry = () => {};
             place(where, moving);
-            fade();
+            swap();
             done(0);
           };
           hurry = () => end();
