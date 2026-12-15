@@ -37,10 +37,10 @@ describe('012-settings-FR-050 012-settings-FR-051: every reduced motion and tran
         }
       }
     }
-    // Today's: Files, the Playground's editor, the theme change and the
-    // wallpaper's cross-fade in each shell; the Terminal's cursor and the
-    // pocket's keys; the dock, the Terminal and the pocket.
-    expect(found).toEqual({ 'prefers-reduced-motion reduce': 5, 'prefers-reduced-motion no-preference': 2, 'prefers-reduced-transparency reduce': 3 });
+    // Today's: Files, the Playground's editor and the theme change (the
+    // wallpaper's cross-fade in each shell went with FR-046); the Terminal's
+    // cursor and the pocket's keys; the dock, the Terminal and the pocket.
+    expect(found).toEqual({ 'prefers-reduced-motion reduce': 3, 'prefers-reduced-motion no-preference': 2, 'prefers-reduced-transparency reduce': 3 });
   });
 });
 
