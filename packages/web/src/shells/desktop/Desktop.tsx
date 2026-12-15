@@ -34,7 +34,8 @@ export function Desktop(props: ShellProps & { active: boolean }) {
   useEffect(() => {
     settled.current = true;
   }, []);
-  const canAnimate = () => settled.current;
+  // Nor do the windows a reload brings back (012-settings FR-076).
+  const canAnimate = () => settled.current && !document.documentElement.hasAttribute('data-restoring');
   // By the window's first id, so a window whose id changes (010-files-app
   // `rekey`) stays the same element.
   const keyOf = (window: WindowState) => window.key ?? idOf(window);

@@ -14,7 +14,7 @@ import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
 import { followTabs } from '../settings/tabs.ts';
 import { startWallpaper } from '../wallpaper/start.ts';
-import { keepOnLeaving } from './session.ts';
+import { keepFrom, keepOnLeaving, keptSession, layoutOf } from './session.ts';
 import { crossFade, viewScroller } from '../inspector/transition.ts';
 import { fill, siteText } from '../site-text.ts';
 import { Desktop } from '../shells/desktop/Desktop.tsx';
@@ -110,13 +110,33 @@ export function Os({ resume, siteData, apps }: OsProps) {
     [apps],
   );
 
-  // Hydrated: pick the shell, before the browser paints again.
+  // Hydrated: pick the shell and restore the kept layout, before the browser
+  // paints again (012-settings FR-075, FR-076). `data-restoring` holds the
+  // windows' opening animations back while they come back. A phone reload
+  // with an app open keeps the history entry its earlier load pushed, so
+  // Back still goes home.
   useLayoutEffect(() => {
+    const root = document.documentElement;
     const shell = currentShell();
-    document.documentElement.setAttribute('data-shell', shell);
-    dispatch({ type: 'hydrated', shell, area: shell === 'desktop' ? measureArea() : null });
+    root.setAttribute('data-shell', shell);
+    const actions: OsAction[] = [{ type: 'hydrated', shell, area: shell === 'desktop' ? measureArea() : null }];
+    const layout = keptSession().layout;
+    if (layout !== null) {
+      root.setAttribute('data-restoring', '');
+      actions.push({ type: 'restore', layout });
+    }
+    const after = actions.reduce((state, action) => osReducer(state, action, context), current.current);
+    if (after.mobile.open !== null && (history.state as { os?: unknown } | null)?.os === 'full-screen') pushed.current = true;
+    actions.forEach(dispatch);
+    keepFrom({ layout: () => layoutOf(current.current) });
     setMac(onMac());
   }, []);
+
+  // Restored and drawn: the windows show (FR-077).
+  const shown = state.shell !== 'both';
+  useLayoutEffect(() => {
+    if (shown) document.documentElement.removeAttribute('data-restoring');
+  }, [shown]);
 
   // Once only the active shell is rendered: mark the shell ready, and open
   // a view tapped before hydration, as the tap would have.
@@ -205,8 +225,9 @@ export function Os({ resume, siteData, apps }: OsProps) {
 
   useEffect(() => {
     // A full-screen entry left by an earlier load of the page, as after a
-    // reload with an app open, is gone back over, so the next Back leaves.
-    if ((history.state as { os?: unknown } | null)?.os === 'full-screen') {
+    // reload with an app open, is gone back over, so the next Back leaves,
+    // unless the restored app uses it.
+    if (!pushed.current && (history.state as { os?: unknown } | null)?.os === 'full-screen') {
       ownPops.current += 1;
       history.back();
     }
