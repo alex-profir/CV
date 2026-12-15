@@ -23,14 +23,44 @@ export const CONSTANTS = {
   lag: 0.35, // a pointer's low-pass, s
   margin: 0.06, // a ball's centre stays this far inside the screen, S
   maxStep: 0.05, // the longest step, s, so a late frame is not a jump
+  // The halt when the movement is turned off (FR-042): the same water with
+  // no drift and no push, its time constant shortened so the speed falls
+  // from the cap to `rest` within `within` s (1.6 s would take 7.4 s).
+  halt: 0.35, // s
+  rest: 0.002, // S per second: halted below this
+  within: 2, // s: the longest a halt takes
 };
 
 // The still wallpaper's first glow, `18% 12%`; the second is its mirror,
 // `82% 88%` (FR-032).
 export const START: Vec2 = { x: 0.18, y: 0.12 };
 
-export function create(world: World, seed = 0): Body {
-  return { world: { ...world }, p: { x: START.x * world.width, y: START.y * world.height }, v: { x: 0, y: 0 }, t: seed, pointers: new Map() };
+// The pair at rest with ball a at `from`, as fractions of the screen: the
+// still glows' place, where the balls last stopped or `START` (FR-032).
+export function create(world: World, from: Vec2 = START, seed = 0): Body {
+  return { world: { ...world }, p: { x: from.x * world.width, y: from.y * world.height }, v: { x: 0, y: 0 }, t: seed, pointers: new Map() };
+}
+
+// Where ball a is, as fractions of the screen.
+export const position = (body: Body): Vec2 => ({ x: body.p.x / body.world.width, y: body.p.y / body.world.height });
+
+// One step of the halt: the water's damping, no drift and no pointers (FR-042).
+export function calm(body: Body, seconds: number, c = CONSTANTS): void {
+  step(body, { pointers: [] }, seconds, { ...c, drift: 0, tau: c.halt });
+}
+
+export const halted = (body: Body, c = CONSTANTS): boolean => Math.hypot(body.v.x, body.v.y) < c.rest * Math.min(body.world.width, body.world.height);
+
+// Brings the pair to a halt at once, in the longest steps, calling `each`
+// after every one; gives the seconds of simulated time it took.
+export function settle(body: Body, c = CONSTANTS, each: (body: Body) => void = () => undefined): number {
+  let seconds = 0;
+  while (!halted(body, c) && seconds < c.within) {
+    calm(body, c.maxStep, c);
+    seconds += c.maxStep;
+    each(body);
+  }
+  return seconds;
 }
 
 // The pair rescaled to a new screen, keeping its mirror and its zone (FR-037).

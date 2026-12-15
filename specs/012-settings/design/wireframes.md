@@ -41,7 +41,7 @@ site text, set by this design. The full list is under [Site text](#site-text).
 | The loader's failure | Files' failure form: one rose-edged line "Settings couldn't load." with Try again | contract |
 | The menu bar's item | "Settings…" in the site menu, directly under "About this site" | FR-002 |
 | The preset colours | Graphite keeps today's. The other four are signed in `review.md`; the table is in [README.md](README.md#the-presets) with the contrast pairs run by hand | FR-011, FR-013 |
-| The still wallpaper | The two glows sit opposite each other about the centre: the first stays at `18% 12%`, the second moves from `88% 86%` to `82% 88%` (a shift of 6 and 2 percent of the screen). Every export shows the new position | FR-032 |
+| The still wallpaper | The two glows sit opposite each other about the centre: the first stays at `18% 12%`, the second moves from `88% 86%` to `82% 88%` (a shift of 6 and 2 percent of the screen). Every export shows the new position. After the balls have stopped (the switch turned off, or motion reduced), the glows sit where the balls stopped, the second at the first's mirror, for the rest of the visit; a reload puts them back at `18% 12%` and `82% 88%` | FR-032, FR-039, FR-042 |
 | The theme change | 600 ms between old and new colours, on the standard easing; with reduced motion, one frame. Judged by watching, in the running prototype ([prototype/README.md](prototype/README.md)) | FR-020, FR-021 |
 | Text size | 100%, 115% and 130% of every token's size. The window keeps its size and scrolls; the sidebar's rows grow with their text. 200% zoom holds at Largest | FR-052 |
 

@@ -5,7 +5,7 @@
 // both balls; idle, they drift and never stop, and speed changes only as the
 // water's damping allows; a resize keeps it all.
 import { describe, expect, test } from 'vitest';
-import { balls, CONSTANTS, create, resize, step } from '../../../src/wallpaper/physics.ts';
+import { balls, CONSTANTS, create, resize, settle, START, step } from '../../../src/wallpaper/physics.ts';
 import type { Body, Pointer, World } from '../../../src/wallpaper/physics.ts';
 
 // A seeded random source, so a failure can be run again.
@@ -53,7 +53,7 @@ describe('012-settings-FR-031 012-settings-FR-033 012-settings-FR-035 012-settin
     ['a phone', { width: 390, height: 844 }],
   ])('on %s, with pointers pushing from the four sides and the corners, no step breaks a rule', (_, world) => {
     const next = random(12);
-    const body = create(world, 3);
+    const body = create(world, START, 3);
     const S = shorter(world);
     const faults = new Map<string, number>();
     let seconds = 0;
@@ -106,7 +106,7 @@ describe('012-settings-FR-031: a push on one ball moves both, mirrored', () => {
 describe('012-settings-FR-033: idle, the balls drift and never stop, their speed changing only as the damping allows', () => {
   test('ten seconds with no pointer: never at rest after the first step, and no step changes the speed by more than the water lets it', () => {
     const world = { width: 1440, height: 900 };
-    const body = create(world, 11);
+    const body = create(world, START, 11);
     const S = shorter(world);
     const next = random(5);
     // The most the asked-for velocity can be without a pointer: the drift's
@@ -133,8 +133,8 @@ describe('012-settings-FR-033: idle, the balls drift and never stop, their speed
 
   test('a late frame is a step of at most 50 ms, not a jump', () => {
     const world = { width: 1440, height: 900 };
-    const late = create(world, 2);
-    const capped = create(world, 2);
+    const late = create(world, START, 2);
+    const capped = create(world, START, 2);
     step(late, { pointers: [] }, 3);
     step(capped, { pointers: [] }, 0.05);
     expect(balls(late)).toEqual(balls(capped));
@@ -143,7 +143,7 @@ describe('012-settings-FR-033: idle, the balls drift and never stop, their speed
 
 describe('012-settings-FR-037: a resize or rotation keeps the mirror and the zone, scaled, on screen', () => {
   test('from a desktop to a phone held upright and back, each place scales with the screen and nothing ends off it', () => {
-    const body = create({ width: 1440, height: 900 }, 4);
+    const body = create({ width: 1440, height: 900 }, START, 4);
     for (let at = 0; at < 600; at += 1) step(body, { pointers: [] }, 1 / 60);
     const share = { x: body.p.x / 1440, y: body.p.y / 900 };
     for (const world of [
@@ -155,5 +155,37 @@ describe('012-settings-FR-037: a resize or rotation keeps the mirror and the zon
       expect(broken(body, body.p, 0), `${world.width}x${world.height}`).toEqual([]);
     }
     expect({ x: body.p.x / 1440, y: body.p.y / 900 }).toEqual({ x: expect.closeTo(share.x, 2), y: expect.closeTo(share.y, 2) });
+  });
+});
+
+describe('012-settings-FR-032 012-settings-FR-033 012-settings-FR-042: turned off, the balls ease to a halt and start again from there', () => {
+  test.each([
+    // At the cap a halt travels about 63 px, so each starts close enough to reach the zone or the wall.
+    ['into the keep-out zone', { x: 0.4, y: 0.5 }, [1, 0]],
+    ['into the left wall', { x: 0.06, y: 0.3 }, [-1, 0]],
+  ])('from the speed cap %s: under 0.002 shorter sides per second within 2 s, never faster, mirrored, apart and on screen', (_, from, [dx, dy]) => {
+    const world = { width: 1440, height: 900 };
+    const S = shorter(world);
+    const body = create(world, from);
+    const length = Math.hypot(dx!, dy!);
+    body.v = { x: (dx! / length) * CONSTANTS.speed * S, y: (dy! / length) * CONSTANTS.speed * S };
+    const faults: string[] = [];
+    let before = { ...body.p };
+    let speed = Math.hypot(body.v.x, body.v.y);
+    const seconds = settle(body, CONSTANTS, (now) => {
+      faults.push(...broken(now, before, CONSTANTS.maxStep));
+      const next = Math.hypot(now.v.x, now.v.y);
+      if (next > speed + 1e-9) faults.push(`faster: ${speed} to ${next}`);
+      speed = next;
+      before = { ...now.p };
+    });
+    expect(faults).toEqual([]);
+    expect(seconds).toBeLessThanOrEqual(2);
+    expect(Math.hypot(body.v.x, body.v.y)).toBeLessThan(0.002 * S);
+  });
+
+  test('create(world, from) puts ball a exactly at from and ball b at its mirror', () => {
+    const { a, b } = balls(create({ width: 1000, height: 800 }, { x: 0.25, y: 0.375 }));
+    expect({ a, b }).toEqual({ a: { x: 250, y: 300 }, b: { x: 750, y: 500 } });
   });
 });

@@ -6,17 +6,31 @@
 // changes. The bundle's first frame matches the still glows, so
 // `data-wallpaper-live` fades the canvas in over them and then hides them;
 // turning it off fades back first. A failure marks the wallpaper unavailable for the visit
-// (FR-040), which Settings shows as the reason.
+// (FR-040), which Settings shows as the reason. Turned off, the balls ease to a
+// halt first and the still glows take their place there; with motion reduced
+// they stop at once where they are; turned on again, they start from there
+// (FR-032, FR-039, FR-042). The place is two custom properties on the root,
+// for the visit only.
 import { durationMs } from '@cv/tokens';
 import { reducedMotion } from '../os/motion.ts';
 
-type Handle = { drawn: Promise<void>; stop(): void };
-type Bundle = { start(host: HTMLElement, options: { signal: AbortSignal; onLost(): void }): Promise<Handle | null> };
+type Vec2 = { x: number; y: number };
+type Handle = { drawn: Promise<void>; stop(): void; settle(): Promise<Vec2>; position(): Vec2 };
+type Bundle = { start(host: HTMLElement, options: { signal: AbortSignal; onLost(): void; from?: Vec2 }): Promise<Handle | null> };
 
 export function startWallpaper(): void {
   const root = document.documentElement;
   const forced = matchMedia('(forced-colors: active)');
   let running: { host: HTMLElement; stop(): void } | null = null;
+  // Where the balls last stopped, and a halt under way: the next start
+  // waits for it, and reduced motion ends it at once.
+  let from: Vec2 | undefined;
+  let halting: Promise<unknown> = Promise.resolve();
+  let hurry = () => {};
+  const place = (where: Vec2) => {
+    from = where;
+    for (const axis of ['x', 'y'] as const) root.style.setProperty(`--wallpaper-glow-${axis}`, `${where[axis] * 100}%`);
+  };
   const unavailable = () => {
     root.dataset['wallpaperAvailable'] = 'false';
     update();
@@ -28,26 +42,47 @@ export function startWallpaper(): void {
       running.stop();
       running = null;
     }
+    if (reducedMotion()) hurry();
     if (!wanted || running !== null) return;
     const controller = new AbortController();
+    let handle: Handle | null = null;
+    // The glows come back at once; the canvas fades over them, then goes.
+    const fade = () => {
+      delete host.dataset['wallpaperLive'];
+      setTimeout(() => controller.abort(), reducedMotion() ? 0 : durationMs('motion.duration.theme'));
+    };
     running = {
       host,
       stop() {
-        // The glows come back at once; the canvas fades over them, then goes.
-        delete host.dataset['wallpaperLive'];
-        setTimeout(() => controller.abort(), reducedMotion() ? 0 : durationMs('motion.duration.theme'));
+        const moving = handle;
+        if (moving === null || root.dataset['wallpaper'] === 'moving' || reducedMotion()) {
+          if (moving !== null) place(moving.position());
+          return fade();
+        }
+        // Turned off: the balls ease to a halt, and the glows show there.
+        halting = new Promise((done) => {
+          let end = (where = moving.position()) => {
+            end = hurry = () => {};
+            place(where);
+            fade();
+            done(0);
+          };
+          hurry = () => end();
+          void moving.settle().then((where) => end(where));
+        });
       },
     };
     // A browser with WebGPU but no adapter for it loads nothing (FR-042).
-    navigator.gpu
-      .requestAdapter()
+    void halting
+      .then(() => navigator.gpu.requestAdapter())
       .then((adapter) => adapter ?? Promise.reject(new Error('no adapter')))
       .then(() => import(/* @vite-ignore */ document.getElementById('os')!.dataset['wallpaperBundle']!) as Promise<Bundle>)
-      .then((bundle) => bundle.start(host, { signal: controller.signal, onLost: unavailable }))
-      .then((handle) => {
+      .then((bundle) => bundle.start(host, { signal: controller.signal, onLost: unavailable, ...(from && { from }) }))
+      .then((started) => {
         // Null after a stop asked for is no failure.
-        if (handle === null) return controller.signal.aborted || unavailable();
-        void handle.drawn.then(() => controller.signal.aborted || (host.dataset['wallpaperLive'] = ''));
+        if (started === null) return controller.signal.aborted || unavailable();
+        handle = started;
+        void started.drawn.then(() => controller.signal.aborted || (host.dataset['wallpaperLive'] = ''));
       }, unavailable);
   };
   new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-wallpaper', 'data-motion', 'data-shell'] });

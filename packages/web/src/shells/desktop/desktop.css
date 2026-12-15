@@ -18,10 +18,12 @@ html[data-shell="desktop"] body {
   background-color: var(--token-color-wallpaper);
   /* The two glows in the chosen preset's colours (012-settings FR-017), in
      one property, so the moving wallpaper can hide them without restating
-     the background (research R9). */
+     the background (research R9). They sit where the balls last stopped,
+     which the starter writes to --wallpaper-glow-x and -y, the second at
+     the mirror (FR-032). */
   --shell-glows:
-    radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
-    radial-gradient(var(--token-size-wallpaper-glow) at 82% 88%, var(--token-color-wallpaper-glow-second), transparent 60%);
+    radial-gradient(var(--token-size-wallpaper-glow) at var(--wallpaper-glow-x, 18%) var(--wallpaper-glow-y, 12%), var(--token-color-wallpaper-glow), transparent 62%),
+    radial-gradient(var(--token-size-wallpaper-glow) at calc(100% - var(--wallpaper-glow-x, 18%)) calc(100% - var(--wallpaper-glow-y, 12%)), var(--token-color-wallpaper-glow-second), transparent 60%);
   background-image:
     var(--shell-glows),
     radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),

@@ -6,8 +6,8 @@
 // whenever it moves, touch and pen while in contact), a hidden tab or a
 // covering app pauses it, a resize rescales it, and while a theme change runs
 // the balls take the root's interpolated glow colours frame by frame.
-import { balls, create, resize, step } from './physics.ts';
-import type { Pointer } from './physics.ts';
+import { balls, calm, CONSTANTS, create, halted, position, resize, step } from './physics.ts';
+import type { Pointer, Vec2 } from './physics.ts';
 import { startRenderer } from './renderer.ts';
 import type { Colour, RendererOptions } from './renderer.ts';
 
@@ -18,12 +18,19 @@ export type Handle = {
   // Settles once the first frame is drawn, which matches the still wallpaper.
   drawn: Promise<void>;
   stop(): void;
+  // Eases the balls to a halt, no drift and no push, and settles with where
+  // ball a stopped, as fractions of the screen; they stay there (FR-042).
+  settle(): Promise<Vec2>;
+  // Where ball a is now, as fractions of the screen (FR-039).
+  position(): Vec2;
 };
 
 export type StartOptions = {
   signal: AbortSignal;
   // Called when the device is lost: the wallpaper is unavailable.
   onLost(): void;
+  // Where ball a starts, as fractions of the screen: the still glows' place.
+  from?: Vec2;
   // vgpu's mock `init`, in a test.
   init?: RendererOptions['init'];
 };
@@ -41,7 +48,17 @@ export function colour(text: string): Colour {
 export async function start(host: HTMLElement, options: StartOptions): Promise<Handle | null> {
   const root = document.documentElement;
   const screen = () => ({ width: innerWidth, height: innerHeight });
-  const body = create(screen());
+  const body = create(screen(), options.from);
+  // While halting: the seconds so far and what to tell when it's over.
+  let halt: { seconds: number; done(where: Vec2): void } | null = null;
+  // Once halted the balls stay where they are until the canvas goes.
+  let still = false;
+  const finish = () => {
+    still = true;
+    const asked = halt;
+    halt = null;
+    asked?.done(position(body));
+  };
   const pointers = new Map<number, Pointer>();
   const canvas = document.createElement('canvas');
   const fit = () => Object.assign(canvas.style, { width: `${innerWidth / SCALE}px`, height: `${innerHeight / SCALE}px`, transform: `scale(${SCALE})`, transformOrigin: '0 0' });
@@ -62,7 +79,11 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
     ...(options.init === undefined ? {} : { init: options.init }),
     tick(seconds) {
       if (changing > 0) readColours();
-      step(body, { pointers: [...pointers.values()] }, seconds);
+      if (halt !== null) {
+        calm(body, seconds);
+        halt.seconds += seconds;
+        if (halted(body) || halt.seconds >= CONSTANTS.within) finish();
+      } else if (!still) step(body, { pointers: [...pointers.values()] }, seconds);
       const { a, b } = balls(body);
       const k = renderer!.size()[0] / innerWidth;
       const glow = parseFloat(getComputedStyle(root).getPropertyValue('--token-size-wallpaper-glow'));
@@ -76,7 +97,11 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
     canvas.remove();
     return null;
   }
-  renderer.onLost(options.onLost);
+  // A lost device draws no more: a halt asked for is over where it is.
+  renderer.onLost(() => {
+    finish();
+    options.onLost();
+  });
 
   const listening = new AbortController();
   const on = (target: EventTarget, type: string, listener: (event: Event) => void) => target.addEventListener(type, listener, { passive: true, signal: listening.signal });
@@ -108,13 +133,19 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   // Paused while the tab is hidden or a phone's app covers the wallpaper.
   const shell = host.closest('.mobile');
   const paused = () => document.hidden || shell?.hasAttribute('data-covered') === true;
-  const follow = () => (paused() ? renderer.pause() : renderer.resume());
+  const follow = () => {
+    if (!paused()) return renderer.resume();
+    renderer.pause();
+    // Nothing moves while paused, so a halt asked for is over where it is.
+    if (halt !== null) finish();
+  };
   on(document, 'visibilitychange', follow);
   const covered = new MutationObserver(follow);
   if (shell !== null) covered.observe(shell, { attributes: true, attributeFilter: ['data-covered'] });
   follow();
 
   const stop = () => {
+    finish();
     listening.abort();
     palette.disconnect();
     covered.disconnect();
@@ -122,5 +153,17 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
     canvas.remove();
   };
   options.signal.addEventListener('abort', stop, { once: true });
-  return { drawn, stop };
+  const settle = () =>
+    new Promise<Vec2>((done) => {
+      const before = halt;
+      halt = {
+        seconds: before?.seconds ?? 0,
+        done(where) {
+          before?.done(where);
+          done(where);
+        },
+      };
+      if (still || paused()) finish();
+    });
+  return { drawn, stop, settle, position: () => position(body) };
 }
