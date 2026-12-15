@@ -1,0 +1,166 @@
+/* Interim local mockup of Settings (012-settings design, the constitution's interim provision).
+   It reads the site's own tokens and style sheets (assets/). Only what Settings adds is here, and
+   these numbers are the design's own values, listed in ../README.md. Files' dialog, notice and
+   button classes are reused as they are, because Settings lends Files' confirmation dialog (R15). */
+
+:root {
+  --settings-window-width: 760px;
+  --settings-window-height: 620px;
+  --settings-sidebar: 200px;
+  --settings-thumb-width: 160px;
+  --settings-thumb-height: 100px;
+  --settings-row-touch: 48px;
+  --settings-switch-width: 40px;
+  --settings-switch-height: 22px;
+  --icon-settings-top: #e4e6ed;
+  --icon-settings-bottom: #b4b9c8;
+  --icon-settings-track: #2b2d38;
+}
+
+/* ---- The icon ------------------------------------------------------------ */
+
+.settings-glyph .settings-tile {
+  rx: var(--token-radius-icon);
+  fill: url(#settings-tile-gradient);
+}
+.settings-glyph .settings-grad-top { stop-color: var(--icon-settings-top); }
+.settings-glyph .settings-grad-bottom { stop-color: var(--icon-settings-bottom); }
+.settings-glyph .settings-track { fill: var(--icon-settings-track); }
+.settings-glyph .settings-knob-a { fill: var(--token-color-base-periwinkle); }
+.settings-glyph .settings-knob-b { fill: var(--token-color-base-rose); }
+.settings-glyph .settings-knob-c { fill: var(--token-color-base-mint); }
+.settings-glyph .settings-knob { stroke: var(--icon-settings-track); stroke-width: 3; }
+
+/* ---- The window ---------------------------------------------------------- */
+
+.settings.files { font-size: var(--token-font-size-small); }
+.settings .settings-body { flex: 1; min-block-size: 0; display: grid; grid-template-columns: var(--settings-sidebar) 1fr; }
+.settings .settings-nav { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-inline-end: 1px solid var(--token-color-shell-rule); }
+.settings .settings-nav button {
+  display: flex; align-items: center; gap: 10px; min-block-size: 36px; padding-inline: 12px; margin: 0;
+  border: 0; border-radius: var(--token-radius-small); background: none; color: var(--token-color-shell-text);
+  font: inherit; text-align: start; cursor: default;
+}
+.settings .settings-nav button[aria-current="page"] {
+  background: color-mix(in srgb, var(--token-color-shell-accent) 16%, transparent);
+  box-shadow: inset 2px 0 var(--token-color-shell-accent);
+  font-weight: var(--token-font-weight-medium);
+}
+.settings .settings-nav svg, .settings .settings-group-row svg.lead { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; color: var(--token-color-shell-accent); }
+
+.settings .settings-panel { overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+.settings .settings-panel h2 { margin: 0; font-family: var(--token-typography-h4-font-family); font-size: var(--token-typography-h4-font-size); font-weight: var(--token-font-weight-medium); }
+.settings .settings-panel h2:focus { outline: none; }
+.settings .settings-field { display: flex; flex-direction: column; gap: 10px; }
+.settings .settings-label { font-weight: var(--token-font-weight-medium); font-size: var(--token-font-size-small); }
+.settings .settings-hint { margin: 0; color: var(--token-color-shell-text-secondary); line-height: 1.45; }
+.settings .settings-rule { border: 0; border-block-start: 1px solid var(--token-color-shell-rule); margin: 0; }
+
+/* The picker: five presets, a thumbnail and a name each. */
+.settings .settings-presets { display: grid; grid-template-columns: repeat(3, var(--settings-thumb-width)); gap: 16px; }
+.settings .settings-preset { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; border: 0; background: none; color: var(--token-color-shell-text); font: inherit; text-align: start; cursor: default; }
+.settings .settings-thumb {
+  position: relative; display: block; inline-size: var(--settings-thumb-width); block-size: var(--settings-thumb-height);
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--token-color-window-border);
+  background-color: var(--token-color-wallpaper);
+  background-image:
+    radial-gradient(circle 64px at 18% 12%, var(--glow), transparent 62%),
+    radial-gradient(circle 64px at 82% 88%, var(--glow2), transparent 60%),
+    linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
+}
+.settings .settings-thumb .thumb-window { position: absolute; inset-inline: 26px; inset-block: 20px 26px; border-radius: 5px; background: var(--token-color-shell-surface); border: 1px solid var(--token-color-window-border-focused); overflow: hidden; }
+.settings .settings-thumb .thumb-bar { display: block; block-size: 9px; background: var(--token-color-shell-raised); }
+.settings .settings-thumb .thumb-bar::before { content: ""; display: block; inline-size: 26px; block-size: 3px; margin: 3px 0 0 6px; border-radius: 2px; background: var(--acc); }
+.settings .settings-thumb .thumb-line { display: block; block-size: 3px; margin: 6px 6px 0; border-radius: 2px; background: var(--token-color-shell-rule); }
+.settings .settings-thumb .thumb-line.a { inline-size: 55%; background: var(--acc); opacity: 0.85; }
+.settings .settings-thumb .thumb-dock { position: absolute; inset-inline: 50px; inset-block-end: 6px; block-size: 10px; border-radius: 6px; background: color-mix(in srgb, var(--token-color-shell-surface) 80%, transparent); border: 1px solid var(--token-color-shell-rule); }
+.settings .settings-thumb .thumb-dock::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: 1px; inline-size: 4px; block-size: 4px; margin-inline-start: -2px; border-radius: 50%; background: var(--acc); }
+.settings .settings-preset[aria-checked="true"] .settings-thumb { outline: 2px solid var(--token-color-shell-accent); outline-offset: 2px; }
+.settings .settings-check { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: none; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--token-color-shell-accent); color: var(--token-color-base-ink); }
+.settings .settings-preset[aria-checked="true"] .settings-check { display: grid; }
+.settings .settings-check svg { inline-size: 12px; block-size: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings .settings-preset-name { font-weight: var(--token-font-weight-medium); }
+.settings .settings-preset[aria-checked="true"] .settings-preset-name { font-weight: var(--token-font-weight-bold, 700); }
+.settings .settings-preset[data-focus] .settings-thumb { box-shadow: 0 0 0 2px var(--token-color-shell-surface), 0 0 0 4px var(--token-color-focus-shell); }
+
+/* A switch row: label and hint at the start, the switch at the end. */
+.settings .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.settings .settings-row > div { display: flex; flex: 1; flex-direction: column; gap: 4px; min-inline-size: 0; }
+.settings .settings-switch { flex: none; position: relative; inline-size: var(--settings-switch-width); block-size: var(--settings-switch-height); padding: 0; margin: 0; border: 1px solid var(--token-color-chrome-border); border-radius: var(--token-radius-pill); background: var(--token-color-shell-raised); cursor: default; }
+.settings .settings-switch::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--token-color-shell-text-soft); }
+.settings .settings-switch[aria-checked="true"] { background: var(--token-color-shell-accent); border-color: var(--token-color-shell-accent); }
+.settings .settings-switch[aria-checked="true"]::after { inset-inline-start: 20px; background: var(--token-color-base-ink); }
+.settings .settings-switch[aria-disabled="true"] { opacity: 0.55; }
+.settings .settings-reason { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--token-color-shell-text-soft); }
+.settings .settings-reason svg { flex: none; inline-size: 14px; block-size: 14px; margin-block-start: 2px; fill: none; stroke: var(--token-color-shell-accent); stroke-width: 1.2; stroke-linecap: round; }
+
+/* A choice of two or three, with the chosen one filled and ticked. */
+.settings .settings-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--token-color-chrome-border); border-radius: var(--token-radius-small); overflow: hidden; }
+.settings .settings-seg button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; padding-inline: 14px; margin: 0; border: 0; border-inline-start: 1px solid var(--token-color-shell-rule); background: none; color: var(--token-color-shell-text); font: inherit; cursor: default; }
+.settings .settings-seg button:first-child { border-inline-start: 0; }
+.settings .settings-seg button[aria-checked="true"] { background: color-mix(in srgb, var(--token-color-shell-accent) 22%, var(--token-color-shell-raised)); font-weight: var(--token-font-weight-medium); }
+.settings .settings-seg button svg { inline-size: 12px; block-size: 12px; fill: none; stroke: var(--token-color-shell-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings .settings-seg[aria-disabled="true"] { opacity: 0.55; }
+
+/* Data. */
+.settings .settings-data { margin: 0; padding: 0; list-style: none; border: 1px solid var(--token-color-shell-rule); border-radius: 8px; }
+.settings .settings-data li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 14px; border-block-start: 1px solid var(--token-color-shell-rule); }
+.settings .settings-data li:first-child { border-block-start: 0; }
+.settings .settings-data .what { font-weight: var(--token-font-weight-medium); }
+.settings .settings-data .size { white-space: nowrap; color: var(--token-color-shell-text-soft); font-family: var(--token-typography-chip-font-family); font-size: var(--token-typography-chip-font-size); text-align: end; }
+.settings .settings-data .size[data-empty] { color: var(--token-color-shell-text-secondary); font-family: inherit; font-size: inherit; }
+.settings .settings-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.settings .settings-note { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--token-color-shell-text-secondary); }
+.settings .settings-note svg { flex: none; inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
+
+/* About. */
+.settings .settings-about dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; margin: 0; }
+.settings .settings-about dt { color: var(--token-color-shell-text-secondary); }
+.settings .settings-about dd { margin: 0; }
+.settings .settings-about a { color: var(--token-color-shell-accent); text-decoration: underline; text-underline-offset: 3px; }
+.settings .settings-about .site { font-family: var(--token-typography-h4-font-family); font-size: var(--token-typography-h4-font-size); }
+.settings .settings-about code { font-family: var(--token-typography-chip-font-family); font-size: var(--token-typography-chip-font-size); }
+
+/* The notice sits under the window's top edge, as Files' does. */
+.settings .files-notice { flex: none; }
+
+/* ---- The phone: a grouped list, then each section full screen -------------- */
+
+.settings[data-shell="mobile"] { background: var(--token-color-shell-surface); }
+.settings[data-shell="mobile"] .settings-panel { padding: 16px 16px 32px; gap: 20px; }
+.settings .settings-groups { display: flex; flex-direction: column; gap: 0; margin: 16px; border-radius: 12px; background: var(--token-color-shell-raised); overflow: hidden; }
+.settings .settings-group-row { display: flex; align-items: center; gap: 12px; min-block-size: var(--settings-row-touch); padding-inline: 14px; margin: 0; border: 0; border-block-start: 1px solid var(--token-color-shell-rule); background: none; color: var(--token-color-shell-text); font: inherit; text-align: start; }
+.settings .settings-group-row:first-child { border-block-start: 0; }
+.settings .settings-group-row .label { flex: 1; font-size: var(--token-font-size-body, 16px); }
+.settings .settings-group-row .chev { inline-size: 14px; block-size: 14px; fill: none; stroke: var(--token-color-shell-text-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.settings .settings-back { display: flex; align-items: center; gap: 6px; flex: none; min-block-size: var(--settings-row-touch); padding-inline: 12px; margin: 0; border: 0; border-block-end: 1px solid var(--token-color-shell-rule); background: none; color: var(--token-color-shell-accent); font: inherit; text-align: start; }
+.settings .settings-back svg { inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.settings[data-shell="mobile"] .settings-presets { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.settings[data-shell="mobile"] .settings-thumb { inline-size: 100%; }
+.settings[data-shell="mobile"] .settings-seg button { min-block-size: var(--settings-row-touch); }
+.settings[data-shell="mobile"] .settings-switch { inline-size: 52px; block-size: 30px; }
+.settings[data-shell="mobile"] .settings-switch::after { inline-size: 24px; block-size: 24px; inset-block-start: 2px; inset-inline-start: 2px; }
+.settings[data-shell="mobile"] .settings-switch[aria-checked="true"]::after { inset-inline-start: 24px; }
+.settings[data-shell="mobile"] .files-button { min-block-size: var(--settings-row-touch); }
+.settings[data-shell="mobile"] .settings-data li { padding-block: 12px; }
+
+/* The icon board. */
+.icon-board { position: absolute; inset: 120px 200px auto; display: flex; flex-direction: column; gap: 28px; padding: 32px; border-radius: 16px; background: var(--token-color-shell-surface); border: 1px solid var(--token-color-window-border-focused); }
+.icon-board .row { display: flex; gap: 32px; align-items: flex-end; }
+.icon-board figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--token-color-shell-text); }
+.icon-board figcaption { font-size: var(--token-font-size-small); }
+.icon-board .big svg { inline-size: 128px; block-size: 128px; }
+.icon-board .mid svg { inline-size: 64px; block-size: 64px; }
+.icon-board .small svg { inline-size: 48px; block-size: 48px; }
+.icon-board h3 { margin: 0; font-size: var(--token-font-size-small); color: var(--token-color-shell-text-secondary); font-weight: var(--token-font-weight-medium); }
+
+/* FR-032: the still wallpaper's two glows sit opposite each other about the centre. The first stays at
+   18% 12%, the second moves from 88% 86% to 82% 88%. Every page here shows the shift. */
+.desktop,
+.home {
+  background-image:
+    radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
+    radial-gradient(var(--token-size-wallpaper-glow) at 82% 88%, var(--token-color-wallpaper-glow-second), transparent 60%),
+    radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),
+    linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
+}
