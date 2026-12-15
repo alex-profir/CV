@@ -313,7 +313,11 @@ describe('008-typescript-playground-FR-053: a shared link opens the Playground i
     await expect.poll(async () => JSON.parse((await kept(page)) ?? '{}').code).toBe(edited);
     await page.reload();
     await waitForReady(page);
-    expect(await page.locator(WINDOW).count()).toBe(0);
+    // The link is gone, so the reload doesn't open it again; the window comes
+    // back from the kept layout instead (012-settings FR-075).
+    const url = new URL(page.url());
+    expect(`${url.pathname}${url.search}${url.hash}`).toBe('/');
+    expect(await page.locator(WINDOW).count()).toBe(1);
     await openPlayground(page);
     await waitReady(page);
     await waitForCode(page, edited.split('\n')[1]!);
