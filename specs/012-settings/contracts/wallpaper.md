@@ -27,6 +27,34 @@ function update() { wants() ? load() : stop(); }
 - The starter also sets `html.dataset.wallpaperAvailable = 'false'` when unavailable, which the
   Settings bundle reads to show the reason (FR-040).
 
+## Held still (amended 2026-12-16; FR-032, FR-039, FR-041, FR-042, FR-046)
+
+This section overrides what this contract says elsewhere about removing the canvas on "off" or
+reduced motion, and about loading nothing then.
+
+**Why**: the browser dithers the CSS `radial-gradient`; the canvas is 8-bit, a quarter the size and
+undithered. Measured on Apple Metal with the balls at one place (headless Chromium, DPR 1 and 2):
+32×32 block means differ by at most 0.85 of a level, so no overall brightness change, but up to
+60–70% of pixels differ by 1 to 2 levels, smooth dithered gradient against faint contour rings,
+clearest between the balls. No shader can reproduce a browser's dither, so one drawing draws both.
+
+- `wants()` no longer asks for the switch or motion: host present, not forced colors, `navigator.gpu`
+  and an adapter. `moving` is separate: the switch is on and motion is not reduced.
+- Held: after the halt (switch off), at once (motion reduced), or from the start (a visit that begins
+  off or reduced), the loop draws the frame at the held place and stops. Physics doesn't step and
+  pointers push nothing. The canvas stays and `data-wallpaper-live` stays set.
+- While held it draws again only for: a resize (the pair rescaled), a theme change (frames while it
+  runs, one for an instant change), and the tab or the covering app going away if a change is due.
+- Moving again goes on from the held body: the first moving frame is the held frame.
+- The glow variables and the session are still written when the balls stop, for the next first paint
+  and the fallback.
+- The CSS glows show only before the first frame and where the drawing can't go on (no adapter, a
+  failed import, a lost device, forced colors).
+- **Geometry**: the canvas is `ceil(width / 4)` × `ceil(height / 4)` pixels, its CSS size that times 4
+  (the host clips the overhang), so x, y and the radius all scale by exactly 1/4. Before, the x ratio
+  scaled y and the radius, so on a screen that doesn't divide by 4 the glows sat up to 3 px off and
+  the last row could stay uncovered.
+
 ## The bundle (`assets/wallpaper-<hash>.js`)
 
 ```ts

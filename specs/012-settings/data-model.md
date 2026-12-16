@@ -84,8 +84,7 @@ is hidden or left and when the balls stop (FR-078). The shape and its reading ar
 | `layout.open` | a view or `null` | A phone's open app |
 
 **Restored** by the reducer's `restore` (os-core): unknown views and ids dropped, fitted to the area,
-no animation, no effects (FR-076). **Listed** in Data as the open windows (FR-079), read from the
-shell's state, which is what the next write keeps.
+no animation, no effects (FR-076). **Not listed** in Data (FR-079, amended 2026-12-16).
 
 Page attribute: `data-restoring` on `<html>`, set by the inline script when a layout is kept, removed
 by the `os` script once the layout is applied (FR-077).

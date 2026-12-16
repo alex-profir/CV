@@ -73,3 +73,17 @@ approved for an unattended run and reviews them afterwards.
 - [ ] Owner: I saw D12's new row, "Open windows" with "{n} window" / "{n} windows" and "nothing
   saved" (wireframes.md D12, D13 and the Site text table), and the wallpaper with no fade. Added
   2026-12-15 by the unattended run, for the owner's signature.
+
+## Addendum 2026-12-16: the owner's review of PR #72
+
+The owner reviewed the unattended run's decisions and asked for these design changes:
+
+- **Forest dimmed**: "dim Forest's wallpaper glow until the labels and bar/dock text pass 4.5:1".
+  Approved by the owner 2026-12-16. The owner has **not seen the exact value**: the first glow goes
+  from `#4ade8061` to `#4ade805e` (38% to 37% alpha), the second stays `#a3e63533`, which takes the
+  worst pair from 4.41:1 to 4.52:1.
+- **Data**: the "Open windows" and "Settings" rows go (wireframes.md D12, D13).
+- **Wallpaper**: still and moving are one drawing, so switching looks the same; in a WebGPU browser
+  the still wallpaper now looks as the moving one does (no CSS dithering).
+- **Kept as they are**: the halt's speed, the selection colours, the size limits.
+

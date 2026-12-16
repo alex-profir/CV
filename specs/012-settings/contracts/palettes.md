@@ -44,6 +44,8 @@ The other four presets' values are chosen in the design gate and tuned until eve
 passes. The names and moods are the spec's: Ocean (cyan, deep blue), Ember (orange, rose), Forest
 (green, lime), Violet (purple, magenta). Each preset's two glows are a hue pair with the same
 saturation and alpha range as Graphite's, so the balls read as the same object in a new colour.
+Forest's first glow is a step dimmer (`#4ade805e`, amended 2026-12-16 by the owner) to pass the pairs
+below on the brightest wallpaper.
 
 The motion token source gains `motion.duration.theme = "600ms"` (FR-020, FR-021).
 
@@ -87,13 +89,21 @@ not written in the test.
 | Pair | Ratio |
 |------|-------|
 | Shell text on the focused and unfocused window surfaces | 4.5:1 |
-| Menu bar and dock text over the **brightest part of the wallpaper**: the glow's colour at its highest alpha composited over `color.wallpaper`, under the bar's and dock's own surface | 4.5:1 |
+| Menu bar and dock text over the **brightest wallpaper** (below) | 4.5:1 |
+| The phone home screen's labels (`color.shell-text`, no surface under them) over the brightest wallpaper | 4.5:1 |
 | The shell accent on the surface it sits on (marks, active controls) | 3:1 |
 | The shell focus indicator on every surface it can sit on, and on the brightest wallpaper | 3:1 |
 | The Playground's primary button text on its fill | 4.5:1 |
 | The Terminal's selection text on its fill | 4.5:1 |
 | Code text over the code selection | 4.5:1 |
 | The selected preset's ring and check on the picker's surface | 3:1 |
+
+**The brightest wallpaper** (amended 2026-12-16): `color.wallpaper-top` (the gradient's lighter end) as
+the base; then the second glow at its alpha × (1 − 64 / (0.6 × `size.wallpaper-glow`)), what its
+gradient gives 64 CSS px from its centre, the closest the balls can come on a 320 px screen
+(FR-035, FR-073); then the first glow at full alpha on top, the order the CSS stacks them. The dots
+layer is left out: a texture of specks, not the text's background. The focus indicator's pair uses
+the same background.
 
 A failing pair fails the build and names the preset, the pair and the ratio (FR-013). The list of
 pairs is data in the test; a pair for a new accent is added with its token (the audit above).

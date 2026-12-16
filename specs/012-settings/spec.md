@@ -76,6 +76,23 @@
   Both may rise by what is measured plus the usual headroom, the `os` script to at most 160,796 and
   the inline script to at most 1,200. Same approval.
 
+### Session 2026-12-16 (the owner's review of PR #72)
+
+- Q: Forest's labels and bar text reach 4.41:1 over the brightest wallpaper. → A: Dim Forest's
+  glow until they pass 4.5:1, then land the brightest-wallpaper model. This amends FR-044's
+  measure and Forest's colours. Approved by the owner 2026-12-16; the exact value
+  (`#4ade805e`) is reported to them afterwards.
+- Q: Does Data need the "Open windows" row and the row saying how many settings there are? → A: No,
+  the owner dislikes both (read as: remove both; the reset buttons and the line that none of it
+  leaves the device stay; the layout is still kept and restored). This amends FR-060 and FR-079.
+- Q: Something changes between the balls when the switch goes on or off. → A: Still and moving must
+  look exactly the same at the same places, if possible. The cause is that the browser dithers the
+  CSS gradients and the canvas has none, so the same drawing draws both: held still when off. This
+  amends FR-032, FR-039, FR-041, FR-042 and FR-046.
+- Q: What else? → A: The stacking order and the focused window survive a reload (FR-075); a deleted
+  file's notice in the Playground goes once the text is saved to a new file (010 FR-054); no text
+  breaks a word or is clipped at any text size on any screen (FR-073).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose a theme and watch the site change (Priority: P1)
@@ -353,6 +370,10 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   the movement goes on again, with no jump; a reload starts from the place kept (FR-045), or from the
   places above when none is kept. *Amended 2026-12-15 (Session 2026-12-15): it said "a reload starts
   from the places above".*
+  *Amended 2026-12-16 (Session 2026-12-16): where the browser can draw the moving wallpaper and
+  forced colors are off, the still wallpaper is the moving one's own drawing held still, so a
+  switch off or on changes no pixel of it. The CSS glows show before that drawing is ready and
+  where it can't be made.*
 - **FR-033**: With no pointer near, the balls MUST drift slowly and never stop completely. Their
   movement MUST be heavily damped, like objects in water: their speed MUST rise and fall
   gradually, never change at once, and never exceed one quarter of the screen's shorter side per
@@ -375,12 +396,17 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   MUST show, and the switch MUST show off, cannot be turned on, and say why in site text. The
   visitor's own choice for the switch MUST be kept, so when the reduction ends the movement
   returns if they had it on.
+  *Amended 2026-12-16: under reduced motion the still wallpaper is the drawing held where the balls
+  stopped (FR-032), so turning the reduction on or off changes no pixel of the wallpaper.*
 - **FR-040**: Where the browser can't draw the moving wallpaper, or loses the ability to during a
   visit, the still wallpaper MUST show, the switch MUST show off, cannot be turned on, and say in
   site text that this browser can't draw it. No error MUST appear and nothing else MUST change.
 - **FR-041**: The movement MUST pause while the tab is hidden, and while a full-screen app covers
   the wallpaper on phones, and MUST go on from where it was, with no jump. When the wallpaper is
   off, it MUST use nothing.
+  *Amended 2026-12-16: off, or with motion reduced, it draws one frame after a change of place, colour
+  or size and schedules nothing else; it uses nothing at all where it can't be drawn and under
+  forced colors.*
 - **FR-042**: The moving wallpaper MUST NOT delay the first paint, when the shell is first
   interactive or when the CV can be opened (Constitution VII). It MUST start only after the shell
   is ready; until then the still wallpaper shows, and the change to the moving one, and back, MUST
@@ -393,6 +419,10 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   2026-12-15 (Session 2026-12-15): it said "fetched only when it is on and the browser can draw
   it, and kept for offline use". Amended again 2026-12-15 (Session 2026-12-15): it said the change to
   the moving one, and back, took "the duration of FR-020, or be instant when motion is reduced".*
+  *Amended 2026-12-16: what it needs is loaded after the shell is ready wherever the browser can draw
+  it and forced colors are off, the switch on or off and motion reduced or not, to draw the still
+  wallpaper (FR-032). Off or reduced, it moves nothing. It is still never loaded without WebGPU or an
+  adapter, or under forced colors, and it still doesn't delay the first paint or first interaction.*
 - **FR-043**: With forced colors active the wallpaper, still or moving, MUST NOT be drawn (005
   FR-047). The moving wallpaper MUST NOT be reachable by keyboard or announced by a screen reader.
 - **FR-044**: Over any position of the balls, in every preset, the text and controls of the menu
@@ -405,6 +435,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 - **FR-046**: The wallpaper MUST NOT fade. The moving balls replace the still glows in one frame, and
   the glows replace them in one frame, on entering the page and on switching. FR-042's easing to a
   halt stays, as movement, and FR-020's theme change is unchanged.
+  *Amended 2026-12-16: turning the movement off or on swaps nothing: the same drawing stops or goes
+  on. The drawing replaces the CSS glows in one frame once, when it is first ready, and the CSS
+  glows come back in one frame where it can't go on (FR-040, FR-043).*
 
 **Accessibility preferences**
 
@@ -429,6 +462,9 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   each saying "nothing saved" when it is empty, and MUST say that none of it leaves the device. It MUST also list the kept layout
   (FR-078), saying "nothing saved" when there is none. *Amended 2026-12-15 (Session 2026-12-15): the
   layout was added.*
+  *Amended 2026-12-16 (Session 2026-12-16): Data lists the visitor's files and the Playground's saved
+  code and options, and no row for the settings or the kept layout; the line that none of it leaves
+  the device and the two resets stay.*
 - **FR-061**: Data MUST offer Reset my files, which MUST do exactly what Files' Reset my files
   does (010 FR-026), with the same confirmation, and which MUST leave the settings alone.
 - **FR-062**: Data MUST offer Reset settings. After the visitor confirms, in a dialog that says
@@ -458,6 +494,10 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 - **FR-073**: Settings MUST read without horizontal page scrolling from 320 CSS px wide and at 200%
   text zoom, and MUST conform to WCAG 2.2 Level AA in every state, in both shells, in every preset
   and at every text size, with the moving wallpaper on and off.
+  *Amended 2026-12-16: at every text size, on every screen from 320 CSS px wide, in portrait and
+  landscape, on the phone and desktop shells, no word of the shell's or an app's own text MUST break
+  across lines and no text MUST be clipped or overlap: the dock, the home screen, the menu bar, the
+  title bars, Settings and the apps. The CV's prose, code and the Terminal's output wrap as before.*
 - **FR-074**: Everything in Settings MUST work offline after one complete online visit, the moving
   wallpaper included wherever the browser can draw it.
 
@@ -468,6 +508,8 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   on a phone the open app. A reload or later visit MUST restore them. There is no setting for this.
   App contents (Terminal output, scroll positions, chosen section or folder, unsaved text) are not
   kept.
+  *Clarified 2026-12-16: an app that loads or mounts after the restore MUST NOT take focus, or be
+  raised, when its window isn't the focused one.*
 - **FR-076**: With nothing kept, the first load is as before, with the CV open; with every window
   closed when the visitor left, the desktop is empty. Windows MUST be fitted to a smaller screen. A
   window of a deleted file is left out, or, if the files aren't ready at restore, opens and follows
@@ -480,7 +522,8 @@ references `012-settings-FR-###`. UI implementing a requirement carries
 - **FR-078**: The layout and the balls' place MUST be kept in the browser only, apart from the
   settings, written when the page is hidden or left. A damaged or unreadable record, or blocked
   storage, gives the first load of FR-076 with no error shown. With two tabs, the last one wins.
-- **FR-079**: Data MUST list the kept layout and offer no reset of its own; closing windows empties it.
+- **FR-079**: Data MUST NOT list the kept layout, and offers no reset of its own; closing windows
+  empties it. *Amended 2026-12-16 (Session 2026-12-16): it said "Data MUST list the kept layout".*
 
 **Amendments to earlier specs**
 

@@ -35,7 +35,7 @@ site text, set by this design. The full list is under [Site text](#site-text).
 | The selected preset | A 2 px ring in the shell accent, offset 2 px, a 20 px check badge in the corner and a bold name. The ring and badge pass 3:1 on the picker's surface in every preset | FR-014, FR-013 |
 | The switch | Moving wallpaper: a 40 × 22 px track (52 × 30 px on a phone) with a round knob. On it is filled with the accent and the knob is dark; off it is the raised surface and a light knob. Unavailable it is dimmed to 55% and the reason is one line with an ⓘ under its row | FR-030, FR-039, FR-040 |
 | The choices | Motion, Transparency and Text size are segmented groups of two or three, 32 px high (48 px on a phone), the chosen one filled, ticked and bold. When the system asks for reduced motion, Motion is one fixed value with a lock and the words "Reduced by your system" | FR-050 to FR-052 |
-| Data | A bordered list of three rows (what, then its count and size in the chip font), a line that none of it leaves the device, a hairline, then each reset as a row: its name, one line of what it does and its outlined button | FR-060 to FR-062 |
+| Data | A bordered list of two rows (what, then its count and size in the chip font), a line that none of it leaves the device, a hairline, then each reset as a row: its name, one line of what it does and its outlined button | FR-060 to FR-062 |
 | Dialogs | Files' confirmation dialog, lent: inside Settings' window only, the window's content dims behind it and the shell doesn't, 400 px wide, a heading, one paragraph, two buttons, the safe one focused. On a phone the buttons stack at 48 px | FR-061, FR-062 |
 | The not-kept notice | Files' notice form: one line at the top of Settings' window, a warning triangle, an amber edge and a dismiss control. It shows in Data only (contract) | FR-063 |
 | The loader's failure | Files' failure form: one rose-edged line "Settings couldn't load." with Try again | contract |
@@ -160,8 +160,6 @@ opaque at once; Larger grows every text to 115%.
 |                 |  +-------------------------------------------------------------+   |
 |                 |  | Your files                    2 folders, 4 files · 38 KB    |   |
 |                 |  | Playground code and options              1 program · 12 KB  |   |
-|                 |  | Settings                                         5 settings |   |
-|                 |  | Open windows                                      3 windows |   |
 |                 |  +-------------------------------------------------------------+   |
 |                 |  ⓘ The site keeps these on this device. None of it leaves your     |
 |                 |    device.                                                          |
@@ -175,11 +173,9 @@ opaque at once; Larger grows every text to 115%.
 
 ### D13 · Data with nothing saved
 
-Each row reads "nothing saved" in the quieter text colour: no files, no Playground code, no settings.
+Each row reads "nothing saved" in the quieter text colour: no files, no Playground code.
 
-D12's last row, Open windows (added 2026-12-15, FR-079), counts the windows a reload would bring back,
-with Settings' own among them, so it reads "nothing saved" only on a phone with no app open; it has
-no reset of its own.
+D12 has no row for the settings or the open windows (amended 2026-12-16 at the owner's review).
 
 ### D14 · Reset my files
 
@@ -367,8 +363,8 @@ is written anywhere else.
 | Transparency hint | Solid makes the dock, menus and windows opaque. |
 | Text size | Text size · Default · Larger · Largest |
 | Text size hint | Scales the text of the shell and its apps. The CV keeps your browser's text size. |
-| Data rows | Your files · Playground code and options · Settings · Open windows (added 2026-12-15) |
-| Data values | {n} folders, {n} files · {size} / {n} program · {size} / {n} settings / {n} windows / nothing saved |
+| Data rows | Your files · Playground code and options |
+| Data values | {n} folders, {n} files · {size} / {n} program · {size} / nothing saved |
 | Data line | The site keeps these on this device. None of it leaves your device. |
 | Reset my files | Reset my files · Removes the files and folders you made. Settings and the Playground stay. · Reset my files… |
 | Reset settings | Reset settings · Puts every setting back: Graphite, moving wallpaper on, motion and transparency following your system, text size Default. · Reset settings… |
