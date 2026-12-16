@@ -13,7 +13,7 @@ import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
 import { CHOICES } from '../../src/settings/core.ts';
 import { settingsText } from '../../src/apps/settings/settings-text.ts';
 import { axNodes } from '../helpers/ax.ts';
-import { settle } from '../helpers/shell.ts';
+import { openShell, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
 import { ableToDraw, cutText, DESKTOP, DIALOG, isPhone, openSettingsPage, PHONE, record, seededSettings, SETTINGS, showSection } from '../helpers/settings.ts';
 
@@ -143,6 +143,46 @@ describe('012-settings-FR-073: every section reads without sideways scrolling fr
         await page.close();
       }
       expect(cut).toEqual([]);
+    });
+  }
+});
+
+// 005's full-screen title bar at 200% text zoom on a 320 px phone: when Home,
+// the app's name and Specs can't share a line, the name takes a second row
+// (design/review.md, the 2026-12-16 addendum on the title bar).
+describe('012-settings-FR-073: a phone’s title bar keeps Home, the app’s name and Specs apart at 200% text zoom', () => {
+  for (const text of ['default', 'largest'] as const) {
+    test(`320 × 640 at ${text}: Settings’ and the Terminal’s headers`, async () => {
+      const found: string[] = [];
+      for (const app of ['settings', 'terminal']) {
+        const page = await openShell(seededSettings({ ...PHONE, width: 320, height: 640 }, record({ text })));
+        await page.locator(`#os .home .app-icon[data-view="${app}"]`).tap();
+        await page.waitForSelector(`#os .full-screen[data-view="${app}"]`);
+        await settle(page);
+        // At the site's own sizes the three share one line, as before.
+        if (await page.locator(`#os .full-screen[data-view="${app}"] .app-header[data-stacked]`).count()) found.push(`${app} stacked before the zoom`);
+        await zoomText(page, 2);
+        await settle(page);
+        const parts = await page.evaluate((view) => {
+          const header = document.querySelector(`#os .full-screen[data-view="${view}"] .app-header`)!;
+          const edge = header.getBoundingClientRect();
+          return ['.home-button', '.app-title', '.show-specs'].map((selector) => {
+            const part = header.querySelector<HTMLElement>(selector)!;
+            const { left, right, top, bottom } = part.getBoundingClientRect();
+            const clipped = part.scrollWidth > part.clientWidth + 1 || left < edge.left - 0.5 || right > edge.right + 0.5 || top < edge.top - 0.5 || bottom > edge.bottom + 0.5;
+            return { selector, left, right, top, bottom, clipped };
+          });
+        }, app);
+        for (const part of parts) if (part.clipped) found.push(`${app} ${part.selector} clipped`);
+        for (const [at, one] of parts.entries()) {
+          for (const other of parts.slice(at + 1)) {
+            const apart = one.right <= other.left + 0.5 || other.right <= one.left + 0.5 || one.bottom <= other.top + 0.5 || other.bottom <= one.top + 0.5;
+            if (!apart) found.push(`${app} ${one.selector} overlaps ${other.selector}`);
+          }
+        }
+        await page.close();
+      }
+      expect(found).toEqual([]);
     });
   }
 });

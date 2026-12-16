@@ -31,6 +31,7 @@ site text, set by this design. The full list is under [Site text](#site-text).
 | Window when opened | 760 × 620 px. Its right edge 40 px inside the desktop area's right edge, its top 64 px below the top of the window in front, so that window's title bar and app bar stay visible. Fitted to the area as Files is, and its content scrolls when the area is shorter. With no window open, centered. At 1440 × 900 with the CV window open: x 640, y 88 in the area | FR-001, 005 FR-018 |
 | Layout, desktop | A 200 px sidebar of four buttons (a glyph and a name, 36 px high, the current one tinted with an accent edge), and the chosen section's content in a 24 px padded panel beside it that scrolls on its own | FR-003 |
 | Layout, phone | The first screen is the grouped list: one rounded group of four 48 px rows, each with a glyph, the name and a chevron. A section opens full screen under the shell's header, with a 48 px "‹ Settings" Back row above its content | FR-003 |
+| Phone title bar at 200% zoom | 005's full-screen title bar keeps Home at the left, the app's name centred and Specs at the right. When the three can't share one line without the name leaving its centre or touching either button (at 200% browser text zoom on a 320 px phone, say), the name takes its own centred second row under Home and Specs; where they fit, the bar is as before. Home and Specs keep their 44 px targets. Assumed 2026-12-16, unsigned (review.md) | FR-073, 005 FR-034 |
 | The picker | A `radiogroup` named Theme: five presets in a grid of three columns on desktop (160 × 100 px thumbnails, 16 px gaps, two rows), two columns on a phone (full column width, 100 px high). A thumbnail is the preset's wallpaper (its two glows at their start positions, `18% 12%` and `82% 88%`) with a small window in its accent and a dock pill, and never moves. Below it the preset's name | FR-014 |
 | The selected preset | A 2 px ring in the shell accent, offset 2 px, a 20 px check badge in the corner and a bold name. The ring and badge pass 3:1 on the picker's surface in every preset | FR-014, FR-013 |
 | The switch | Moving wallpaper: a 40 × 22 px track (52 × 30 px on a phone) with a round knob. On it is filled with the accent and the knob is dark; off it is the raised surface and a light knob. Unavailable it is dimmed to 55% and the reason is one line with an ⓘ under its row | FR-030, FR-039, FR-040 |
@@ -336,6 +337,20 @@ D17 in one column.
 ### P13 · Settings couldn't load
 
 D18 under the header.
+
+### P14 · The title bar at 200% text zoom
+
+At 320 × 640 with the text zoomed to 200%, Home, the name and Specs don't fit on one line, so the
+name goes on a second row:
+
+```
+| < Home                      [Specs]|
+|              Settings              |
+| < Settings                         |
+```
+
+The same for every app's full-screen view. Assumed 2026-12-16, unsigned (review.md's addendum on
+the title bar).
 
 ## Site text
 

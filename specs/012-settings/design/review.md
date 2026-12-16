@@ -113,7 +113,8 @@ Recorded here by Claude from the owner's message.
 At 200% browser text zoom on a 320 px phone, the full-screen title bar's Home button, app name and
 Specs button overlap. **Assumed layout** (the owner was asked and hasn't answered): when the three
 don't fit on one line, the app name takes its own second row and Home and Specs stay on the first.
-Where they fit, the header is unchanged.
+Where they fit, the header is unchanged. Wireframe: `wireframes.md` P14 and its row; board:
+`exports/phone-14-title-bar-zoom-320.png`.
 
 - [ ] Owner: I saw the phone title bar with the app name on a second row and I approve it. Assumed by
   Claude 2026-12-16, unsigned.

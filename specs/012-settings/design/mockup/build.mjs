@@ -200,11 +200,13 @@ const STATES = [
   P(11, 'not-kept', { html: phoneSection('Data', {}, { noticeHtml: notice(W.notKept) }), preset: 'graphite' }),
   P(12, 'about', { html: phoneSection('About'), preset: 'graphite' }),
   P(13, 'load-failed', { html: `<div class="files settings" data-shell="mobile">${failed()}</div>`, preset: 'graphite' }),
+  P(14, 'title-bar-zoom', { html: phoneSection('Appearance'), preset: 'graphite', width: 320, height: 640, suffix: '320', zoom: 2 }),
 ];
 
 // ---- Rendering --------------------------------------------------------------------------------------------------
+// `ONLY=phone-14 node build.mjs` renders only the boards whose name starts so.
 const browser = await chromium.launch();
-for (const state of STATES) {
+for (const state of STATES.filter((s) => !process.env.ONLY || s.name.startsWith(process.env.ONLY))) {
   const page = await browser.newPage({ viewport: { width: state.width, height: state.height } });
   await page.route('**/sw.js', (route) => route.abort());
   await page.goto(origin, { waitUntil: 'networkidle' });
@@ -307,6 +309,15 @@ for (const state of STATES) {
       item.setAttribute('data-req', '012-settings-FR-002');
       about.after(item);
     });
+  }
+  if (state.zoom) {
+    // The browser's text zoom, as the site check's `zoomText` makes it: every element's text scaled.
+    await page.evaluate((scale) => {
+      const elements = [...document.querySelectorAll('body, body *')];
+      const sizes = elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+      elements.forEach((element, index) => element.style.setProperty('font-size', `${sizes[index] * scale}px`, 'important'));
+    }, state.zoom);
+    await page.waitForTimeout(300);
   }
   if (state.focus) await page.locator(state.focus).first().focus();
   if (state.scroll === 'bottom') await page.evaluate(() => { for (const e of document.querySelectorAll('.view-content, .settings, .settings-panel')) e.scrollTop = e.scrollHeight; });

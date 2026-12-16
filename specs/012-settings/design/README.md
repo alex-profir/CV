@@ -54,6 +54,7 @@ Phone, 375 × 812 unless the name says otherwise:
 | P11 · Settings can't be kept | `phone-11-not-kept-375.png` |
 | P12 · About | `phone-12-about-375.png` |
 | P13 · Settings couldn't load | `phone-13-load-failed-375.png` |
+| P14 · The title bar at 200% text zoom (assumed, unsigned) | `phone-14-title-bar-zoom-320.png` |
 
 Every state shows the still wallpaper with its second glow at `82% 88%` (FR-032).
 
