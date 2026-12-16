@@ -306,6 +306,22 @@ describe('010-files-app-FR-054 and 010-files-app-FR-057: the Terminal\'s changes
     expect(await codeIn(page, FILE_WINDOW)).toBe(code);
     expect(await page.locator(`${FILE_WINDOW} .playground-message`).innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'fb.ts' }));
   });
+
+  test("the deleted file's notice goes once the text is saved into a new file", async () => {
+    const page = await openPlaygroundPage(seeded({}, []));
+    await setCode(page, '// mine');
+    await waitForCode(page, '// mine');
+    await saveAs(page, 'gone.ts');
+    await expect.poll(() => fileTitle(page).catch(() => null)).toBe('~/gone.ts');
+    await openTerminal(page, 'desktop');
+    await typeLine(page, 'rm gone.ts');
+    await page.locator(`${FILE_WINDOW} .window-title`).click();
+    const notice = page.locator(`${FILE_WINDOW} .playground-message`);
+    await expect.poll(() => notice.innerText()).toContain(fill(siteText.playground.messages.fileGone, { name: 'gone.ts' }));
+    await saveAs(page, 'kept.ts');
+    await expect.poll(() => fileTitle(page)).toBe('~/kept.ts');
+    await expect.poll(() => notice.count()).toBe(0);
+  });
 });
 
 describe('010-files-app-FR-054: each file\'s window follows its own file', () => {
