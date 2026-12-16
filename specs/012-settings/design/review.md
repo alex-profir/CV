@@ -107,3 +107,13 @@ the text-size layout rules of T131 (FR-073 as amended).
 The mockup in `dock-glass/`. The owner saw it in the built-in browser on the built desktop and said it
 "looks and feels right", asking that the borders blend more; the softened rim is in `glass.css`.
 Recorded here by Claude from the owner's message.
+
+## Addendum 2026-12-16: the phone title bar at 200% zoom (T137)
+
+At 200% browser text zoom on a 320 px phone, the full-screen title bar's Home button, app name and
+Specs button overlap. **Assumed layout** (the owner was asked and hasn't answered): when the three
+don't fit on one line, the app name takes its own second row and Home and Specs stay on the first.
+Where they fit, the header is unchanged.
+
+- [ ] Owner: I saw the phone title bar with the app name on a second row and I approve it. Assumed by
+  Claude 2026-12-16, unsigned.
