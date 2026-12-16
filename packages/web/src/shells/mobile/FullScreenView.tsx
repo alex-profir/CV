@@ -18,9 +18,9 @@ import { siteText } from '../../site-text.ts';
 export const appTitleId = (view: string) => `app-title-${view}`;
 
 // When Home, the name and Specs can't share a line with the name centred
-// (200% text zoom on a 320 px phone, say), the name takes a second row
-// (012-settings FR-073, design/wireframes.md P14). The three keep their
-// widths in either layout, so the choice never flips back and forth.
+// (200% text zoom on a 320 px phone, say), each takes a row of its own, in
+// their order (012-settings FR-073, design/wireframes.md P14). The three keep
+// their widths in either layout, so the choice never flips back and forth.
 function stackTitle(header: HTMLElement): () => void {
   const [home, title, specs] = header.children as unknown as HTMLElement[];
   const check = () => {

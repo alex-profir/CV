@@ -203,18 +203,10 @@
 }
 
 /* Home, the name and Specs don't fit on one line (012-settings FR-073,
-   design/wireframes.md P14): the name takes its own second row. */
-.app-header[data-stacked] .home-button {
-  grid-area: 1 / 1;
-}
-
-.app-header[data-stacked] .show-specs {
-  grid-area: 1 / 3;
-}
-
-.app-header[data-stacked] .app-title {
-  grid-area: 2 / 1 / 3 / -1;
-  padding-block-end: var(--token-space-2);
+   design/wireframes.md P14): each takes a row, in their order, so what is
+   read is what is seen and no box is reordered (004 FR-027). */
+.app-header[data-stacked] {
+  grid-template-columns: 100%;
 }
 
 /* The view scrolls on its own and is the CV's layout container. */

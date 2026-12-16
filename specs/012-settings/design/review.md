@@ -123,8 +123,11 @@ hides; the old sheen is gone, as the mockup hides it.
 At 200% browser text zoom on a 320 px phone, the full-screen title bar's Home button, app name and
 Specs button overlap. **Assumed layout** (the owner was asked and hasn't answered): when the three
 don't fit on one line, the app name takes its own second row and Home and Specs stay on the first.
-Where they fit, the header is unchanged. Wireframe: `wireframes.md` P14 and its row; board:
+Where they fit, the header is unchanged. **Built differently (2026-12-16)**: the name below both
+buttons puts Specs before the name on screen but after it in the page, and 004 FR-027 forbids CSS
+that reorders boxes (layout.test.ts), so when the three don't fit each takes a row in their order:
+Home, the name centred, then Specs. Wireframe: `wireframes.md` P14 and its row; board:
 `exports/phone-14-title-bar-zoom-320.png`.
 
-- [ ] Owner: I saw the phone title bar with the app name on a second row and I approve it. Assumed by
+- [ ] Owner: I saw the phone title bar with Home, the app name and Specs on a row each and I approve it. Assumed by
   Claude 2026-12-16, unsigned.
