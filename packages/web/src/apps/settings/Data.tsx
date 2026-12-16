@@ -30,16 +30,20 @@ function kept(key: string): string | null {
   }
 }
 
-function Row({ what, value, req }: { what: string; value: string | null; req?: string }) {
+type Line = { what: string; value: string | null };
+
+function Cells({ what, value }: Line) {
   return (
-    <li data-req={req}>
+    <>
       <span className="settings-data-what">{what}</span>
       <span className="settings-data-size" data-empty={value === null ? '' : undefined}>
         {value ?? words.nothing}
       </span>
-    </li>
+    </>
   );
 }
+
+const Row = (line: Line) => <li><Cells {...line} /></li>;
 
 export function Data() {
   const files = host().store;
@@ -71,7 +75,9 @@ export function Data() {
           <Row what={words.playground} value={playground === null ? null : fill(words.withSize, { count: count(words.programs, 1), size: sizeText(playground.length) })} />
           <Row what={words.settings} value={settings === null ? null : count(words.settingsCount, 5)} />
           {/* The kept layout has no reset of its own: closing windows empties it (FR-079). */}
-          <Row what={words.layout} value={windows === 0 ? null : count(words.windowCount, windows)} req="012-settings-FR-079" />
+          <li data-req="012-settings-FR-079">
+            <Cells what={words.layout} value={windows === 0 ? null : count(words.windowCount, windows)} />
+          </li>
         </ul>
         <p className="settings-note">
           <Glyph name="info" />

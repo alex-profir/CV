@@ -167,9 +167,23 @@ async function fontProblems(page: Page, families: readonly string[], add: Add): 
   }
 }
 
+// A tab of the shared context that opens the root as a first visit does:
+// the tabs before it kept their windows when they closed, and the root would
+// restore them (012-settings FR-075), so each tab drops that record before
+// any page script runs. Settings, files and the Playground's code stay.
+async function firstVisitTab(context: BrowserContext): Promise<Page> {
+  const tab = await context.newPage();
+  await tab.addInitScript(() => {
+    try {
+      localStorage.removeItem('cv-session');
+    } catch {}
+  });
+  return tab;
+}
+
 // The shell's page at one size, offline, in a context the worker controls.
 async function shellOffline(context: BrowserContext, url: string, shell: Shell, fields: readonly ExpectedField[], families: readonly string[], add: Add): Promise<void> {
-  const page = await context.newPage();
+  const page = await firstVisitTab(context);
   try {
     await page.setViewportSize(SHELL_SIZES[shell]);
     try {
@@ -272,7 +286,7 @@ export async function onlineTerminalRows(browser: Browser, input: OfflineInput):
 async function terminalOffline(context: BrowserContext, url: string, shell: Shell, state: 'terminal' | 'terminal-after-cv', online: TerminalRows, page: string): Promise<OfflineResult[]> {
   const results = TERMINAL_COMMANDS.map((name) => ({ page, variant: stateVariant(shell, `${state}/${name}`, SHELL_SIZES[shell].width), problems: [] as Problem[] }));
   const add = (index: number, type: string, detail: string) => results[index]!.problems.push({ part: 'offline', page, variant: results[index]!.variant, type, subject: TERMINAL_COMMANDS[index]!, detail });
-  const tab = await context.newPage();
+  const tab = await firstVisitTab(context);
   try {
     await tab.setViewportSize(SHELL_SIZES[shell]);
     let opened = true;
@@ -386,7 +400,7 @@ async function inspectorOffline(context: BrowserContext, url: string, shell: She
     const problems: Problem[] = [];
     const add = (type: string, detail: string) => problems.push({ part: 'offline', page, variant, type, subject: view, detail });
     results.push({ page, variant, problems });
-    const tab = await context.newPage();
+    const tab = await firstVisitTab(context);
     try {
       await tab.setViewportSize(SHELL_SIZES[shell]);
       try {
@@ -456,7 +470,7 @@ export async function filesOffline(context: BrowserContext, url: string, shell: 
   const variant = stateVariant(shell, 'files', SHELL_SIZES[shell].width);
   const problems: Problem[] = [];
   const add = (type: string, subject: string, detail: string): void => void problems.push({ part: 'offline', page, variant, type, subject, detail });
-  const tab = await context.newPage();
+  const tab = await firstVisitTab(context);
   // Each shell its own name: both run in one browser's storage.
   const name = `offline-${shell}.txt`;
   const renamed = `kept-${shell}.txt`;
@@ -561,7 +575,7 @@ export async function settingsOffline(context: BrowserContext, url: string, shel
   const variant = stateVariant(shell, 'settings', SHELL_SIZES[shell].width);
   const problems: Problem[] = [];
   const add = (type: string, subject: string, detail: string): void => void problems.push({ part: 'offline', page, variant, type, subject, detail });
-  const tab = await context.newPage();
+  const tab = await firstVisitTab(context);
   const press = (selector: string) => (shell === 'desktop' ? tab.click(selector) : tab.tap(selector));
   const run = async (): Promise<void> => {
     await tab.setViewportSize(SHELL_SIZES[shell]);
