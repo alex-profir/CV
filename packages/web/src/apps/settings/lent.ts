@@ -2,22 +2,18 @@
 // page's settings the bundle keeps (012-settings contracts/settings-app.md).
 import { useSyncExternalStore } from 'react';
 import type { Settings as Values } from '../../settings/core.ts';
-import type { SettingsHost, SettingsLayout } from './host.ts';
+import type { SettingsHost } from './host.ts';
 import { createStore } from './store.ts';
 import type { Store } from './store.ts';
 
 let lent: SettingsHost | null = null;
-let layout: SettingsLayout | null = null;
 let store: Store | null = null;
 
-export function setHost(host: SettingsHost, windows: SettingsLayout): void {
+export function setHost(host: SettingsHost): void {
   lent = host;
-  layout = windows;
 }
 export const host = (): SettingsHost => lent!;
 
-// How many windows the kept layout holds, kept in step (FR-079).
-export const useKeptWindows = (): number => useSyncExternalStore(layout!.follow, layout!.windows);
 export const settingsStore = (): Store => (store ??= createStore());
 
 export function useSettings(): Values {

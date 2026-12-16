@@ -6,14 +6,14 @@
 // animates back and is said as the picker says it, and touches nothing else
 // (FR-025, FR-062). The not-kept notice is here and nowhere else (FR-063).
 import { useState, useSyncExternalStore } from 'react';
-import { defaults, KEY } from '../../settings/core.ts';
+import { defaults } from '../../settings/core.ts';
 import { counted, fill } from '../../site-text.ts';
 import { KEPT_KEY } from '../playground/kept.ts';
 import { filesText } from '../files/files-text.ts';
 import { Frame } from '../files/Frame.tsx';
 import { Glyph } from '../files/Glyphs.tsx';
 import { sizeText } from '../files/words.ts';
-import { host, settingsStore, useKeptWindows, useSettings } from './lent.ts';
+import { host, settingsStore, useSettings } from './lent.ts';
 import { settingsText } from './settings-text.ts';
 
 const words = settingsText.data;
@@ -32,31 +32,25 @@ function kept(key: string): string | null {
 
 type Line = { what: string; value: string | null };
 
-function Cells({ what, value }: Line) {
-  return (
-    <>
-      <span className="settings-data-what">{what}</span>
-      <span className="settings-data-size" data-empty={value === null ? '' : undefined}>
-        {value ?? words.nothing}
-      </span>
-    </>
-  );
-}
-
-const Row = (line: Line) => <li><Cells {...line} /></li>;
+const Row = ({ what, value }: Line) => (
+  <li>
+    <span className="settings-data-what">{what}</span>
+    <span className="settings-data-size" data-empty={value === null ? '' : undefined}>
+      {value ?? words.nothing}
+    </span>
+  </li>
+);
 
 export function Data() {
   const files = host().store;
   const shared = useSyncExternalStore(files.subscribe, files.get);
   useSettings();
-  const windows = useKeptWindows();
   const [asking, setAsking] = useState<'files' | 'settings' | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const entries = [...shared.entries.values()];
   const folders = entries.filter((entry) => entry.kind === 'folder').length;
   const made = entries.length - folders;
   const playground = kept(KEPT_KEY);
-  const settings = kept(KEY);
   const close = () => setAsking(null);
   return (
     <>
@@ -70,14 +64,10 @@ export function Data() {
         </div>
       )}
       <div className="settings-field">
-        <ul className="settings-data" data-req="012-settings-FR-060">
+        {/* No row for the settings or the kept layout (FR-079). */}
+        <ul className="settings-data" data-req="012-settings-FR-060 012-settings-FR-079">
           <Row what={words.files} value={entries.length === 0 ? null : fill(words.withSize, { count: `${count(words.folders, folders)}, ${count(words.fileCount, made)}`, size: sizeText(shared.bytes) })} />
           <Row what={words.playground} value={playground === null ? null : fill(words.withSize, { count: count(words.programs, 1), size: sizeText(playground.length) })} />
-          <Row what={words.settings} value={settings === null ? null : count(words.settingsCount, 5)} />
-          {/* The kept layout has no reset of its own: closing windows empties it (FR-079). */}
-          <li data-req="012-settings-FR-079">
-            <Cells what={words.layout} value={windows === 0 ? null : count(words.windowCount, windows)} />
-          </li>
         </ul>
         <p className="settings-note">
           <Glyph name="info" />

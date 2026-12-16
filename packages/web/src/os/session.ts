@@ -25,12 +25,6 @@ export const layoutOf = (state: OsState): KeptLayout => ({
   open: state.mobile.open,
 });
 
-// The windows the layout keeps (FR-079): the desktop's, or a phone's open app.
-export function keptWindows(): number {
-  const state = osState();
-  return state === null ? 0 : state.shell === 'mobile' ? Number(state.mobile.open !== null) : state.windows.length;
-}
-
 export function keepFrom(part: Partial<typeof parts>): void {
   Object.assign(parts, part);
 }

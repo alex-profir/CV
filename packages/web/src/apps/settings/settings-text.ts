@@ -35,14 +35,9 @@ export const settingsText = Object.freeze({
   data: {
     files: 'Your files',
     playground: 'Playground code and options',
-    settings: 'Settings',
     folders: { one: '{n} folder', other: '{n} folders' },
     fileCount: { one: '{n} file', other: '{n} files' },
     programs: { one: '{n} program', other: '{n} programs' },
-    settingsCount: { one: '{n} setting', other: '{n} settings' },
-    // The kept layout (FR-079, design review Addendum 2026-12-15).
-    layout: 'Open windows',
-    windowCount: { one: '{n} window', other: '{n} windows' },
     // A count and a size, joined (D12).
     withSize: '{count} · {size}',
     kilobytes: '{n} KB',

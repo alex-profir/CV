@@ -10,9 +10,7 @@ import type { ReactNode } from 'react';
 import type { AppProps } from '../index.ts';
 import { siteText } from '../../site-text.ts';
 import { loadBundle } from '../files/loader.tsx';
-import { subscribeOsState } from '../../os/os-state.ts';
-import { keptWindows } from '../../os/session.ts';
-import type { SettingsLayout, SettingsProps } from './host.ts';
+import type { SettingsProps } from './host.ts';
 
 type Mounted = { Settings: (props: SettingsProps) => ReactNode };
 
@@ -24,7 +22,7 @@ export function SettingsLoader(props: AppProps) {
   useEffect(() => {
     if (ready !== null || failed) return undefined;
     let live = true;
-    loadBundle<Mounted>('settings', props, { windows: keptWindows, follow: subscribeOsState } satisfies SettingsLayout).then(
+    loadBundle<Mounted>('settings', props).then(
       (value) => {
         mounted = value;
         if (live) setReady(value);
