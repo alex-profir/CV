@@ -94,6 +94,66 @@ describe('012-settings-FR-075 012-settings-FR-076: a reload brings the windows b
   });
 });
 
+// Five overlapping windows, front first: the Terminal focused in front,
+// Settings and Files behind it, the CV maximized and the Playground minimized.
+const at = (x: number, y: number) => ({ x, y, width: 760, height: 536 });
+const STACKED = {
+  layout: {
+    shell: 'desktop',
+    windows: [
+      { id: 'terminal', geometry: at(200, 120), minimized: false, maximized: null, specs: false },
+      { id: 'settings', geometry: at(160, 90), minimized: false, maximized: null, specs: false },
+      { id: 'files', geometry: at(120, 60), minimized: false, maximized: null, specs: false },
+      { id: 'cv', geometry: at(80, 30), minimized: false, maximized: at(80, 30), specs: false },
+      { id: 'playground', geometry: at(40, 20), minimized: true, maximized: null, specs: false },
+    ],
+    focused: 'terminal',
+    open: null,
+  },
+};
+
+// The windows front to back, the focused one, and which are minimized and maximized.
+const stacking = async (page: Page) => {
+  const all = await windows(page);
+  const shown = all.filter((window) => !window.minimized).sort((a, b) => Number(b.z) - Number(a.z));
+  return {
+    order: shown.map((window) => window.view),
+    focused: all.filter((window) => window.focused).map((window) => window.view),
+    minimized: all.filter((window) => window.minimized).map((window) => window.view),
+    maximized: all.filter((window) => window.maximized).map((window) => window.view),
+  };
+};
+
+// Every app's own content is there: each mounts after the restore.
+async function appsLoaded(page: Page): Promise<void> {
+  for (const selector of ['.settings nav', '.files [data-focus-home]', '.terminal [data-focus-home]', '.cv-app']) await page.locator(`#os .window ${selector}`).first().waitFor({ state: 'attached' });
+  await page.locator('#os .window[data-view="playground"] textarea[data-focus-home]').waitFor({ state: 'attached', timeout: 60_000 });
+  await settle(page);
+}
+
+describe('012-settings-FR-075: a reload keeps the stacking order and the focused window, whichever apps load after it', () => {
+  test('the Terminal in front of Settings, Files, the maximized CV and the minimized Playground stays in front and focused once every app has loaded', async () => {
+    const page = await openShell(seededSession(DESKTOP, STACKED));
+    await appsLoaded(page);
+    const kept = { order: ['terminal', 'settings', 'files', 'cv'], focused: ['terminal'], minimized: ['playground'], maximized: ['cv'] };
+    expect(await stacking(page)).toEqual(kept);
+    await reload(page);
+    await appsLoaded(page);
+    expect(await stacking(page)).toEqual(kept);
+  });
+
+  test('Files raised through the dock stays in front after a reload', async () => {
+    const page = await openShell(seededSession(DESKTOP, STACKED));
+    await appsLoaded(page);
+    await page.locator('#os .dock-item[data-app="files"]').click();
+    await settle(page);
+    expect((await stacking(page)).order[0]).toBe('files');
+    await reload(page);
+    await appsLoaded(page);
+    expect(await stacking(page)).toEqual({ order: ['files', 'terminal', 'settings', 'cv'], focused: ['files'], minimized: ['playground'], maximized: ['cv'] });
+  });
+});
+
 describe('012-settings-FR-076: a phone reload keeps the open app and its history entry', () => {
   test('the Terminal open, reloaded: still open with no animation and no new entry; Back goes home, and the next leaves', async () => {
     const page = await openShell(recording(PHONE));

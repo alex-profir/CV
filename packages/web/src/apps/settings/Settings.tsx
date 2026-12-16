@@ -5,6 +5,7 @@
 // focuses the section's heading, or the list's first row on a phone.
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
+import { mayTakeFocus } from '../../os/mount-focus.ts';
 import { Glyph } from '../files/Glyphs.tsx';
 import { About } from './About.tsx';
 import { Accessibility } from './Accessibility.tsx';
@@ -45,11 +46,10 @@ export function Settings({ shell }: SettingsProps) {
   // Focus on the first heading, or the list's first row on a phone, once
   // Settings has loaded, when the shell left it in Settings' window or view:
   // on a first open the shell focuses the title before the bundle is there
-  // (FR-070, contracts/settings-app.md Focus).
+  // (FR-070, contracts/settings-app.md Focus). A window behind, after a
+  // reload, leaves focus alone (FR-075).
   useEffect(() => {
-    const frame = root.current?.closest('.window, .full-screen');
-    const focused = document.activeElement;
-    if (focused === null || focused === document.body || (frame?.contains(focused) === true && !root.current!.contains(focused))) root.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus();
+    if (mayTakeFocus(root.current)) root.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus();
   }, []);
   const go = (next: Section | null) => {
     left.current = section;

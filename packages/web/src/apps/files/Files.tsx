@@ -20,6 +20,7 @@ import { Preview } from './Preview.tsx';
 import { host, siteTree } from './site.ts';
 import { StatusBar } from './StatusBar.tsx';
 import { view } from './view.ts';
+import { mayTakeFocus } from '../../os/mount-focus.ts';
 
 export function Files({ shell, target, takeTarget }: FilesProps) {
   const state = useSyncExternalStore(view.subscribe, view.get);
@@ -38,11 +39,10 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   }, [target, takeTarget]);
 
   // Focus in the list once Files has loaded, when the shell left it in Files'
-  // window or view (FR-001).
+  // window or view (FR-001); a window behind, after a reload, leaves focus
+  // alone (012-settings FR-075).
   useEffect(() => {
-    const frame = root.current?.closest('.window, .full-screen');
-    const focused = document.activeElement;
-    if (focused === null || focused === document.body || (frame?.contains(focused) === true && !root.current!.contains(focused))) root.current?.querySelector<HTMLElement>('[data-focus-home]')?.focus();
+    if (mayTakeFocus(root.current)) root.current?.querySelector<HTMLElement>('[data-focus-home]')?.focus();
   }, []);
 
   // Focus stays in Files when the preview takes the list's place on a phone,
