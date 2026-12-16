@@ -108,6 +108,16 @@ The mockup in `dock-glass/`. The owner saw it in the built-in browser on the bui
 "looks and feels right", asking that the borders blend more; the softened rim is in `glass.css`.
 Recorded here by Claude from the owner's message.
 
+Built 2026-12-16 (T138 to T141): the values are tokens (`README.md`, Proposed tokens), the row is in
+`wireframes.md`, and the built dock is exported as D21 (over the wallpaper) and D22 (over the CV's
+white page). Decided in the unattended run: the browser bends content where it is Chromium (Firefox
+and Safari parse an SVG backdrop filter and draw nothing, and `CSS.supports` can't tell); elsewhere
+the wallpaper's drawing bends only the glows, not the dots or the base gradient, which the dock's blur
+hides; the old sheen is gone, as the mockup hides it.
+
+- [ ] Owner: I saw D21 and D22 and they match the mockup I approved. Added by Claude 2026-12-16,
+  unsigned.
+
 ## Addendum 2026-12-16: the phone title bar at 200% zoom (T137)
 
 At 200% browser text zoom on a 320 px phone, the full-screen title bar's Home button, app name and

@@ -26,7 +26,7 @@ async function mockInit(): Promise<Gpu> {
     const at = canvas === null ? -1 : floats.findIndex((value, index) => value === canvas.width && floats[index + 1] === canvas.height);
     if (at !== -1) {
       const style = getComputedStyle(document.documentElement);
-      writes.push({ floats: [...floats.slice(at, at + 16)], glows: [style.getPropertyValue('--token-color-wallpaper-glow').trim(), style.getPropertyValue('--token-color-wallpaper-glow-second').trim()] });
+      writes.push({ floats: [...floats.slice(at, at + 24)], glows: [style.getPropertyValue('--token-color-wallpaper-glow').trim(), style.getPropertyValue('--token-color-wallpaper-glow-second').trim()] });
     }
     return (write as (...args: unknown[]) => void)(buffer, offset, data, ...rest);
   }) as GPUQueue['writeBuffer'];

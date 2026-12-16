@@ -37,6 +37,11 @@ later visit (the Assumptions; see Clarifications, Session 2026-12-15). Approved 
 advance for the unattended run of 2026-12-15, reviewed afterwards (Constitution XI, 012-settings
 FR-082).
 
+**Amended**: 2026-12-16 by 012-settings: the dock is liquid glass, as 012's `design/dock-glass/`
+sets; browsers that can bend what is behind an element bend everything behind the dock, and others
+that can draw the moving wallpaper bend the wallpaper behind it (FR-068; see Clarifications,
+Session 2026-12-16). Approved by the owner 2026-12-16 (Constitution XI, 012-settings FR-083).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -146,6 +151,16 @@ FR-082).
   FR-079), where this spec assumes no window or position is remembered. Which holds? → A: 012's. The
   windows, their places, sizes, states and order, and a phone's open app are kept; scroll positions
   and what is inside an app are not (Assumptions; 012-settings FR-082).
+
+### Session 2026-12-16 (amended by 012-settings)
+
+- Q: 012-settings draws the dock as current macOS's liquid glass, lightly blurred and dimmed, bent
+  strongly along its edges with a slight colour fringe and a soft rim, where FR-068 asks for a
+  blurred tint, a rim and a sheen, bent only near the edges where the browser can. Which holds?
+  → A: 012's. Browsers that can bend what is behind an element bend everything behind the dock;
+  others that can draw the moving wallpaper bend the wallpaper behind it, never over a window; the
+  rest show the same glass without the bending (FR-068). The owner saw a mockup on the built
+  desktop and approved it (012-settings FR-083).
 
 ## User Scenarios & Testing *(mandatory)*
 

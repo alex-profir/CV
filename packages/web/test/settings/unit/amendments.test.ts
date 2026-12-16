@@ -123,3 +123,16 @@ describe('012-settings-FR-082: 010 and 007 bring the windows back on a reload', 
     expect(edge).toContain(`${MARK_082} "every app opens showing the app (FR-004)."`);
   });
 });
+
+describe('012-settings-FR-083: 005 draws the dock as liquid glass', () => {
+  const spec = read('specs/005-os-shell/spec.md');
+
+  test('a header line, a session, and 005-os-shell-FR-068 with the new words and the old', () => {
+    expect(spec).toContain('**Amended**: 2026-12-16 by 012-settings: the dock is liquid glass');
+    expect(spec).toContain('### Session 2026-12-16 (amended by 012-settings)');
+    const entry = bullet(spec, '- **FR-068**');
+    expect(entry).toContain('The dock MUST be drawn as liquid glass, as the design of 012-settings\' `design/dock-glass/` sets');
+    expect(entry).toContain('Other browsers that can draw the moving wallpaper MUST bend the wallpaper behind the dock (012-settings FR-083).');
+    expect(entry).toContain('Amended 2026-12-16 (012-settings): it said "The dock MUST be drawn as glass: what is behind it MUST show through blurred and tinted, with a light rim along its edge and a sheen on its upper part.');
+  });
+});

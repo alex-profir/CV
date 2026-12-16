@@ -148,7 +148,9 @@ export function drawnOnMock<T extends Partial<ShellOptions>>(options: T, bundle:
 
 // The wallpaper's parameters writes so far: floats 0-1 the canvas's size,
 // 2-3 and 4-5 the balls' centres and 6 the radius, in canvas pixels; 8-11
-// and 12-15 the two colours.
+// and 12-15 the two colours; 16-19 the dock's box and 20-23 its lens's
+// corner radius, bevel, push and fringe, the push 0 where nothing is bent
+// (012-settings FR-083).
 export const wallpaperWrites = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperWrites: Write[] }).wallpaperWrites.slice());
 
 // The visible text the shell cuts off, by its first 30 characters, and

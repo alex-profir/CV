@@ -84,6 +84,7 @@ type Renderer = {
   start(canvas: HTMLCanvasElement): Promise<void>;
   setBalls(a: Vec2, b: Vec2, radius: number): void;   // in the quarter-resolution canvas's units
   setColours(a: Colour, b: Colour): void;
+  setLens(dock: number[], lens: number[]): void;     // the dock's lens, under "The dock's lens" below
   pause(): void; resume(): void; stop(): void;
   onLost(listener: () => void): void;                  // the device was taken away
 };
@@ -187,3 +188,32 @@ the speed is under `0.002` shorter sides per second or `2` s of simulated time h
   draws its first frame unseen; `data-wallpaper-live` then shows it and hides the glows in one style
   change, and removing it shows the glows and hides the canvas in one style change, the canvas
   removed with it (FR-046). The halt stays: it is movement (FR-042).
+
+## The dock's lens (FR-083, 005 FR-068 as amended; added 2026-12-16)
+
+The dock's liquid glass (`design/dock-glass/`) bends what is behind it toward its edges. Who bends:
+
+- **The browser**, where it bends content with an SVG filter as a backdrop filter: Chromium's
+  engine. Firefox and Safari take `backdrop-filter: url(#…)` and draw nothing, and `CSS.supports`
+  says yes in all three, so `bendsContent()` (`src/os/lens.ts`) asks for the Chromium brand in
+  `navigator.userAgentData`. There the dock adds `.dock-lens` (anchored to the dock, with
+  `backdrop-filter: url(#dock-lens)`), whose filter displaces red, green and blue by a map drawn at
+  the dock's own size (`lensMap()`, a rounded-rectangle bevel), red `1 + fringe` and blue
+  `1 − fringe` times the push, and screens them together. The map is drawn again only when the
+  dock's size changes (a ResizeObserver). It bends windows too.
+- **The wallpaper's drawing**, where the browser can't and the wallpaper is drawn: the same shader
+  draws the glows bent inside the dock's box, by the same bevel, as one drawing, moving or held. It
+  is drawn under the windows, so it is never painted over one, and the bundle draws nothing bent
+  while a window's box meets the dock's, under reduced transparency or Solid, and in a shell with no
+  dock. Forced colors stop the drawing altogether, as before. Only the glows are bent: the dots and
+  the base gradient are the shell's own CSS background and stay put, and the dock's blur hides them.
+- **Nobody** elsewhere: the dock's blur, dimming and lifted colour stay, which are in the dock's own
+  `backdrop-filter` without `url()`, so no browser drops them with it.
+
+The renderer gains `setLens(dock, lens)`: `dock` is the box (x, y, width, height) and `lens` the
+corner radius, the bevel's depth, the push and the fringe, all but the fringe in canvas pixels
+(CSS px ÷ 4), read from `radius.dock`, `size.dock-bevel`, `size.dock-lens` and `scale.dock-fringe`.
+A push of 0 draws exactly the unbent glows. The parameters follow the colours in the uniform:
+`dock` at floats 16–19, `lens` at 20–23. Held, the drawing is woken by the dock's size changing
+(the text size), a window being moved, opened, closed, minimized or maximized, and the transparency
+changing; moving, every frame reads them.
