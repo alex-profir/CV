@@ -3,10 +3,10 @@
 // after a question. Reset my files is Files' own, with Files' dialog and
 // words, through the files store the shell lends (FR-061); Reset settings
 // puts every setting back by the same path as a choice, so the theme change
-// animates back, and touches nothing else (FR-062). The not-kept notice is
-// here and nowhere else (FR-063).
+// animates back and is said as the picker says it, and touches nothing else
+// (FR-025, FR-062). The not-kept notice is here and nowhere else (FR-063).
 import { useState, useSyncExternalStore } from 'react';
-import { KEY } from '../../settings/core.ts';
+import { defaults, KEY } from '../../settings/core.ts';
 import { counted, fill } from '../../site-text.ts';
 import { KEPT_KEY } from '../playground/kept.ts';
 import { filesText } from '../files/files-text.ts';
@@ -135,7 +135,10 @@ export function Data() {
               label: settingsText.resetSettings.confirm,
               tone: 'danger',
               run: () => {
+                const before = settingsStore().get().palette;
+                const { palette } = defaults();
                 settingsStore().reset();
+                if (before !== palette) host().announce(fill(settingsText.announceTheme, { name: settingsText.presets[palette] }));
                 close();
               },
             },

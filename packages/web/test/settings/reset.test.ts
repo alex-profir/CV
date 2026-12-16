@@ -1,8 +1,9 @@
 // The two resets in Data (012-settings US4, FR-061, FR-062, SC-013) on the
 // real build: Reset my files is Files' own, with Files' dialog, and keeps the
 // settings; Reset settings returns every default and keeps the files and the
-// Playground's code; Keep in either dialog changes nothing. That Reset
-// settings animates the theme back is transition.test.ts's.
+// Playground's code, and says the theme it returns to; Keep in either dialog
+// changes nothing. That Reset settings animates the theme back is
+// transition.test.ts's.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { filesText } from '../../src/apps/files/files-text.ts';
@@ -14,7 +15,7 @@ import { DEFAULTS, DESKTOP, DIALOG, openSettingsPage, record, rootSettings, SETT
 vi.setConfig({ testTimeout: 120_000 });
 
 const PLAYGROUND = JSON.stringify({ format: 2, code: 'console.log(1);' });
-const CHOSEN = { palette: 'violet', wallpaper: 'still', motion: 'reduce', transparency: 'solid', text: 'largest' } as const;
+const CHOSEN = { palette: 'ocean', wallpaper: 'still', motion: 'reduce', transparency: 'solid', text: 'largest' } as const;
 
 // Settings open on Data, with two of the visitor's files, Playground code
 // and every setting changed from its default, kept.
@@ -32,6 +33,19 @@ async function openData(): Promise<Page> {
   await showSection(page, 'data');
   return page;
 }
+
+// Starts recording every text the shell's own status region shows, in order
+// (the Terminal and the Playground have regions of their own).
+const listen = (page: Page) =>
+  page.evaluate(() => {
+    const heard: string[] = [];
+    Object.assign(window, { heard });
+    new MutationObserver(() => {
+      const text = document.querySelector('#os [role="status"][data-req="005-os-shell-FR-041"]')?.textContent ?? '';
+      if (text !== '' && heard.at(-1) !== text) heard.push(text);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+const heard = (page: Page) => page.evaluate(() => (window as unknown as { heard: string[] }).heard.slice());
 
 const storedItem = (page: Page, key: string) => page.evaluate((name) => localStorage.getItem(name), key);
 
@@ -59,8 +73,8 @@ describe('012-settings-FR-061: Reset my files in Data is Files’ reset, with it
   });
 });
 
-describe('012-settings-FR-062: Reset settings returns every default and touches nothing else', () => {
-  test('Keep my settings changes nothing; Reset settings returns the defaults and keeps the files and the Playground’s code', async () => {
+describe('012-settings-FR-025 012-settings-FR-062: Reset settings returns every default, says the theme once and touches nothing else', () => {
+  test('Keep my settings changes nothing; Reset settings from Ocean returns the defaults, says “Theme: Graphite” once and keeps the files and the Playground’s code', async () => {
     const page = await openData();
     await press(page, settingsText.resetSettings.button);
     expect(await page.locator(`${DIALOG} h2`).textContent()).toBe('Reset settings?');
@@ -69,9 +83,11 @@ describe('012-settings-FR-062: Reset settings returns every default and touches 
     expect(await storedItem(page, 'cv-settings')).toBe(record(CHOSEN));
 
     await press(page, settingsText.resetSettings.button);
+    await listen(page);
     await page.locator(DIALOG).getByRole('button', { name: settingsText.resetSettings.confirm, exact: true }).click();
     await themeSettled(page);
     expect(await rootSettings(page)).toEqual(DEFAULTS);
+    await expect.poll(async () => (await heard(page)).filter((text) => text.startsWith('Theme: '))).toEqual(['Theme: Graphite']);
     expect(await storedItem(page, 'cv-settings')).toBe(null);
     expect(Object.keys(await kept(page)).sort()).toEqual([`${HOME}/notes`, `${HOME}/notes/a.txt`]);
     expect(await storedItem(page, 'cv-playground')).toBe(PLAYGROUND);
