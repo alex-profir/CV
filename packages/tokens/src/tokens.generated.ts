@@ -1037,7 +1037,7 @@ export const themeValues = {
     "color.vim-warning": "#fcd34d",
     "color.wallpaper": "#0c0d12",
     "color.wallpaper-dots": "#ffffff0d",
-    "color.wallpaper-glow": "#4ade8061",
+    "color.wallpaper-glow": "#4ade805e",
     "color.wallpaper-glow-second": "#a3e63533",
     "color.wallpaper-top": "#171821",
     "color.window-border": "#ffffff12",

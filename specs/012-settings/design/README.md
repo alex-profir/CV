@@ -61,7 +61,8 @@ Every state shows the still wallpaper with its second glow at `82% 88%` (FR-032)
 
 Graphite is today's. The other four are proposed here for the owner to sign, and `review.md`
 records them as signed. Each preset's two glows are a hue pair at the same alpha as Graphite's
-(`61` and `33`), so the balls read as the same object in a new colour. Tokens named as in
+(`61` and `33`; Forest's first is `5e`, a step dimmer, amended by the owner 2026-12-16), so the balls read as
+the same object in a new colour. Tokens named as in
 `contracts/palettes.md`.
 
 | Preset | `wallpaper-glow` | `wallpaper-glow-second` | `shell-accent` and `focus-shell` | `terminal-selection` | `code.selection` | `playground.primary` |
@@ -69,7 +70,7 @@ records them as signed. Each preset's two glows are a hue pair at the same alpha
 | Graphite | `#818cf861` | `#2dd4bf33` | `#a5b4fc` | `#818cf8` | `#818cf840` | `#a5b4fc` |
 | Ocean (cyan, deep blue) | `#22d3ee61` | `#3b82f633` | `#67e8f9` | `#22d3ee` | `#22d3ee40` | `#67e8f9` |
 | Ember (orange, rose) | `#fb923c61` | `#fb718533` | `#fdba74` | `#fb923c` | `#fb923c40` | `#fdba74` |
-| Forest (green, lime) | `#4ade8061` | `#a3e63533` | `#86efac` | `#4ade80` | `#4ade8040` | `#86efac` |
+| Forest (green, lime) | `#4ade805e` | `#a3e63533` | `#86efac` | `#4ade80` | `#4ade8040` | `#86efac` |
 | Violet (purple, magenta) | `#c084fc61` | `#e879f933` | `#d8b4fe` | `#c084fc` | `#c084fc40` | `#d8b4fe` |
 
 `terminal-selection-text` and `playground.primary-text` stay `#0c0d12` in every preset.
