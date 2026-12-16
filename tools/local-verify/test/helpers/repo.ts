@@ -94,7 +94,7 @@ export type NpmBehavior = {
   leaveFile?: string;
   // For `npm test`: the Vitest JSON report it writes. `files` defaults to
   // every test file of the repository, as the traceability check lists them.
-  report?: { files?: string[]; failedFiles?: string[]; success?: boolean; failed?: number; skipped?: number };
+  report?: { files?: string[]; failedFiles?: string[]; unstartedFiles?: string[]; success?: boolean; failed?: number; skipped?: number };
 };
 
 export type FakeOptions = {
@@ -154,6 +154,8 @@ if (command === 'gh') {
       numPendingTests: skipped,
       testResults: files.map((file) => {
         const status = failedFiles.includes(file) ? 'failed' : 'passed';
+        // A file a bailed run never started: Vitest lists it as passed, with no tests.
+        if ((report.unstartedFiles ?? []).includes(file)) return { name: path.join(cwd, file), status: 'passed', assertionResults: [] };
         return { name: path.join(cwd, file), status, assertionResults: [{ status }, { status }] };
       }),
     }));
