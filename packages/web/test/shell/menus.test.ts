@@ -30,10 +30,10 @@ describe('005-os-shell-FR-013: the menu bar holds the site menu, the focused win
     expect(await name.getAttribute('aria-disabled')).toBe('true');
   });
 
-  test('the site menu holds About this site, the CV as a page and the repository', async () => {
+  test('the site menu holds About this site, Settings (012), the CV as a page and the repository', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await page.click('#menu-title-site');
-    expect(await items(page, 'site')).toEqual(['About this site', 'Open the CV as a page', 'Source code on GitHub']);
+    expect(await items(page, 'site')).toEqual(['About this site', 'Settings…', 'Open the CV as a page', 'Source code on GitHub']);
     expect(await page.locator('#menu-site a').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/cv', siteData.repository]);
   });
 });

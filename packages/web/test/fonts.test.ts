@@ -167,7 +167,7 @@ describe('004-cv-page-FR-046: the fonts are declared without a literal the token
       ),
     );
     const others = builtSheets().filter((sheet) => !sheet.file.startsWith('/playground/') && !linked.has(sheet.file));
-    expect(others.map((sheet) => sheet.file.replace(/-[\w-]{8}\.css$/, '')).sort()).toEqual(['/assets/files', '/assets/picker']);
+    expect(others.map((sheet) => sheet.file.replace(/-[\w-]{8}\.css$/, '')).sort()).toEqual(['/assets/files', '/assets/picker', '/assets/settings']);
     for (const sheet of others) expect(fontFaces(sheet.css), sheet.file).toEqual([]);
     const sheets = builtSheets().filter((sheet) => linked.has(sheet.file));
     expect(sheets).toHaveLength(2);

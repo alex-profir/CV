@@ -36,8 +36,8 @@ describe('005-os-shell-FR-031: the home screen shows every app and About this si
       const page = await phone(width, height);
       const label = `${width} × ${height}`;
       expect(await page.locator('#os .home').getAttribute('aria-label'), label).toBe('Home screen');
-      expect(await page.locator('#os .app-icon').evaluateAll((icons) => icons.map((icon) => icon.textContent)), label).toEqual(['CV', 'Terminal', 'Playground', 'Files']);
-      expect(await page.locator('#os .app-icon .app-glyph').count(), label).toBe(4);
+      expect(await page.locator('#os .app-icon').evaluateAll((icons) => icons.map((icon) => icon.textContent)), label).toEqual(['CV', 'Terminal', 'Playground', 'Files', 'Settings']);
+      expect(await page.locator('#os .app-icon .app-glyph').count(), label).toBe(5);
       expect(await page.locator('#os .home .about').isVisible(), label).toBe(true);
       expect(await scrolls(page), label).toEqual({ x: 0, body: 0 });
       await page.context().close();
@@ -126,6 +126,8 @@ describe('005-os-shell-FR-036: the phone shell works with an external keyboard',
     expect(await focusIs(page, '#os .app-icon[data-view="playground"]')).toBe(true);
     await page.keyboard.press('Tab');
     expect(await focusIs(page, '#os .app-icon[data-view="files"]')).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await focusIs(page, '#os .app-icon[data-view="settings"]')).toBe(true);
     await page.keyboard.press('Tab');
     expect(await focusIs(page, '#os .home .about')).toBe(true);
     await expectIndicator(page, 'About this site');
