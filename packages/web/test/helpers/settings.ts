@@ -1,6 +1,7 @@
 // Settings test helpers (012-settings): opening Settings in either shell on
 // the real build, choosing as a visitor does, seeding what a later visit
 // finds kept, and reading the swapped colours the page computes.
+import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import { themeValues } from '@cv/tokens';
 import { settingsText } from '../../src/apps/settings/settings-text.ts';
@@ -9,6 +10,7 @@ import type { Palette, Settings } from '../../src/settings/core.ts';
 import { SESSION_KEY } from '../../src/settings/session.ts';
 import { openShell, settle } from './shell.ts';
 import type { ShellOptions } from './shell.ts';
+import type { Write } from './wallpaper-mock.ts';
 
 export { DESKTOP, PHONE, SHELLS, isPhone } from './files.ts';
 
@@ -107,6 +109,47 @@ export function ableToDraw<T extends Partial<ShellOptions>>(options: T): T & { b
     },
   };
 }
+
+// The real wallpaper bundle wired to vgpu's mock adapter (T122), for
+// `buildWallpaper` to build as the site builds the bundle.
+export const WALLPAPER_MOCK = fileURLToPath(new URL('./wallpaper-mock.ts', import.meta.url));
+
+// A canvas's WebGPU context that draws into a texture of the configured
+// device, vgpu's mock one here.
+const MOCK_CONTEXT = () => {
+  const own = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+    if (kind !== 'webgpu') return (own as (...args: unknown[]) => RenderingContext | null).call(this, kind, ...rest);
+    const canvas = this;
+    let configured: GPUCanvasConfiguration | null = null;
+    return {
+      canvas,
+      configure: (configuration: GPUCanvasConfiguration) => void (configured = configuration),
+      unconfigure: () => void (configured = null),
+      getConfiguration: () => configured,
+      getCurrentTexture: () => configured!.device.createTexture({ size: [canvas.width, canvas.height], format: configured!.format, usage: GPUTextureUsage.RENDER_ATTACHMENT }),
+    } as unknown as GPUCanvasContext;
+  } as typeof HTMLCanvasElement.prototype.getContext;
+};
+
+// A page that can draw, with `bundle()`, WALLPAPER_MOCK built, served for
+// `wallpaper-` and no service worker to answer for it.
+export function drawnOnMock<T extends Partial<ShellOptions>>(options: T, bundle: () => string): T & { serviceWorkers: 'block'; beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
+  const able = ableToDraw({ ...options, serviceWorkers: 'block' as const });
+  return {
+    ...able,
+    beforeGoto: async (page) => {
+      await able.beforeGoto(page);
+      await page.addInitScript(MOCK_CONTEXT);
+      await page.route(/\/assets\/wallpaper-[\w-]+\.js$/, (route) => route.fulfill({ contentType: 'text/javascript', body: bundle() }));
+    },
+  };
+}
+
+// The wallpaper's parameters writes so far: floats 0-1 the canvas's size,
+// 2-3 and 4-5 the balls' centres and 6 the radius, in canvas pixels; 8-11
+// and 12-15 the two colours.
+export const wallpaperWrites = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperWrites: Write[] }).wallpaperWrites.slice());
 
 // The visible text the shell cuts off, by its first 30 characters, and
 // "the page scrolls sideways" when it does. A box that scrolls its own

@@ -6,55 +6,19 @@
 // the site builds the bundle, the GPU being the only thing faked. Each frame
 // of the change the balls' colours written are the root's computed glow
 // colours of that frame, and they end exactly on the new preset's.
-import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import type { Page } from 'playwright';
 import { buildWallpaper } from '../../scripts/build-site.ts';
 import { openShell } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
-import { ableToDraw, DESKTOP, openSettings, presetRgba, presetRadio, themeSettled } from '../helpers/settings.ts';
+import { DESKTOP, drawnOnMock, openSettings, presetRgba, presetRadio, themeSettled, WALLPAPER_MOCK, wallpaperWrites } from '../helpers/settings.ts';
 import type { Rgba } from '../helpers/settings.ts';
-import type { Write } from '../helpers/wallpaper-mock.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
-const ENTRY = fileURLToPath(new URL('../helpers/wallpaper-mock.ts', import.meta.url));
 let bundle = '';
-beforeAll(async () => void ({ code: bundle } = await buildWallpaper(ENTRY)), 180_000);
+beforeAll(async () => void ({ code: bundle } = await buildWallpaper(WALLPAPER_MOCK)), 180_000);
 
-// A canvas's WebGPU context that draws into a texture of the configured
-// device, vgpu's mock one here.
-const CONTEXT = () => {
-  const own = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-    if (kind !== 'webgpu') return (own as (...args: unknown[]) => RenderingContext | null).call(this, kind, ...rest);
-    const canvas = this;
-    let configured: GPUCanvasConfiguration | null = null;
-    return {
-      canvas,
-      configure: (configuration: GPUCanvasConfiguration) => void (configured = configuration),
-      unconfigure: () => void (configured = null),
-      getConfiguration: () => configured,
-      getCurrentTexture: () => configured!.device.createTexture({ size: [canvas.width, canvas.height], format: configured!.format, usage: GPUTextureUsage.RENDER_ATTACHMENT }),
-    } as unknown as GPUCanvasContext;
-  } as typeof HTMLCanvasElement.prototype.getContext;
-};
-
-// A page that can draw, with the mock-wired bundle for `wallpaper-` and no
-// service worker to answer for it.
-function mocked<T extends Partial<ShellOptions>>(options: T): T & { serviceWorkers: 'block'; beforeGoto: NonNullable<ShellOptions['beforeGoto']> } {
-  const able = ableToDraw({ ...options, serviceWorkers: 'block' as const });
-  return {
-    ...able,
-    beforeGoto: async (page) => {
-      await able.beforeGoto(page);
-      await page.addInitScript(CONTEXT);
-      await page.route(/\/assets\/wallpaper-[\w-]+\.js$/, (route) => route.fulfill({ contentType: 'text/javascript', body: bundle }));
-    },
-  };
-}
-
-const writes = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperWrites: Write[] }).wallpaperWrites.slice());
+const mocked = <T extends Partial<ShellOptions>>(options: T) => drawnOnMock(options, () => bundle);
 
 // A computed colour, `rgb()` or `rgba()`, as channels from 0 to 1.
 function channels(text: string): number[] {
@@ -74,14 +38,14 @@ describe('012-settings-FR-020: during a theme change the moving wallpaper takes 
     const page = await openShell(mocked(DESKTOP));
     await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
     await openSettings(page);
-    expect(written((await writes(page)).at(-1)!.floats)).toEqual(graphite());
+    expect(written((await wallpaperWrites(page)).at(-1)!.floats)).toEqual(graphite());
 
-    const from = (await writes(page)).length;
+    const from = (await wallpaperWrites(page)).length;
     await presetRadio(page, 'ocean').click();
     await themeSettled(page);
-    await expect.poll(async () => written((await writes(page)).at(-1)!.floats)).toEqual(ocean());
+    await expect.poll(async () => written((await wallpaperWrites(page)).at(-1)!.floats)).toEqual(ocean());
 
-    const change = (await writes(page)).slice(from);
+    const change = (await wallpaperWrites(page)).slice(from);
     for (const { floats, glows } of change) {
       const [a, b] = glows.map(channels);
       for (const [got, want] of [

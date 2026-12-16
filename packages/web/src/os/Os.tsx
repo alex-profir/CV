@@ -86,6 +86,8 @@ export function Os({ resume, siteData, apps }: OsProps) {
   const leaving = useRef(new Map<WindowId, { stop: () => void; action: OsAction }>());
   // Windows whose app has answered its close, so it closes without asking again.
   const allowed = useRef(new Set<WindowId>());
+  // The moving wallpaper's check, once the shell is ready.
+  const wallpaper = useRef<(() => void) | null>(null);
 
   const viewName = useCallback((view: WindowId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
@@ -151,7 +153,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
     followTabs();
     // The moving wallpaper, only now, after the shell is ready (FR-042), and
     // the session kept when the page is hidden or left (FR-045, FR-078).
-    startWallpaper();
+    wallpaper.current = startWallpaper();
     keepOnLeaving();
     // The requirement data, once the shell is ready (007 research R9).
     startLoading();
@@ -166,6 +168,12 @@ export function Os({ resume, siteData, apps }: OsProps) {
       dispatch(state.shell === 'desktop' ? { type: 'open', view } : { type: 'mobileOpen', view });
     } else if (state.shell === 'mobile' && state.mobile.open === null && isView(early)) dispatch({ type: 'mobileOpen', view: early });
   }, [state.shell, state.mobile.open, apps]);
+
+  // A switch of shell mounts the other shell's wallpaper host: the moving
+  // wallpaper follows it there once it's in the page (012-settings FR-037).
+  useEffect(() => {
+    wallpaper.current?.();
+  }, [state.shell]);
 
   // A link pasted into a tab already on the site changes only the fragment:
   // no load, so it is read here, as on hydration (008 FR-053, FR-060).

@@ -14,7 +14,9 @@
 // (FR-032, FR-039, FR-042). The place is two custom properties on the root,
 // which the inline script sets from the session before the first paint; the
 // balls start from the session's place, velocity and clock, and the session
-// keeps them when the page is left and when they stop (FR-045).
+// keeps them when the page is left and when they stop (FR-045). It gives
+// the check back: the shell calls it once a switch of shell has mounted the
+// other shell's host, and the wallpaper moves there (FR-037).
 import { reducedMotion } from '../os/motion.ts';
 import { keepFrom, keepSession, keptSession } from '../os/session.ts';
 import type { Kept, Vec2 } from './physics.ts';
@@ -22,7 +24,7 @@ import type { Kept, Vec2 } from './physics.ts';
 type Handle = { drawn: Promise<void>; stop(): void; settle(): Promise<Vec2>; position(): Vec2; balls(): Kept };
 type Bundle = { start(host: HTMLElement, options: { signal: AbortSignal; onLost(): void; kept?: Kept }): Promise<Handle | null> };
 
-export function startWallpaper(): void {
+export function startWallpaper(): () => void {
   const root = document.documentElement;
   const forced = matchMedia('(forced-colors: active)');
   let running: { host: HTMLElement; stop(): void } | null = null;
@@ -96,9 +98,10 @@ export function startWallpaper(): void {
   };
   const adapter = 'gpu' in navigator ? navigator.gpu.requestAdapter().catch(() => null) : null;
   void adapter?.then((found) => found ?? unavailable());
-  new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-wallpaper', 'data-motion', 'data-shell'] });
+  new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-wallpaper', 'data-motion'] });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', update);
   forced.addEventListener('change', update);
   addEventListener('resize', update);
   update();
+  return update;
 }
