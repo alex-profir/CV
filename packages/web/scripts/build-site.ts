@@ -105,7 +105,9 @@ const SSR_ENTRY = 'src/render.tsx';
 // the restore and its hold-back, and Data's kept-layout row): 159,590 measured
 // after T115, plus the same 172 bytes of headroom, is 159,762, under the cap;
 // the twelve-apps grid test builds 159,630. T121's adapter asked for once,
-// whatever the switch, measures 159,616, under it.
+// whatever the switch, measures 159,616, under it. The owner's review (Phase
+// 13: Data's two rows gone, the wallpaper held still rather than swapped)
+// measures 159,612, under it.
 export const OS_BUDGET = 159_762;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15

@@ -1,8 +1,10 @@
 /// <reference types="vgpu/client" />
 // The moving wallpaper's drawing (012-settings contracts/wallpaper.md The
 // renderer, research R10): the one file that imports vgpu. One full-screen
-// effect, the shader of wallpaper.wgsl, drawn every frame into a canvas at a
-// quarter of the screen's size. Whatever goes wrong, the GPU missing, `init`
+// effect, the shader of wallpaper.wgsl, drawn each frame into a canvas at a
+// quarter of the screen's size while there is something to draw: held still,
+// it draws one frame and schedules nothing until woken (contracts/wallpaper.md
+// Held still, FR-041). Whatever goes wrong, the GPU missing, `init`
 // refused, the device lost, ends as `unavailable`, never as an error thrown
 // at the page (FR-040).
 import { effect, frameLoop, init as browserInit, surface } from 'vgpu';
@@ -12,13 +14,15 @@ import shader from './wallpaper.wgsl';
 export type Colour = readonly [number, number, number, number];
 
 export type Renderer = {
-  // The canvas's size in its own pixels.
-  size(): readonly [number, number];
   // The balls' centres and the glow's radius, in the canvas's pixels.
   setBalls(a: readonly [number, number], b: readonly [number, number], radius: number): void;
   setColours(a: Colour, b: Colour): void;
+  // Hidden or covered: nothing is drawn until resumed.
   pause(): void;
   resume(): void;
+  // Draws again after a frame whose tick said there was nothing more to draw,
+  // now, or once resumed if paused.
+  wake(): void;
   stop(): void;
   // The device was taken away; the wallpaper is unavailable from then on.
   onLost(listener: () => void): void;
@@ -28,8 +32,9 @@ export type RendererOptions = {
   // vgpu's `init`, or its mock's in a test.
   init?: () => Promise<Gpu>;
   // Called before each frame is drawn with the seconds since the last one,
-  // 0 for the first after a start or a resume, so nothing jumps (FR-041).
-  tick(seconds: number): void;
+  // 0 for the first after a start, a resume or a wake, so nothing jumps
+  // (FR-041). False: this frame is the last until `wake()`.
+  tick(seconds: number): boolean;
 };
 
 // Starts drawing into `canvas`, or gives null when the wallpaper can't be drawn.
@@ -47,6 +52,9 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
   let loop: FrameLoopHandle | null = null;
   let last: number | null = null;
   let stopped = false;
+  let paused = false;
+  // Nothing more to draw until woken.
+  let idle = false;
   // The device's own `lost`, which the browser settles when it takes the
   // device away, or vgpu's where the device has none.
   void (gpu.gpu.lost ?? gpu.lost).then(() => {
@@ -56,19 +64,23 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
     for (const listener of [...lost]) listener();
   });
   const run = () => {
+    if (loop !== null || stopped || paused || idle) return;
     last = null;
     loop = frameLoop(gpu, (frame) => {
       const now = performance.now();
-      options.tick(last === null ? 0 : (now - last) / 1000);
+      const more = options.tick(last === null ? 0 : (now - last) / 1000);
       last = now;
       params.size = [...target.size] as [number, number];
       glow.set({ params });
       frame.pass(target, glow);
+      if (more) return;
+      idle = true;
+      loop?.stop();
+      loop = null;
     });
   };
   run();
   return {
-    size: () => target.size as readonly [number, number],
     setBalls(a, b, radius) {
       params.a = [a[0], a[1]];
       params.b = [b[0], b[1]];
@@ -79,11 +91,17 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
       params.cb = b;
     },
     pause() {
+      paused = true;
       loop?.stop();
       loop = null;
     },
     resume() {
-      if (loop === null && !stopped) run();
+      paused = false;
+      run();
+    },
+    wake() {
+      idle = false;
+      run();
     },
     stop() {
       stopped = true;

@@ -3,10 +3,11 @@
 // about the centre in both shells; the switch is on by default below the
 // picker; with motion reduced, by the system or by Always reduce, it is off,
 // can't be turned on and says why, and the visitor's choice is kept so the
-// movement can come back. The moving balls (FR-032, FR-037, FR-045) are
-// drawn by the real bundle on vgpu's mock adapter (T122), whose parameters
-// writes hold the canvas's size, the balls' centres and the radius; the
-// shader's falloff against the CSS, pixel for pixel, is the owner's (T100).
+// movement can come back. The balls (FR-032, FR-037, FR-041, FR-045), moving
+// and held still, are drawn by the real bundle on vgpu's mock adapter (T122),
+// whose parameters writes hold the canvas's size, the balls' centres, the
+// radius and the colours; the shader's falloff against the CSS, pixel for
+// pixel, is the owner's (T100).
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { buildWallpaper } from '../../scripts/build-site.ts';
@@ -14,7 +15,7 @@ import { settingsText } from '../../src/apps/settings/settings-text.ts';
 import { siteText } from '../../src/site-text.ts';
 import { openShell, openShellHeld, resize, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
-import { DESKTOP, drawnOnMock, openSettings, openSettingsPage, PHONE, PICKER, record, rootSettings, seededSession, seededSettings, SETTINGS, switchState, WALLPAPER_MOCK, wallpaperWrites } from '../helpers/settings.ts';
+import { DESKTOP, drawnOnMock, openSettings, openSettingsPage, PHONE, PICKER, presetRadio, presetRgba, record, rootSettings, seededSession, seededSettings, SETTINGS, switchState, themeSettled, WALLPAPER_MOCK, wallpaperWrites } from '../helpers/settings.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -25,30 +26,33 @@ const mocked = <T extends Partial<ShellOptions>>(options: T) => drawnOnMock(opti
 type Point = [number, number];
 
 // The still glows' centres in the shell's root `selector`, in CSS px of the viewport.
+// With the canvas live the glows are hidden, so they are read with its mark
+// taken off and put back in the same task, which nothing paints between.
 const stillGlows = (page: Page, selector: string) =>
   page.locator(selector).evaluate((element): Point[] => {
     const box = element.getBoundingClientRect();
-    return [...getComputedStyle(element).backgroundImage.matchAll(/at ([\d.]+)% ([\d.]+)%/g)].map(([, x, y]) => [box.left + (Number(x) / 100) * box.width, box.top + (Number(y) / 100) * box.height]);
+    const host = element.querySelector<HTMLElement>(':scope > .wallpaper[data-wallpaper-live]');
+    delete host?.dataset['wallpaperLive'];
+    const image = getComputedStyle(element).backgroundImage;
+    if (host) host.dataset['wallpaperLive'] = '';
+    return [...image.matchAll(/at ([\d.]+)% ([\d.]+)%/g)].map(([, x, y]) => [box.left + (Number(x) / 100) * box.width, box.top + (Number(y) / 100) * box.height]);
   });
 
 // The balls' centres of each frame written so far, in CSS px of the viewport,
-// with the viewport's size then. The canvas is a quarter of the screen,
-// scaled up from the host's corner. A write of radius 1 is the renderer's
-// placeholder before the first frame.
-const frames = async (page: Page) => {
-  const [left, top, width, height] = await page.locator('#os .wallpaper').evaluate((host) => [host.getBoundingClientRect().left, host.getBoundingClientRect().top, innerWidth, innerHeight]);
+// with the canvas's size then. The canvas is a quarter of the screen, scaled
+// up 4 times from the host's corner (contracts/wallpaper.md Geometry). A
+// write of radius 1 is the renderer's placeholder before the first frame.
+const frames = async (page: Page, host = '#os .wallpaper') => {
+  const [left, top] = await page.locator(host).evaluate((element) => [element.getBoundingClientRect().left, element.getBoundingClientRect().top]);
   return (await wallpaperWrites(page))
     .map(({ floats }) => floats)
     .filter((floats) => floats[6] !== 1)
-    .map((floats) => {
-      const k = width! / floats[0]!;
-      return { size: [floats[0]!, floats[1]!], a: [left! + floats[2]! * k, top! + floats[3]! * k] as Point, b: [left! + floats[4]! * k, top! + floats[5]! * k] as Point };
-    });
+    .map((floats) => ({ size: [floats[0]!, floats[1]!], a: [left! + floats[2]! * 4, top! + floats[3]! * 4] as Point, b: [left! + floats[4]! * 4, top! + floats[5]! * 4] as Point, radius: floats[6]! * 4 }));
 };
 
-const near = (got: Point, want: Point) => {
-  expect(Math.abs(got[0] - want[0])).toBeLessThanOrEqual(1);
-  expect(Math.abs(got[1] - want[1])).toBeLessThanOrEqual(1);
+const near = (got: Point, want: Point, within = 1) => {
+  expect(Math.abs(got[0] - want[0])).toBeLessThanOrEqual(within);
+  expect(Math.abs(got[1] - want[1])).toBeLessThanOrEqual(within);
 };
 
 describe('012-settings-FR-032: the still glows are a mirrored pair about the centre, where the balls start', () => {
@@ -118,18 +122,78 @@ describe('012-settings-FR-032 012-settings-FR-045: the moving balls\' first fram
   });
 });
 
-describe('012-settings-FR-030: the switch starts and stops the moving wallpaper', () => {
-  test('on: the host is live with one canvas; off: neither', async () => {
-    const page = await openShell(mocked(seededSettings(DESKTOP, record({ wallpaper: 'still' }))));
-    const host = page.locator('#os .desktop > .wallpaper');
-    const shown = () => host.evaluate((element) => [element.hasAttribute('data-wallpaper-live'), element.querySelectorAll('canvas').length]);
-    expect(await shown()).toEqual([false, 0]);
+// Waits `count` of the page's animation frames.
+const animationFrames = (page: Page, count = 30) =>
+  page.evaluate((count) => new Promise((done) => {
+    let left = count;
+    const next = () => (--left <= 0 ? done(0) : requestAnimationFrame(next));
+    requestAnimationFrame(next);
+  }), count);
+
+// Whether the host shows the drawing, and how many canvases it holds.
+const shown = (page: Page) => page.locator('#os .desktop > .wallpaper').evaluate((host) => [host.hasAttribute('data-wallpaper-live'), host.querySelectorAll('canvas').length]);
+
+// The parameters' two colours, `ca` and `cb`, as a preset's tokens read them.
+const colours = (floats: number[]) => [floats.slice(8, 12), floats.slice(12, 16)].map(([r, g, b, a]) => [Math.round(r! * 255), Math.round(g! * 255), Math.round(b! * 255), Math.round(a! * 100) / 100]);
+
+// The drawing is held: frames go by and nothing more is written.
+async function held(page: Page): Promise<void> {
+  await animationFrames(page);
+  const before = (await wallpaperWrites(page)).length;
+  await animationFrames(page);
+  expect((await wallpaperWrites(page)).length).toBe(before);
+}
+
+const STILL = record({ wallpaper: 'still' });
+
+describe('012-settings-FR-030 012-settings-FR-041 012-settings-FR-042 012-settings-FR-046: the switch moves and holds one drawing, and held it draws nothing more', () => {
+  test('off: the balls halt, the one canvas stays live, then no frame is written, the last at the glow variables; on again: the first write is the held one', async () => {
+    const page = await openShell(mocked(DESKTOP));
+    await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
     await openSettings(page);
     const control = page.locator(`${SETTINGS} [role="switch"]`);
     await control.click();
-    await expect.poll(shown).toEqual([true, 1]);
+    // The halt's place is written to the glow variables when the balls stop.
+    await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--wallpaper-glow-x') !== '', undefined, { timeout: 10_000 });
+    await held(page);
+    expect(await shown(page)).toEqual([true, 1]);
+    const last = (await frames(page)).at(-1)!;
+    const [first, second] = await stillGlows(page, '#os .desktop');
+    near(last.a, first!, 0.5);
+    near(last.b, second!, 0.5);
+
+    const count = (await frames(page)).length;
     await control.click();
-    await expect.poll(shown, { timeout: 10_000 }).toEqual([false, 0]);
+    await expect.poll(async () => (await frames(page)).length).toBeGreaterThan(count);
+    const moving = (await frames(page))[count]!;
+    expect([moving.a, moving.b]).toEqual([last.a, last.b]);
+    expect(await shown(page)).toEqual([true, 1]);
+  });
+
+  test('a visit starting still draws the kept place, live with one canvas, and writes no more', async () => {
+    const page = await openShell(mocked(seededSettings(seededSession(DESKTOP, { balls: { x: 0.3, y: 0.6, vx: -0.05, vy: 0.02, t: 41 } }), STILL)));
+    await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+    await held(page);
+    expect(await shown(page)).toEqual([true, 1]);
+    const [first, second] = await stillGlows(page, '#os .desktop');
+    near(first!, [0.3 * 1440, 0.6 * 900], 0.5);
+    const last = (await frames(page)).at(-1)!;
+    near(last.a, first!, 0.5);
+    near(last.b, second!, 0.5);
+  });
+
+  test('a theme change while held is drawn, ends on the new colours, and then writes no more', async () => {
+    const page = await openShell(mocked(seededSettings(DESKTOP, STILL)));
+    await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+    await openSettings(page);
+    await held(page);
+    const before = (await wallpaperWrites(page)).length;
+    await presetRadio(page, 'ocean').click();
+    await themeSettled(page);
+    await held(page);
+    const writes = await wallpaperWrites(page);
+    expect(writes.length).toBeGreaterThan(before + 5);
+    expect(colours(writes.at(-1)!.floats)).toEqual([presetRgba('ocean', 'color.wallpaper-glow'), presetRgba('ocean', 'color.wallpaper-glow-second')]);
   });
 });
 
@@ -147,6 +211,18 @@ describe('012-settings-FR-037: a resize keeps the balls mirrored about the new c
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(700);
     }
+  });
+
+  test('at 390 × 844 the canvas is 98 × 211 pixels and the written centres × 4 are the still glows\' within 0.5 CSS px in both axes', async () => {
+    const page = await openShell(mocked({ ...PHONE, width: 390, height: 844 }));
+    await page.locator('#os .home > .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+    expect(await page.locator('#os .home').evaluate((home) => [home.getBoundingClientRect().width, home.getBoundingClientRect().height])).toEqual([390, 844]);
+    const [first, second] = await stillGlows(page, '#os .home');
+    const frame = (await frames(page, '#os .home > .wallpaper')).at(-1)!;
+    expect(frame.size).toEqual([98, 211]);
+    near(frame.a, first!, 0.5);
+    near(frame.b, second!, 0.5);
+    expect(frame.radius).toBe(900);
   });
 
   test('a resize that switches to the phone shell moves the moving wallpaper to the home screen\'s host, live once home', async () => {

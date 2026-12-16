@@ -72,6 +72,7 @@ describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored
         const { a, b } = balls(body);
         const k = SIZE[0] / 1440;
         renderer.setBalls([a.x * k, a.y * k], [b.x * k, b.y * k], 900 * k);
+        return true;
       },
     }))!;
     runFrames(3);
@@ -88,7 +89,7 @@ describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored
   test('paused, frames pass with no tick and no write; resumed, the first tick is 0 seconds', async () => {
     const mock = await mockGpu();
     const ticks: number[] = [];
-    const renderer = (await startRenderer(mock.canvas, { init: mock.init, tick: (seconds) => void ticks.push(seconds) }))!;
+    const renderer = (await startRenderer(mock.canvas, { init: mock.init, tick: (seconds) => ticks.push(seconds) > 0 }))!;
     runFrames(2);
     renderer.pause();
     const written = mock.writes.length;
@@ -100,10 +101,28 @@ describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored
     expect(ticks[2]).toBe(0);
   });
 
+  test('a tick that says it is the last draws that frame and no more until woken; woken while paused it draws once resumed, from 0 seconds', async () => {
+    const mock = await mockGpu();
+    const ticks: number[] = [];
+    const renderer = (await startRenderer(mock.canvas, { init: mock.init, tick: (seconds) => ticks.push(seconds) < 2 }))!;
+    runFrames(5);
+    expect([ticks.length, mock.writes.length]).toEqual([2, 2]);
+    renderer.wake();
+    runFrames(3);
+    expect([ticks.length, mock.writes.length, ticks[2]]).toEqual([3, 3, 0]);
+    renderer.pause();
+    renderer.wake();
+    runFrames(3);
+    expect(ticks).toHaveLength(3);
+    renderer.resume();
+    runFrames(3);
+    expect([ticks.length, ticks[3]]).toEqual([4, 0]);
+  });
+
   test('stop releases the GPU, and the frames after it tick and write nothing', async () => {
     const mock = await mockGpu();
     let ticks = 0;
-    const renderer = (await startRenderer(mock.canvas, { init: mock.init, tick: () => void (ticks += 1) }))!;
+    const renderer = (await startRenderer(mock.canvas, { init: mock.init, tick: () => (ticks += 1) > 0 }))!;
     runFrames(1);
     renderer.stop();
     expect(mock.gpu.disposed).toBe(true);
@@ -116,7 +135,7 @@ describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored
 describe('012-settings-FR-040: a browser that can’t draw it, or loses the device, ends as unavailable with no error', () => {
   test('an init that rejects gives no renderer, and no error', async () => {
     const mock = await mockGpu();
-    expect(await startRenderer(mock.canvas, { init: () => Promise.reject(new Error('no adapter')), tick: () => undefined })).toBe(null);
+    expect(await startRenderer(mock.canvas, { init: () => Promise.reject(new Error('no adapter')), tick: () => true })).toBe(null);
   });
 
   test('a lost device calls onLost once and stops the loop', async () => {
@@ -130,7 +149,7 @@ describe('012-settings-FR-040: a browser that can’t draw it, or loses the devi
       Object.defineProperty(gpu.gpu, 'lost', { value: lostInfo });
       return gpu;
     };
-    const renderer = (await startRenderer(mock.canvas, { init: losing, tick: (seconds) => void ticks.push(seconds) }))!;
+    const renderer = (await startRenderer(mock.canvas, { init: losing, tick: (seconds) => ticks.push(seconds) > 0 }))!;
     let lost = 0;
     renderer.onLost(() => (lost += 1));
     runFrames(1);

@@ -1,11 +1,15 @@
-// The moving wallpaper's bundle (012-settings research R1, R5, R9, R10,
-// contracts/wallpaper.md The bundle), loaded by the starter only when the
-// wallpaper can move. It puts one canvas, a quarter of the screen's size and
-// scaled up by CSS, in the shell's host, and runs the physics into the
-// renderer each frame: pointers anywhere on the page push the balls (a mouse
-// whenever it moves, touch and pen while in contact), a hidden tab or a
-// covering app pauses it, a resize rescales it, and while a theme change runs
-// the balls take the root's interpolated glow colours frame by frame.
+// The wallpaper's bundle (012-settings research R1, R5, R9, R10,
+// contracts/wallpaper.md The bundle, Held still), loaded by the starter
+// wherever the wallpaper can be drawn. It puts one canvas, a quarter of the
+// screen's size and scaled up by CSS, in the shell's host, and runs the
+// physics into the renderer each frame: pointers anywhere on the page push the
+// balls (a mouse whenever it moves, touch and pen while in contact), a hidden
+// tab or a covering app pauses it, a resize rescales it, and while a theme
+// change runs the balls take the root's interpolated glow colours frame by
+// frame. Held still (off, or motion reduced), it draws the frame at the held
+// place and stops, and draws again only for a resize or a theme change; moving
+// again goes on from the held body, so the still wallpaper and the moving one
+// are one drawing (FR-032, FR-039, FR-041).
 import { balls, calm, CONSTANTS, create, halted, kept, position, resize, step } from './physics.ts';
 import type { Kept, Pointer, Vec2 } from './physics.ts';
 import { startRenderer } from './renderer.ts';
@@ -19,8 +23,12 @@ export type Handle = {
   drawn: Promise<void>;
   stop(): void;
   // Eases the balls to a halt, no drift and no push, and settles with where
-  // ball a stopped, as fractions of the screen; they stay there (FR-042).
+  // ball a stopped, as fractions of the screen; they are held there (FR-042).
   settle(): Promise<Vec2>;
+  // Holds the balls at once where they are (FR-039) and gives the place.
+  hold(): Vec2;
+  // Moves again from where the balls are held; the first frame is the held one.
+  move(): void;
   // Where ball a is now, as fractions of the screen (FR-039).
   position(): Vec2;
   // The place, velocity and clock, for the session (FR-045).
@@ -34,6 +42,8 @@ export type StartOptions = {
   // Where ball a starts, as fractions of the screen, how fast it moves and
   // the drift's clock: the still glows' place, or the session's (FR-045).
   kept?: Kept;
+  // Starts held still: off, or motion reduced (contracts/wallpaper.md Held still).
+  held?: boolean;
   // vgpu's mock `init`, in a test.
   init?: RendererOptions['init'];
 };
@@ -55,17 +65,20 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   const body = create(screen(), from, from?.t, from && { x: from.vx, y: from.vy });
   // While halting: the seconds so far and what to tell when it's over.
   let halt: { seconds: number; done(where: Vec2): void } | null = null;
-  // Once halted the balls stay where they are until the canvas goes.
-  let still = false;
+  // Held: the balls stay where they are until moved again.
+  let still = options.held === true;
   const finish = () => {
     still = true;
+    body.v = { x: 0, y: 0 };
     const asked = halt;
     halt = null;
     asked?.done(position(body));
   };
   const pointers = new Map<number, Pointer>();
   const canvas = document.createElement('canvas');
-  const fit = () => Object.assign(canvas.style, { width: `${innerWidth / SCALE}px`, height: `${innerHeight / SCALE}px`, transform: `scale(${SCALE})`, transformOrigin: '0 0' });
+  // Whole CSS px, so the canvas is exactly ceil(w / 4) × ceil(h / 4) pixels
+  // and x, y and the radius all scale by 1/4; the host clips the overhang.
+  const fit = () => Object.assign(canvas.style, { width: `${Math.ceil(innerWidth / SCALE)}px`, height: `${Math.ceil(innerHeight / SCALE)}px`, transform: `scale(${SCALE})`, transformOrigin: '0 0' });
   fit();
   host.append(canvas);
 
@@ -76,24 +89,30 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   };
   readColours();
   let changing = 0;
+  // A change of `data-palette`, read in the next frame: an instant change,
+  // under reduced motion, runs no transition.
+  let recolour = false;
   let drew: () => void = () => undefined;
   const drawn = new Promise<void>((resolve) => (drew = resolve));
 
   const renderer = await startRenderer(canvas, {
     ...(options.init === undefined ? {} : { init: options.init }),
     tick(seconds) {
-      if (changing > 0) readColours();
+      if (changing > 0 || recolour) readColours();
+      recolour = false;
       if (halt !== null) {
         calm(body, seconds);
         halt.seconds += seconds;
         if (halted(body) || halt.seconds >= CONSTANTS.within) finish();
       } else if (!still) step(body, { pointers: [...pointers.values()] }, seconds);
       const { a, b } = balls(body);
-      const k = renderer!.size()[0] / innerWidth;
+      const k = 1 / SCALE;
       const glow = parseFloat(getComputedStyle(root).getPropertyValue('--token-size-wallpaper-glow'));
       renderer!.setBalls([a.x * k, a.y * k], [b.x * k, b.y * k], glow * k);
       renderer!.setColours(...colours);
       requestAnimationFrame(() => drew());
+      // Held, with no halt and no theme change running, this frame is the last.
+      return !still || halt !== null || changing > 0;
     },
   });
   if (renderer === null || options.signal.aborted) {
@@ -121,18 +140,26 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   on(window, 'resize', () => {
     fit();
     resize(body, screen());
+    renderer.wake();
   });
   // A theme change: the glows' colours read each frame while it runs.
   const glowChange = (event: Event) => GLOWS.includes((event as TransitionEvent).propertyName) && event.target === root;
-  on(root, 'transitionrun', (event) => void (glowChange(event) && (changing += 1)));
+  on(root, 'transitionrun', (event) => {
+    if (!glowChange(event)) return;
+    changing += 1;
+    renderer.wake();
+  });
   for (const type of ['transitionend', 'transitioncancel'])
     on(root, type, (event) => {
       if (!glowChange(event)) return;
       changing = Math.max(0, changing - 1);
       readColours();
+      renderer.wake();
     });
-  // An instant change, under reduced motion, runs no transition.
-  const palette = new MutationObserver(() => requestAnimationFrame(readColours));
+  const palette = new MutationObserver(() => {
+    recolour = true;
+    renderer.wake();
+  });
   palette.observe(root, { attributes: true, attributeFilter: ['data-palette'] });
   // Paused while the tab is hidden or a phone's app covers the wallpaper.
   const shell = host.closest('.mobile');
@@ -169,5 +196,14 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
       };
       if (still || paused()) finish();
     });
-  return { drawn, stop, settle, position: () => position(body), balls: () => kept(body) };
+  const hold = () => {
+    finish();
+    return position(body);
+  };
+  const move = () => {
+    if (halt !== null) finish();
+    still = false;
+    renderer.wake();
+  };
+  return { drawn, stop, settle, hold, move, position: () => position(body), balls: () => kept(body) };
 }

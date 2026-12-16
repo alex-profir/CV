@@ -1,32 +1,47 @@
 // Where the balls stop (012-settings US2, FR-032, FR-039, FR-042,
-// contracts/wallpaper.md Where the balls stop) on the real build. Headless
-// Chromium has no WebGPU adapter, so the page has a stand-in one and the
-// wallpaper's bundle is replaced by a stub that draws nothing: its halt ends
-// at 25% 37.5% after 300 ms, and its balls are at 40% 20% meanwhile. Turned
-// off, the still glows take the halt's place; with motion reduced, the
-// balls' place at once; turned on again, the bundle starts from there; a
-// reload starts from the kept place too (FR-045), which the session holds.
+// contracts/wallpaper.md Where the balls stop, Held still) on the real build.
+// Headless Chromium has no WebGPU adapter, so the page has a stand-in one and
+// the wallpaper's bundle is replaced by a stub that draws nothing: its halt
+// ends at 25% 37.5% after 300 ms, and its balls are at 40% 20% before. Turned
+// off, the drawing is held at the halt's place, which the glow variables
+// take; with motion reduced, held at once at the balls' place; turned on
+// again, the same drawing moves on; a reload starts from the kept place too
+// (FR-045), which the session holds.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { openShell, openShellHeld, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
-import { ableToDraw, DESKTOP, openSettings, PHONE, SETTINGS, seededSession, showSection } from '../helpers/settings.ts';
+import { ableToDraw, DESKTOP, openSettings, PHONE, record, SETTINGS, seededSession, seededSettings, showSection } from '../helpers/settings.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
 const STUB = `
-const seen = (window.wallpaperStub ??= { starts: [] });
+const seen = (window.wallpaperStub ??= { starts: [], calls: [] });
 export async function start(host, options) {
   seen.starts.push(options.kept ?? null);
+  seen.calls.push(options.held ? 'start held' : 'start moving');
   const canvas = document.createElement('canvas');
   host.append(canvas);
   options.signal.addEventListener('abort', () => canvas.remove(), { once: true });
+  let at = { x: 0.4, y: 0.2 };
+  let velocity = { vx: 0.01, vy: -0.02 };
   return {
     drawn: Promise.resolve(),
     stop: () => canvas.remove(),
-    settle: () => new Promise((done) => setTimeout(() => done({ x: 0.25, y: 0.375 }), 300)),
-    position: () => ({ x: 0.4, y: 0.2 }),
-    balls: () => ({ x: 0.4, y: 0.2, vx: 0.01, vy: -0.02, t: 7 }),
+    settle: () => new Promise((done) => setTimeout(() => {
+      at = { x: 0.25, y: 0.375 };
+      velocity = { vx: 0, vy: 0 };
+      seen.calls.push('halted');
+      done(at);
+    }, 300)),
+    hold: () => {
+      seen.calls.push('hold');
+      velocity = { vx: 0, vy: 0 };
+      return at;
+    },
+    move: () => void seen.calls.push('move'),
+    position: () => at,
+    balls: () => ({ ...at, ...velocity, t: 7 }),
   };
 }`;
 
@@ -46,6 +61,10 @@ function stubbed<T extends Partial<ShellOptions>>(options: T): T & { serviceWork
 const glows = (page: Page, selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).backgroundImage.match(/at [\d.]+% [\d.]+%/g));
 const live = (page: Page) => page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
 const starts = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperStub?: { starts: unknown[] } }).wallpaperStub?.starts ?? []);
+const calls = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperStub?: { calls: string[] } }).wallpaperStub?.calls ?? []);
+// The place the glow variables hold, as the root's own style has it.
+const place = (page: Page) => page.evaluate(() => [document.documentElement.style.getPropertyValue('--wallpaper-glow-x'), document.documentElement.style.getPropertyValue('--wallpaper-glow-y')]);
+const canvases = (page: Page) => page.locator('#os .wallpaper[data-wallpaper-live] canvas').count();
 
 async function turnOff(page: Page, phone: boolean): Promise<void> {
   await openSettings(page, phone);
@@ -55,46 +74,55 @@ async function turnOff(page: Page, phone: boolean): Promise<void> {
   else await control.click();
 }
 
-describe('012-settings-FR-042 012-settings-FR-032: turned off, the balls halt and the still glows sit where they stopped', () => {
+describe('012-settings-FR-042 012-settings-FR-032: turned off, the balls halt and are held where they stopped, which the glow variables take', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop', false],
     ['phone', PHONE, '#os .home', true],
-  ])('%s: the halt\'s place is written and the glows show there and at its mirror', async (_, shell, selector, phone) => {
+  ])('%s: the halt\'s place is written, and the drawing stays live with its one canvas', async (_, shell, selector, phone) => {
     const page = await openShell(stubbed(shell));
     await live(page);
     // The canvas shows, so the glows are hidden, with no place of their own yet.
     expect(await glows(page, selector)).toBeNull();
-    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wallpaper-glow-x'))).toBe('');
+    expect(await place(page)).toEqual(['', '']);
     await turnOff(page, phone);
-    await expect.poll(() => glows(page, selector)).toEqual(['at 25% 37.5%', 'at 75% 62.5%']);
-    expect(await page.evaluate(() => [document.documentElement.style.getPropertyValue('--wallpaper-glow-x'), document.documentElement.style.getPropertyValue('--wallpaper-glow-y')])).toEqual(['25%', '37.5%']);
+    await expect.poll(() => place(page)).toEqual(['25%', '37.5%']);
+    expect(await calls(page)).toEqual(['start moving', 'halted']);
+    expect(await canvases(page)).toBe(1);
+    expect(await glows(page, selector)).toBeNull();
   });
 });
 
-describe('012-settings-FR-039: with motion reduced, the balls stop at once where they are', () => {
-  test('the system asking for reduced motion writes the balls\' place, not a halt\'s', async () => {
+describe('012-settings-FR-039: with motion reduced, the balls are held at once where they are', () => {
+  test('the system asking for reduced motion writes the balls\' place, not a halt\'s, and keeps the canvas', async () => {
     const page = await openShell(stubbed(DESKTOP));
     await live(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect.poll(() => glows(page, '#os .desktop'), { timeout: 250 }).toEqual(['at 40% 20%', 'at 60% 80%']);
-    await expect.poll(() => page.locator('#os .wallpaper canvas').count()).toBe(0);
+    await expect.poll(() => place(page), { timeout: 250 }).toEqual(['40%', '20%']);
+    expect(await calls(page)).toEqual(['start moving', 'hold']);
+    expect(await canvases(page)).toBe(1);
   });
 });
 
-describe('012-settings-FR-032 012-settings-FR-045: turned on again the balls start where they stopped; a reload starts there too', () => {
-  test('the first start has no place, the next one the halt\'s; after a reload the glows are at the halt\'s place', async () => {
+describe('012-settings-FR-032 012-settings-FR-045: turned on again the same drawing moves on; a reload starts where they stopped', () => {
+  test('on again moves the held drawing, with no second start; after a reload the glows and the start are at the halt\'s place', async () => {
     const page = await openShell(stubbed(DESKTOP));
     await live(page);
     await turnOff(page, false);
-    await expect.poll(() => glows(page, '#os .desktop')).toEqual(['at 25% 37.5%', 'at 75% 62.5%']);
+    await expect.poll(() => place(page)).toEqual(['25%', '37.5%']);
     await page.locator(`${SETTINGS} [role="switch"]`).click();
-    await expect.poll(() => starts(page)).toEqual([null, { x: 0.25, y: 0.375, vx: 0, vy: 0, t: 7 }]);
-    await live(page);
-    await page.locator(`${SETTINGS} [role="switch"]`).click();
-    await expect.poll(() => page.locator('#os .wallpaper canvas').count()).toBe(0);
+    await expect.poll(() => calls(page)).toEqual(['start moving', 'halted', 'move']);
+    expect(await starts(page)).toEqual([null]);
     await page.reload();
     await settle(page);
-    expect(await glows(page, '#os .desktop')).toEqual(['at 25% 37.5%', 'at 75% 62.5%']);
+    expect(await page.evaluate(() => [document.documentElement.style.getPropertyValue('--wallpaper-glow-x'), document.documentElement.style.getPropertyValue('--wallpaper-glow-y')])).toEqual(['25%', '37.5%']);
+    await expect.poll(() => starts(page)).toEqual([{ x: 0.25, y: 0.375, vx: 0, vy: 0, t: 7 }]);
+  });
+
+  test('a visit that starts off starts the drawing held, at the kept place', async () => {
+    const kept = { x: 0.3, y: 0.6, vx: -0.05, vy: 0.02, t: 41 };
+    const page = await openShell(stubbed(seededSettings(seededSession(DESKTOP, { balls: kept }), record({ wallpaper: 'still' }))));
+    await live(page);
+    expect([await starts(page), await calls(page)]).toEqual([[kept], ['start held']]);
   });
 });
 
@@ -138,7 +166,7 @@ const RECORD_SWAP = (selector: string) => {
   requestAnimationFrame(frame);
 };
 
-describe('012-settings-FR-046 012-settings-FR-042: the canvas and the still glows swap in one frame both ways, with no fade', () => {
+describe('012-settings-FR-046 012-settings-FR-042: the canvas replaces the still glows in one frame, with no fade, and turning off swaps nothing', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop', false],
     ['phone', PHONE, '#os .home', true],
@@ -150,12 +178,12 @@ describe('012-settings-FR-046 012-settings-FR-042: the canvas and the still glow
     } });
     await live(page);
     await turnOff(page, phone);
-    await expect.poll(() => page.locator('#os .wallpaper canvas').count()).toBe(0);
+    await expect.poll(() => place(page)).toEqual(['25%', '37.5%']);
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const frames = await page.evaluate(() => (window as unknown as { swapFrames: { shown: boolean; glows: number }[] }).swapFrames.slice());
-    // Both states were seen, in order: the glows, the canvas, the glows again.
+    // The glows, then the drawing, which turning off holds rather than swaps.
     const states = frames.map((frame) => (frame.shown ? 'canvas' : 'glows')).filter((state, index, all) => state !== all[index - 1]);
-    expect(states).toEqual(['glows', 'canvas', 'glows']);
+    expect(states).toEqual(['glows', 'canvas']);
     expect(frames.filter((frame) => frame.shown === (frame.glows === 2) || (frame.glows !== 0 && frame.glows !== 2))).toEqual([]);
   });
 });

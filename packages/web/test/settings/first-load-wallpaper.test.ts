@@ -1,8 +1,9 @@
-// The moving wallpaper never slows the first load (012-settings US2, FR-042,
+// The wallpaper never slows the first load (012-settings US2, FR-042,
 // SC-008) on the real build: its bundle is asked for only after the shell is
-// ready, and only when the switch is on, motion isn't reduced, forced colors
-// are off and the browser offers a WebGPU adapter. A stand-in adapter makes
-// the browser look able, so the request is seen when it is allowed.
+// ready, and only when forced colors are off and the browser offers a WebGPU
+// adapter, with the switch on or off and motion reduced or not, as it also
+// draws the still wallpaper (contracts/wallpaper.md Held still). A stand-in
+// adapter makes the browser look able, so the request is seen when allowed.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { openShell, settle } from '../helpers/shell.ts';
@@ -37,9 +38,14 @@ async function open(options: Partial<ShellOptions>, able = true): Promise<Page> 
   return page;
 }
 
-describe('012-settings-FR-042: the wallpaper loads only after the shell is ready, and only when it can move', () => {
-  test('allowed, its bundle is asked for after the shell is ready', async () => {
-    const page = await open({});
+describe('012-settings-FR-042: the wallpaper loads only after the shell is ready, and only where it can be drawn', () => {
+  test.each([
+    ['the switch is on', {}],
+    ['the switch is off', seededSettings(DESKTOP, record({ wallpaper: 'still' }))],
+    ['the system reduces motion', { reducedMotion: 'reduce' as const }],
+    ['the visitor chose Always reduce', seededSettings(DESKTOP, record({ motion: 'reduce' }))],
+  ])('%s: its bundle is asked for after the shell is ready', async (_, options) => {
+    const page = await open(options);
     const { ready, wallpaper } = await times(page);
     expect(wallpaper).toBeDefined();
     // The starter asks for the bundle in the same task that marks the shell
@@ -49,9 +55,6 @@ describe('012-settings-FR-042: the wallpaper loads only after the shell is ready
   });
 
   test.each([
-    ['the switch is off', seededSettings(DESKTOP, record({ wallpaper: 'still' })), true],
-    ['the system reduces motion', { reducedMotion: 'reduce' as const }, true],
-    ['the visitor chose Always reduce', seededSettings(DESKTOP, record({ motion: 'reduce' })), true],
     ['forced colors are on', { forcedColors: 'active' as const }, true],
     ['the browser offers no adapter', {}, false],
   ])('nothing is asked for when %s', async (_, options, able) => {
