@@ -84,7 +84,8 @@ describe('012-settings-FR-073 012-settings-FR-052: at every text size, on every 
         await settle(page);
         await look(app);
         if (app === 'settings')
-          for (const section of ['accessibility', 'data', 'about'] as const) {
+          // A phone opens on the list of sections, the desktop on Appearance.
+          for (const section of phone ? (['appearance', 'accessibility', 'data', 'about'] as const) : (['accessibility', 'data', 'about'] as const)) {
             await showSection(page, section, phone);
             await look(`settings ${settingsText.sections[section]}`);
           }
