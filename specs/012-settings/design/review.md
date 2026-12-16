@@ -101,3 +101,9 @@ the text-size layout rules of T131 (FR-073 as amended).
   still-wallpaper and text-size rows, and the wallpaper with no fade, and I approve this addendum.
   Added 2026-12-16 by the unattended run, for the owner's signature.
   BLOCKED: the owner's tick; an unattended run can't sign for the owner.
+
+## Addendum 2026-12-16: the dock's liquid glass
+
+The mockup in `dock-glass/`. The owner saw it in the built-in browser on the built desktop and said it
+"looks and feels right", asking that the borders blend more; the softened rim is in `glass.css`.
+Recorded here by Claude from the owner's message.

@@ -406,6 +406,20 @@ requirements.
 
 ---
 
+## Phase 16: The dock's liquid glass (added 2026-12-16 by the owner)
+
+**Purpose**: The desktop dock looks like current macOS's glass, as `design/dock-glass/` shows (FR-083,
+005 FR-068 as amended). The values in `glass.css` and `glass.js` are the design; they become tokens.
+The `os` script stays at most 160,796 and the wallpaper bundle at most 60,000 B gzipped: past either,
+move code to a lazily loaded bundle, and only then mark the task blocked. Write tests first.
+
+- [ ] T138 [P] The design record: tokens for the glass's tint, blur, brightness, saturation, radius, rim and lens; PNG exports of the new dock at 1440 px over the wallpaper and over a white window; `wireframes.md`'s dock. Covers 012-settings-FR-083.
+- [ ] T139 The glass in every browser and the bend where any content can be bent: the lens map at the dock's own size (rounded-rectangle bevel, redrawn only when the dock's size changes), the color fringe, the soft rim; where `url()` is not accepted in `backdrop-filter` the blur, brightness and saturation must still apply (a list holding it is dropped whole). Keep the contrast tests over a white window passing, reduced transparency solid and forced colors as before. Covers 005-os-shell-FR-068.
+- [ ] T140 Where the browser can't bend content but has WebGPU: draw the wallpaper bent under the dock from the wallpaper bundle (`renderer.ts` stays the only file importing vgpu), moving or held, following the dock's size and the theme change; draw nothing there while a window is behind the dock, under reduced transparency or forced colors. Test on the mock GPU as `wallpaper.test.ts` does. Covers 012-settings-FR-083.
+- [ ] T141 Docs and checks: `contracts/wallpaper.md`, 005's and 012's amendment tests, `npm run traceability`, `npm run verify`, `npm run site-check`; measure the budgets. Covers 012-settings-FR-083.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

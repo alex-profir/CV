@@ -93,6 +93,12 @@
   file's notice in the Playground goes once the text is saved to a new file (010 FR-054); no text
   breaks a word or is clipped at any text size on any screen (FR-073).
 
+- Q: Should the dock look like current macOS's liquid glass, and may the wallpaper's drawing library
+  do it? → A: Yes, both: vgpu bends the wallpaper where only it can, and browsers that can bend any
+  content keep doing so for windows too. The owner saw a mockup on the built desktop and approved it
+  ("looks and feels right"), asking that the borders blend more. This amends 005 FR-068. Approved by
+  the owner 2026-12-16.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose a theme and watch the site change (Priority: P1)
@@ -544,6 +550,11 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   010-files-app's FR-053, its User Story 4 scenario 5 and its Session 2026-12-10 question, so the
   Playground's windows come back on a reload, and 007-requirement-inspector's FR-004 and its edge
   case on reloading, so a window kept showing its specs comes back showing them (added 2026-12-16).
+- **FR-083**: This feature MUST amend 005-os-shell's FR-068 to the liquid glass of
+  `design/dock-glass/`. Where the browser can't bend any content behind an element but can draw the
+  moving wallpaper, the dock MUST bend the wallpaper behind it, moving or held still, drawn with the
+  wallpaper's own drawing. While a window is behind the dock there, that bending MUST NOT be drawn,
+  so the window is never painted over; the dock shows the glass without it.
 
 ### Key Entities
 
