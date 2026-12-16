@@ -11,6 +11,11 @@ own, FR-022's private-window notice and FR-023's brief overshoot. Approved by th
 with a budget of up to 1 KB gzipped more for the `os` script for the shell's windows, raised
 to 2 KB by Session 2026-12-14.
 
+**Amended**: 2026-12-16 by 012-settings: the Playground's windows come back on a reload or a later
+visit (FR-053, User Story 4 scenario 5; see Clarifications, Session 2026-12-16). Approved by the
+owner in advance for the unattended run of 2026-12-15, reviewed afterwards (Constitution XI,
+012-settings FR-082).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -50,9 +55,11 @@ to 2 KB by Session 2026-12-14.
   as in a desktop OS; closing that window closes the file (FR-050 to FR-057, User Story 4).
 - Q: What does Save As do in the scratch Playground? → A: The window becomes the file's window;
   the dock then opens a new scratch Playground (FR-052).
-- Q: After a reload, which Playground windows come back? → A: None, as the shell keeps no
-  windows (005); each file's unsaved text is kept and comes back, still marked, when the file is
-  opened again (FR-053).
+- Q: After a reload, which Playground windows come back? → A: Those that were open, as
+  012-settings keeps the windows (its FR-075); each file's unsaved text is kept and comes back,
+  still marked, when the file's window comes back or the file is opened again (FR-053). Amended
+  2026-12-16 (012-settings, FR-082): it said "None, as the shell keeps no windows (005); each file's
+  unsaved text is kept and comes back, still marked, when the file is opened again (FR-053)."
 - Q: May the `os` script grow past its budget for the shell's windows? → A: Yes, by up to 1 KB
   gzipped; the plan records the new budget and why.
 
@@ -78,6 +85,14 @@ to 2 KB by Session 2026-12-14.
 - Q: With 5 Playground windows open the dock still opens a new plain one, and a rename onto a file
   another window holds unsaved shows that window the "was deleted" notice. Fix them? → A: No;
   both are rare. They are accepted and recorded in `docs/backlog.md`.
+
+### Session 2026-12-16 (amended by 012-settings)
+
+- Q: 012-settings brings the open windows back on a reload or a later visit (its FR-075), where
+  FR-053 and User Story 4 scenario 5 say no Playground window is open after a reload. Which holds?
+  → A: 012's. The plain Playground's and each file's window come back; a file's window shows its
+  unsaved text, still marked (FR-053), and a deleted file's window follows FR-054
+  (012-settings FR-076, FR-082).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -238,8 +253,10 @@ shows the same text.
    Playground asks whether to save, discard or cancel; save and discard close the window and the
    file, cancel leaves both open.
 5. **Given** a file's window with unsaved changes, **When** the visitor reloads the page, **Then**
-   no Playground window is open; **When** they open that file again, **Then** its window shows the
-   unsaved changes, still marked.
+   the file's window comes back showing the unsaved changes, still marked; **When** they close it
+   and open that file again, **Then** its window shows them, still marked. Amended 2026-12-16
+   (012-settings, FR-082): it said "**Then** no Playground window is open; **When** they open that
+   file again, **Then** its window shows the unsaved changes, still marked."
 6. **Given** the mobile shell, **When** the visitor opens a `.ts` file in Files, **Then** Files
    shows its text read only, and says it runs in the Playground on desktop or in the Terminal with
    `ts-node`.
@@ -531,8 +548,11 @@ references `010-files-app-FR-###`. UI implementing a requirement carries
 - **FR-053**: While a window's text differs from its file, its title MUST mark it unsaved, in
   text and not by color alone. The plain Playground's code and each file's unsaved text MUST be
   kept as 008 FR-019 keeps code; closing the plain Playground keeps its code, and opening it again
-  shows it. After a reload no Playground window is open (005); opening a file
-  with kept unsaved text MUST show that text, still marked unsaved. Kept unsaved text of a file
+  shows it. After a reload the Playground's windows come back as 012-settings keeps them (its
+  FR-075); a file's window that comes back, or opening a file
+  with kept unsaved text, MUST show that text, still marked unsaved. Amended 2026-12-16
+  (012-settings, FR-082): it said "After a reload no Playground window is open (005); opening a
+  file with kept unsaved text MUST show that text". Kept unsaved text of a file
   that no longer exists MUST be dropped.
 - **FR-054**: When a window's file changes elsewhere, the window MUST take the new text if it has
   no unsaved changes, and otherwise keep the visitor's text and say the file changed. When the file

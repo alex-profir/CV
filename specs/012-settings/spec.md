@@ -497,7 +497,10 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   visits beside their files.
 - **FR-082**: This feature MUST amend 005-os-shell's assumption "No window, position or scroll
   position is remembered between visits", so the open windows and apps are kept too, and
-  `docs/vision.md`'s "What the site remembers".
+  `docs/vision.md`'s "What the site remembers"; and, recording each change with this feature named,
+  010-files-app's FR-053, its User Story 4 scenario 5 and its Session 2026-12-10 question, so the
+  Playground's windows come back on a reload, and 007-requirement-inspector's FR-004 and its edge
+  case on reloading, so a window kept showing its specs comes back showing them (added 2026-12-16).
 
 ### Key Entities
 

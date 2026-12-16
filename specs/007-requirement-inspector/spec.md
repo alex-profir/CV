@@ -9,6 +9,11 @@
 **Amended**: 2026-10-31 by 008-typescript-playground: FR-034's time follows the latest feature's
 budget (see Clarifications, Session 2026-10-31).
 
+**Amended**: 2026-12-16 by 012-settings: a window kept showing its specs comes back showing them on
+a reload or a later visit (FR-004; see Clarifications, Session 2026-12-16). Approved by the owner
+in advance for the unattended run of 2026-12-15, reviewed afterwards (Constitution XI, 012-settings
+FR-082).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -25,6 +30,15 @@ budget (see Clarifications, Session 2026-10-31).
 > Settings are separate features. See docs/vision.md and specs/005-os-shell.
 
 ## Clarifications
+
+### Session 2026-12-16 (amended by 012-settings)
+
+- Q: 012-settings keeps each window and whether it shows its specs, and restores them on a reload
+  or a later visit (its FR-075), where FR-004 says an app always opens showing the app and nothing
+  of the inspector is remembered between visits. Which holds? → A: 012's. A restored window shows
+  its specs if it showed them when the visitor left, on the desktop; a phone's open app comes back
+  showing the app. An app opened anew still opens showing the app, and the inspector stores
+  nothing of its own (FR-004; 012-settings FR-075, FR-082).
 
 ### Session 2026-10-31 (amended by 008-typescript-playground)
 
@@ -311,7 +325,9 @@ request can't merge.
 - **A build with uncommitted changes**, such as a local build mid-edit: the spec view shows the
   text as it is in that copy, links to the last commit, and says that its links may not match
   (FR-010). Published builds and pull-request builds come from a commit, so they never show it.
-- **Reloading the page, or a later visit**: every app opens showing the app (FR-004).
+- **Reloading the page, or a later visit**: a restored desktop window shows its specs if it did
+  when the visitor left, and every other app opens showing the app (FR-004). Amended 2026-12-16
+  (012-settings, FR-082): it said "every app opens showing the app (FR-004)."
 
 ## Requirements *(mandatory)*
 
@@ -345,8 +361,11 @@ references `007-requirement-inspector-FR-###`. UI implementing a requirement car
 - **FR-004**: Each app's view MUST be its own: showing or leaving one app's specs MUST NOT change
   any other app. An app MUST keep showing its specs while it stays open in the visit, including
   when its window is moved, resized, minimized, maximized or restored, when the visitor goes home
-  on mobile, and when the shell switches (005 FR-002). An app MUST always open showing the app, and
-  nothing of the inspector MUST be remembered between visits.
+  on mobile, and when the shell switches (005 FR-002). An app MUST open showing the app, except a
+  desktop window that 012-settings restores (its FR-075), which shows its specs if it did when the
+  visitor left; the inspector MUST store nothing of its own. Amended 2026-12-16 (012-settings,
+  FR-082): it said "An app MUST always open showing the app, and nothing of the inspector MUST be
+  remembered between visits."
 - **FR-005**: The inspector MUST NOT put anything in front of the CV (Constitution VII): the CV app
   MUST open on first load showing the CV (005 FR-005), "Show specs" MUST NOT cover any of an app's
   content, and nothing of the inspector MUST appear by itself, such as a hint, tour, badge, banner

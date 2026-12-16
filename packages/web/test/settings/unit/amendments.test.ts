@@ -84,3 +84,35 @@ describe('012-settings-FR-082: 005 and the vision keep the open windows and apps
     expect(vision).not.toContain('remember nothing else between visits, such as open windows');
   });
 });
+
+describe('012-settings-FR-082: 010 and 007 bring the windows back on a reload', () => {
+  const MARK_082 = 'Amended 2026-12-16 (012-settings, FR-082): it said';
+  const SESSION_082 = '### Session 2026-12-16 (amended by 012-settings)';
+
+  test('010 has a header line and a session, and its reload requirement, User Story 4 scenario 5 and its question keep the new words and the old', () => {
+    const spec = read('specs/010-files-app/spec.md');
+    expect(spec).toContain('**Amended**: 2026-12-16 by 012-settings: the Playground\'s windows come back');
+    expect(bullet(spec, '- Q: 012-settings brings the open windows back', SESSION_082)).toContain('→ A: 012\'s.');
+    const requirement = bullet(spec, '- **FR-053**');
+    expect(requirement).toContain('After a reload the Playground\'s windows come back as 012-settings keeps them (its FR-075)');
+    expect(requirement).toContain(`${MARK_082} "After a reload no Playground window is open (005);`);
+    const scenario = bullet(spec, '5. **Given** a file\'s window with unsaved changes, **When** the visitor reloads');
+    expect(scenario).toContain('the file\'s window comes back showing the unsaved changes, still marked');
+    expect(scenario).toContain(`${MARK_082} "**Then** no Playground window is open;`);
+    const question = bullet(spec, '- Q: After a reload, which Playground windows come back?');
+    expect(question).toContain('→ A: Those that were open, as 012-settings keeps the windows (its FR-075)');
+    expect(question).toContain(`${MARK_082} "None, as the shell keeps no windows (005);`);
+  });
+
+  test('007 has a header line and a session, and its own-view requirement and the reload edge case keep the new words and the old', () => {
+    const spec = read('specs/007-requirement-inspector/spec.md');
+    expect(spec).toContain('**Amended**: 2026-12-16 by 012-settings: a window kept showing its specs comes back showing them');
+    expect(bullet(spec, '- Q: 012-settings keeps each window and whether it shows its specs', SESSION_082)).toContain('→ A: 012\'s.');
+    const requirement = bullet(spec, '- **FR-004**');
+    expect(requirement).toContain('except a desktop window that 012-settings restores (its FR-075), which shows its specs if it did when the visitor left; the inspector MUST store nothing of its own');
+    expect(requirement).toContain(`${MARK_082} "An app MUST always open showing the app, and nothing of the inspector MUST be remembered between visits."`);
+    const edge = bullet(spec, '- **Reloading the page, or a later visit**');
+    expect(edge).toContain('a restored desktop window shows its specs if it did when the visitor left');
+    expect(edge).toContain(`${MARK_082} "every app opens showing the app (FR-004)."`);
+  });
+});
