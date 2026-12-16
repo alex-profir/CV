@@ -57,6 +57,12 @@ Phone, 375 × 812 unless the name says otherwise:
 
 Every state shows the still wallpaper with its second glow at `82% 88%` (FR-032).
 
+Rebuilt 2026-12-16 after the owner's review of PR #72 (review.md's addendum of that date), from the
+site as built then and from the tokens: Data lists two rows, the visitor's files and the Playground's
+code (D12 to D16, P08 to P11), and Forest's first glow is `#4ade805e` in every picker (D01 to D08,
+D19, P03 to P05). The dock, the home screen and the site menu are the site's own now, Settings
+included. No other board changed.
+
 ## The presets
 
 Graphite is today's. The other four are proposed here for the owner to sign, and `review.md`

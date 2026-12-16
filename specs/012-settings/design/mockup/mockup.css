@@ -12,20 +12,9 @@
   --settings-row-touch: 48px;
   --settings-switch-width: 40px;
   --settings-switch-height: 22px;
-  --icon-settings-top: #a4a8b1;
-  --icon-settings-bottom: #6f737d;
-  --icon-settings-cog: #ffffff;
 }
 
-/* ---- The icon ------------------------------------------------------------ */
-
-.settings-glyph .settings-tile {
-  rx: var(--token-radius-icon);
-  fill: url(#settings-tile-gradient);
-}
-.settings-glyph .settings-grad-top { stop-color: var(--icon-settings-top); }
-.settings-glyph .settings-grad-bottom { stop-color: var(--icon-settings-bottom); }
-.settings-glyph .settings-cog { fill: var(--icon-settings-cog); stroke: var(--icon-settings-cog); stroke-width: 2.2; stroke-linejoin: round; }
+/* The icon is the site's own now (settings-icon.css, in the os style sheet). */
 
 /* ---- The window ---------------------------------------------------------- */
 

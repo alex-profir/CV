@@ -8,6 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { themeValues } from '../../../../packages/tokens/src/tokens.generated.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '../../../../packages/web/dist/site');
@@ -30,13 +31,14 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 // ---- The presets (T005's list: wallpaper glows, accent, focus, selections, the Playground's primary) --------
-const PRESETS = {
-  graphite: { name: 'Graphite', glow: '#818cf861', glow2: '#2dd4bf33', accent: '#a5b4fc', sel: '#818cf8' },
-  ocean: { name: 'Ocean', glow: '#22d3ee61', glow2: '#3b82f633', accent: '#67e8f9', sel: '#22d3ee' },
-  ember: { name: 'Ember', glow: '#fb923c61', glow2: '#fb718533', accent: '#fdba74', sel: '#fb923c' },
-  forest: { name: 'Forest', glow: '#4ade8061', glow2: '#a3e63533', accent: '#86efac', sel: '#4ade80' },
-  violet: { name: 'Violet', glow: '#c084fc61', glow2: '#e879f933', accent: '#d8b4fe', sel: '#c084fc' },
-};
+// Read from the tokens, so a retuned preset shows in the boards as it shows on the site (T132).
+const NAMES = { graphite: 'Graphite', ocean: 'Ocean', ember: 'Ember', forest: 'Forest', violet: 'Violet' };
+const PRESETS = Object.fromEntries(
+  Object.entries(NAMES).map(([key, name]) => {
+    const values = themeValues[`mode/light + motion/standard + palette/${key}`];
+    return [key, { name, glow: values['color.wallpaper-glow'], glow2: values['color.wallpaper-glow-second'], accent: values['color.shell-accent'], sel: values['color.terminal-selection'] }];
+  }),
+);
 
 // ---- Glyphs --------------------------------------------------------------------------------------------------
 const svg = (body, cls = '') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -113,12 +115,11 @@ const accessibility = ({ motion = 'Follow system', system = false, transparency 
   ${seg('Text size', ['Default', 'Larger', 'Largest'], text, W.textHint)}
 </div>`;
 
-const data = ({ empty = false, notice = false } = {}) => `<div class="settings-panel">
+const data = ({ empty = false } = {}) => `<div class="settings-panel">
   ${heading('Data')}
   <ul class="settings-data" data-req="012-settings-FR-060">
     <li><span class="what">Your files</span><span class="size"${empty ? ' data-empty=""' : ''}>${empty ? 'nothing saved' : '2 folders, 4 files · 38 KB'}</span></li>
     <li><span class="what">Playground code and options</span><span class="size"${empty ? ' data-empty=""' : ''}>${empty ? 'nothing saved' : '1 program · 12 KB'}</span></li>
-    <li><span class="what">Settings</span><span class="size"${empty || notice ? ' data-empty=""' : ''}>${empty || notice ? 'nothing saved' : '5 settings'}</span></li>
   </ul>
   <p class="settings-note">${G.info}<span>${W.dataIntro}</span></p>
   <hr class="settings-rule">
@@ -155,7 +156,7 @@ const phoneSection = (section, opts = {}, { noticeHtml = '', over = '' } = {}) =
   `<div class="files settings" data-shell="mobile" data-req="012-settings-FR-001 012-settings-FR-073"><button type="button" class="settings-back">${G.back}<span>Settings</span></button>${noticeHtml}${PANELS[section](opts)}${over}</div>`;
 
 // ---- The icon -----------------------------------------------------------------------------------------------
-const ICON = `<svg class="app-glyph settings-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 012-settings-FR-001"><defs><linearGradient id="settings-tile-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="settings-grad-top"></stop><stop offset="1" class="settings-grad-bottom"></stop></linearGradient></defs><rect class="settings-tile" width="64" height="64"></rect><path class="settings-cog" fill-rule="evenodd" d="M27.36 17.73 L27.43 10.48 L36.57 10.48 L36.64 17.73 L42.04 20.85 L48.35 17.28 L52.92 25.20 L46.67 28.88 L46.67 35.12 L52.92 38.80 L48.35 46.72 L42.04 43.15 L36.64 46.27 L36.57 53.52 L27.43 53.52 L27.36 46.27 L21.96 43.15 L15.65 46.72 L11.08 38.80 L17.33 35.12 L17.33 28.88 L11.08 25.20 L15.65 17.28 L21.96 20.85ZM40.5 32a8.5 8.5 0 1 0-17 0a8.5 8.5 0 1 0 17 0Z"></path></svg>`;
+const ICON = `<svg class="app-glyph settings-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 012-settings-FR-001"><defs><linearGradient id="settings-tile-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="settings-grad-top"></stop><stop offset="1" class="settings-grad-bottom"></stop></linearGradient></defs><rect class="settings-tile" width="64" height="64" fill="url(#settings-tile-gradient)"></rect><path class="settings-cog" fill-rule="evenodd" d="M27.36 17.73 L27.43 10.48 L36.57 10.48 L36.64 17.73 L42.04 20.85 L48.35 17.28 L52.92 25.20 L46.67 28.88 L46.67 35.12 L52.92 38.80 L48.35 46.72 L42.04 43.15 L36.64 46.27 L36.57 53.52 L27.43 53.52 L27.36 46.27 L21.96 43.15 L15.65 46.72 L11.08 38.80 L17.33 35.12 L17.33 28.88 L11.08 25.20 L15.65 17.28 L21.96 20.85ZM40.5 32a8.5 8.5 0 1 0-17 0a8.5 8.5 0 1 0 17 0Z"></path></svg>`;
 
 // ---- The states -------------------------------------------------------------------------------------------------
 const D = (n, name, o) => ({ name: `desktop-${String(n).padStart(2, '0')}-${name}`, width: 1440, height: 900, shell: 'desktop', ...o });
@@ -177,7 +178,7 @@ const STATES = [
   D(13, 'data-empty', { html: desktopContent('Data', { empty: true }), preset: 'graphite' }),
   D(14, 'reset-files', { html: desktopContent('Data', {}, { over: resetFiles() }), preset: 'graphite', focus: '[data-safe]' }),
   D(15, 'reset-settings', { html: desktopContent('Data', {}, { over: resetSettings() }), preset: 'graphite', focus: '[data-safe]' }),
-  D(16, 'not-kept', { html: desktopContent('Data', { notice: true }, { noticeHtml: notice(W.notKept) }), preset: 'graphite' }),
+  D(16, 'not-kept', { html: desktopContent('Data', {}, { noticeHtml: notice(W.notKept) }), preset: 'graphite' }),
   D(17, 'about', { html: desktopContent('About'), preset: 'graphite' }),
   D(18, 'load-failed', { html: `<div class="files settings" data-shell="desktop">${failed()}</div>`, preset: 'graphite' }),
   D(19, 'site-menu', { html: desktopContent('Appearance'), preset: 'graphite', menu: true }),
@@ -196,7 +197,7 @@ const STATES = [
   P(8, 'data', { html: phoneSection('Data'), preset: 'graphite' }),
   P(9, 'reset-settings', { html: phoneSection('Data', {}, { over: resetSettings() }), preset: 'graphite', focus: '[data-safe]' }),
   P(10, 'reset-files', { html: phoneSection('Data', {}, { over: resetFiles() }), preset: 'graphite', focus: '[data-safe]' }),
-  P(11, 'not-kept', { html: phoneSection('Data', { notice: true }, { noticeHtml: notice(W.notKept) }), preset: 'graphite' }),
+  P(11, 'not-kept', { html: phoneSection('Data', {}, { noticeHtml: notice(W.notKept) }), preset: 'graphite' }),
   P(12, 'about', { html: phoneSection('About'), preset: 'graphite' }),
   P(13, 'load-failed', { html: `<div class="files settings" data-shell="mobile">${failed()}</div>`, preset: 'graphite' }),
 ];
@@ -231,15 +232,19 @@ for (const state of STATES) {
       for (const s of document.querySelectorAll('script')) s.remove();
       if (state.shell === 'desktop') {
         const dockFiles = document.querySelector('.dock-item[data-app=files]');
-        const dockSettings = dockFiles.cloneNode(true);
-        dockSettings.dataset.app = 'settings';
+        // The site's dock has its own Settings item now; before it did, the mockup made one from Files'.
+        let dockSettings = document.querySelector('.dock-item[data-app=settings]');
+        if (dockSettings === null) {
+          dockSettings = dockFiles.cloneNode(true);
+          dockSettings.dataset.app = 'settings';
+          dockSettings.querySelector('.dock-name').textContent = 'Settings';
+          dockSettings.querySelector('.dock-icon').innerHTML = icon;
+          dockFiles.after(dockSettings);
+        }
         dockSettings.className = 'dock-item is-open';
         dockSettings.setAttribute('aria-label', 'Settings, open');
-        dockSettings.querySelector('.dock-name').textContent = 'Settings';
-        dockSettings.querySelector('.dock-icon').innerHTML = icon;
         dockFiles.className = 'dock-item is-closed';
         dockFiles.setAttribute('aria-label', 'Files');
-        dockFiles.after(dockSettings);
         if (state.board) {
           for (const w of document.querySelectorAll('.window')) w.remove();
           const icons = [...document.querySelectorAll('.dock-item')].map((d) => ({ name: d.querySelector('.dock-name').textContent, svg: d.querySelector('svg').outerHTML }));
@@ -262,6 +267,7 @@ for (const state of STATES) {
         document.querySelector('#menu-title-app').textContent = 'Settings';
       } else if (state.home) {
         const grid = document.querySelector('.app-grid');
+        if (grid.querySelector('.app-icon[data-view=settings]') !== null) return;
         const files = grid.querySelector('li:last-child').cloneNode(true);
         const button = files.querySelector('button');
         button.dataset.view = 'settings';
@@ -294,7 +300,7 @@ for (const state of STATES) {
     await page.evaluate(() => {
       const about = [...document.querySelectorAll('.menu-item')].find((e) => /about this site/i.test(e.textContent));
       const model = [...document.querySelectorAll('.menu-item')].find((e) => /open the cv/i.test(e.textContent));
-      if (!about || !model) return;
+      if (!about || !model || [...document.querySelectorAll('.menu-item')].some((e) => /settings…/i.test(e.textContent))) return;
       const item = model.cloneNode(true);
       item.removeAttribute('href');
       item.innerHTML = model.innerHTML.replace(/Open the CV as a page/, 'Settings…');

@@ -9,7 +9,7 @@
 -->
 
 **Design**: an interim local mockup (the constitution's interim provision; no Penpot until the
-provision ends), version of 2026-12-15, built by [mockup/build.mjs](mockup/README.md) from the real
+provision ends), version of 2026-12-16 (the 2026-12-15 version rebuilt after the owner's review), built by [mockup/build.mjs](mockup/README.md) from the real
 built site. Settings sits in 005's Graphite shell, beside the CV app, the Terminal, the Playground
 and Files. Its own look is the shell's: dark surfaces, the site's three fonts, and a white cog
 on a mid-grey tile.
@@ -73,6 +73,8 @@ approved for an unattended run and reviews them afterwards.
 - [ ] Owner: I saw D12's new row, "Open windows" with "{n} window" / "{n} windows" and "nothing
   saved" (wireframes.md D12, D13 and the Site text table), and the wallpaper with no fade. Added
   2026-12-15 by the unattended run, for the owner's signature.
+  Superseded by the 2026-12-16 review below: the owner had the "Open windows" row removed, so
+  there is nothing left of it to sign; the wallpaper's lack of a fade is in the 2026-12-16 line.
 
 ## Addendum 2026-12-16: the owner's review of PR #72
 
@@ -87,3 +89,15 @@ The owner reviewed the unattended run's decisions and asked for these design cha
   the still wallpaper now looks as the moving one does (no CSS dithering).
 - **Kept as they are**: the halt's speed, the selection colours, the size limits.
 
+Mockup version of 2026-12-16: `mockup/build.mjs` reads the presets from the tokens and Data's list
+has the two rows, so the boards show what the site shows. Every board was rebuilt from the site
+as built on 2026-12-16; the only changes are Forest's first glow (`#4ade805e`, 37% alpha; in every
+picker, too small a step to see beside the old 38%) and Data's two rows (D12 to D16, P08 to P11).
+The wireframes now say that a reload starts from the kept place, that the still wallpaper is the
+moving one's drawing held still where it can be drawn (FR-032, FR-045, FR-046 as amended), and
+the text-size layout rules of T131 (FR-073 as amended).
+
+- [ ] Owner: I saw the 2026-12-16 boards (Forest at `#4ade805e`, Data's two rows), the wireframes'
+  still-wallpaper and text-size rows, and the wallpaper with no fade, and I approve this addendum.
+  Added 2026-12-16 by the unattended run, for the owner's signature.
+  BLOCKED: the owner's tick; an unattended run can't sign for the owner.
