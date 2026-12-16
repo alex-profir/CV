@@ -80,25 +80,28 @@ export function Settings({ shell }: SettingsProps) {
   }
   return (
     <div ref={root} className="files settings" data-shell="mobile" data-req="012-settings-FR-001 012-settings-FR-073">
-      {section === null ? (
-        <nav className="settings-groups" aria-label={settingsText.label} data-req="012-settings-FR-003">
-          {SECTIONS.map((name, index) => (
-            <button key={name} ref={(row) => void (rows.current[name] = row)} type="button" className="settings-group-row" data-focus-first={index === 0 ? '' : undefined} onClick={() => go(name)}>
-              <SettingsGlyph name={name} className="settings-lead" />
-              <span className="settings-group-label">{settingsText.sections[name]}</span>
-              <SettingsGlyph name="chevron" className="settings-chevron" />
+      {/* The section scrolls inside the root, so a dialog's layer stays on the visible panel (FR-073). */}
+      <div className="settings-scroll">
+        {section === null ? (
+          <nav className="settings-groups" aria-label={settingsText.label} data-req="012-settings-FR-003">
+            {SECTIONS.map((name, index) => (
+              <button key={name} ref={(row) => void (rows.current[name] = row)} type="button" className="settings-group-row" data-focus-first={index === 0 ? '' : undefined} onClick={() => go(name)}>
+                <SettingsGlyph name={name} className="settings-lead" />
+                <span className="settings-group-label">{settingsText.sections[name]}</span>
+                <SettingsGlyph name="chevron" className="settings-chevron" />
+              </button>
+            ))}
+          </nav>
+        ) : (
+          <>
+            <button type="button" className="settings-back" onClick={() => go(null)}>
+              <Glyph name="back" />
+              {settingsText.back}
             </button>
-          ))}
-        </nav>
-      ) : (
-        <>
-          <button type="button" className="settings-back" onClick={() => go(null)}>
-            <Glyph name="back" />
-            {settingsText.back}
-          </button>
-          <Panel section={section} focus />
-        </>
-      )}
+            <Panel section={section} focus />
+          </>
+        )}
+      </div>
     </div>
   );
 }

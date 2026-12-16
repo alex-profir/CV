@@ -5,9 +5,9 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
-import { openShell, settle } from '../helpers/shell.ts';
+import { box, openShell, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
-import { brokenText, cutText, DESKTOP, PHONE, record, seededSettings, showSection } from '../helpers/settings.ts';
+import { brokenText, cutText, DESKTOP, DIALOG, openSettings, PHONE, record, seededSettings, showSection } from '../helpers/settings.ts';
 import { settingsText } from '../../src/apps/settings/settings-text.ts';
 import { siteText } from '../../src/site-text.ts';
 
@@ -97,5 +97,29 @@ describe('012-settings-FR-073 012-settings-FR-052: at every text size, on every 
       await page.close();
     }
     expect(found).toEqual([]);
+  });
+
+  test('on a phone at Largest, Data’s two dialogs open inside the visible panel, however far the section has scrolled', async () => {
+    const outside: string[] = [];
+    for (const [width, height] of [
+      [320, 640],
+      [667, 375],
+    ]) {
+      const page = await openShell(seededSettings({ ...PHONE, width, height }, record({ text: 'largest' })));
+      if ((await page.locator('#os .full-screen').count()) > 0) await page.getByRole('button', { name: siteText.mobile.home }).click();
+      await openSettings(page, true);
+      await showSection(page, 'data', true);
+      for (const which of ['resetFiles', 'resetSettings'] as const) {
+        // Pressing the button scrolls it into view, so the section has scrolled.
+        await page.getByRole('button', { name: settingsText[which].button, exact: true }).tap();
+        await settle(page);
+        const [dialog, panel] = await Promise.all([box(page, DIALOG), box(page, '#os .full-screen .view-content')]);
+        if (dialog!.y < panel!.y || dialog!.y + dialog!.height > panel!.y + panel!.height) outside.push(`${width} × ${height} ${which}: ${dialog!.y} to ${dialog!.y + dialog!.height}, the panel ${panel!.y} to ${panel!.y + panel!.height}`);
+        await page.keyboard.press('Escape');
+        await settle(page);
+      }
+      await page.close();
+    }
+    expect(outside).toEqual([]);
   });
 });

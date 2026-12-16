@@ -370,10 +370,13 @@
   border-radius: var(--token-radius-menu);
 }
 
+/* The name wraps between words beside its size; when even its longest word
+   and the size don't fit (200% zoom on a phone), the size goes under it (FR-073). */
 .settings .settings-data li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--token-space-4);
+  gap: var(--token-space-1) var(--token-space-4);
   padding: var(--token-space-2-5) var(--token-space-3);
   border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
 }
@@ -383,6 +386,7 @@
 }
 
 .settings .settings-data-what {
+  flex: 1 1 0;
   font-weight: var(--token-font-weight-medium);
 }
 
@@ -390,6 +394,7 @@
   color: var(--token-color-shell-text-soft);
   font-family: var(--token-typography-chip-font-family);
   font-size: var(--token-typography-chip-font-size);
+  margin-inline-start: auto;
   text-align: end;
   white-space: nowrap;
 }
@@ -452,6 +457,15 @@
 
 .settings[data-shell="mobile"] {
   background: var(--token-color-shell-surface);
+}
+
+/* The list or a section scrolls here, not the root, so a dialog's layer
+   (absolute to the root) covers the visible panel however far it scrolled. */
+.settings .settings-scroll {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
 }
 
