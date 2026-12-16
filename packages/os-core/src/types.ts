@@ -5,7 +5,7 @@
 export type ShellName = 'desktop' | 'mobile';
 
 // An app id, or 'about' for About this site, which is a view and not an app.
-export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'about';
+export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'settings' | 'about';
 
 // A window's id: its view's id for an app's own window, or the view and a
 // document, `playground:<place>` with the place URI-encoded, for a
@@ -62,6 +62,12 @@ export type OsState = {
   // Focus moves and announcements for the Os root to run.
   effects: Effect[];
 };
+
+// A layout kept between visits (012-settings FR-075, contracts/keeping.md
+// The session): the windows front first, the focused one, and a phone's
+// open app, in the shell it was kept in.
+export type KeptWindow = { id: WindowId; geometry: Geometry; minimized: boolean; maximized: Geometry | null; specs: boolean };
+export type KeptLayout = { shell: ShellName; windows: KeptWindow[]; focused: WindowId | null; open: ViewId | null };
 
 export type Effect = { kind: 'focus'; target: FocusTarget } | { kind: 'announce'; message: string };
 
@@ -135,6 +141,10 @@ export type Metrics = {
   filesHeight: number;
   filesMargin: number;
   filesOffset: number;
+  // Settings' window (012 contracts/settings-app.md): placed as Files' is,
+  // with Files' margin and offset.
+  settingsWidth: number;
+  settingsHeight: number;
 };
 
 // The edge or corner a resize drags.
@@ -157,6 +167,9 @@ export type ReducerContext = { apps: readonly AppDeclaration[]; metrics: Metrics
 export type OsAction =
   | { type: 'hydrated'; shell: ShellName; area: Area | null }
   | { type: 'shellChanged'; shell: ShellName; area?: Area | null }
+  // 012-settings: the layout kept from the last visit, applied after
+  // `hydrated` with no effects (FR-075, FR-076).
+  | { type: 'restore'; layout: KeptLayout }
   | { type: 'areaResized'; area: Area }
   | { type: 'open'; view: WindowId }
   | { type: 'focus'; view: WindowId }

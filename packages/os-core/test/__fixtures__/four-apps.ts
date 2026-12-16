@@ -13,3 +13,8 @@ export const FOUR_CONTEXT: ReducerContext = { apps: FOUR_APPS, metrics: METRICS,
 export const FIVE_APPS: AppDeclaration[] = [...FOUR_APPS, { id: 'files', name: 'Files', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
 
 export const FIVE_CONTEXT: ReducerContext = { apps: FIVE_APPS, metrics: METRICS, text: TEXT };
+
+// Six views (012): Settings joins the apps.
+export const SIX_APPS: AppDeclaration[] = [...FIVE_APPS, { id: 'settings', name: 'Settings', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
+
+export const SIX_CONTEXT: ReducerContext = { apps: SIX_APPS, metrics: METRICS, text: TEXT };

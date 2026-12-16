@@ -18,6 +18,8 @@ export function HomeScreen({ state, dispatch, apps, resume }: ShellProps) {
       inert={state.mobile.open !== null}
       data-req="005-os-shell-FR-031 005-os-shell-FR-035 005-os-shell-FR-039 005-os-shell-FR-066"
     >
+      {/* The moving wallpaper's place, under everything (012-settings R9). */}
+      <div className="wallpaper" aria-hidden="true" data-req="012-settings-FR-030 012-settings-FR-034 012-settings-FR-043" />
       <p className="site-name">{siteName(resume)}</p>
       <ul className="app-grid" data-req="005-os-shell-FR-003">
         {appsFor(apps, 'mobile').map((app) => {

@@ -4,12 +4,14 @@
   "type": "module",
   "dependencies": {
     "@vercel/analytics": "2.0.1",
+    "@webgpu/types": "0.1.74",
     "acorn": "8.19.0",
     "buffer": "6.0.3",
     "just-bash": "3.6.0",
     "monaco-editor": "0.57.0",
     "node-inspect-extracted": "3.3.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "vgpu": "0.6.0"
   }
 }

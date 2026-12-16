@@ -33,7 +33,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
   // Opening grows the window in; minimizing shrinks it into its dock item,
   // or the site menu's title for About this site, and restoring grows it
   // back out; maximizing and restoring the size move its box (research
-  // R13, R20). A window mounted with the shell doesn't animate. The reducer
+  // R13, R20). A window mounted with the shell, or restored, doesn't animate. The reducer
   // has already run, so focus doesn't wait (FR-071).
   const isMaximized = maximized !== null;
   const mounted = useRef(false);
@@ -43,9 +43,10 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
     const opening = !mounted.current;
     const was = before.current;
     mounted.current = true;
-    if (element === null) return;
+    // Nothing animates while a reload brings the windows back (012-settings FR-076).
+    if (element === null || !canAnimate()) return;
     if (opening) {
-      if (!minimized && canAnimate()) animateIn(element);
+      if (!minimized) animateIn(element);
     } else if (minimized !== was.minimized) {
       const target = view === 'about' ? elementOf({ kind: 'site-menu' }) : (elementOf({ kind: 'dock-item', app: viewOf(view) })?.querySelector('.dock-icon') ?? null);
       if (minimized) {

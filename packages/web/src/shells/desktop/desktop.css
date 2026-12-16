@@ -16,12 +16,41 @@ html[data-shell="desktop"] body {
   inset: 0;
   overflow: clip;
   background-color: var(--token-color-wallpaper);
+  /* The two glows in the chosen preset's colours (012-settings FR-017), in
+     one property, so the moving wallpaper can hide them without restating
+     the background (research R9). They sit where the balls last stopped,
+     which the starter writes to --wallpaper-glow-x and -y, the second at
+     the mirror (FR-032). */
+  --shell-glows:
+    radial-gradient(var(--token-size-wallpaper-glow) at var(--wallpaper-glow-x, 18%) var(--wallpaper-glow-y, 12%), var(--token-color-wallpaper-glow), transparent 62%),
+    radial-gradient(var(--token-size-wallpaper-glow) at calc(100% - var(--wallpaper-glow-x, 18%)) calc(100% - var(--wallpaper-glow-y, 12%)), var(--token-color-wallpaper-glow-second), transparent 60%);
   background-image:
-    radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
-    radial-gradient(var(--token-size-wallpaper-glow) at 88% 86%, var(--token-color-wallpaper-glow-second), transparent 60%),
+    var(--shell-glows),
     radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),
     linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
   background-size: auto, auto, var(--token-size-wallpaper-dots) var(--token-size-wallpaper-dots), auto;
+}
+
+/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042,
+   FR-046): over the background, under everything else, taking no pointer.
+   Its canvas draws its first frame, the same picture as the still glows,
+   unseen; then it shows and the glows go in one style change, and turned
+   off the glows come back and it goes in one style change. No fade. */
+.desktop > .wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.desktop > .wallpaper[data-wallpaper-live] {
+  opacity: 1;
+}
+
+.desktop:has(> .wallpaper[data-wallpaper-live]) {
+  --shell-glows: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
 }
 
 /* Glass: the menu bar and the dock blur what is behind them. Without
@@ -646,11 +675,10 @@ span.menu-title {
 }
 
 .dock-name {
-  /* Room for the longest name on one line wherever text measures wider: on
-     Linux Playground wrapped at 64 px, and the taller dock met a maximized
-     window (FR-010). */
-  max-inline-size: calc(var(--token-size-dock-icon) + 2 * var(--token-space-3));
-  overflow-wrap: anywhere;
+  /* One line at every text size: the item grows with its name, so no name
+     breaks or wraps and the dock stays one row high (FR-010; 012-settings
+     FR-073). */
+  white-space: nowrap;
   text-align: center;
 }
 

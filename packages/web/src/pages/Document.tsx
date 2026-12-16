@@ -13,7 +13,7 @@ import { structuredDataText } from '../format/meta.ts';
 // `#os` for the inspector to fetch once the shell is ready.
 // `playground`: the Playground engine's manifest and its total size (008
 // contracts/site.md step 4).
-export type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: { manifest: string; bytes: number }; program?: string; files?: BundleAssets; picker?: BundleAssets; specText?: string };
+export type PageAssets = { css: string[]; scripts: string[]; preloadFonts: string[]; requirements?: string; playground?: { manifest: string; bytes: number }; program?: string; files?: BundleAssets; picker?: BundleAssets; settings?: BundleAssets; wallpaper?: string; build?: string; specText?: string };
 
 // A bundle loaded on first use: its script and its style sheet (010-files-app
 // contracts/site.md).

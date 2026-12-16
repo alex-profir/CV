@@ -8,7 +8,7 @@ import { tokenValue } from '@cv/tokens';
 import { siteText } from '../../../../packages/web/src/site-text.ts';
 import type { Problem } from '../report.ts';
 import { filesText } from '../../../../packages/web/src/apps/files/files-text.ts';
-import { FILES, FILES_HOME, INSPECTOR, PLAYGROUND, SHELL, TERMINAL, cursorAt, openTerminal, playgroundReady, primaryKey, settle, shown, typeLine, vimEntry, vimKeys, waitForShell } from '../shell-states.ts';
+import { FILES, FILES_HOME, INSPECTOR, PLAYGROUND, SETTINGS, SHELL, TERMINAL, cursorAt, openTerminal, playgroundReady, primaryKey, settle, shown, typeLine, vimEntry, vimKeys, waitForShell } from '../shell-states.ts';
 import type { InspectorView, Shell } from '../shell-states.ts';
 
 export type Box = { x: number; y: number; width: number; height: number };
@@ -1288,6 +1288,58 @@ export async function filesKeyboardProblems(page: Page, shell: Shell, pageLabel:
     const reset = shell === 'desktop' ? () => ownMenuCommand(page, siteText.files.menu.reset) : () => viaActions('reset');
     if (!(await step('Reset my files asks', { act: reset, done: dialogShown, failed: { subject: 'Enter', detail: 'Reset my files did not ask' }, ...inDialog }))) return;
     await step('Escape keeps them', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, target: '#os', targetName: 'an element of the shell', inside: true });
+  };
+  await run();
+  return problems;
+}
+
+// ---- Settings (012-settings FR-070, research R15) ------------------------------
+
+// Settings' flow on the desktop, by keys alone: opened from the dock, the
+// picker by its arrow keys, the switch reached, a section from the sidebar,
+// a choice by its arrow keys, and both resets' dialogs, Escape returning
+// focus to the button that opened each. Each step checks where focus lands
+// and its indicator. The switch isn't toggled: where the browser can't draw
+// the wallpaper it can't change (FR-039).
+export async function settingsKeyboardProblems(page: Page, pageLabel: string, variant: string): Promise<Problem[]> {
+  const { problems, step } = flow(page, pageLabel, variant);
+  const S = SETTINGS;
+  const palette = () => page.evaluate(() => document.documentElement.dataset['palette']);
+  const motion = () => page.evaluate(() => document.documentElement.dataset['motion']);
+  const pressTo = async (key: string, target: string, limit = 20) => {
+    for (let presses = 0; presses < limit && !(await focusOn(page, target)); presses += 1) await page.keyboard.press(key);
+  };
+  const section = (name: 'accessibility' | 'data') => async () => {
+    await pressTo('Shift+Tab', S.section(name, 'desktop'));
+    await page.keyboard.press('Enter');
+  };
+  const heading = { target: S.heading, targetName: "the section's heading" };
+  const dialogShown = () => visible(page, S.dialog);
+  const dialogGone = async () => (await count(page, S.dialog)) === 0;
+  const inDialog = { target: S.dialog, targetName: "the dialog's safe button", inside: true };
+  const run = async (): Promise<void> => {
+    const open = async () => {
+      await page.keyboard.press('Alt+Shift+D');
+      await until(() => focusIn(page, '#os .dock'));
+      await pressTo('ArrowRight', S.dockItem, 8);
+      await page.keyboard.press('Enter');
+    };
+    if (!(await step('open Settings', { act: open, done: () => visible(page, S.nav), failed: { subject: 'Enter', detail: 'Settings did not open' }, ...heading }))) return;
+    if (!(await step('reach the picker', { keys: ['Tab'], target: `${S.picker} [role="radio"][aria-checked="true"]`, targetName: 'the chosen preset' }))) return;
+    if (!(await step('the next preset', { keys: ['ArrowRight'], done: async () => (await palette()) !== 'graphite', failed: { subject: 'ArrowRight', detail: 'the next preset was not chosen' }, target: `${S.picker} [role="radio"][aria-checked="true"]`, targetName: 'the chosen preset' }))) return;
+    if (!(await step('back to the first preset', { keys: ['Home'], done: async () => (await palette()) === 'graphite', failed: { subject: 'Home', detail: 'the first preset was not chosen' }, target: `${S.picker} [role="radio"][aria-checked="true"]`, targetName: 'the chosen preset' }))) return;
+    if (!(await step('reach the switch', { keys: ['Tab'], target: S.switch, targetName: 'the Moving wallpaper switch' }))) return;
+    if (!(await step('Accessibility from the sidebar', { act: section('accessibility'), done: async () => (await count(page, S.choices)) > 0, failed: { subject: 'Enter', detail: 'Accessibility did not show' }, ...heading }))) return;
+    if (!(await step('reach Motion', { keys: ['Tab'], target: `${S.choices} [role="radio"][aria-checked="true"]`, targetName: "Motion's chosen choice" }))) return;
+    if (!(await step('choose Always reduce', { keys: ['ArrowRight'], done: async () => (await motion()) === 'reduce', failed: { subject: 'ArrowRight', detail: 'Always reduce was not chosen' }, target: `${S.choices} [role="radio"][aria-checked="true"]`, targetName: "Motion's chosen choice" }))) return;
+    if (!(await step('back to Follow system', { keys: ['ArrowLeft'], done: async () => (await motion()) === 'system', failed: { subject: 'ArrowLeft', detail: 'Follow system was not chosen' }, target: `${S.choices} [role="radio"][aria-checked="true"]`, targetName: "Motion's chosen choice" }))) return;
+    if (!(await step('Data from the sidebar', { act: section('data'), done: () => visible(page, S.resetFiles), failed: { subject: 'Enter', detail: 'Data did not show' }, ...heading }))) return;
+    if (!(await step('reach Reset my files', { act: () => pressTo('Tab', S.resetFiles), target: S.resetFiles, targetName: 'Reset my files' }))) return;
+    if (!(await step('Reset my files asks', { keys: ['Enter'], done: dialogShown, failed: { subject: 'Enter', detail: 'Reset my files did not ask' }, ...inDialog }))) return;
+    if (!(await step('Escape keeps the files', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, target: S.resetFiles, targetName: 'Reset my files, which opened it' }))) return;
+    if (!(await step('reach Reset settings', { keys: ['Tab'], target: S.resetSettings, targetName: 'Reset settings' }))) return;
+    if (!(await step('Reset settings asks', { keys: ['Enter'], done: dialogShown, failed: { subject: 'Enter', detail: 'Reset settings did not ask' }, ...inDialog }))) return;
+    await step('Escape keeps the settings', { keys: ['Escape'], done: dialogGone, failed: { subject: 'Escape', detail: 'the dialog did not close' }, target: S.resetSettings, targetName: 'Reset settings, which opened it' });
   };
   await run();
   return problems;

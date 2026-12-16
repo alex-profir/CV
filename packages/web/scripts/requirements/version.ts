@@ -18,6 +18,10 @@ function git(root: string, args: string[]): string {
   }
 }
 
+// The day of the commit at HEAD, `YYYY-MM-DD`, for Settings' About
+// (012-settings FR-004).
+export const readCommitDay = (root: string): string => git(root, ['show', '-s', '--format=%cs', 'HEAD']).trim();
+
 export function readVersion(root: string): Version {
   const commit = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).trim();
   if (!/^[0-9a-f]{40,64}$/.test(commit)) throw new Error("can't tell which commit the site is built from (no commit)");

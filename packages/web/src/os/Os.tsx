@@ -12,6 +12,9 @@ import type { Area, OsAction, OsState, OsText, ReducerContext, ShellName, ViewId
 import type { App } from '../apps/index.ts';
 import { shellTitle } from '../format/meta.ts';
 import { startLoading } from '../inspector/data.ts';
+import { followTabs } from '../settings/tabs.ts';
+import { startWallpaper } from '../wallpaper/start.ts';
+import { keepFrom, keepOnLeaving, keptSession, layoutOf } from './session.ts';
 import { crossFade, viewScroller } from '../inspector/transition.ts';
 import { fill, siteText } from '../site-text.ts';
 import { Desktop } from '../shells/desktop/Desktop.tsx';
@@ -36,7 +39,7 @@ export type OsProps = { resume: Resume; siteData: SiteData; apps: readonly App[]
 
 const TEXT: OsText = { aboutName: siteText.os.views.about, ...siteText.os.announce };
 
-const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'files' || value === 'about';
+const isView = (value: unknown): value is ViewId => value === 'cv' || value === 'terminal' || value === 'playground' || value === 'files' || value === 'settings' || value === 'about';
 
 // The first app in the shell that says this address is its own.
 export function appFromAddress(apps: readonly App[], href: string, shell: 'desktop' | 'mobile'): App | undefined {
@@ -83,6 +86,8 @@ export function Os({ resume, siteData, apps }: OsProps) {
   const leaving = useRef(new Map<WindowId, { stop: () => void; action: OsAction }>());
   // Windows whose app has answered its close, so it closes without asking again.
   const allowed = useRef(new Set<WindowId>());
+  // The moving wallpaper's check, once the shell is ready.
+  const wallpaper = useRef<(() => void) | null>(null);
 
   const viewName = useCallback((view: WindowId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
@@ -107,13 +112,33 @@ export function Os({ resume, siteData, apps }: OsProps) {
     [apps],
   );
 
-  // Hydrated: pick the shell, before the browser paints again.
+  // Hydrated: pick the shell and restore the kept layout, before the browser
+  // paints again (012-settings FR-075, FR-076). `data-restoring` holds the
+  // windows' opening animations back while they come back. A phone reload
+  // with an app open keeps the history entry its earlier load pushed, so
+  // Back still goes home.
   useLayoutEffect(() => {
+    const root = document.documentElement;
     const shell = currentShell();
-    document.documentElement.setAttribute('data-shell', shell);
-    dispatch({ type: 'hydrated', shell, area: shell === 'desktop' ? measureArea() : null });
+    root.setAttribute('data-shell', shell);
+    const actions: OsAction[] = [{ type: 'hydrated', shell, area: shell === 'desktop' ? measureArea() : null }];
+    const layout = keptSession().layout;
+    if (layout !== null) {
+      root.setAttribute('data-restoring', '');
+      actions.push({ type: 'restore', layout });
+    }
+    const after = actions.reduce((state, action) => osReducer(state, action, context), current.current);
+    if (after.mobile.open !== null && (history.state as { os?: unknown } | null)?.os === 'full-screen') pushed.current = true;
+    actions.forEach(dispatch);
+    keepFrom({ layout: () => layoutOf(current.current) });
     setMac(onMac());
   }, []);
+
+  // Restored and drawn: the windows show (FR-077).
+  const shown = state.shell !== 'both';
+  useLayoutEffect(() => {
+    if (shown) document.documentElement.removeAttribute('data-restoring');
+  }, [shown]);
 
   // Once only the active shell is rendered: mark the shell ready, and open
   // a view tapped before hydration, as the tap would have.
@@ -121,6 +146,15 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (state.shell === 'both' || ready.current) return;
     ready.current = true;
     document.getElementById('os')?.setAttribute('data-ready', '');
+    // From now on a change of settings animates (012-settings FR-022): the
+    // root's transition waits for this, so the kept choice, applied before
+    // the first paint, never does. Other tabs' changes are followed.
+    document.documentElement.dataset['ready'] = '';
+    followTabs();
+    // The moving wallpaper, only now, after the shell is ready (FR-042), and
+    // the session kept when the page is hidden or left (FR-045, FR-078).
+    wallpaper.current = startWallpaper();
+    keepOnLeaving();
     // The requirement data, once the shell is ready (007 research R9).
     startLoading();
     const early = window.osEarlyView;
@@ -134,6 +168,12 @@ export function Os({ resume, siteData, apps }: OsProps) {
       dispatch(state.shell === 'desktop' ? { type: 'open', view } : { type: 'mobileOpen', view });
     } else if (state.shell === 'mobile' && state.mobile.open === null && isView(early)) dispatch({ type: 'mobileOpen', view: early });
   }, [state.shell, state.mobile.open, apps]);
+
+  // A switch of shell mounts the other shell's wallpaper host: the moving
+  // wallpaper follows it there once it's in the page (012-settings FR-037).
+  useEffect(() => {
+    wallpaper.current?.();
+  }, [state.shell]);
 
   // A link pasted into a tab already on the site changes only the fragment:
   // no load, so it is read here, as on hydration (008 FR-053, FR-060).
@@ -193,8 +233,9 @@ export function Os({ resume, siteData, apps }: OsProps) {
 
   useEffect(() => {
     // A full-screen entry left by an earlier load of the page, as after a
-    // reload with an app open, is gone back over, so the next Back leaves.
-    if ((history.state as { os?: unknown } | null)?.os === 'full-screen') {
+    // reload with an app open, is gone back over, so the next Back leaves,
+    // unless the restored app uses it.
+    if (!pushed.current && (history.state as { os?: unknown } | null)?.os === 'full-screen') {
       ownPops.current += 1;
       history.back();
     }

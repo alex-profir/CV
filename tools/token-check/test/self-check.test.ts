@@ -86,7 +86,7 @@ describe('the repository passes its own check (SC-008)', () => {
     expect(report.result).toBe('pass');
     expect(report.sources.map((source) => source.state)).toEqual(['checked', 'checked']);
     expect(report.output).toBe('current');
-    expect(report.activeThemes).toBe('mode/light + motion/standard');
+    expect(report.activeThemes).toBe('mode/light + motion/standard + palette/graphite');
   });
 });
 

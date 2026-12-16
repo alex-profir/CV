@@ -10,8 +10,7 @@
 // or the scroller's scroll bar, which then come back at the end (R11).
 import { flushSync } from 'react-dom';
 import { METRICS, MOTION_EASING } from '../os/metrics.ts';
-
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion as reduced } from '../os/motion.ts';
 
 // Ends each scroller's running cross-fade at once.
 const running = new WeakMap<Element, () => void>();

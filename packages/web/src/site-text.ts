@@ -64,7 +64,7 @@ export const siteText = deepFreeze({
   // Patterns hold `{key}` placeholders, filled by `fill`.
   os: {
     // Window, app and view names.
-    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site', files: 'Files' },
+    views: { cv: 'CV', terminal: 'Terminal', playground: 'Playground', about: 'About this site', files: 'Files', settings: 'Settings' },
     // Between the app's name and the site name in the title (FR-042).
     titleSeparator: ' – ',
     // The CV app's link to /cv (FR-007).
@@ -219,7 +219,7 @@ export const siteText = deepFreeze({
     area: 'Desktop',
     dock: 'Dock',
     siteMenu: 'Site menu',
-    siteMenuItems: { about: 'About this site', cvPage: 'Open the CV as a page', source: 'Source code on GitHub' },
+    siteMenuItems: { about: 'About this site', settings: 'Settings…', cvPage: 'Open the CV as a page', source: 'Source code on GitHub' },
     windowMenu: 'Window',
     goToMenuBar: 'Go to the menu bar',
     goToDock: 'Go to the dock',
@@ -687,6 +687,12 @@ export const siteText = deepFreeze({
     // The open file changed or went elsewhere (FR-017, FR-054).
     fileGone: FILE_GONE,
     fileChanged: FILE_CHANGED,
+  },
+  // Settings (012-settings design/wireframes.md Site text). Only the words the
+  // `os` script shows: its bundle didn't load (D18, P13). Every other word is
+  // in the bundle's settings-text.ts.
+  settings: {
+    failed: "Settings couldn't load.",
   },
   // The root without scripts (FR-049).
   noScript: {

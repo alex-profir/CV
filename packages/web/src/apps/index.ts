@@ -8,6 +8,7 @@ import type { OpenTarget } from '../files/kinds.ts';
 import { cvApp } from './cv/app.tsx';
 import { filesApp } from './files/app.tsx';
 import { playgroundApp } from './playground/app.tsx';
+import { settingsApp } from './settings/app.tsx';
 import { terminalApp } from './terminal/app.tsx';
 
 // What an app's content may ask of the shell (006 contracts/shell.md): the
@@ -15,7 +16,7 @@ import { terminalApp } from './terminal/app.tsx';
 // site as the dock or home screen does, with a target where it opens
 // (010-files-app research R11), and to leave as its window's close control or
 // Home does.
-export type OpenView = 'cv' | 'playground' | 'about' | 'files';
+export type OpenView = 'cv' | 'playground' | 'about' | 'files' | 'settings';
 export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
 
 // What every app's content is given.
@@ -61,4 +62,4 @@ export type App = Omit<AppDeclaration<AppProps>, 'Icon' | 'Content'> & {
   onOpenFromAddress?: (shell: 'desktop' | 'mobile') => void;
 };
 
-export const APPS: readonly App[] = Object.freeze([cvApp, terminalApp, playgroundApp, filesApp]);
+export const APPS: readonly App[] = Object.freeze([cvApp, terminalApp, playgroundApp, filesApp, settingsApp]);

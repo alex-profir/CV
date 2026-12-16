@@ -22,12 +22,14 @@ export function shellPicker(query: string): string {
   ].join('');
 }
 
-// The document with the picker as <head>'s first child. React places the
-// charset, viewport and title first in any head it renders, so the picker
-// is added to the rendered markup instead.
-export function withShellPicker(html: string, query: string): string {
+// The document with the picker as <head>'s first child, followed in the same
+// script by the settings' inline script (012-settings research R3), which
+// sets the kept settings as the root's attributes before the first paint.
+// React places the charset, viewport and title first in any head it renders,
+// so the script is added to the rendered markup instead.
+export function withShellPicker(html: string, query: string, boot = ''): string {
   if (!html.includes('<head>')) throw new Error('the shell document has no <head>');
-  return html.replace('<head>', `<head><script>${shellPicker(query)}</script>`);
+  return html.replace('<head>', `<head><script>${shellPicker(query)}${boot}</script>`);
 }
 
 export function ShellPage({
@@ -82,6 +84,10 @@ export function ShellPage({
           data-files-style={assets.files?.style}
           data-picker={assets.picker?.script}
           data-picker-style={assets.picker?.style}
+          data-settings={assets.settings?.script}
+          data-settings-style={assets.settings?.style}
+          data-wallpaper-bundle={assets.wallpaper}
+          data-build={assets.build}
           data-spec-text={assets.specText}
           dangerouslySetInnerHTML={{ __html: osHtml }}
         />

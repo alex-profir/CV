@@ -31,7 +31,8 @@ type ReportFile = { name?: unknown; status?: unknown; assertionResults?: { statu
 
 // The files of a Vitest JSON report, relative to `root`, and those that passed
 // in full. A file with a test the run stopped before counts as not passed, so
-// a stopped run's next run takes it again.
+// a stopped run's next run takes it again. So does a file with no tests: a
+// bailed run lists the files it never started as passed, with no tests.
 export function readReport(root: string, file: string): { success: boolean; ran: string[]; passed: Record<string, number>; failed: number; skipped: number } {
   let report: { success?: unknown; numFailedTests?: unknown; numPendingTests?: unknown; numTodoTests?: unknown; testResults?: ReportFile[] } | undefined;
   try {
@@ -48,7 +49,7 @@ export function readReport(root: string, file: string): { success: boolean; ran:
     const name = path.relative(root, entry.name).split(path.sep).join('/');
     ran.add(name);
     const assertions = Array.isArray(entry.assertionResults) ? entry.assertionResults : [];
-    if (entry.status === 'passed' && assertions.every((assertion) => assertion.status === 'passed')) passed[name] = assertions.length;
+    if (entry.status === 'passed' && assertions.length > 0 && assertions.every((assertion) => assertion.status === 'passed')) passed[name] = assertions.length;
   }
   return { success: report?.success === true, ran: [...ran], passed, failed: count(report?.numFailedTests), skipped: count(report?.numPendingTests) + count(report?.numTodoTests) };
 }

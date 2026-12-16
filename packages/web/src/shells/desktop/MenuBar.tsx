@@ -130,6 +130,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   const repository = siteData.repository;
   const siteEntries: MenuEntry[] = [
     { kind: 'action', key: 'about', label: siteText.desktop.siteMenuItems.about, onChoose: () => dispatch({ type: 'open', view: 'about' }) },
+    { kind: 'action', key: 'settings', label: siteText.desktop.siteMenuItems.settings, onChoose: () => dispatch({ type: 'open', view: 'settings' }), 'data-req': '012-settings-FR-002' },
     { kind: 'link', key: 'cv', label: siteText.desktop.siteMenuItems.cvPage, href: '/cv' },
     ...(repository === undefined || repository === '' ? [] : [{ kind: 'link' as const, key: 'source', label: siteText.desktop.siteMenuItems.source, href: repository, external: true }]),
   ];

@@ -45,13 +45,14 @@ export function addStyle(href: string): Promise<void> {
 let currentOs: AppOs | null = null;
 export const setOs = (os: AppOs): AppOs => (currentOs = os);
 let mounted: Mounted | null = null;
-const loads: Partial<Record<'files' | 'picker', Promise<unknown>>> = {};
+const loads: Partial<Record<'files' | 'picker' | 'settings', Promise<unknown>>> = {};
 
-// A bundle by its name on `#os` (`files` or `picker`, research R1, R2),
+// A bundle by its name on `#os` (`files` or `picker`, research R1, R2, and
+// Settings', 012-settings research R13),
 // imported, styled and mounted once a page with what the shell lends it and
 // `more`; one `import()` serves both. A failed load is tried again at the
 // next use.
-export function loadBundle<T>(name: 'files' | 'picker', props: Pick<AppProps, 'resume' | 'siteData'>, more?: unknown): Promise<T> {
+export function loadBundle<T>(name: 'files' | 'picker' | 'settings', props: Pick<AppProps, 'resume' | 'siteData'>, more?: unknown): Promise<T> {
   const loading = (loads[name] ??= (async () => {
     const script = osData(name);
     const style = osData(`${name}Style`);

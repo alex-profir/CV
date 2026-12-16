@@ -34,7 +34,8 @@ export function Desktop(props: ShellProps & { active: boolean }) {
   useEffect(() => {
     settled.current = true;
   }, []);
-  const canAnimate = () => settled.current;
+  // Nor do the windows a reload brings back (012-settings FR-076).
+  const canAnimate = () => settled.current && !document.documentElement.hasAttribute('data-restoring');
   // By the window's first id, so a window whose id changes (010-files-app
   // `rekey`) stays the same element.
   const keyOf = (window: WindowState) => window.key ?? idOf(window);
@@ -94,6 +95,8 @@ export function Desktop(props: ShellProps & { active: boolean }) {
 
   return (
     <div className="desktop" data-req="005-os-shell-FR-005 005-os-shell-FR-010 005-os-shell-FR-024 005-os-shell-FR-025 005-os-shell-FR-037">
+      {/* The moving wallpaper's place, under everything (012-settings R9). */}
+      <div className="wallpaper" aria-hidden="true" data-req="012-settings-FR-030 012-settings-FR-034 012-settings-FR-043" />
       <MenuBar {...props} />
       <main ref={area} className="desktop-area" aria-label={siteText.desktop.area}>
         {order.current.map((view) => {

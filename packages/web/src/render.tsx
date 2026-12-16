@@ -30,7 +30,7 @@ function identity(resume: Resume, siteData: SiteData, routePath: string): PageId
 
 // The site root: the shell, both shells pre-rendered, with the CV window
 // open on the desktop, so its first title is the CV's (005 FR-042).
-export function renderShell({ resume, siteData, assets }: { resume: Resume; siteData: SiteData; assets: PageAssets }): string {
+export function renderShell({ resume, siteData, assets, boot }: { resume: Resume; siteData: SiteData; assets: PageAssets; boot?: string }): string {
   const { description } = pageMeta(resume.basics);
   const osHtml = renderToString(<Os resume={resume} siteData={siteData} apps={APPS} />);
   const document = renderToStaticMarkup(
@@ -43,7 +43,7 @@ export function renderShell({ resume, siteData, assets }: { resume: Resume; site
         osHtml={osHtml}
       />,
   );
-  return DOCTYPE + withShellPicker(document, shellQuery(METRICS));
+  return DOCTYPE + withShellPicker(document, shellQuery(METRICS), boot);
 }
 
 export function renderCv({ resume, siteData, assets }: { resume: Resume; siteData: SiteData; assets: PageAssets }): string {

@@ -128,6 +128,15 @@ describe('001-requirement-traceability-FR-039: --failed takes only what the last
     expect(tested(next)).toEqual([B, A].sort());
   });
 
+  test('a file a bailed run listed as passed with no tests is taken too', async () => {
+    const repo = sample();
+    change(repo, 'package.json');
+    await runQuick(repo, fakes(repo, { npm: { test: { report: { files: [A, B], failedFiles: [A], unstartedFiles: [B], success: false }, exitCode: 1 } } }));
+    const next = fakes(repo, { npm: { test: { report: { files: [A, B] } } } });
+    await runQuick(repo, next, true);
+    expect(tested(next)).toEqual([B, A].sort());
+  });
+
   test('with no earlier run it says what to run', async () => {
     const repo = sample();
     const { code, stderr } = await runQuick(repo, fakes(repo), true);

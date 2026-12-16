@@ -11,6 +11,21 @@ html[data-shell] body {
   line-height: var(--token-typography-body-line-height);
 }
 
+/* A kept layout (012-settings FR-077): the inline script marks the root, so
+   the pre-rendered CV window and the home screen wait unseen until the shell
+   has restored the layout and removed the mark. If the shell's script never
+   runs, CSS alone shows them after a delay. */
+:root[data-restoring] #os :is(.desktop-area > .window, .home > :not(.wallpaper)) {
+  visibility: hidden;
+  animation: restore-reveal 0s var(--token-motion-duration-reveal) forwards;
+}
+
+@keyframes restore-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
 /* No specificity, so each control's own rules set its type. */
 :where(#os button) {
   font: inherit;

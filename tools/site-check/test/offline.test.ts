@@ -64,6 +64,8 @@ describe('005-os-shell-FR-059: offline, the root opens in both shells after one 
       ...INSPECTOR_VARIANTS.map((variant) => `/ ${variant} pass`),
       '/ mobile/files/375px pass',
       '/ desktop/files/1440px pass',
+      '/ mobile/settings/375px pass',
+      '/ desktop/settings/1440px pass',
       '/missing-page 375px pass',
       '/ desktop/playground-offline/1440px pass',
     ]);
@@ -93,6 +95,8 @@ describe('005-os-shell-FR-059: offline, the root opens in both shells after one 
       ...INSPECTOR_VARIANTS.map((variant) => `/ ${variant} error`),
       '/ mobile/files/375px error',
       '/ desktop/files/1440px error',
+      '/ mobile/settings/375px error',
+      '/ desktop/settings/1440px error',
       '/missing-page 375px error',
       '/ desktop/playground-offline/1440px pass',
     ]);

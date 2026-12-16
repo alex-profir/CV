@@ -8,7 +8,7 @@ import { resume } from '@cv/content';
 import fonts from '../../src/fonts/fonts.json' with { type: 'json' };
 import { terminalApp } from '../../src/apps/terminal/app.tsx';
 import { unservedFonts } from '../../../../tools/site-check/src/parts/fonts.ts';
-import { waitForWorker } from '../../../../tools/site-check/src/parts/offline.ts';
+import { firstVisitTab, waitForWorker } from '../../../../tools/site-check/src/parts/offline.ts';
 import { firstPage, goOffline, switchableServer } from '../helpers/offline.ts';
 import { settle, waitForReady } from '../helpers/shell.ts';
 import { builtSite } from '../helpers/site.ts';
@@ -32,9 +32,11 @@ async function helpCommands(page: Page): Promise<string[]> {
   return [...new Set(lines)].filter((line) => !['clear', 'exit', 'cv'].includes(line));
 }
 
-// `/` in a new page of the context, at a size, with the Terminal open.
+// `/` in a new page of the context, at a size, with the Terminal open, as a
+// first visit opens it: with no windows the pages before it kept
+// (012-settings FR-075).
 async function openTerminalIn(context: BrowserContext, url: string, size: { shell: 'mobile' | 'desktop'; width: number; height: number }): Promise<Page> {
-  const page = await context.newPage();
+  const page = await firstVisitTab(context);
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.goto(`${url}/`, { waitUntil: 'load' });
   await waitForReady(page);

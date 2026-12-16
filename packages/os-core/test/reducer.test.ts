@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { initialState, viewName } from '../src/index.ts';
 import { APPS, AREA, METRICS, THREE_APPS, THREE_CONTEXT, desktop, mobile, run } from './helpers.ts';
-import { FIVE_CONTEXT, FOUR_APPS, FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
+import { FIVE_CONTEXT, FOUR_APPS, FOUR_CONTEXT, SIX_CONTEXT } from './__fixtures__/four-apps.ts';
 
 describe('005-os-shell-FR-005: the CV window is open and focused on first load, and the phone starts on its home screen', () => {
   test('initialState has the CV window open, placed by CSS until measured, focused, with no effect', () => {
@@ -645,6 +645,25 @@ describe("010-files-app-FR-001: Files' window opens beside the window in front, 
     const phone = run(mobile(FIVE_CONTEXT), [{ type: 'mobileOpen', view: 'files' }], FIVE_CONTEXT);
     expect(phone.mobile.open).toBe('files');
     expect(phone.effects).toEqual([{ kind: 'focus', target: { kind: 'mobile-title', view: 'files' } }]);
+  });
+});
+
+describe("012-settings-FR-001: Settings' window opens beside the window in front, once, and closes as another app's", () => {
+  const six = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, SIX_CONTEXT), actions, SIX_CONTEXT);
+
+  test('760 × 620, its right edge 40 px inside the area and its top 64 px below the window in front', () => {
+    const state = six([{ type: 'open', view: 'settings' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['settings', 'cv']);
+    expect(state.windows[0]!.geometry).toEqual({ x: 640, y: 88, width: 760, height: 620 });
+    expect(state.focused).toBe('settings');
+  });
+
+  test('opening it again brings the one window to the front, and close removes it', () => {
+    const state = six([{ type: 'open', view: 'settings' }, { type: 'effectsDone' }, { type: 'open', view: 'files' }, { type: 'effectsDone' }, { type: 'open', view: 'settings' }]);
+    expect(state.windows.map((window) => window.view)).toEqual(['settings', 'files', 'cv']);
+    expect(state.focused).toBe('settings');
+    const closed = run(state, [{ type: 'effectsDone' }, { type: 'close', view: 'settings' }], SIX_CONTEXT);
+    expect(closed.windows.map((window) => window.view)).toEqual(['files', 'cv']);
   });
 });
 

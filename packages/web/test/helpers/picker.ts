@@ -33,6 +33,8 @@ export function pickerAt(start = 'let a = 1;\n') {
     s: session,
     e: () => (ready ? editor : null),
     m: (_kind, key, _actions, values) => void messages.push({ text: key, name: values.name }),
+    // A withdrawn message goes, as the controller's `withdraw` takes it down.
+    w: (key) => void messages.splice(0, messages.length, ...messages.filter((message) => message.text !== key)),
     k: () => void (kept += 1),
     f: () => undefined,
     r: (path) => void moved.push(path),

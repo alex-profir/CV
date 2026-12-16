@@ -65,6 +65,8 @@ export type PickerLink = {
   // Shows a message under the toolbar: FR-054's, the open file changed or
   // went elsewhere.
   m(kind: 'warn', text: 'fileGone' | 'fileChanged', actions: [], values: { name: string }): void;
+  // Withdraws a message no longer true: the file gone, once saved to another.
+  w(text: 'fileGone'): void;
   // The kept record changed: write it.
   k(): void;
   // Focus back in the editor.

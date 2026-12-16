@@ -9,17 +9,53 @@
 }
 
 .home {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-block-size: 100dvh;
   background-color: var(--token-color-wallpaper);
+  /* The two glows in the chosen preset's colours (012-settings FR-017), in
+     one property, so the moving wallpaper can hide them without restating
+     the background (research R9). They sit where the balls last stopped,
+     which the starter writes to --wallpaper-glow-x and -y, the second at
+     the mirror (FR-032). */
+  --shell-glows:
+    radial-gradient(var(--token-size-wallpaper-glow) at var(--wallpaper-glow-x, 18%) var(--wallpaper-glow-y, 12%), var(--token-color-wallpaper-glow), transparent 62%),
+    radial-gradient(var(--token-size-wallpaper-glow) at calc(100% - var(--wallpaper-glow-x, 18%)) calc(100% - var(--wallpaper-glow-y, 12%)), var(--token-color-wallpaper-glow-second), transparent 60%);
   background-image:
-    radial-gradient(var(--token-size-wallpaper-glow) at 18% 12%, var(--token-color-wallpaper-glow), transparent 62%),
-    radial-gradient(var(--token-size-wallpaper-glow) at 88% 86%, var(--token-color-wallpaper-glow-second), transparent 60%),
+    var(--shell-glows),
     radial-gradient(var(--token-color-wallpaper-dots) var(--token-border-thin), transparent calc(var(--token-border-thin) * 1.4)),
     linear-gradient(160deg, var(--token-color-wallpaper-top), var(--token-color-wallpaper));
   background-size: auto, auto, var(--token-size-wallpaper-dots) var(--token-size-wallpaper-dots), auto;
   color: var(--token-color-shell-text);
+}
+
+/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042,
+   FR-046): over the background, under everything else, taking no pointer.
+   Its canvas draws its first frame, the same picture as the still glows,
+   unseen; then it shows and the glows go in one style change, and turned
+   off the glows come back and it goes in one style change. No fade. */
+.home > .wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.home > .wallpaper[data-wallpaper-live] {
+  opacity: 1;
+}
+
+.home:has(> .wallpaper[data-wallpaper-live]) {
+  --shell-glows: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
+}
+
+/* Nothing of it shows, or runs, while an app covers it (FR-041). */
+.mobile[data-covered] .home > .wallpaper {
+  display: none;
 }
 
 .site-name {
@@ -37,7 +73,11 @@
    320 px, 10 at 812 px (FR-031). */
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--token-size-app-icon) + var(--token-space-3)), 1fr));
+  /* Each column holds the icon and the longest name, Playground, on one line
+     at the text size chosen: the column is 76 px at Default, as wide as the
+     icon and its margin, and grows with the name's text size, so a larger
+     text gives fewer columns (012-settings FR-073). */
+  grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--token-size-app-icon) + var(--token-space-3)), calc(var(--token-font-size-small) * 5.85)), 1fr));
   row-gap: var(--token-space-6);
   padding-inline: var(--token-space-5);
 }
@@ -66,6 +106,7 @@
 
 .app-icon-name {
   max-inline-size: 100%;
+  /* Only a browser's own text zoom, past the site's sizes, breaks a name. */
   overflow-wrap: anywhere;
   text-align: center;
 }

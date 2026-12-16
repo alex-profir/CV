@@ -35,6 +35,12 @@
 // saved, renamed and deleted, each checked in the page's storage too. Its
 // variants are `<shell>/files/<width>px`.
 //
+// Settings (012 FR-074) is opened in the same pages, after Files, in both
+// shells: its bundle and the moving wallpaper's must be in the worker's
+// cache; then each preset is chosen, every choice set, Reset settings run
+// and Reset my files run, each checked on the root and in the page's
+// storage. Its variants are `<shell>/settings/<width>px`.
+//
 // Offline, on the CV page, the download link must save the built PDF under
 // its suggested name (011 FR-041), with the server stopped: setting the
 // browser offline alone doesn't stop a download (011 research R6).
@@ -51,7 +57,7 @@ import type { ExpectedField } from '../expected.ts';
 import type { Problem } from '../report.ts';
 import { startServer } from '../server.ts';
 import { siteText } from '../../../../packages/web/src/site-text.ts';
-import { CV_APP_ROOT, FILES, FILES_HOME, INSPECTOR, SHELL, SHELL_SIZES, TERMINAL, filesAction, filesKey, filesToList, makeFilesFile, openCvApp, openFiles, openFilesEntry, openTerminal, openView, settle, shellContext, showSpecs, stateVariant, typeInFiles, typeLine, vimEntry, waitForShell } from '../shell-states.ts';
+import { CV_APP_ROOT, FILES, FILES_HOME, INSPECTOR, SETTINGS, SHELL, SHELL_SIZES, TERMINAL, filesAction, openSettings, showSettingsSection, filesKey, filesToList, makeFilesFile, openCvApp, openFiles, openFilesEntry, openTerminal, openView, settle, shellContext, showSpecs, stateVariant, typeInFiles, typeLine, vimEntry, waitForShell } from '../shell-states.ts';
 import { filesText } from '../../../../packages/web/src/apps/files/files-text.ts';
 import type { InspectorView, Shell } from '../shell-states.ts';
 import { cvAppFieldProblems } from './cv-app.ts';
@@ -79,9 +85,13 @@ export const inspectorOfflineVariants = (after: '' | '-after-cv'): string[] =>
 // Files' variants after the visit to the root, in the order they're given.
 export const filesOfflineVariants = (): string[] => SHELLS.map((shell) => stateVariant(shell, 'files', SHELL_SIZES[shell].width));
 
+// Settings' variants after the visit to the root, in the order they're given.
+export const settingsOfflineVariants = (): string[] => SHELLS.map((shell) => stateVariant(shell, 'settings', SHELL_SIZES[shell].width));
+
 // The shell root's variants, in the order `offlineProblems` gives them:
 // after the visit to the root, then after the visit to the CV page, then
-// the Terminal's after each, then the inspector's after each, then Files'.
+// the Terminal's after each, then the inspector's after each, then Files',
+// then Settings'.
 export const rootOfflineVariants = (): string[] => [
   ...['cv-app', 'cv-app-after-cv'].flatMap((state) => SHELLS.map((shell) => stateVariant(shell, state, SHELL_SIZES[shell].width))),
   ...terminalOfflineVariants('terminal'),
@@ -89,6 +99,7 @@ export const rootOfflineVariants = (): string[] => [
   ...inspectorOfflineVariants(''),
   ...inspectorOfflineVariants('-after-cv'),
   ...filesOfflineVariants(),
+  ...settingsOfflineVariants(),
 ];
 
 export type OfflineTargets = {
@@ -156,9 +167,23 @@ async function fontProblems(page: Page, families: readonly string[], add: Add): 
   }
 }
 
+// A tab of the shared context that opens the root as a first visit does:
+// the tabs before it kept their windows when they closed, and the root would
+// restore them (012-settings FR-075), so each tab drops that record before
+// any page script runs. Settings, files and the Playground's code stay.
+export async function firstVisitTab(context: BrowserContext): Promise<Page> {
+  const tab = await context.newPage();
+  await tab.addInitScript(() => {
+    try {
+      localStorage.removeItem('cv-session');
+    } catch {}
+  });
+  return tab;
+}
+
 // The shell's page at one size, offline, in a context the worker controls.
 async function shellOffline(context: BrowserContext, url: string, shell: Shell, fields: readonly ExpectedField[], families: readonly string[], add: Add): Promise<void> {
-  const page = await context.newPage();
+  const page = await firstVisitTab(context);
   try {
     await page.setViewportSize(SHELL_SIZES[shell]);
     try {
@@ -261,7 +286,7 @@ export async function onlineTerminalRows(browser: Browser, input: OfflineInput):
 async function terminalOffline(context: BrowserContext, url: string, shell: Shell, state: 'terminal' | 'terminal-after-cv', online: TerminalRows, page: string): Promise<OfflineResult[]> {
   const results = TERMINAL_COMMANDS.map((name) => ({ page, variant: stateVariant(shell, `${state}/${name}`, SHELL_SIZES[shell].width), problems: [] as Problem[] }));
   const add = (index: number, type: string, detail: string) => results[index]!.problems.push({ part: 'offline', page, variant: results[index]!.variant, type, subject: TERMINAL_COMMANDS[index]!, detail });
-  const tab = await context.newPage();
+  const tab = await firstVisitTab(context);
   try {
     await tab.setViewportSize(SHELL_SIZES[shell]);
     let opened = true;
@@ -375,7 +400,7 @@ async function inspectorOffline(context: BrowserContext, url: string, shell: She
     const problems: Problem[] = [];
     const add = (type: string, detail: string) => problems.push({ part: 'offline', page, variant, type, subject: view, detail });
     results.push({ page, variant, problems });
-    const tab = await context.newPage();
+    const tab = await firstVisitTab(context);
     try {
       await tab.setViewportSize(SHELL_SIZES[shell]);
       try {
@@ -445,7 +470,7 @@ export async function filesOffline(context: BrowserContext, url: string, shell: 
   const variant = stateVariant(shell, 'files', SHELL_SIZES[shell].width);
   const problems: Problem[] = [];
   const add = (type: string, subject: string, detail: string): void => void problems.push({ part: 'offline', page, variant, type, subject, detail });
-  const tab = await context.newPage();
+  const tab = await firstVisitTab(context);
   // Each shell its own name: both run in one browser's storage.
   const name = `offline-${shell}.txt`;
   const renamed = `kept-${shell}.txt`;
@@ -532,12 +557,93 @@ export async function filesOffline(context: BrowserContext, url: string, shell: 
   return { page, variant, problems };
 }
 
+// ---- Settings (012 FR-074) ----------------------------------------------------
+
+// The presets in the order the run chooses them, ending on the default.
+const PRESET_ORDER = ['ocean', 'ember', 'forest', 'violet', 'graphite'] as const;
+
+// The root's five settings, as its attributes give them.
+const rootSettings = (page: Page) =>
+  page.evaluate(() => {
+    const { palette, wallpaper, motion, transparency, text } = document.documentElement.dataset;
+    return JSON.stringify({ palette, wallpaper, motion, transparency, text });
+  });
+
+// The root offline in `shell`, Settings' steps under one variant. A step
+// that fails ends the run when what follows needs it.
+export async function settingsOffline(context: BrowserContext, url: string, shell: Shell, page: string): Promise<OfflineResult> {
+  const variant = stateVariant(shell, 'settings', SHELL_SIZES[shell].width);
+  const problems: Problem[] = [];
+  const add = (type: string, subject: string, detail: string): void => void problems.push({ part: 'offline', page, variant, type, subject, detail });
+  const tab = await firstVisitTab(context);
+  const press = (selector: string) => (shell === 'desktop' ? tab.click(selector) : tab.tap(selector));
+  const run = async (): Promise<void> => {
+    await tab.setViewportSize(SHELL_SIZES[shell]);
+    try {
+      await tab.goto(`${url}/`, { waitUntil: 'load' });
+      await waitForShell(tab, SHELL_START_MS);
+      await openSettings(tab, shell);
+    } catch {
+      return add('not-available', 'settings', `Settings did not open ${WHEN}`);
+    }
+    // Its bundle and the moving wallpaper's, in the worker's cache.
+    const stored = await tab.evaluate(async () => {
+      const paths = (await Promise.all((await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).map((request) => new URL(request.url).pathname)))).flat();
+      return ['settings', 'wallpaper'].filter((bundle) => !paths.some((path) => path.startsWith(`/assets/${bundle}-`) && path.endsWith('.js')));
+    });
+    for (const bundle of stored) add('not-stored', `${bundle}-`, `the ${bundle} bundle is not in the worker's cache ${WHEN}`);
+    // Each preset.
+    await showSettingsSection(tab, shell, 'appearance');
+    for (const palette of PRESET_ORDER) {
+      await press(SETTINGS.preset(palette));
+      await settle(tab);
+      const shown = await tab.evaluate(() => document.documentElement.dataset['palette']);
+      if (shown !== palette) add('not-applied', palette, `choosing it left the preset ${JSON.stringify(shown)} ${WHEN}`);
+    }
+    // Every choice: Always reduce, Solid and Largest, the last of each.
+    await showSettingsSection(tab, shell, 'accessibility');
+    const groups = await tab.locator(SETTINGS.choices).count();
+    for (let group = 0; group < groups; group += 1) await (shell === 'desktop' ? tab.locator(SETTINGS.choices).nth(group).locator('[role="radio"]').last().click() : tab.locator(SETTINGS.choices).nth(group).locator('[role="radio"]').last().tap());
+    await settle(tab);
+    const chosen = JSON.stringify({ palette: 'graphite', wallpaper: 'moving', motion: 'reduce', transparency: 'solid', text: 'largest' });
+    if ((await rootSettings(tab)) !== chosen) add('not-applied', 'accessibility', `the root has ${await rootSettings(tab)} after every choice, expected ${chosen} ${WHEN}`);
+    const kept = await tab.evaluate(() => localStorage.getItem('cv-settings'));
+    if (kept === null || !['"motion":"reduce"', '"transparency":"solid"', '"text":"largest"'].every((part) => kept.includes(part))) add('not-saved', 'cv-settings', `the page keeps ${JSON.stringify(kept)} after every choice ${WHEN}`);
+    // Reset settings.
+    await showSettingsSection(tab, shell, 'data');
+    await press(SETTINGS.resetSettings);
+    if (!(await appears(tab, SETTINGS.dialog))) return add('not-available', 'Reset settings', `it did not ask ${WHEN}`);
+    await press(`${SETTINGS.dialog} button[data-tone="danger"]`);
+    await settle(tab);
+    const defaults = JSON.stringify({ palette: 'graphite', wallpaper: 'moving', motion: 'system', transparency: 'system', text: 'default' });
+    if ((await rootSettings(tab)) !== defaults || (await tab.evaluate(() => localStorage.getItem('cv-settings'))) !== null) add('not-reset', 'Reset settings', `the root has ${await rootSettings(tab)} and the settings are ${(await tab.evaluate(() => localStorage.getItem('cv-settings'))) === null ? 'not ' : ''}kept after it ${WHEN}`);
+    // Reset my files, with one of the visitor's files kept.
+    const made = `${FILES_HOME}/settings-${shell}.txt`;
+    await tab.evaluate((key) => localStorage.setItem(key, JSON.stringify({ format: 1, kind: 'file', time: Date.UTC(2026, 11, 15), text: 'kept' })), filesKey(made));
+    await press(SETTINGS.resetFiles);
+    if (!(await appears(tab, SETTINGS.dialog))) return add('not-available', 'Reset my files', `it did not ask ${WHEN}`);
+    await press(`${SETTINGS.dialog} button[data-tone="danger"]`);
+    await settle(tab);
+    const left = await tab.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('cv-files:')));
+    if (left.length > 0) add('not-reset', 'Reset my files', `${left.length} of the visitor's files are still kept after it ${WHEN}`);
+  };
+  try {
+    await run();
+  } catch (error) {
+    add('not-available', 'settings', `${error instanceof Error ? error.message.split('\n')[0] : String(error)} ${WHEN}`);
+  } finally {
+    await tab.close();
+  }
+  return { page, variant, problems };
+}
+
 // One visit to `first` online, in a fresh context, then the root offline in
-// both shells, its CV app, its Terminal, its spec views and Files.
-async function rootAfterVisit(browser: Browser, input: OfflineInput, first: string, state: string, online: Record<Shell, TerminalRows>, onlineSpecs: Record<Shell, InspectorRows>): Promise<{ shells: OfflineResult[]; terminal: OfflineResult[]; inspector: OfflineResult[]; files: OfflineResult[] }> {
+// both shells, its CV app, its Terminal, its spec views, Files and Settings.
+async function rootAfterVisit(browser: Browser, input: OfflineInput, first: string, state: string, online: Record<Shell, TerminalRows>, onlineSpecs: Record<Shell, InspectorRows>): Promise<{ shells: OfflineResult[]; terminal: OfflineResult[]; inspector: OfflineResult[]; files: OfflineResult[]; settings: OfflineResult[] }> {
   const terminal: OfflineResult[] = [];
   const inspector: OfflineResult[] = [];
   const files: OfflineResult[] = [];
+  const settings: OfflineResult[] = [];
   const results = (['mobile', 'desktop'] as const).map((shell) => ({ shell, result: { page: input.rootPath, variant: stateVariant(shell, state, SHELL_SIZES[shell].width), problems: [] as Problem[] } }));
   const server = await startServer({ siteDir: input.siteDir, manifest: input.manifest });
   let serverOpen = true;
@@ -566,11 +672,15 @@ async function rootAfterVisit(browser: Browser, input: OfflineInput, first: stri
       const variant = stateVariant(shell, 'files', SHELL_SIZES[shell].width);
       files.push(controlled ? await filesOffline(context, server.url, shell, input.siteDir, input.rootPath) : { page: input.rootPath, variant, problems: [{ part: 'offline', page: input.rootPath, variant, type: 'no-service-worker', subject: first, detail: 'no service worker took control after the first visit' }] });
     }
+    for (const shell of SHELLS) {
+      const variant = stateVariant(shell, 'settings', SHELL_SIZES[shell].width);
+      settings.push(controlled ? await settingsOffline(context, server.url, shell, input.rootPath) : { page: input.rootPath, variant, problems: [{ part: 'offline', page: input.rootPath, variant, type: 'no-service-worker', subject: first, detail: 'no service worker took control after the first visit' }] });
+    }
   } finally {
     await context.close();
     if (serverOpen) await server.close();
   }
-  return { shells: results.map(({ result }) => result), terminal, inspector, files };
+  return { shells: results.map(({ result }) => result), terminal, inspector, files, settings };
 }
 
 // The Terminal's results when no worker took control: one line per shell.
@@ -686,7 +796,7 @@ export async function offlineProblems(browser: Browser, input: OfflineInput): Pr
   const pages = [...results].map(([page, problems]) => ({ page, variant: OFFLINE_VARIANT, problems }));
   if (!shellRoot) return pages;
   // In 004's order: the CV page, the root, the unknown path.
-  const { shells, terminal, inspector, files } = await rootAfterVisit(browser, input, rootPath, 'cv-app', online!, onlineSpecs!);
-  const root = [...shells, ...afterCv.map(({ result }) => result), ...terminal, ...terminalAfterCv, ...inspector, ...inspectorAfterCv, ...files];
+  const { shells, terminal, inspector, files, settings } = await rootAfterVisit(browser, input, rootPath, 'cv-app', online!, onlineSpecs!);
+  const root = [...shells, ...afterCv.map(({ result }) => result), ...terminal, ...terminalAfterCv, ...inspector, ...inspectorAfterCv, ...files, ...settings];
   return [pages[0]!, ...root, ...pages.slice(1)];
 }

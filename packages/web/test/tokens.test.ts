@@ -70,13 +70,15 @@ function readAsMedia(css: string): Set<string> {
 }
 
 // The tokens a set of read tokens refers to, directly or through others.
+// Since 012's presets a name can be in several sets (one per palette), so
+// every set's token of a name is followed.
 function withReferences(read: Set<string>): Set<string> {
   const all = new Set(read);
-  const byName = new Map(EXPORT_TOKENS.map((token) => [token.name, token]));
+  const byName = Map.groupBy(EXPORT_TOKENS, (token) => token.name);
   const queue = [...all];
   while (queue.length > 0) {
-    const token = byName.get(queue.pop()!);
-    for (const [, name] of JSON.stringify(token?.value ?? null).matchAll(/\{([^{}]+)\}/g)) {
+    const tokens = byName.get(queue.pop()!) ?? [];
+    for (const [, name] of JSON.stringify(tokens.map((token) => token.value)).matchAll(/\{([^{}]+)\}/g)) {
       if (!all.has(name!)) {
         all.add(name!);
         queue.push(name!);
@@ -148,13 +150,15 @@ describe('004-cv-page-FR-043: the export holds the approved tokens, and the site
     for (const color of reviewColors) expect(exported, color).toContain(color);
   });
 
-  test('the motion token source is 003’s, with the cursor’s two durations 006 added', () => {
+  test('the motion token source is 003’s, with the cursor’s two durations 006 added, and the theme change’s and the held-back layout’s reveal 012 added', () => {
     expect(tokensOf(readJson(MOTION_FILE)).map(({ name, value }) => [name, value])).toEqual([
       ['motion.duration.fast', '150ms'],
       ['motion.duration.base', '250ms'],
       ['motion.duration.slow', '{motion.duration.base} * 2'],
       ['motion.duration.cursor-blink', '1000ms'],
       ['motion.duration.cursor-idle', '5000ms'],
+      ['motion.duration.theme', '600ms'],
+      ['motion.duration.reveal', '3000ms'],
       ['motion.easing.standard', [0.2, 0, 0, 1]],
     ]);
   });
@@ -186,7 +190,8 @@ describe('005-os-shell-FR-045: every one of the shell tokens is read by a style 
   test('the 92 tokens the design added are in the export, and each is read', () => {
     const css = fs.readFileSync(path.join(REPO_ROOT, SHELL_TOKENS_FILE), 'utf8');
     const names = new Set([...css.matchAll(/^\s*(--token-[a-z0-9-]+)\s*:/gm)].map((match) => match[1]!));
-    const shell = EXPORT_TOKENS.filter((token) => names.has(codeName(token.name))).map((token) => token.name);
+    // Unique names: since 012 each preset's set repeats the shell's swapped colours.
+    const shell = [...new Set(EXPORT_TOKENS.filter((token) => names.has(codeName(token.name))).map((token) => token.name))];
     expect(shell).toHaveLength(92);
     const read = readTokens();
     expect(shell.filter((name) => !read.has(name))).toEqual([]);

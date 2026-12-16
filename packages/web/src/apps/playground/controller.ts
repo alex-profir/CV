@@ -268,7 +268,7 @@ export function createPlayground(path?: string) {
   // What the picker bundle may do with this window (010-files-app research
   // R14): the window now holds a file, and whether another window holds one
   // with unsaved changes.
-  const files = createFiles({ s, e: () => engine, m: showMessage, k: () => keeper.changed(), f: focusEditor, r: (to?) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
+  const files = createFiles({ s, e: () => engine, m: showMessage, w: withdraw, k: () => keeper.changed(), f: focusEditor, r: (to?) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
   const { ak: asks, pf: pickerFiles } = files;
 
   // The open file closes unwritten, its draft with it: the unsaved question
