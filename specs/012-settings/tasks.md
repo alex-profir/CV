@@ -492,26 +492,26 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-026 | T024, T036 |
 | 012-settings-FR-030 | T043, T057 |
 | 012-settings-FR-031 | T041, T042, T049 |
-| 012-settings-FR-032 | T043, T050, T054, T055, T103, T104, T106, T110 |
+| 012-settings-FR-032 | T043, T050, T054, T055, T103, T104, T106, T110, T127, T128, T132, T134 |
 | 012-settings-FR-033 | T041, T049 |
 | 012-settings-FR-034 | T045, T052 |
 | 012-settings-FR-035 | T041, T049 |
 | 012-settings-FR-036 | T041, T049 |
 | 012-settings-FR-037 | T041, T043, T052 |
 | 012-settings-FR-038 | T043 |
-| 012-settings-FR-039 | T043, T057, T104, T106 |
+| 012-settings-FR-039 | T043, T057, T104, T106, T127, T134 |
 | 012-settings-FR-040 | T042, T044, T051, T053, T057 |
-| 012-settings-FR-041 | T042, T051, T052, T056 |
-| 012-settings-FR-042 | T046, T053, T055, T103, T104, T106, T111 |
+| 012-settings-FR-041 | T042, T051, T052, T056, T127, T134 |
+| 012-settings-FR-042 | T046, T053, T055, T103, T104, T106, T111, T127, T134 |
 | 012-settings-FR-043 | T047, T053 |
-| 012-settings-FR-044 | T021, T042, T058 |
-| 012-settings-FR-045 | T110 |
-| 012-settings-FR-046 | T111 |
+| 012-settings-FR-044 | T021, T042, T058, T124 |
+| 012-settings-FR-045 | T110, T132 |
+| 012-settings-FR-046 | T111, T127, T134 |
 | 012-settings-FR-050 | T018, T062, T067 |
 | 012-settings-FR-051 | T018, T063, T067 |
-| 012-settings-FR-052 | T017, T064, T066, T067, T068 |
+| 012-settings-FR-052 | T017, T064, T066, T067, T068, T131 |
 | 012-settings-FR-053 | T022, T065, T067 |
-| 012-settings-FR-060 | T071, T074, T115 |
+| 012-settings-FR-060 | T071, T074, T115, T126 |
 | 012-settings-FR-061 | T072, T075 |
 | 012-settings-FR-062 | T072, T076 |
 | 012-settings-FR-063 | T027, T073, T031 |
@@ -521,13 +521,13 @@ Every requirement in spec.md and the tasks that implement and test it.
 | 012-settings-FR-070 | T079, T083 |
 | 012-settings-FR-071 | T080, T084 |
 | 012-settings-FR-072 | T081, T085 |
-| 012-settings-FR-073 | T080, T082, T085, T086 |
+| 012-settings-FR-073 | T080, T082, T085, T086, T131 |
 | 012-settings-FR-074 | T082, T086, T095 |
-| 012-settings-FR-075 | T112, T113 |
+| 012-settings-FR-075 | T112, T113, T129 |
 | 012-settings-FR-076 | T112, T113 |
 | 012-settings-FR-077 | T114 |
 | 012-settings-FR-078 | T109, T113 |
-| 012-settings-FR-079 | T115 |
+| 012-settings-FR-079 | T115, T126 |
 | 012-settings-FR-080 | T089, T092 |
 | 012-settings-FR-081 | T090, T092 |
 | 012-settings-FR-082 | T108, T118 |
@@ -601,5 +601,6 @@ browsers have no WebGPU: use vgpu's mock adapter (`test/helpers/settings.ts`). R
   Done: `docs/vision.md` says Settings' Data lists the visitor's files and the Playground's code and resets the files or the settings, and no longer that Data lists the open windows. `quickstart.md`: Scenario 2b step 5 says Data lists no open windows and has no reset for them; Scenario 3 step 3 lists the files and the Playground's code with sizes, not the settings. amendments.test.ts gains a test that the vision says what Data lists and not "Data lists them too" or "Data lists all of it" (it fails on the old vision); its FR-082 vision assertions still pass (9 tests).
 - [ ] T134 Owner action, by hand, deferred under the interim provision on deferred manual checks with T100 and T119: in a WebGPU browser, with the balls at one place, screenshot the wallpaper moving, then switched off after the halt, then with Always reduce, then on again, and confirm the held drawing changes no pixel between them (no CSS dither appearing); then a theme change while held ends on the new colours with no swap; then force colors and confirm the CSS glows return at the held place. Record the result here and in the PR. Mark `BLOCKED:` for the owner in an unattended run, per FR-032, FR-039, FR-046 as amended 2026-12-16 (missing)
   BLOCKED: the owner's by-hand check in a WebGPU browser (screenshots of the held drawing through off, Always reduce, on, a theme change and forced colors); an unattended run has no WebGPU adapter or owner's eye. Deferred with T100 and T119 to the final testing phase.
-- [ ] T135 Update the Requirement Coverage table for Phase 13 (as T116 did for Phase 10): FR-044 gains T124; FR-060 and FR-079 gain T126 (FR-079 now points only at T115, whose row T126 removed); FR-032, FR-039, FR-041, FR-042 and FR-046 gain T127 and T134, FR-032 also T128; FR-075 gains T129; FR-052 and FR-073 gain T131; FR-032 and FR-045 gain T132, per Constitution III (partial)
+- [X] T135 Update the Requirement Coverage table for Phase 13 (as T116 did for Phase 10): FR-044 gains T124; FR-060 and FR-079 gain T126 (FR-079 now points only at T115, whose row T126 removed); FR-032, FR-039, FR-041, FR-042 and FR-046 gain T127 and T134, FR-032 also T128; FR-075 gains T129; FR-052 and FR-073 gain T131; FR-032 and FR-045 gain T132, per Constitution III (partial)
+  Done: the twelve rows gain Phase 13's tasks as listed (FR-079 now T115 and T126).
 - [ ] T136 After T132 to T135, run `npm run verify:feature` on the new head (GNU bash 5 and each gnubin first on PATH; `--failed` after a fix), push `012-settings` and update PR #72's description: the head and the result (it names `e64408a`, and `7da21e0` followed it), the measured `os` script against `OS_BUDGET` 159,762, the re-exported boards and review.md's new sign-off line, and drop the stale line that "the design addendum's new row and words … await the owner's signature line" (the row is gone). Do not sign off and do not merge, per Constitution (Merge requirements), XI (partial)
