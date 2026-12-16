@@ -183,16 +183,17 @@ function sourceFiles(dir: string): string[] {
 
 // The shell's tokens, as the design proposed them (005 design/mockup), with
 // the desktop height renamed (research R7): 85, then 7 for the dock's glass
-// in the amendment of 2026-10-28 (FR-068).
+// in the amendment of 2026-10-28 (FR-068), less the dock's sheen and its base colour, which
+// 012-settings' liquid glass retired (FR-068 as amended 2026-12-16).
 const SHELL_TOKENS_FILE = 'specs/005-os-shell/design/mockup/proposed-tokens.css';
 
 describe('005-os-shell-FR-045: every one of the shell tokens is read by a style sheet or by the metrics', () => {
-  test('the 92 tokens the design added are in the export, and each is read', () => {
+  test('the 90 tokens the design added and still in use are in the export, and each is read', () => {
     const css = fs.readFileSync(path.join(REPO_ROOT, SHELL_TOKENS_FILE), 'utf8');
     const names = new Set([...css.matchAll(/^\s*(--token-[a-z0-9-]+)\s*:/gm)].map((match) => match[1]!));
     // Unique names: since 012 each preset's set repeats the shell's swapped colours.
     const shell = [...new Set(EXPORT_TOKENS.filter((token) => names.has(codeName(token.name))).map((token) => token.name))];
-    expect(shell).toHaveLength(92);
+    expect(shell).toHaveLength(90);
     const read = readTokens();
     expect(shell.filter((name) => !read.has(name))).toEqual([]);
   });
@@ -257,7 +258,8 @@ function nonTokenValues(values: { element: string; property: string; value: stri
   return values
     .filter(({ property, value }) => {
       if (property === 'font-family') return !TOKEN_FAMILIES.has(value);
-      if (value === 'none' || (property === 'background-color' && value === TRANSPARENT)) return false;
+      // Transparent is no colour, for a background or a border kept only for its width (the token check's neutral keywords).
+      if (value === 'none' || ((property === 'background-color' || property.startsWith('border-')) && value === TRANSPARENT)) return false;
       return !TOKEN_COLORS.has(value);
     })
     .map(({ element, property, value }) => `${element} ${property}: ${value}`);

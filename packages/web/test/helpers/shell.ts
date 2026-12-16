@@ -79,7 +79,9 @@ function pageOptions(options: ShellOptions, extra: Partial<OpenPageOptions> = {}
         await page.addInitScript((name) => {
           const legacy = name === 'macOS' ? 'MacIntel' : name === 'Linux' ? 'Linux x86_64' : 'Win32';
           Object.defineProperty(Navigator.prototype, 'platform', { get: () => legacy, configurable: true });
-          Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => ({ platform: name, mobile: false, brands: [] }), configurable: true });
+          // The engine's own brands stay: the dock's lens asks for them (005 FR-068).
+          const brands = (navigator as { userAgentData?: { brands: unknown[] } }).userAgentData?.brands ?? [];
+          Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => ({ platform: name, mobile: false, brands }), configurable: true });
         }, platform);
       }
       await options.beforeGoto?.(page);

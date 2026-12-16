@@ -3,6 +3,7 @@
 // clicked.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
+import { decodePng } from '../../../../tools/site-check/src/parts/keyboard.ts';
 import { openShell, settle } from '../helpers/shell.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -80,54 +81,111 @@ function contrast(a: readonly number[], b: readonly number[]): number {
 
 const dockStyle = (page: Page) =>
   page.evaluate(() => {
-    const dock = document.querySelector('#os .dock')!;
-    const lens = document.querySelector<HTMLElement>('#os .dock-lens')!;
+    const dock = document.querySelector<HTMLElement>('#os .dock')!;
+    const lens = document.querySelector<HTMLElement>('#os .dock-lens');
     const css = getComputedStyle(dock);
-    const sheen = getComputedStyle(dock, '::before');
+    const rim = getComputedStyle(dock, '::before');
     const box = (element: Element) => {
       const rect = element.getBoundingClientRect();
-      return [rect.x, rect.y, rect.width, rect.height];
+      return [rect.x, rect.y, rect.width, rect.height].map(Math.round);
     };
+    const image = document.querySelector('#dock-lens feImage');
     return {
       background: css.backgroundColor,
       backdrop: css.backdropFilter,
-      shadow: css.boxShadow,
-      sheen: sheen.display === 'none' ? null : sheen.backgroundImage,
-      lens: getComputedStyle(lens).display === 'none' ? null : { box: box(lens), backdrop: getComputedStyle(lens).backdropFilter },
+      radius: css.borderTopLeftRadius,
+      rim: rim.display === 'none' ? null : rim.backgroundImage,
+      lens: lens === null || getComputedStyle(lens).display === 'none' ? null : { box: box(lens), backdrop: getComputedStyle(lens).backdropFilter },
       dock: box(dock),
-      scale: document.querySelector('#dock-lens feDisplacementMap')?.getAttribute('scale') ?? null,
+      size: [dock.offsetWidth, dock.offsetHeight],
+      map: image === null ? null : [Number(image.getAttribute('width')), Number(image.getAttribute('height'))],
+      scales: [...document.querySelectorAll('#dock-lens feDisplacementMap')].map((map) => map.getAttribute('scale')),
       name: getComputedStyle(dock.querySelector('.dock-name')!).color,
       mark: getComputedStyle(dock.querySelector('.open-mark')!).backgroundColor,
       menuBar: getComputedStyle(document.querySelector('#os .menu-bar')!).backgroundColor,
     };
   });
 
-describe('005-os-shell-FR-068: the dock is glass, with a lens where the browser can draw it', () => {
-  test('a 70% tint, blur and lifted color from the tokens, a rim, a sheen, and the lens on its box', async () => {
+// A browser that parses an SVG filter as a backdrop filter but draws nothing
+// with it, as Firefox and Safari do: no Chromium brand.
+const NO_BEND = {
+  beforeGoto: async (page: Page) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined }));
+  },
+};
+
+describe('005-os-shell-FR-068: the dock is liquid glass, bending what is behind it where the browser can', () => {
+  test('a light tint, what is behind lightly blurred, dimmed and its colour lifted, a soft rim, with no SVG filter in the dock’s own list', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const style = await dockStyle(page);
     const [, , , alpha] = rgba(style.background);
-    expect(alpha).toBeCloseTo(0xb3 / 255, 2);
-    expect(style.backdrop).toBe('blur(24px) saturate(1.6)');
-    expect(style.shadow.match(/inset/g)).toHaveLength(2);
-    expect(style.sheen).toContain('linear-gradient');
-    expect(style.lens).toEqual({ box: style.dock, backdrop: 'url("#dock-lens")' });
-    expect(style.scale).toBe('24');
+    expect(alpha).toBeCloseTo(0x4d / 255, 2);
+    // A browser that can't take `url()` as a backdrop filter would drop a list holding it whole.
+    expect(style.backdrop).toBe('blur(2.5px) brightness(0.56) saturate(1.9)');
+    expect(style.radius).toBe('26px');
+    expect(style.rim).toContain('linear-gradient(168deg');
     // The menu bar keeps its own glass.
     expect(rgba(style.menuBar)[3]).toBeCloseTo(0x8c / 255, 2);
   });
 
-  test('its names and open marks keep their contrast over a white window behind it', async () => {
+  test('where the browser bends content, the lens is on the dock’s box with a map at the dock’s own size, redrawn when that size changes', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const style = await dockStyle(page);
-    const [r, g, b, alpha] = rgba(style.background);
-    // The worst case: the tint over white, which the sheen doesn't reach at the names.
-    const over = [r, g, b].map((channel) => alpha * channel + (1 - alpha) * 255);
-    expect(contrast(rgba(style.name), over)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(rgba(style.mark), over)).toBeGreaterThanOrEqual(3);
+    expect(style.lens).toEqual({ box: style.dock, backdrop: 'url("#dock-lens")' });
+    expect(style.map).toEqual(style.size);
+    // Red pushed furthest and blue least: the colour fringe.
+    expect(style.scales).toEqual(['62.72', '56', '49.28']);
+    await page.evaluate(() => (document.documentElement.dataset['text'] = 'largest'));
+    await settle(page);
+    const larger = await dockStyle(page);
+    expect(larger.size[0]).toBeGreaterThan(style.size[0]!);
+    expect(larger.map).toEqual(larger.size);
+    expect(larger.lens).toEqual({ box: larger.dock, backdrop: 'url("#dock-lens")' });
   });
 
-  test('with reduced transparency the dock is solid, with no lens or sheen', async () => {
+  test('where the browser can’t bend content, there is no lens and the glass is otherwise the same', async () => {
+    const page = await openShell({ width: 1440, height: 900, ...NO_BEND });
+    const style = await dockStyle(page);
+    expect(style.lens).toBeNull();
+    expect(style.backdrop).toBe('blur(2.5px) brightness(0.56) saturate(1.9)');
+    expect(rgba(style.background)[3]).toBeCloseTo(0x4d / 255, 2);
+  });
+
+  test('its names keep 4.5:1 and its open marks 3:1 over a white window behind it, as drawn', async () => {
+    const page = await openShell({ width: 1440, height: 900 });
+    // A white window behind the whole dock, and the dock's own content hidden, to sample the glass.
+    await page.evaluate(() => {
+      const white = Object.assign(document.createElement('div'), { className: 'test-white' });
+      Object.assign(white.style, { position: 'absolute', inset: '0', zIndex: '1', background: 'white' });
+      document.querySelector('#os .desktop')!.append(white);
+      for (const part of document.querySelectorAll<HTMLElement>('#os .dock-item > *')) part.style.visibility = 'hidden';
+    });
+    await settle(page);
+    const style = await dockStyle(page);
+    const boxes = await page.locator('#os .dock-item .dock-name, #os .dock-item .open-mark').evaluateAll((parts) =>
+      parts.map((part) => {
+        const rect = part.getBoundingClientRect();
+        return { mark: part.classList.contains('open-mark'), x: Math.floor(rect.x), y: Math.floor(rect.y), width: Math.ceil(rect.width), height: Math.ceil(rect.height) };
+      }),
+    );
+    const shot = decodePng(await page.screenshot());
+    // The lightest glass under each name and mark: the worst case.
+    const lightest = (part: (typeof boxes)[number]) => {
+      let best = [0, 0, 0];
+      for (let y = part.y; y < part.y + part.height; y += 1)
+        for (let x = part.x; x < part.x + part.width; x += 1) {
+          const at = (y * shot.width + x) * shot.channels;
+          const colour = [shot.data[at]!, shot.data[at + 1]!, shot.data[at + 2]!];
+          if (colour[0]! + colour[1]! + colour[2]! > best[0]! + best[1]! + best[2]!) best = colour;
+        }
+      return best;
+    };
+    const ratios = boxes.map((part) => ({ mark: part.mark, ratio: contrast(rgba(part.mark ? style.mark : style.name), lightest(part)) }));
+    expect(Math.min(...ratios.filter((part) => !part.mark).map((part) => part.ratio))).toBeGreaterThanOrEqual(4.5);
+    expect(Math.min(...ratios.filter((part) => part.mark).map((part) => part.ratio))).toBeGreaterThanOrEqual(3);
+  });
+
+  test('with reduced transparency the dock is solid, with no lens or rim', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const session = await page.context().newCDPSession(page);
     await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
@@ -136,6 +194,6 @@ describe('005-os-shell-FR-068: the dock is glass, with a lens where the browser 
     expect(rgba(style.background)[3]).toBe(1);
     expect(style.backdrop).toBe('none');
     expect(style.lens).toBeNull();
-    expect(style.sheen).toBeNull();
+    expect(style.rim).toBeNull();
   });
 });

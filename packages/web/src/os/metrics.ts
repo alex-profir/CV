@@ -71,6 +71,13 @@ export const FOCUS_REACH: number = px('border.thick') + px('space.0_5');
 // it there from here.
 export const DOCK_LENS: number = px('size.dock-lens');
 
+// The lens's map at the dock's size: its corners, how deep the bevel along its
+// edges is, and how much further red and less far blue are pushed than green,
+// the colour fringe (FR-068, 012-settings design/dock-glass/).
+export const DOCK_RADIUS: number = px('radius.dock');
+export const DOCK_BEVEL: number = px('size.dock-bevel');
+export const DOCK_FRINGE: number = plain('scale.dock-fringe');
+
 // The length of the minimize, restore and maximize animations (FR-069,
 // FR-070), outside `Metrics`: os-core never animates.
 export const MOTION_BASE_MS: number = ms('motion.duration.base');
