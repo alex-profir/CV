@@ -373,6 +373,7 @@
 .files-mark {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   gap: var(--token-space-1);
   color: var(--token-color-shell-text-secondary);
   text-transform: lowercase;
@@ -693,16 +694,25 @@
 
 /* ---- The status bar ----------------------------------------------------- */
 
+/* The count and the space each stay on one line; on a narrow screen with
+   larger text the space moves under the count (012-settings FR-073). */
 .files-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--token-space-3);
+  gap: var(--token-space-1) var(--token-space-3);
+  padding-block: var(--token-space-1);
   flex: none;
   min-block-size: var(--token-space-7);
   padding-inline: var(--token-space-4);
   border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
   color: var(--token-color-shell-text-secondary);
+}
+
+.files-count,
+.files-space-text {
+  white-space: nowrap;
 }
 
 .files-space {
@@ -755,7 +765,8 @@
 
   .files-columns,
   .files-row {
-    grid-template-columns: var(--token-size-control-dot) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    /* The mark's column holds `read only` and its lock on one line. */
+    grid-template-columns: var(--token-size-control-dot) minmax(0, 3fr) minmax(0, 1fr) minmax(calc(var(--token-font-size-small) * 5 + var(--token-space-3) + var(--token-space-1)), 1fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .files-row :is(.files-size, .files-time) {

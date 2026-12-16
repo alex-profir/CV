@@ -73,7 +73,11 @@
    320 px, 10 at 812 px (FR-031). */
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--token-size-app-icon) + var(--token-space-3)), 1fr));
+  /* Each column holds the icon and the longest name, Playground, on one line
+     at the text size chosen: the column is 76 px at Default, as wide as the
+     icon and its margin, and grows with the name's text size, so a larger
+     text gives fewer columns (012-settings FR-073). */
+  grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--token-size-app-icon) + var(--token-space-3)), calc(var(--token-font-size-small) * 5.85)), 1fr));
   row-gap: var(--token-space-6);
   padding-inline: var(--token-space-5);
 }
@@ -102,6 +106,7 @@
 
 .app-icon-name {
   max-inline-size: 100%;
+  /* Only a browser's own text zoom, past the site's sizes, breaks a name. */
   overflow-wrap: anywhere;
   text-align: center;
 }

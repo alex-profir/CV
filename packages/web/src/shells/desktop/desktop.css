@@ -675,11 +675,10 @@ span.menu-title {
 }
 
 .dock-name {
-  /* Room for the longest name on one line wherever text measures wider: on
-     Linux Playground wrapped at 64 px, and the taller dock met a maximized
-     window (FR-010). */
-  max-inline-size: calc(var(--token-size-dock-icon) + 2 * var(--token-space-3));
-  overflow-wrap: anywhere;
+  /* One line at every text size: the item grows with its name, so no name
+     breaks or wraps and the dock stays one row high (FR-010; 012-settings
+     FR-073). */
+  white-space: nowrap;
   text-align: center;
 }
 

@@ -165,6 +165,44 @@ export const cutText = (page: Page) =>
     return [...clipped.map((part) => part.textContent!.trim().slice(0, 30)), ...(document.scrollingElement!.scrollWidth > innerWidth ? ['the page scrolls sideways'] : [])];
   });
 
+// The shell's and the apps' own text that breaks a word across lines, a
+// label that wraps, or text clipped by its box (012-settings FR-073 as
+// amended 2026-12-16): each as `broken "<word>"`, `wrapped "<label>"` or
+// `clipped "<first 30 characters>"`. Sentences (paragraphs, headings, Data's
+// row names) may wrap between words; a box that scrolls its own overflow is
+// left out; the CV's prose, code (the editors, `pre`, `code`) and the
+// Terminal's screen may wrap, so they are left out too.
+export const brokenText = (page: Page) =>
+  page.evaluate(() => {
+    const FREE = '.cv-app, pre, code, .monaco-editor, .terminal-screen, .visually-hidden';
+    const PROSE = 'p, h1, h2, h3, h4, .settings-data-what';
+    const found = new Set<string>();
+    const shown = (element: Element) => element.closest(FREE) === null && element.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    const walker = document.createTreeWalker(document.querySelector('#os')!, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (parent === null || node.textContent!.trim() === '' || !shown(parent)) continue;
+      for (const word of node.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.bottom)));
+        if (lines.size > 1) found.add(`broken "${word[0]}"`);
+      }
+      {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.bottom)));
+        if (lines.size > 1 && parent.closest(PROSE) === null) found.add(`wrapped "${node.textContent!.trim().slice(0, 30)}"`);
+      }
+      const style = getComputedStyle(parent);
+      const scrolls = [style.overflowX, style.overflowY].some((overflow) => overflow === 'auto' || overflow === 'scroll');
+      const cut = (style.overflowX !== 'visible' && parent.scrollWidth > parent.clientWidth + 1) || (style.overflowY !== 'visible' && parent.scrollHeight > parent.clientHeight + 1);
+      if (!scrolls && style.clipPath === 'none' && cut) found.add(`clipped "${parent.textContent!.trim().slice(0, 30)}"`);
+    }
+    return [...found];
+  });
+
 // Opens Settings from the dock or the home screen and waits for its sections.
 export async function openSettings(page: Page, phone = false): Promise<void> {
   if (phone) await page.locator(HOME_ICON).tap();

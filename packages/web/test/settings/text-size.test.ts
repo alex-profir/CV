@@ -6,7 +6,10 @@ import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
 import { openShell, settle } from '../helpers/shell.ts';
-import { cutText, DESKTOP, PHONE, record, seededSettings } from '../helpers/settings.ts';
+import type { ShellOptions } from '../helpers/shell.ts';
+import { brokenText, cutText, DESKTOP, PHONE, record, seededSettings, showSection } from '../helpers/settings.ts';
+import { settingsText } from '../../src/apps/settings/settings-text.ts';
+import { siteText } from '../../src/site-text.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -50,5 +53,48 @@ describe('012-settings-FR-052: Larger and Largest scale the shells’ and apps�
       }
     }
     expect(cut).toEqual([]);
+  });
+});
+
+// The screens of FR-073's amendment: a small phone, a phone on its side, a
+// large phone on its side, the narrowest desktop and a laptop.
+const SCREENS: [string, Partial<ShellOptions> & { width: number; height: number }][] = [
+  ['320 × 640', { ...PHONE, width: 320, height: 640 }],
+  ['667 × 375', { ...PHONE, width: 667, height: 375 }],
+  ['812 × 375', { ...PHONE, width: 812, height: 375 }],
+  ['1024 × 640', { width: 1024, height: 640 }],
+  ['1280 × 800', { width: 1280, height: 800 }],
+];
+const APPS = ['terminal', 'files', 'playground', 'settings'] as const;
+
+describe('012-settings-FR-073 012-settings-FR-052: at every text size, on every screen, no word breaks across lines and no text is clipped', () => {
+  test.each(SCREENS)('%s: the dock or home screen, the menu bar, each app and each of Settings\' sections, at Default, Larger and Largest', async (_, screen) => {
+    const found: string[] = [];
+    const phone = screen.hasTouch === true;
+    for (const text of ['default', 'larger', 'largest'] as const) {
+      const page = await openShell(seededSettings(screen, record({ text })));
+      const look = async (where: string) => found.push(...(await brokenText(page)).map((problem) => `${text} ${where}: ${problem}`));
+      if (phone && (await page.locator('#os .full-screen').count()) > 0) await page.getByRole('button', { name: siteText.mobile.home }).click();
+      await settle(page);
+      await look('shell');
+      for (const app of APPS) {
+        if (phone) await page.locator(`#os .home .app-icon[data-view="${app}"]`).tap();
+        else await page.locator(`#os .dock-item[data-app="${app}"]`).click();
+        await page.waitForSelector(`#os :is(.window, .full-screen)[data-view="${app}"]`);
+        await settle(page);
+        await look(app);
+        if (app === 'settings')
+          for (const section of ['accessibility', 'data', 'about'] as const) {
+            await showSection(page, section, phone);
+            await look(`settings ${settingsText.sections[section]}`);
+          }
+        if (phone) {
+          await page.getByRole('button', { name: siteText.mobile.home }).click();
+          await settle(page);
+        }
+      }
+      await page.close();
+    }
+    expect(found).toEqual([]);
   });
 });

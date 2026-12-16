@@ -99,10 +99,14 @@
   padding-inline: var(--token-size-terminal-padding-pocket-narrow);
 }
 
+/* As many columns as fit keys that hold their longest label, `projects`,
+   eight monospace characters (4.8 times the font size, with room to spare),
+   on one line at the text size chosen: four on most phones, fewer on a
+   narrow one or with larger text (012-settings FR-073). */
 .pocket-keys,
 .pocket-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--token-size-home-target), calc(var(--token-typography-chip-font-size) * 5 + 2 * var(--token-space-1) + 2 * var(--token-border-thin))), 1fr));
   gap: var(--token-space-2);
 }
 
@@ -115,7 +119,7 @@
 }
 
 .pocket-strip .pocket-key {
-  grid-column: 4;
+  grid-column: -2;
 }
 
 /* The vim keys' third row takes the grille's place; `:q` is the way out. */
@@ -139,6 +143,7 @@
   color: var(--token-color-terminal-text);
   font-family: var(--token-typography-chip-font-family);
   font-size: var(--token-typography-chip-font-size);
+  /* Only a browser's own text zoom, past the site's sizes, breaks a label. */
   overflow-wrap: anywhere;
   touch-action: manipulation;
 }
