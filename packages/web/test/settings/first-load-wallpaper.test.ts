@@ -42,7 +42,10 @@ describe('012-settings-FR-042: the wallpaper loads only after the shell is ready
     const page = await open({});
     const { ready, wallpaper } = await times(page);
     expect(wallpaper).toBeDefined();
-    expect(wallpaper!).toBeGreaterThan(ready!);
+    // The starter asks for the bundle in the same task that marks the shell
+    // ready, after it, so the two can fall on one tick of the page's coarsened
+    // clock; a request made while the page loads or hydrates comes earlier.
+    expect(wallpaper!).toBeGreaterThanOrEqual(ready!);
   });
 
   test.each([

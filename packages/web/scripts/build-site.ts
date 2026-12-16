@@ -104,7 +104,8 @@ const SSR_ENTRY = 'src/render.tsx';
 // 2026-12-15: at most 160,796, for the `cv-session` record, the kept balls,
 // the restore and its hold-back, and Data's kept-layout row): 159,590 measured
 // after T115, plus the same 172 bytes of headroom, is 159,762, under the cap;
-// the twelve-apps grid test builds 159,630.
+// the twelve-apps grid test builds 159,630. T121's adapter asked for once,
+// whatever the switch, measures 159,616, under it.
 export const OS_BUDGET = 159_762;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15

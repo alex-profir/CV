@@ -5,8 +5,10 @@
 // and an adapter (FR-042, FR-043); it decides again whenever one of those
 // changes. The bundle's first frame matches the still glows, so
 // `data-wallpaper-live` shows the canvas and hides them in one frame, and
-// turning it off swaps back in one frame, with no fade (FR-046). A failure marks the wallpaper unavailable for the visit
-// (FR-040), which Settings shows as the reason. Turned off, the balls ease to a
+// turning it off swaps back in one frame, with no fade (FR-046). The adapter
+// is asked for once, whatever the switch, so a browser with none is marked
+// unavailable before the visitor tries; that and a failure mark it for the
+// visit (FR-040), which Settings shows as the reason. Turned off, the balls ease to a
 // halt first and the still glows take their place there; with motion reduced
 // they stop at once where they are; turned on again, they start from there
 // (FR-032, FR-039, FR-042). The place is two custom properties on the root,
@@ -81,8 +83,8 @@ export function startWallpaper(): void {
     };
     // A browser with WebGPU but no adapter for it loads nothing (FR-042).
     void halting
-      .then(() => navigator.gpu.requestAdapter())
-      .then((adapter) => adapter ?? Promise.reject(new Error('no adapter')))
+      .then(() => adapter)
+      .then((found) => found ?? Promise.reject(new Error('no adapter')))
       .then(() => import(/* @vite-ignore */ document.getElementById('os')!.dataset['wallpaperBundle']!) as Promise<Bundle>)
       .then((bundle) => bundle.start(host, { signal: controller.signal, onLost: unavailable, ...(balls && { kept: balls }) }))
       .then((started) => {
@@ -92,6 +94,8 @@ export function startWallpaper(): void {
         void started.drawn.then(() => controller.signal.aborted || (host.dataset['wallpaperLive'] = ''));
       }, unavailable);
   };
+  const adapter = 'gpu' in navigator ? navigator.gpu.requestAdapter().catch(() => null) : null;
+  void adapter?.then((found) => found ?? unavailable());
   new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-wallpaper', 'data-motion', 'data-shell'] });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', update);
   forced.addEventListener('change', update);
