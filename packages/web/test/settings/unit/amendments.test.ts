@@ -83,6 +83,13 @@ describe('012-settings-FR-082: 005 and the vision keep the open windows and apps
     expect(vision).toContain('The open windows and apps, and where the wallpaper\'s glows are, are kept the same way, so a reload or a later visit carries on where the visitor left, as Settings (012) sets');
     expect(vision).not.toContain('remember nothing else between visits, such as open windows');
   });
+
+  test('the vision says Data lists the files and the Playground\'s code, not the open windows or the settings', () => {
+    const vision = read('docs/vision.md').replace(/\s+/g, ' ');
+    expect(vision).toContain("Settings' Data lists the visitor's files and the Playground's code and resets the files or the settings.");
+    expect(vision).not.toContain('Data lists them too');
+    expect(vision).not.toContain('Data lists all of it');
+  });
 });
 
 describe('012-settings-FR-082: 010 and 007 bring the windows back on a reload', () => {

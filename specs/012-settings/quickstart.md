@@ -58,13 +58,13 @@ or if the inline script is over `BOOT_BUDGET` (1.2 KB at most).
 3. Close every window and reload: the desktop is empty. Open a link to the Playground: it opens in
    front of the restored windows.
 4. On a phone (or the mobile preset), open an app and reload: it is still open, and Back goes home.
-5. Settings' Data lists the open windows; it has no reset for them.
+5. Settings' Data lists no open windows and has no reset for them.
 
 ## Scenario 3: accessibility, data and keeping (FR-050 to FR-066, SC-007, SC-010, SC-013)
 
 1. Set Text size to Largest: both shells and every app grow, and nothing overlaps; `/cv` doesn't.
 2. Set Transparency to Solid: the dock and menus are solid.
-3. Open Data: it lists the files, the Playground's code and the settings with sizes. Choose Reset
+3. Open Data: it lists the files and the Playground's code with sizes, not the settings. Choose Reset
    settings and confirm: Graphite returns with the smooth change, and the files stay. Choose
    Reset my files: the dialog is Files' own.
 4. Open the site in two tabs and change the theme in one: the other follows within 2 seconds.
