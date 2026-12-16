@@ -1,7 +1,9 @@
 // What the shell keeps of a spec view (FR-004, contracts/shell.md
 // `@cv/os-core`): a view keeps showing its specs while it stays open in the
 // visit, whatever happens to its window or the shell, and on its own; it
-// opens afresh showing the app; and nothing is stored.
+// opens afresh showing the app; and the inspector stores nothing. A reload
+// restores a desktop window showing its specs, as 012-settings keeps it
+// (its FR-075, amending FR-004), in the session record and nothing else.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { fill, siteText } from '../../src/site-text.ts';
@@ -25,6 +27,9 @@ async function stored(page: Page): Promise<{ local: number; session: number; dat
 }
 
 const NOTHING_STORED = { local: 0, session: 0, databases: [], cookies: 0 };
+// After a reload: the shell's session record (012-settings FR-078) alone.
+const SESSION_ONLY = { ...NOTHING_STORED, local: 1 };
+const storedKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage));
 
 // The CV, in whichever shell shows it, shows its spec view; the Terminal's
 // window, when there is one, shows the Terminal; and nothing is stored.
@@ -99,7 +104,7 @@ describe('007-requirement-inspector-FR-004: a view keeps its specs while it stay
     await expectState(page, 'open cv typed in the Terminal');
   });
 
-  test('desktop: closed and reopened from the dock, or after a reload, the CV shows the app', async () => {
+  test('desktop: closed and reopened from the dock the CV shows the app; after a reload it shows its specs again', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await showSpecs(page, 'cv', 'desktop');
     await page.getByRole('button', { name: fill(controls.close, { window: 'CV' }) }).click();
@@ -116,12 +121,13 @@ describe('007-requirement-inspector-FR-004: a view keeps its specs while it stay
     await page.reload();
     await waitForReady(page);
     await settle(page);
-    expect(await page.locator('#os section.spec-view').count()).toBe(0);
-    expect(await page.locator(`${CV} .cv h1`).isVisible()).toBe(true);
-    expect(await stored(page)).toEqual(NOTHING_STORED);
+    // The restored window shows its specs (012-settings FR-075).
+    expect(await page.locator(`${CV} section.spec-view[data-view="cv"]`).count()).toBe(1);
+    expect(await stored(page)).toEqual(SESSION_ONLY);
+    expect(await storedKeys(page)).toEqual(['cv-session']);
   });
 
-  test('mobile: Home and opening the CV again keep its specs; a reload shows the app', async () => {
+  test('mobile: Home and opening the CV again keep its specs; after a reload the open app and the CV show the app', async () => {
     const page = await openShell(SHELL_PAGE.mobile);
     await showSpecs(page, 'cv', 'mobile');
     await page.getByRole('button', { name: siteText.mobile.home }).tap();
@@ -137,11 +143,17 @@ describe('007-requirement-inspector-FR-004: a view keeps its specs while it stay
 
     await page.reload();
     await waitForReady(page);
-    if ((await page.locator(viewSelector('cv', 'mobile')).count()) === 0) await page.locator('#os .home .app-icon[data-view="cv"]').tap();
+    // The phone's open app comes back showing the app (012-settings FR-075).
+    await page.waitForSelector(COMMAND_LINE, { state: 'visible' });
+    expect(await page.locator('#os section.spec-view').count()).toBe(0);
+    await page.getByRole('button', { name: siteText.mobile.home }).tap();
+    await expect.poll(() => page.locator('#os .full-screen').count()).toBe(0);
+    await page.locator('#os .home .app-icon[data-view="cv"]').tap();
     await page.locator(viewSelector('cv', 'mobile')).waitFor();
     await settle(page);
     expect(await page.locator('#os section.spec-view').count()).toBe(0);
     expect(await page.locator(`${viewSelector('cv', 'mobile')} .cv h1`).isVisible()).toBe(true);
-    expect(await stored(page)).toEqual(NOTHING_STORED);
+    expect(await stored(page)).toEqual(SESSION_ONLY);
+    expect(await storedKeys(page)).toEqual(['cv-session']);
   });
 });

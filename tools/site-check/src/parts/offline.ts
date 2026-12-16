@@ -171,7 +171,7 @@ async function fontProblems(page: Page, families: readonly string[], add: Add): 
 // the tabs before it kept their windows when they closed, and the root would
 // restore them (012-settings FR-075), so each tab drops that record before
 // any page script runs. Settings, files and the Playground's code stay.
-async function firstVisitTab(context: BrowserContext): Promise<Page> {
+export async function firstVisitTab(context: BrowserContext): Promise<Page> {
   const tab = await context.newPage();
   await tab.addInitScript(() => {
     try {

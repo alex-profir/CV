@@ -8,7 +8,7 @@ import type { BrowserContext, Page } from 'playwright';
 import fonts from '../../src/fonts/fonts.json' with { type: 'json' };
 import { siteText } from '../../src/site-text.ts';
 import { unservedFonts } from '../../../../tools/site-check/src/parts/fonts.ts';
-import { waitForWorker } from '../../../../tools/site-check/src/parts/offline.ts';
+import { firstVisitTab, waitForWorker } from '../../../../tools/site-check/src/parts/offline.ts';
 import { leaveSpecs, showSpecs, specViewSelector, viewSelector } from '../helpers/inspector.ts';
 import type { InspectorShell, InspectorView } from '../helpers/inspector.ts';
 import { firstPage, goOffline, switchableServer } from '../helpers/offline.ts';
@@ -41,9 +41,10 @@ const noteText = async (page: Page, view: InspectorView) => {
   return (await note.count()) === 0 ? null : (await note.innerText()).replace(/\s+/g, ' ').trim();
 };
 
-// `/` in a new page of the context, at a size, ready.
+// `/` in a new page of the context, at a size, ready, as a first visit
+// opens it: with no windows the pages before it kept (012-settings FR-075).
 async function openRoot(context: BrowserContext, url: string, size: (typeof SIZES)[number]): Promise<Page> {
-  const page = await context.newPage();
+  const page = await firstVisitTab(context);
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.goto(`${url}/`, { waitUntil: 'load' });
   await waitForReady(page);

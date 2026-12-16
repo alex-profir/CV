@@ -4,7 +4,7 @@
 // request whose address, headers or body holds any of them.
 import { describe, expect, test, vi } from 'vitest';
 import { settle, waitForReady } from '../helpers/shell.ts';
-import { act, DIALOG, EDITOR, FILES, isPhone, makeNamed, NAME_FIELD, nameIt, openFiles, openFilesPage, PREVIEW, SHELLS } from '../helpers/files.ts';
+import { act, DIALOG, EDITOR, FILES, isPhone, makeNamed, NAME_FIELD, nameIt, openFilesPage, PREVIEW, SHELLS } from '../helpers/files.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -34,8 +34,9 @@ describe.each(SHELLS)('in the %s shell', (_, shell) => {
     await settle(page);
     await page.reload();
     await waitForReady(page);
-    await openFiles(page, phone);
-    expect(await page.locator(FILES).count()).toBe(1);
+    // Files comes back open after the reload (012-settings FR-075).
+    await expect.poll(() => page.locator(FILES).count()).toBe(1);
+    await settle(page);
 
     expect(sent.length).toBeGreaterThan(0);
     for (const secret of SECRETS) expect(sent.filter((request) => request.includes(secret)), secret).toEqual([]);

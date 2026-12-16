@@ -135,7 +135,7 @@ describe('010-files-app-FR-050: the keys reach the Playground from the editor (r
 });
 
 describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 010-files-app-FR-057: code saved in the Playground is a file every app sees', () => {
-  test('US4 scenarios 1 and 2: Save As `fizzbuzz.ts` in ~ makes the window the file\'s, and the dock then opens a new plain Playground; Save; a reload that keeps the unsaved text for when the file opens again; Files, `ls` and `ts-node` see the saved text', async () => {
+  test('US4 scenarios 1 and 2: Save As `fizzbuzz.ts` in ~ makes the window the file\'s, and the dock then opens a new plain Playground; Save; a reload that brings the file\'s window back with the unsaved text, still marked; Files, `ls` and `ts-node` see the saved text', async () => {
     const page = await openPlaygroundPage();
     const first = 'console.log("fizz");';
     await setCode(page, first);
@@ -173,20 +173,25 @@ describe('010-files-app-FR-051, 010-files-app-FR-052, 010-files-app-FR-053 and 0
     await expect.poll(() => titleIn(page, fizzbuzz)).toBe('~/fizzbuzz.ts');
     expect((await kept(page))[`${HOME}/fizzbuzz.ts`]?.text).toBe(second);
 
-    // Unsaved text outlives a reload as the file's draft. No window holds the
-    // file after it; opening the file shows the text, still marked (FR-053).
+    // Unsaved text outlives a reload as the file's draft. The file's window
+    // comes back showing it, still marked (FR-053, amended by 012-settings
+    // for its FR-075), and opening the file shows that window.
     const third = `${second}\n// not saved`;
     await setCode(page, third, fizzbuzz);
     await waitForCode(page, third);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cv-playground') ?? '{}') as { drafts?: Record<string, string> })).toEqual(expect.objectContaining({ drafts: { [`${HOME}/fizzbuzz.ts`]: third } }));
     await page.reload();
     await waitForReady(page);
-    // No Playground window opens after a reload (US4 scenario 5).
-    expect(await playgroundWindows(page)).toEqual([]);
+    // Both Playground windows come back (US4 scenario 5, amended).
+    await expect.poll(() => playgroundWindows(page)).toEqual(['playground', 'playground:~%2Ffizzbuzz.ts']);
+    await expect.poll(() => titleIn(page, fizzbuzz)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
+    await expect.poll(() => codeIn(page, fizzbuzz)).toBe(third);
+    // The plain Playground's Open brings the file's own window forward.
     await openPlayground(page);
     await waitReady(page);
     expect(await title(page)).toBe(siteText.os.views.playground);
     await openThrough(page, 'fizzbuzz.ts');
+    expect(await playgroundWindows(page)).toEqual(['playground', 'playground:~%2Ffizzbuzz.ts']);
     await expect.poll(() => titleIn(page, fizzbuzz)).toBe(`~/fizzbuzz.ts${UNSAVED}`);
     await expect.poll(() => codeIn(page, fizzbuzz)).toBe(third);
 
