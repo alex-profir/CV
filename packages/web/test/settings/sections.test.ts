@@ -23,7 +23,7 @@ const CONTROLS = {
   appearance: [...PRESETS, `switch ${settingsText.wallpaper}`],
   accessibility: [...Object.values(settingsText.motionValues), ...Object.values(settingsText.transparencyValues), ...Object.values(settingsText.textValues)].map((name) => `radio ${name}`),
   data: [`button ${settingsText.resetFiles.button}`, `button ${settingsText.resetSettings.button}`],
-  about: [`link ${settingsText.about.openCv}`, `link ${settingsText.about.source}`],
+  about: [`link ${settingsText.about.openCv}`, `link ${settingsText.about.source}`, expect.stringMatching(/^link v\d+\.\d+\.\d+ · [\da-f]{7} · /)],
 };
 
 describe('012-settings-FR-003: four sections, a sidebar on desktop and a grouped list with Back on a phone, with only the listed controls', () => {

@@ -48,7 +48,7 @@ export const siteText = deepFreeze({
   // keywords, and an education entry's study type and area.
   listSeparator: ', ',
   // Between an entry's organization details: entity, type and roles, or a
-  // name and a location.
+  // name and a location. Between the intro's location and `openTo`.
   metaSeparator: ' · ',
   // The footer's repository link.
   builtWith: 'How this page was built',

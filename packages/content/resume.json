@@ -4,7 +4,7 @@
     "name": "Alex Profir",
     "label": "Senior Full-Stack Engineer",
     "email": "alexprofir512@gmail.com",
-    "summary": "I'm a frontend and mobile-focused full stack developer with solid backend experience. I build applications from the ground up with a strong emphasis on usability, client satisfaction, and product quality. I'm highly collaborative, enjoy working in team environments, and remain flexible when exploring new opportunities.",
+    "summary": "I'm a full-stack engineer focused on frontend and mobile. I build web and mobile apps with React, React Native and TypeScript, along with the Node.js services and REST APIs behind them. I care about usability and product quality, and I'm used to learning new technologies when a project needs them.",
     "location": {
       "city": "Timișoara",
       "countryCode": "RO"
@@ -27,20 +27,27 @@
       "name": "Independent Contractor",
       "position": "Senior Full-Stack Engineer",
       "startDate": "2025-04",
-      "summary": "Independent contractor delivering web, mobile and backend solutions, including microservices on scalable cloud infrastructure, through my own company. Clients include MoreDevs (cybersecurity platform, until October 2026) and a faith-based social network, using spec-driven development and agentic coding alongside hands-on engineering."
+      "summary": "Web, mobile and backend development for clients through my own company.",
+      "highlights": [
+        "Technical leadership and mentoring",
+        "React Native and Expo mobile apps with native iOS and Android modules",
+        "Node.js microservices deployed on GCP",
+        "CI/CD pipelines and automated mobile releases",
+        "Spec-driven development and agentic coding"
+      ]
     },
     {
       "name": "MoreDevs",
       "position": "Software Developer",
       "startDate": "2018-07",
       "endDate": "2025-04",
-      "summary": "Software developer building web and mobile applications, designing REST APIs, and maintaining scalable cloud infrastructure. Main project from 2022: a cybersecurity platform.",
+      "summary": "Software developer working across web, mobile and backend.",
       "highlights": [
-        "Developed cross-platform mobile applications for iOS and Android, improving user engagement",
-        "Built and maintained responsive web applications using React and TypeScript",
-        "Designed and implemented RESTful APIs powering multiple services",
-        "Optimized and maintained website infrastructure for reliability and performance",
-        "Engineered scalable cloud solutions using GCP, AWS, and proprietary cloud platforms"
+        "Cross-platform mobile apps for iOS and Android",
+        "Responsive web applications with React and TypeScript",
+        "REST APIs with Node.js and PostgreSQL",
+        "React performance: efficient rendering, caching and optimistic updates",
+        "Deployments to GCP, AWS and existing servers"
       ]
     }
   ],
@@ -143,9 +150,10 @@
       ]
     },
     {
-      "name": "Version Control",
+      "name": "Version Control & Delivery",
       "keywords": [
-        "Git"
+        "Git",
+        "CI/CD"
       ]
     },
     {
@@ -207,15 +215,15 @@
       "name": "Faith-Based Social Network Mobile App",
       "entity": "Independent Contractor",
       "startDate": "2025-12",
-      "description": "iOS and Android application for a faith-based social network.",
+      "description": "iOS and Android application for a faith-based social network, in open beta.",
       "highlights": [
-        "Technical lead for a team of 4–6 engineers, responsible for architecture, planning, code review and mentoring",
+        "Led a team of 4–6 engineers as technical lead, covering architecture, planning, code review and mentoring",
         "Developed feeds, groups and video playback, with video caching for offline viewing",
         "Maintained the application on the latest Expo SDK releases",
         "Implemented native iOS and Android modules for audio focus, SMS consent and text input",
         "Set up CI with linting, type checks, tests and secret scanning, and automated releases to Firebase App Distribution and App Store Connect with Fastlane",
-        "Integrated Sentry and Crashlytics to detect and resolve crashes proactively",
-        "Designed a spec-driven AI agent workflow from Jira ticket and Figma design to pull request, reducing delivery of features estimated at 2+ months without AI to 2–3 weeks"
+        "Integrated Sentry and Crashlytics to detect and resolve crashes",
+        "Designed a spec-driven AI agent workflow from Jira ticket and Figma design to pull request, delivering in 2–3 weeks features estimated at 2+ months without AI"
       ],
       "keywords": [
         "Expo",
@@ -227,24 +235,27 @@
     },
     {
       "name": "Cybersecurity Mobile Platform",
-      "entity": "MoreDevs",
+      "entity": "MoreDevs (employee, then contractor)",
       "startDate": "2022-01",
       "endDate": "2026-10",
-      "description": "Cross-platform cybersecurity solution featuring a React Native mobile app, an Admin UI, and a cloud-based backend infrastructure for secure device management and threat detection. Team of 4–6 engineers; joined as a MoreDevs employee and continued as a contractor from April 2025.",
+      "description": "Cybersecurity platform with a mobile app, an admin UI and a cloud backend for device management and threat detection, with more than 10,000 users.",
       "highlights": [
-        "Developed the React Native mobile application and the web-based Admin UI end to end",
-        "Built threat detection features, including detection of man-in-the-middle attacks on the device",
-        "Built two JavaScript SDKs to enable seamless communication between mobile, web, and backend services",
-        "Split the monolith into microservices with the team: built the notification and device management services, and co-developed and maintained the auth service, all spec-driven",
-        "Delivered features at least 2x faster through spec-driven, agentic development, as measured by the team lead",
-        "Developed integrations with multiple third-party systems using webhooks and Cloud Run tasks for reliable asynchronous processing",
-        "Migrated infrastructure from Cloud Functions to Cloud Run, reducing operational costs by at least 25% and improving scalability",
-        "Contributed to system-wide code reviews and performance optimization across frontend and backend components"
+        "Built the entire UI of the React Native mobile app and most of the web admin UI",
+        "Set up CI/CD for the mobile app, and co-developed its native modules",
+        "Co-developed on-device man-in-the-middle attack detection: wrote the worker that runs the check on network changes, and the event system that shows alerts in the UI immediately",
+        "Co-developed a malicious QR code scanner that validates each code on the backend",
+        "Built the JavaScript client SDK that handled authentication and backend access for the mobile, web and desktop apps, until an auth microservice replaced it",
+        "Co-developed a shared component library for the web and desktop apps",
+        "Split the monolith into Node.js microservices with the team, co-developing the notification, device management and auth services",
+        "Contributed to the migration from Cloud Functions to Cloud Run, which reduced operational costs by at least 25%",
+        "Delivered features at least 2x faster through spec-driven, agentic development, as reported by the team lead",
+        "Integrated third-party systems using webhooks and Cloud Run tasks for asynchronous processing"
       ],
       "keywords": [
         "React Native",
         "Expo",
         "React",
+        "Node.js",
         "GCP",
         "Firestore",
         "Docker",
@@ -259,8 +270,9 @@
       "endDate": "2022-09",
       "description": "Mobile application for creating, searching and managing guided city tours.",
       "highlights": [
-        "Built mobile app enabling users to create and search for city tours",
-        "Implemented CRUD operations and guided workflows on both frontend and backend",
+        "Built a mobile app for creating and searching city tours",
+        "Built the REST API, and extended the existing database schema with new tables and migrations",
+        "Implemented guided workflows on both frontend and backend",
         "Integrated AI-based image moderation for content safety"
       ],
       "keywords": [
@@ -278,12 +290,12 @@
       "endDate": "2021-07",
       "description": "Mobile application for job posting and tracking.",
       "highlights": [
-        "Implemented job creation workflow including data entry, media uploads, and job type selection",
-        "Designed intuitive summary and editing screens for better user experience",
-        "Streamlined data handling and form validation on mobile"
+        "Delivered the application in Xamarin, a framework new to me at the time",
+        "Implemented the job creation workflow, covering data entry, media uploads and job type selection",
+        "Designed the job summary and editing screens, with form validation"
       ],
       "keywords": [
-        "Native Android/iOS"
+        "Xamarin"
       ]
     },
     {
@@ -294,7 +306,7 @@
       "description": "Web platform for accessibility management.",
       "highlights": [
         "Developed responsive layouts and optimized frontend performance",
-        "Fixed memory leaks and removed inefficient code to improve system stability",
+        "Fixed memory leaks and removed inefficient code",
         "Built an embeddable data visualization widget displaying accessibility data for hotels"
       ],
       "keywords": [
@@ -310,7 +322,7 @@
       "endDate": "2020-12",
       "description": "Content management platform for handling video metadata and assets.",
       "highlights": [
-        "Implemented content CRUD functionality with RESTful API integration",
+        "Implemented content CRUD functionality with REST API integration",
         "Customized table components to match design system standards",
         "Improved frontend responsiveness and UI consistency"
       ],
@@ -345,9 +357,9 @@
       "endDate": "2020-02",
       "description": "Web platform for managing sales data across organizations.",
       "highlights": [
-        "Created Admin module for CRUD operations with organization-level sales tracking",
+        "Created an admin module for CRUD operations and organization-level sales tracking",
         "Implemented custom data tables to highlight key sales metrics",
-        "Enhanced frontend usability and user engagement through responsive UI design"
+        "Improved frontend usability through responsive UI design"
       ],
       "keywords": [
         "React",
@@ -362,9 +374,9 @@
       "endDate": "2021-10",
       "description": "Web application for managing fitness courses.",
       "highlights": [
-        "Initialized the project and designed its architecture",
-        "Implemented full-stack CRUD operations on both frontend and backend",
-        "Collaborated with backend engineers for seamless data synchronization"
+        "Developed features and an admin UI for managing fitness courses",
+        "Implemented full-stack CRUD operations",
+        "Worked with backend engineers on data synchronization"
       ],
       "keywords": [
         "React",
@@ -380,9 +392,9 @@
       "endDate": "2019-08",
       "description": "Web platform for managing art galleries and artworks.",
       "highlights": [
-        "Developed an Admin Interface enabling complete CRUD operations for gallery items and user management",
+        "Developed an admin UI for managing gallery items and users",
         "Implemented autocomplete fields fetching real-time data from backend APIs",
-        "Optimized inter-gallery item transfer workflows for art placement"
+        "Optimized workflows for transferring artwork between galleries"
       ],
       "keywords": [
         "React",
@@ -399,7 +411,7 @@
       "highlights": [
         "Implemented analytics pages with real-time graphs and filters",
         "Enabled CSV export for data analysis and reporting",
-        "Optimized dashboard performance for high data throughput"
+        "Virtualized tables of up to 30,000 rows to keep the dashboard responsive with large amounts of raw data"
       ],
       "keywords": [
         "Angular"
@@ -433,10 +445,14 @@
       "name": "Workout App",
       "entity": "Personal project",
       "description": "Mobile-first workout application for web and Android, featuring programs, a video workout player and progress tracking.",
+      "highlights": [
+        "Set up storage for the workout videos on Cloudflare R2"
+      ],
       "keywords": [
         "React",
         "React Native",
-        "Supabase"
+        "Supabase",
+        "Cloudflare R2"
       ]
     },
     {

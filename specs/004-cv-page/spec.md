@@ -21,6 +21,9 @@ block inside the main landmark (FR-025, the Site element entity; see Clarificati
 site tells search engines what it holds and who it is about (FR-017, FR-060; see Clarifications,
 Session 2026-12-10). Approved by the owner with the pull request that makes it.
 
+**Amended**: 2026-12-17: the ways of working the owner is open to follow the location (FR-003,
+FR-008; see Clarifications, Session 2026-12-17). Approved by the owner with the pull request that makes it.
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -140,6 +143,12 @@ Session 2026-12-10). Approved by the owner with the pull request that makes it.
 - Q: How does a search for the owner's name find the site? → A: FR-060: both pages describe the
   owner as structured data, from the CV document, and the site serves `robots.txt` and a sitemap
   of its pages. A preview image and an icon stay out of scope until a design covers them.
+
+### Session 2026-12-17 (remote or hybrid)
+
+- Q: Where does the page say that the owner is open to remote or hybrid work? → A: After the
+  location in the intro, as "Timișoara, Romania · Remote or hybrid". JSON Resume has no field for
+  it, so it comes from the site data document (002), as `openTo`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -452,7 +461,8 @@ references `004-cv-page-FR-###`. UI implementing a requirement carries
   lists as shown, whenever the CV document holds it.
 - **FR-003**: Every word of CV text on the page MUST come from the CV document when the site is
   built. Changing a CV fact MUST take one edit, in the CV document, and no edit to the page. The
-  content check (002) MUST pass over the page's source with no exception added for it.
+  content check (002) MUST pass over the page's source with no exception added for it. The one
+  exception is the ways of working after the location (FR-008), which come from the site data.
 - **FR-004**: An optional section that is empty or absent MUST be left out, with no heading and
   no empty space. An absent field MUST be left out, with no empty label, separator or
   placeholder.
@@ -470,7 +480,8 @@ references `004-cv-page-FR-###`. UI implementing a requirement carries
   draw one.
 - **FR-008**: The location MUST be shown as the city, the region if present, and the country's
   common English name for its ISO 3166-1 alpha-2 code, such as "United States" or "South Korea",
-  rather than ISO's formal short name.
+  rather than ISO's formal short name. When the site data gives the ways of working the owner is
+  open to, they MUST follow the location in the intro, after a " · ".
 
 **Dates**
 

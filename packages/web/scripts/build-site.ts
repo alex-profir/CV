@@ -626,8 +626,11 @@ function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>)
 }
 
 // The build the site is running, for Settings' About (012-settings FR-004):
-// the commit's short hash and its day.
-const buildStamp = (): string => `${readVersion(REPOSITORY_ROOT).commit.slice(0, 7)} ${readCommitDay(REPOSITORY_ROOT)}`;
+// the release in the root package.json, the commit and its day.
+function buildStamp(): string {
+  const { version } = JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, 'package.json'), 'utf8')) as { version: string };
+  return `${version} ${readVersion(REPOSITORY_ROOT).commit} ${readCommitDay(REPOSITORY_ROOT)}`;
+}
 
 function writeRequirementData(siteDir: string): string {
   const text = JSON.stringify(buildRequirementData(REPOSITORY_ROOT));

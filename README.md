@@ -1,88 +1,61 @@
-# CV
+# Alex Profir: interactive CV
 
-Alex Profir's public CV, presented as a browser operating system.
+Senior Full-Stack Engineer in Timișoara, Romania, focused on frontend and mobile. Open to remote or
+hybrid work.
 
-**Live site: [alexprofir.dev](https://alexprofir.dev)** · Plain CV page:
-[alexprofir.dev/cv](https://alexprofir.dev/cv)
+**[Read the CV](https://alexprofir.dev/cv)** · [Download the PDF](https://alexprofir.dev/cv.pdf) ·
+[Explore the interactive site](https://alexprofir.dev) ·
+[LinkedIn](https://ro.linkedin.com/in/alex-profir-410a6a221)
 
-On desktop the site is a macOS-style desktop with windows, a dock and a menu bar. On phones it is
-an iOS-style home screen with full-screen apps. The interaction is inspired by both, and the look
-is original. The CV is one click or tap from first load, and `/cv` is a plain page that reads in
-full without JavaScript.
+[![The site on a computer: a desktop with the CV open in a window, above a dock of apps](docs/images/desktop.jpg)](https://alexprofir.dev)
 
-## What's in it
+This repository is the source code of my CV site. On a computer it looks like a desktop, with
+windows, a dock and apps. On a phone it looks like a home screen. If you only want the CV, the plain
+page reads in full without JavaScript.
 
-| Part | What it does |
-|------|--------------|
-| **CV** | The CV as an app, with the same content as `/cv`, and a download of it as a PDF |
-| **Terminal** | Explore the CV and the site through commands, and write and run JavaScript and TypeScript with `node` and `ts-node` in a sandbox, where Ctrl+C stops a runaway program |
-| **TypeScript playground** | Write and run TypeScript in a sandbox, with live type errors and the compiled output. Desktop only |
-| **Files** | Browse the site's files: the CV laid out as files, the specs, and your own files, which stay in your browser between visits. The Terminal and the Playground work on the same files |
-| **Requirement inspector** | Each app's "Show specs" control lists the requirements it implements, each linked to its spec in this repository |
+## What you can do on the site
 
-More apps are planned. [docs/vision.md](docs/vision.md) has the full picture and the order.
+| App | What it does |
+|-----|--------------|
+| **CV** | Read the CV, with the same content as the [plain page](https://alexprofir.dev/cv) |
+| **Terminal** | Explore the CV and the site through commands, and run JavaScript and TypeScript |
+| **Playground** | Write and run TypeScript, with type errors as you type. On computers only |
+| **Files** | Browse the CV and the site's specs as files, and keep your own in your browser |
+| **Settings** | Change the colours, wallpaper, motion, transparency and text size |
+
+Every app also has a **Show specs** button. It lists the requirements that app was built from, each
+linked to its spec in this repository.
 
 ## How it's built
 
-Every feature starts as a written spec, and every requirement can be traced through the UI to a
-test. The rules for how features are built are in
-[the constitution](.specify/memory/constitution.md).
+The site is written in TypeScript and React, built with Vite, and tested with Vitest and Playwright.
 
-| Feature | Spec |
-|---------|------|
-| Requirement traceability check | [specs/001](specs/001-requirement-traceability/spec.md) |
-| CV content source | [specs/002](specs/002-cv-content/spec.md) |
-| Design tokens source | [specs/003](specs/003-design-tokens/spec.md) |
-| The `/cv` page | [specs/004](specs/004-cv-page/spec.md) |
-| The OS shell | [specs/005](specs/005-os-shell/spec.md) |
-| The Terminal | [specs/006](specs/006-terminal/spec.md) |
-| The Requirement Inspector | [specs/007](specs/007-requirement-inspector/spec.md) |
-| The TypeScript playground | [specs/008](specs/008-typescript-playground/spec.md) |
-| Node in the Terminal | [specs/009](specs/009-terminal-node/spec.md) |
-| The Files app | [specs/010](specs/010-files-app/spec.md) |
-| The CV as a PDF | [specs/011](specs/011-cv-pdf/spec.md) |
+Every feature starts as a written spec, and each requirement needs a test that names it. Coding
+agents do much of the building. I approve each spec and design before work starts, and review each
+pull request before it merges. Automated checks on every pull request cover types, tests, content,
+accessibility and performance.
 
-## Repository layout
+To see the process from start to finish, follow one small feature, the CV as a PDF: its
+[spec](specs/011-cv-pdf/spec.md), [plan](specs/011-cv-pdf/plan.md),
+[tasks](specs/011-cv-pdf/tasks.md) and [pull request](https://github.com/alex-profir/CV/pull/61).
 
-| Path | What it holds |
-|------|---------------|
-| `packages/content` | The CV and site content |
-| `packages/tokens` | The design tokens, the only place code reads design values from ([README](packages/tokens/README.md)) |
-| `packages/os-core` | The OS logic behind the shells |
-| `packages/web` | The site: the pages, the two shells and the apps |
-| `tools` | The project's own checks, and the [speckit-auto](tools/speckit-auto/README.md) runner |
-| `specs` | Each feature's spec, plan and tasks |
-| `docs` | The vision and the backlog |
+More detail:
 
-## Running it locally
+- [All the specs](specs), one folder per feature
+- [The constitution](.specify/memory/constitution.md), the rules every feature follows
+- [speckit-auto](tools/speckit-auto/README.md), the tool that runs agents between my approvals
+- [The vision](docs/vision.md), what the site is for and what may come next
 
-The project needs Node 26, as set in `.nvmrc`.
+## Run it locally
+
+You need Node 26, the version in `.nvmrc`, and Chromium for the PDF.
 
 ```bash
 nvm use
 npm ci
+npx playwright install chromium
 npm run build
 npm run serve   # http://127.0.0.1:4173, or set PORT
 ```
 
-## Checks
-
-| Command | What it checks |
-|---------|----------------|
-| `npm run traceability` | Requirements trace from spec to UI to test |
-| `npm run content-check` | The CV content and where its facts may appear |
-| `npm run token-check` | The generated tokens match their sources |
-| `npm run typecheck` | The TypeScript types |
-| `npm run test:fast` | The fast test suite |
-| `npm run site-check` | Builds the site and checks it in a browser, including accessibility and Lighthouse |
-| `npm test` | The full test suite |
-| `npm run verify` | The quick checks and the tests of the areas a change touches. Add `-- --failed` to rerun only what failed |
-| `npm run verify:feature` | A new feature's run before its pull request merges: every check and test but the site check's |
-| `npm run signoff` | Signs off the commit a passing `verify:feature` ended on |
-
-`npm run site-check` and `npm test` need Chromium: run `npx playwright install chromium` first.
-
-Pull requests run the checks above `npm test` in CI, and green CI is what merges them. `npm test`
-runs nightly on `main` when it has new commits, and always when started by hand. A few tests that
-CI can't run take place in `npm run verify:feature` instead. Pushes to `main` deploy to production
-on Vercel.
+The repository's layout, checks and tests are in [docs/development.md](docs/development.md).

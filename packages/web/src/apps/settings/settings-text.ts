@@ -69,7 +69,7 @@ export const settingsText = Object.freeze({
     openCv: 'Open the CV',
     repository: 'Repository',
     source: 'Source on GitHub',
-    build: 'Build',
-    buildValue: '{hash} · {date}',
+    version: 'Version',
+    versionValue: 'v{version} · {hash} · {date}',
   },
 });

@@ -226,4 +226,6 @@ export interface SiteData {
   repository?: string;
   /** The site's public address, with no trailing slash: each page's canonical address and the sitemap's addresses start with it. */
   origin?: string;
+  /** The ways of working the owner is open to, shown after the location. JSON Resume has no field for it. */
+  openTo?: string;
 }

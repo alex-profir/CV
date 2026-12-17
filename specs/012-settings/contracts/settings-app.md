@@ -82,8 +82,8 @@ section opens full screen with a Back control. The wireframes in `design/` decid
   the settings or the kept layout (amended 2026-12-16; FR-060, FR-079).
 
 ### About
-- The site name, links to `/cv` and the repository, the build, and "Show specs" at the window's top
-  as every app has it (FR-004, 007 FR-001).
+- The site name, links to `/cv` and the repository, the version linked to its commit, and "Show
+  specs" at the window's top as every app has it (FR-004, 007 FR-001).
 
 ## Words
 

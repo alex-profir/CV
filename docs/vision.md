@@ -40,7 +40,7 @@ The site makes the process something a visitor can see, not just read about.
 
 | App | Shells | What it does |
 |-----|--------|--------------|
-| **CV** | Both | The CV itself, one click or tap from first load. Same content as `/cv`, with a way to download it as a PDF. On phones it also has a home-screen widget. |
+| **CV** | Both | The CV itself, one click or tap from first load. Same content as `/cv`, with a link to it. The PDF download is on `/cv`. On phones it also has a home-screen widget. |
 | **Terminal** | Both | Explore the CV and the site through commands, and write and run JavaScript and TypeScript in a sandbox with `node` and `ts-node`. On phones it is deliberately a little odd, as a nice touch. |
 | **TypeScript playground** | Desktop | Write and run TypeScript, with live type errors, types on hover and autocomplete, the compiled output, examples, and sharing code by link. A shared link opens the code but never runs it. Code runs in a sandbox with no access to the site's storage, and it can be stopped. Phones show a "best on desktop" screen with a way to share the link instead, because a code editor on a phone keyboard is a poor experience. |
 | **Files** | Both | Browse the site's files: the CV laid out as files, the specs, and the visitor's own files, and open each one in its app. The Terminal works on the same files. |
@@ -54,13 +54,12 @@ needs the network shows its own offline state; the shell has no offline indicato
 
 ### Planned order
 
-The TypeScript playground, the CV as a PDF, and Files, with the Terminal moved onto the shared
-files, have shipped.
+The TypeScript playground, the CV as a PDF, Files, with the Terminal moved onto the shared files,
+and Settings have shipped.
 
 1. Spotlight
-2. Settings
-3. React Native showcase
-4. Contact
+2. React Native showcase
+3. Contact
 
 ### What the site remembers
 
@@ -90,7 +89,7 @@ for visitors who only want the document.
 ### The CV as a PDF
 
 A PDF of the CV, made from `/cv` when the site is built, so the two never differ. It can be
-downloaded from `/cv` and from the CV app, and it is kept for offline use.
+downloaded from `/cv`, and it is kept for offline use.
 
 ## After the first release
 
@@ -139,6 +138,5 @@ starts still decide it. Visit counts show that people are looking, not that the 
 ## Open questions
 
 - **Name**: "AboutThisDev" or "Alex Profir".
-- **Domain**: where the site is hosted.
 - **Contact method**: links only, or a form that needs a server. This is decided in the Contact
   spec, with its offline behavior. Links only keeps the first release without a server.

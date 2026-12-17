@@ -49,7 +49,8 @@ function Profile({ profile }: { profile: ResumeProfile }) {
 // print, and given only by /cv, never by the OS shell's CV app (011 FR-005).
 export type DownloadLink = { href: string; name: string };
 
-export function Intro({ basics, download }: { basics: ResumeBasics; download?: DownloadLink }) {
+// `openTo`, from the site data, follows the location (FR-008).
+export function Intro({ basics, openTo, download }: { basics: ResumeBasics; openTo?: string; download?: DownloadLink }) {
   const { label, name, summary, email, url } = basics;
   const location = basics.location === undefined ? null : locationLine(basics.location);
   const profiles = (basics.profiles ?? []).filter((profile) => present(profile.username) || present(profile.network) || present(profile.url));
@@ -71,6 +72,12 @@ export function Intro({ basics, download }: { basics: ResumeBasics; download?: D
                       <dt className="contact-label">{siteText.basedIn}</dt>
                       <dd className="contact-value location" data-req="004-cv-page-FR-008">
                         {location}
+                        {present(openTo) && (
+                          <>
+                            {siteText.metaSeparator}
+                            <span className="open-to">{openTo}</span>
+                          </>
+                        )}
                       </dd>
                     </div>
                   )}
