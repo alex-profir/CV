@@ -97,10 +97,9 @@ The wireframes now say that a reload starts from the kept place, that the still 
 moving one's drawing held still where it can be drawn (FR-032, FR-045, FR-046 as amended), and
 the text-size layout rules of T131 (FR-073 as amended).
 
-- [ ] Owner: I saw the 2026-12-16 boards (Forest at `#4ade805e`, Data's two rows), the wireframes'
+- [X] Owner: I saw the 2026-12-16 boards (Forest at `#4ade805e`, Data's two rows), the wireframes'
   still-wallpaper and text-size rows, and the wallpaper with no fade, and I approve this addendum.
-  Added 2026-12-16 by the unattended run, for the owner's signature.
-  BLOCKED: the owner's tick; an unattended run can't sign for the owner.
+  Approved by the owner in chat on 2026-12-17 and recorded here by Claude.
 
 ## Addendum 2026-12-16: the dock's liquid glass
 
@@ -115,13 +114,14 @@ and Safari parse an SVG backdrop filter and draw nothing, and `CSS.supports` can
 the wallpaper's drawing bends only the glows, not the dots or the base gradient, which the dock's blur
 hides; the old sheen is gone, as the mockup hides it.
 
-- [ ] Owner: I saw D21 and D22 and they match the mockup I approved. Added by Claude 2026-12-16,
-  unsigned.
+- [X] Owner: I saw D21 and D22 and they match the mockup I approved.
+  Approved by the owner in chat on 2026-12-17 and recorded here by Claude, as built: the small yellow-brown mark above the
+  Terminal's icon on D22 was pointed out and accepted.
 
 ## Addendum 2026-12-16: the phone title bar at 200% zoom (T137)
 
 At 200% browser text zoom on a 320 px phone, the full-screen title bar's Home button, app name and
-Specs button overlap. **Assumed layout** (the owner was asked and hasn't answered): when the three
+Specs button overlap. **First layout** (assumed; replaced below): when the three
 don't fit on one line, the app name takes its own second row and Home and Specs stay on the first.
 Where they fit, the header is unchanged. **Built differently (2026-12-16)**: the name below both
 buttons puts Specs before the name on screen but after it in the page, and 004 FR-027 forbids CSS
@@ -129,5 +129,5 @@ that reorders boxes (layout.test.ts), so when the three don't fit each takes a r
 Home, the name centred, then Specs. Wireframe: `wireframes.md` P14 and its row; board:
 `exports/phone-14-title-bar-zoom-320.png`.
 
-- [ ] Owner: I saw the phone title bar with Home, the app name and Specs on a row each and I approve it. Assumed by
-  Claude 2026-12-16, unsigned.
+- [X] Owner: I saw the phone title bar with Home, the app name and Specs on a row each and I approve it.
+  Approved by the owner in chat on 2026-12-17 and recorded here by Claude.
