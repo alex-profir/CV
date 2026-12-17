@@ -13,7 +13,7 @@ import type { Page } from 'playwright';
 import { buildWallpaper } from '../../scripts/build-site.ts';
 import { settingsText } from '../../src/apps/settings/settings-text.ts';
 import { siteText } from '../../src/site-text.ts';
-import { openShell, openShellHeld, resize, settle } from '../helpers/shell.ts';
+import { drag, openShell, openShellHeld, resize, settle } from '../helpers/shell.ts';
 import type { ShellOptions } from '../helpers/shell.ts';
 import { DESKTOP, drawnOnMock, openSettings, openSettingsPage, PHONE, PICKER, presetRadio, presetRgba, record, rootSettings, seededSession, seededSettings, SETTINGS, switchState, themeSettled, WALLPAPER_MOCK, wallpaperWrites } from '../helpers/settings.ts';
 
@@ -232,5 +232,72 @@ describe('012-settings-FR-037: a resize keeps the balls mirrored about the new c
     // The phone opens with the CV full screen, which covers and pauses the wallpaper.
     await page.getByRole('button', { name: siteText.mobile.home }).click();
     await expect.poll(() => page.locator('#os .home > .wallpaper').evaluate((host) => [host.hasAttribute('data-wallpaper-live'), host.querySelectorAll('canvas').length])).toEqual([true, 1]);
+  });
+});
+
+// A browser that can't bend content with an SVG backdrop filter, as Firefox
+// and Safari can't: no Chromium brand (src/os/lens.ts).
+const NO_BEND = {
+  beforeGoto: async (page: Page) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined }));
+  },
+};
+
+// The last frame's dock box, in CSS px of the viewport, and its lens's
+// corner radius, bevel and push in CSS px, and its fringe.
+const lastLens = async (page: Page) => {
+  const floats = (await wallpaperWrites(page)).at(-1)!.floats;
+  return { box: floats.slice(16, 20).map((value) => value * 4), lens: [...floats.slice(20, 23).map((value) => value * 4), floats[23]!] };
+};
+const dockBox = (page: Page) => page.locator('#os .dock').evaluate((dock) => {
+  const { x, y, width, height } = dock.getBoundingClientRect();
+  return [x, y, width, height];
+});
+const closeTo = (got: number[], want: number[], within: number) => got.forEach((value, at) => expect(Math.abs(value - want[at]!), `${at}: ${value} vs ${want[at]}`).toBeLessThanOrEqual(within));
+
+describe('012-settings-FR-083: where the browser can’t bend content, the wallpaper’s own drawing bends the wallpaper under the dock', () => {
+  test('held still, at the dock’s box with the glass’s corners, bevel, push and fringe, and drawn again when the dock’s size changes', async () => {
+    const page = await openShell(mocked(seededSettings({ ...DESKTOP, ...NO_BEND }, STILL)));
+    await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+    await held(page);
+    const first = await lastLens(page);
+    closeTo(first.box, await dockBox(page), 0.25);
+    closeTo(first.lens, [26, 26, 56, 0.12], 0.001);
+    await page.evaluate(() => (document.documentElement.dataset['text'] = 'largest'));
+    await settle(page);
+    await held(page);
+    const wider = await lastLens(page);
+    const box = await dockBox(page);
+    expect(box[2]).toBeGreaterThan(first.box[2]! + 1);
+    closeTo(wider.box, box, 0.25);
+  });
+
+  test('nothing is bent while a window is behind the dock, and the bend comes back once it has gone', async () => {
+    const page = await openShell(mocked(seededSettings({ ...DESKTOP, ...NO_BEND }, STILL)));
+    await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+    await held(page);
+    expect((await lastLens(page)).lens[2]).toBeCloseTo(56, 3);
+    const title = await page.locator('#os .window[data-view="cv"] .title-bar').boundingBox();
+    const [, dockTop] = await dockBox(page);
+    const cv = (await page.locator('#os .window[data-view="cv"]').boundingBox())!;
+    const down = dockTop! - (cv.y + cv.height) + 40;
+    await drag(page, { x: title!.x + 200, y: title!.y + 10 }, { x: title!.x + 200, y: title!.y + 10 + down });
+    await settle(page);
+    await held(page);
+    expect((await lastLens(page)).lens[2]).toBe(0);
+    await drag(page, { x: title!.x + 200, y: title!.y + 10 + down }, { x: title!.x + 200, y: title!.y + 10 });
+    await settle(page);
+    await held(page);
+    expect((await lastLens(page)).lens[2]).toBeCloseTo(56, 3);
+  });
+
+  test('nothing is bent by the drawing where the browser bends content itself, or with transparency reduced', async () => {
+    for (const options of [DESKTOP, seededSettings({ ...DESKTOP, ...NO_BEND }, record({ transparency: 'solid', wallpaper: 'still' }))]) {
+      const page = await openShell(mocked(options));
+      await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
+      await animationFrames(page);
+      expect((await lastLens(page)).lens[2]).toBe(0);
+      await page.close();
+    }
   });
 });

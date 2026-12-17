@@ -17,6 +17,23 @@ import { siteText } from '../../site-text.ts';
 
 export const appTitleId = (view: string) => `app-title-${view}`;
 
+// When Home, the name and Specs can't share a line with the name centred
+// (200% text zoom on a 320 px phone, say), each takes a row of its own, in
+// their order (012-settings FR-073, design/wireframes.md P14). The three keep
+// their widths in either layout, so the choice never flips back and forth.
+function stackTitle(header: HTMLElement): () => void {
+  const [home, title, specs] = header.children as unknown as HTMLElement[];
+  const check = () => {
+    const style = getComputedStyle(header);
+    const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    header.toggleAttribute('data-stacked', 2 * Math.max(home!.offsetWidth, specs?.offsetWidth ?? 0) + title!.offsetWidth > room + 0.5);
+  };
+  const observer = new ResizeObserver(check);
+  for (const part of header.children) observer.observe(part);
+  observer.observe(header);
+  return () => observer.disconnect();
+}
+
 export function FullScreenView({ view, state, dispatch, apps, resume, siteData, mac, viewName, viewTitle, onHome, animate }: ShellProps & { view: ViewId; onHome: () => void; animate: boolean }) {
   const content = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
@@ -31,10 +48,12 @@ export function FullScreenView({ view, state, dispatch, apps, resume, siteData, 
   }, [view]);
   const specs = state.specs[view];
   useSpecScroll(content, specs);
+  const header = useRef<HTMLElement>(null);
+  useLayoutEffect(() => stackTitle(header.current!), [specs]);
   const name = viewName(view);
   return (
     <section ref={section} className="full-screen" aria-labelledby={appTitleId(view)} data-view={view} data-req="005-os-shell-FR-032 005-os-shell-FR-034">
-      <header className="app-header">
+      <header ref={header} className="app-header">
         <button type="button" className="home-button" onClick={onHome} data-req="005-os-shell-FR-033 005-os-shell-FR-034">
           <HomeChevron />
           {siteText.mobile.home}

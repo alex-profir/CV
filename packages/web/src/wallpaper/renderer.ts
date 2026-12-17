@@ -17,6 +17,9 @@ export type Renderer = {
   // The balls' centres and the glow's radius, in the canvas's pixels.
   setBalls(a: readonly [number, number], b: readonly [number, number], radius: number): void;
   setColours(a: Colour, b: Colour): void;
+  // The dock's box and its lens (corner radius, bevel, push, fringe), in the
+  // canvas's pixels; a push of 0 bends nothing (012-settings FR-083).
+  setLens(dock: readonly number[], lens: readonly number[]): void;
   // Hidden or covered: nothing is drawn until resumed.
   pause(): void;
   resume(): void;
@@ -46,7 +49,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
     return null;
   }
   const target = surface(gpu, canvas, { dpr: [1, 1], alphaMode: 'premultiplied' });
-  const params = { size: [...target.size] as [number, number], a: [0, 0] as [number, number], b: [0, 0] as [number, number], radius: 1, pad: 0, ca: [0, 0, 0, 0] as Colour, cb: [0, 0, 0, 0] as Colour };
+  const params = { size: [...target.size] as [number, number], a: [0, 0] as [number, number], b: [0, 0] as [number, number], radius: 1, pad: 0, ca: [0, 0, 0, 0] as Colour, cb: [0, 0, 0, 0] as Colour, dock: [0, 0, 0, 0] as readonly number[], lens: [0, 0, 0, 0] as readonly number[] };
   const glow = effect(gpu, shader, { set: { params } });
   const lost = new Set<() => void>();
   let loop: FrameLoopHandle | null = null;
@@ -89,6 +92,10 @@ export async function startRenderer(canvas: HTMLCanvasElement, options: Renderer
     setColours(a, b) {
       params.ca = a;
       params.cb = b;
+    },
+    setLens(dock, lens) {
+      params.dock = dock;
+      params.lens = lens;
     },
     pause() {
       paused = true;

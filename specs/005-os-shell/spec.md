@@ -37,6 +37,11 @@ later visit (the Assumptions; see Clarifications, Session 2026-12-15). Approved 
 advance for the unattended run of 2026-12-15, reviewed afterwards (Constitution XI, 012-settings
 FR-082).
 
+**Amended**: 2026-12-16 by 012-settings: the dock is liquid glass, as 012's `design/dock-glass/`
+sets; browsers that can bend what is behind an element bend everything behind the dock, and others
+that can draw the moving wallpaper bend the wallpaper behind it (FR-068; see Clarifications,
+Session 2026-12-16). Approved by the owner 2026-12-16 (Constitution XI, 012-settings FR-083).
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -146,6 +151,16 @@ FR-082).
   FR-079), where this spec assumes no window or position is remembered. Which holds? → A: 012's. The
   windows, their places, sizes, states and order, and a phone's open app are kept; scroll positions
   and what is inside an app are not (Assumptions; 012-settings FR-082).
+
+### Session 2026-12-16 (amended by 012-settings)
+
+- Q: 012-settings draws the dock as current macOS's liquid glass, lightly blurred and dimmed, bent
+  strongly along its edges with a slight colour fringe and a soft rim, where FR-068 asks for a
+  blurred tint, a rim and a sheen, bent only near the edges where the browser can. Which holds?
+  → A: 012's. Browsers that can bend what is behind an element bend everything behind the dock;
+  others that can draw the moving wallpaper bend the wallpaper behind it, never over a window; the
+  rest show the same glass without the bending (FR-068). The owner saw a mockup on the built
+  desktop and approved it (012-settings FR-083).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -678,16 +693,22 @@ references `005-os-shell-FR-###`. UI implementing a requirement carries
 
 **Desktop: the dock's glass and window animations**
 
-- **FR-068**: The dock MUST be drawn as glass: what is behind it MUST show through blurred and
-  tinted, with a light rim along its edge and a sheen on its upper part. In browsers that can
-  draw it, the glass MUST also bend what is behind it near its edges, as a lens does. Browsers
-  that can't MUST show the same glass without the bending, and nothing else about the dock may
-  change between them. Whatever is behind the dock, a window's content included (FR-010), every
-  dock item's name MUST keep a contrast of at least 4.5:1, and its icon and open mark at least
-  3:1. When the visitor asks for reduced transparency, by the system or by Settings' "Solid"
-  (012-settings FR-051), the dock MUST be solid. Amended 2026-12-15 (012-settings): it said "When
-  the visitor asks for reduced transparency, the dock MUST be solid." The glass is the
-  site's own drawing (FR-044). The menu bar, the menus and the mobile shell keep their look.
+- **FR-068**: The dock MUST be drawn as liquid glass, as the design of 012-settings'
+  `design/dock-glass/` sets: what is behind it shows clearly, lightly blurred, dimmed and with its
+  color lifted, bent strongly along the edges as a thick lens does, with a slight color fringe there
+  and a soft rim that blends into its surroundings. Browsers that can bend what is behind an element
+  MUST bend everything behind the dock, windows included. Other browsers that can draw the moving
+  wallpaper MUST bend the wallpaper behind the dock (012-settings FR-083). The rest MUST show the
+  same glass without the bending, and nothing else about the dock may change between them. Whatever
+  is behind the dock, a window's content included (FR-010), every dock item's name MUST keep a
+  contrast of at least 4.5:1, and its icon and open mark at least 3:1. When the visitor asks for
+  reduced transparency, by the system or by Settings' "Solid" (012-settings FR-051), the dock MUST
+  be solid. Amended 2026-12-15 (012-settings): it said "When the visitor asks for reduced
+  transparency, the dock MUST be solid." Amended 2026-12-16 (012-settings): it said "The dock MUST
+  be drawn as glass: what is behind it MUST show through blurred and tinted, with a light rim along
+  its edge and a sheen on its upper part. In browsers that can draw it, the glass MUST also bend what
+  is behind it near its edges, as a lens does." The glass is the site's own drawing (FR-044). The
+  menu bar, the menus and the mobile shell keep their look.
 - **FR-069**: Minimizing a window MUST animate it shrinking from its box into its app's dock
   item, passing behind the dock (FR-010), and restoring it MUST animate it growing back out of
   that item to its position and size. About this site, which has no dock item, MUST shrink into

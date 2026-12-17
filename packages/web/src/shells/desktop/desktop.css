@@ -582,34 +582,51 @@ span.menu-title {
   padding: var(--token-space-2) var(--token-space-2-5) var(--token-space-1-5);
   border: var(--token-border-thin) solid var(--token-color-chrome-border);
   border-radius: var(--token-radius-dock);
-  /* The dock's glass (FR-068, research R20): a tint dark enough for its
-     names over a white window behind it, what is behind blurred and its
-     color lifted, a rim along the top and a hairline along the bottom.
-     The lens below it is anchored to it. */
+  /* The dock's liquid glass (FR-068 as amended by 012-settings FR-083,
+     design/dock-glass/): a light tint, what is behind lightly blurred,
+     dimmed and its colour lifted, a faint glow inside and the soft rim
+     below. The bend is the lens's, a separate element, so a browser that
+     can't take an SVG filter here keeps the rest: a list holding one would
+     be dropped whole. */
+  border-color: transparent;
   anchor-name: --dock;
+  isolation: isolate;
   background: var(--token-color-dock-glass);
-  backdrop-filter: blur(var(--token-size-chrome-blur)) saturate(var(--token-scale-dock-saturate));
+  backdrop-filter: blur(var(--token-size-dock-blur)) brightness(var(--token-scale-dock-brightness)) saturate(var(--token-scale-dock-saturate));
   box-shadow:
-    inset 0 var(--token-border-thin) 0 var(--token-color-dock-rim),
-    inset 0 calc(-1 * var(--token-border-thin)) 0 var(--token-color-chrome-border),
+    inset 0 0 var(--token-size-dock-glow) var(--token-color-dock-glow),
+    inset 0 var(--token-size-dock-glow-drop) var(--token-size-dock-glow-wide) var(--token-color-dock-glow-drop),
     var(--token-shadow-dock);
 }
 
-/* The glass's sheen, on its upper half, behind the items. */
+/* Without backdrop filters nothing behind is dimmed, so a deeper tint keeps
+   the names' contrast. */
+@supports not (backdrop-filter: blur(1px)) {
+  .dock {
+    background: var(--token-color-dock-glass-plain);
+  }
+}
+
+/* The rim: a hairline that catches the light at two opposite corners and
+   fades between them, so the edge blends into what is around it. */
 .dock::before {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(to bottom, var(--token-color-dock-sheen), transparent 45%);
+  inset: calc(-1 * var(--token-border-thin));
+  padding: var(--token-border-thin);
+  border-radius: calc(var(--token-radius-dock) + var(--token-border-thin));
+  background: linear-gradient(168deg, var(--token-color-dock-rim), var(--token-color-dock-rim-low) 26%, var(--token-color-dock-rim-least) 62%, var(--token-color-dock-rim-mid) 80%, var(--token-color-dock-rim-back));
+  mask:
+    linear-gradient(currentcolor 0 0) content-box exclude,
+    linear-gradient(currentcolor 0 0);
   pointer-events: none;
 }
 
 /* The lens: on the dock's box, between the windows and the dock, it bends
-   what is behind near the edges, and the dock blurs what it bent. Where
-   the browser can't anchor it or can't draw an SVG filter as a backdrop
-   filter, it draws nothing and the dock's glass is unchanged. */
+   what is behind toward the edges, as a thick lens does, with a slight
+   colour fringe, and the dock blurs, dims and lifts what it bent. The dock
+   adds it only where the browser bends content; where the browser can't
+   anchor it, it draws nothing and the glass is otherwise unchanged. */
 .dock-lens {
   display: none;
 }
@@ -637,9 +654,10 @@ span.menu-title {
   block-size: 0;
 }
 
-/* Reduced transparency: a solid dock, with no lens or sheen (FR-068). */
+/* Reduced transparency: a solid dock, with no lens or rim (FR-068). */
 @media (prefers-reduced-transparency: reduce) {
   .dock {
+    border-color: var(--token-color-chrome-border);
     background: var(--token-color-chrome-solid);
     backdrop-filter: none;
   }
@@ -761,7 +779,7 @@ span.menu-title {
     border-color: CanvasText;
   }
 
-  /* The glass's lens and sheen are decoration. */
+  /* The glass's lens and rim are decoration. */
   .dock::before,
   .dock-lens {
     display: none;

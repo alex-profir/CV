@@ -9,7 +9,11 @@
 // frame. Held still (off, or motion reduced), it draws the frame at the held
 // place and stops, and draws again only for a resize or a theme change; moving
 // again goes on from the held body, so the still wallpaper and the moving one
-// are one drawing (FR-032, FR-039, FR-041).
+// are one drawing (FR-032, FR-039, FR-041). Where the browser can't bend what
+// is behind the dock, it draws the glows bent under the dock as its lens
+// would, moving or held, and nothing bent while a window is behind the dock
+// or transparency is reduced (FR-083).
+import { bendsContent } from '../os/lens.ts';
 import { balls, calm, CONSTANTS, create, halted, kept, position, resize, step } from './physics.ts';
 import type { Kept, Pointer, Vec2 } from './physics.ts';
 import { startRenderer } from './renderer.ts';
@@ -17,6 +21,7 @@ import type { Colour, RendererOptions } from './renderer.ts';
 
 const SCALE = 4;
 const GLOWS = ['--token-color-wallpaper-glow', '--token-color-wallpaper-glow-second'];
+const NO_LENS = [0, 0, 0, 0] as const;
 
 export type Handle = {
   // Settles once the first frame is drawn, which matches the still wallpaper.
@@ -95,6 +100,32 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   let drew: () => void = () => undefined;
   const drawn = new Promise<void>((resolve) => (drew = resolve));
 
+  // The dock's lens, drawn here only where the browser can't bend content
+  // and this shell has a dock (FR-083).
+  const desktop = bendsContent() ? null : host.closest('.desktop');
+  const dock = desktop?.querySelector<HTMLElement>('.dock') ?? null;
+  const solid = matchMedia('(prefers-reduced-transparency: reduce)');
+  // The dock's box and its lens in the canvas's pixels, or nothing bent: no
+  // dock, transparency reduced, or a window behind the dock, which the bend
+  // must never be drawn over.
+  const lens = (): [readonly number[], readonly number[]] => {
+    if (dock === null || solid.matches || root.dataset['transparency'] === 'solid') return [NO_LENS, NO_LENS];
+    const box = dock.getBoundingClientRect();
+    const behind = [...desktop!.querySelectorAll('.window')].some((window) => {
+      const area = window.getBoundingClientRect();
+      return area.width > 0 && area.right > box.left && area.left < box.right && area.bottom > box.top && area.top < box.bottom;
+    });
+    if (box.width === 0 || behind) return [NO_LENS, NO_LENS];
+    const origin = host.getBoundingClientRect();
+    const style = getComputedStyle(root);
+    const token = (name: string) => parseFloat(style.getPropertyValue(`--token-${name}`));
+    const k = 1 / SCALE;
+    return [
+      [(box.x - origin.x) * k, (box.y - origin.y) * k, box.width * k, box.height * k],
+      [token('radius-dock') * k, token('size-dock-bevel') * k, token('size-dock-lens') * k, token('scale-dock-fringe')],
+    ];
+  };
+
   const renderer = await startRenderer(canvas, {
     ...(options.init === undefined ? {} : { init: options.init }),
     tick(seconds) {
@@ -110,6 +141,8 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
       const glow = parseFloat(getComputedStyle(root).getPropertyValue('--token-size-wallpaper-glow'));
       renderer!.setBalls([a.x * k, a.y * k], [b.x * k, b.y * k], glow * k);
       renderer!.setColours(...colours);
+      const [box, glass] = lens();
+      renderer!.setLens(box, glass);
       requestAnimationFrame(() => drew());
       // Held, with no halt and no theme change running, this frame is the last.
       return !still || halt !== null || changing > 0;
@@ -161,6 +194,18 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
     renderer.wake();
   });
   palette.observe(root, { attributes: true, attributeFilter: ['data-palette'] });
+  // Held, the lens is drawn again when the dock's size, a window's place or
+  // the transparency changes.
+  const again = () => renderer.wake();
+  const sized = new ResizeObserver(again);
+  const moved = new MutationObserver((records) => records.some((record) => (record.target as Element).matches('.window, .desktop-area')) && again());
+  const transparency = new MutationObserver(again);
+  if (dock !== null) {
+    sized.observe(dock);
+    moved.observe(desktop!, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    transparency.observe(root, { attributes: true, attributeFilter: ['data-transparency'] });
+    on(solid, 'change', again);
+  }
   // Paused while the tab is hidden or a phone's app covers the wallpaper.
   const shell = host.closest('.mobile');
   const paused = () => document.hidden || shell?.hasAttribute('data-covered') === true;
@@ -179,6 +224,9 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
     finish();
     listening.abort();
     palette.disconnect();
+    sized.disconnect();
+    moved.disconnect();
+    transparency.disconnect();
     covered.disconnect();
     renderer.stop();
     canvas.remove();

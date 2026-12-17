@@ -107,8 +107,14 @@ const SSR_ENTRY = 'src/render.tsx';
 // the twelve-apps grid test builds 159,630. T121's adapter asked for once,
 // whatever the switch, measures 159,616, under it. The owner's review (Phase
 // 13: Data's two rows gone, the wallpaper held still rather than swapped)
-// measures 159,612, under it.
-export const OS_BUDGET = 159_762;
+// measures 159,612, under it. T137's phone title bar, which puts the app's
+// name on a second row when Home, the name and Specs can't share a line,
+// measures 159,746 (the twelve-apps grid build 159,783), plus the same 172
+// bytes of headroom, is 159,918, under the cap. The dock's liquid glass
+// (012-settings FR-083, T139: the lens's map drawn at the dock's size and its
+// colour fringe, under the same cap) measures 160,178, plus the same 172 is
+// 160,350.
+export const OS_BUDGET = 160_350;
 
 // The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
 // by 010-files-app): the script at `gzip -9` with the CV's object literal cut

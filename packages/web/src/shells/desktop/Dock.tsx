@@ -3,33 +3,58 @@
 // name below its icon at all times and its open mark, a filled dot when
 // open and a hollow one when minimized. The state is in the item's name.
 // It is one Tab stop with a roving tabindex: Left and Right move, Home and
-// End go to the ends, Enter or Space activate. After it, the lens of its
-// glass, with the SVG filter that bends what is behind it (FR-068,
-// research R20).
-import { useState } from 'react';
+// End go to the ends, Enter or Space activate. After it, where the browser
+// bends content, the lens of its liquid glass, with the SVG filter that bends
+// what is behind it by a map at the dock's own size and fringes its colour
+// (FR-068 as amended by 012-settings FR-083, research R20).
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { appsFor } from '@cv/os-core';
-import { DOCK_LENS } from '../../os/metrics.ts';
+import { bendsContent, lensMap } from '../../os/lens.ts';
+import { DOCK_BEVEL, DOCK_FRINGE, DOCK_LENS, DOCK_RADIUS } from '../../os/metrics.ts';
 import type { ShellProps } from '../../os/shell-props.ts';
 import { fill, siteText } from '../../site-text.ts';
 
-// The lens's displacement map: red pushes sideways and green up and down,
-// toward the edges, and a blurred neutral middle leaves the inside unbent.
-// It is data for the filter, not a color of the design.
-const LENS_MAP =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'>" +
-      "<defs><linearGradient id='r' x1='0' x2='1'><stop offset='0' stop-color='#f00'/><stop offset='1' stop-color='#000'/></linearGradient>" +
-      "<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0f0'/><stop offset='1' stop-color='#000'/></linearGradient>" +
-      "<filter id='b'><feGaussianBlur stdDeviation='5'/></filter></defs>" +
-      "<rect width='100' height='100' fill='url(#r)'/><rect width='100' height='100' fill='url(#g)' style='mix-blend-mode:screen'/>" +
-      "<rect x='16' y='16' width='68' height='68' rx='14' fill='#808080' filter='url(#b)'/></svg>",
-  );
+// The lens's map, drawn at the dock's size; data for the filter, not a
+// colour of the design.
+function mapImage(width: number, height: number): string {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  canvas.getContext('2d')!.putImageData(new ImageData(lensMap(width, height, DOCK_RADIUS, DOCK_BEVEL), width, height), 0, 0);
+  return canvas.toDataURL();
+}
+
+// The colour matrices that keep one channel of what is behind, and its alpha.
+const KEEP = {
+  red: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  green: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  blue: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+};
+
+// One channel of what is behind, pushed by the map `scale` px at most.
+const channel = (name: keyof typeof KEEP, scale: number) => (
+  <>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale={Math.round(scale * 100) / 100} xChannelSelector="R" yChannelSelector="G" />
+    <feColorMatrix type="matrix" values={KEEP[name]} result={name} />
+  </>
+);
 
 export function Dock({ state, dispatch, apps }: ShellProps) {
   const items = appsFor(apps, 'desktop');
   const [active, setActive] = useState(0);
+  // The lens's map and the size it was drawn at, where the browser bends
+  // content: drawn again only when the dock's size changes.
+  const dock = useRef<HTMLDivElement>(null);
+  const [lens, setLens] = useState<{ image: string; width: number; height: number } | null>(null);
+  useEffect(() => {
+    const element = dock.current!;
+    if (!bendsContent()) return undefined;
+    const observer = new ResizeObserver(() => {
+      const { offsetWidth: width, offsetHeight: height } = element;
+      if (width > 0) setLens((drawn) => (drawn?.width === width && drawn.height === height ? drawn : { image: mapImage(width, height), width, height }));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const list = [...event.currentTarget.querySelectorAll<HTMLElement>('.dock-item')];
@@ -48,7 +73,7 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
 
   return (
     <>
-      <div className="dock" role="toolbar" aria-label={siteText.desktop.dock} aria-orientation="horizontal" onKeyDown={onKeyDown} data-req="005-os-shell-FR-003 005-os-shell-FR-039 005-os-shell-FR-068">
+      <div ref={dock} className="dock" role="toolbar" aria-label={siteText.desktop.dock} aria-orientation="horizontal" onKeyDown={onKeyDown} data-req="005-os-shell-FR-003 005-os-shell-FR-039 005-os-shell-FR-068">
         {items.map((app, index) => {
           // One item for all an app's windows (010 D25): open while any shows.
           const mine = state.windows.filter((candidate) => candidate.view === app.id);
@@ -76,14 +101,20 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
           );
         })}
       </div>
-      <div className="dock-lens" aria-hidden="true" data-req="005-os-shell-FR-068">
-        <svg className="dock-lens-filter" focusable="false">
-          <filter id="dock-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feImage href={LENS_MAP} preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale={DOCK_LENS} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
-      </div>
+      {lens !== null && (
+        <div className="dock-lens" aria-hidden="true" data-req="005-os-shell-FR-068">
+          <svg className="dock-lens-filter" focusable="false">
+            <filter id="dock-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feImage href={lens.image} x="0" y="0" width={lens.width} height={lens.height} preserveAspectRatio="none" result="map" />
+              {channel('red', DOCK_LENS * (1 + DOCK_FRINGE))}
+              {channel('green', DOCK_LENS)}
+              {channel('blue', DOCK_LENS * (1 - DOCK_FRINGE))}
+              <feBlend in="red" in2="green" mode="screen" />
+              <feBlend in2="blue" mode="screen" />
+            </filter>
+          </svg>
+        </div>
+      )}
     </>
   );
 }

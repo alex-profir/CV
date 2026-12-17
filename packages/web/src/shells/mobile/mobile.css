@@ -192,10 +192,21 @@
 }
 
 .app-title {
+  /* Its own width in either layout, which the header measures. */
+  inline-size: max-content;
+  max-inline-size: 100%;
+  justify-self: center;
   font-size: var(--token-font-size-mono);
   font-weight: var(--token-font-weight-semibold);
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/* Home, the name and Specs don't fit on one line (012-settings FR-073,
+   design/wireframes.md P14): each takes a row, in their order, so what is
+   read is what is seen and no box is reordered (004 FR-027). */
+.app-header[data-stacked] {
+  grid-template-columns: 100%;
 }
 
 /* The view scrolls on its own and is the CV's layout container. */

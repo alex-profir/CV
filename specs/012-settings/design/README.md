@@ -36,6 +36,8 @@ Desktop, 1440 × 900:
 | D18 · Settings couldn't load | `desktop-18-load-failed-1440.png` |
 | D19 · The site menu with "Settings…" | `desktop-19-site-menu-1440.png` |
 | D20 · The five app icons at three sizes | `desktop-20-app-icons-1440.png` |
+| D21 · The dock's liquid glass over the wallpaper | `desktop-21-dock-glass-1440.png` |
+| D22 · The dock's liquid glass over a white window | `desktop-22-dock-glass-white-1440.png` |
 
 Phone, 375 × 812 unless the name says otherwise:
 
@@ -54,6 +56,7 @@ Phone, 375 × 812 unless the name says otherwise:
 | P11 · Settings can't be kept | `phone-11-not-kept-375.png` |
 | P12 · About | `phone-12-about-375.png` |
 | P13 · Settings couldn't load | `phone-13-load-failed-375.png` |
+| P14 · The title bar at 200% text zoom (assumed, unsigned) | `phone-14-title-bar-zoom-320.png` |
 
 Every state shows the still wallpaper with its second glow at `82% 88%` (FR-032).
 
@@ -121,6 +124,18 @@ The mockup's own values, to become design tokens when the feature is built (T013
 | `color.icon.settings-top` | `#a4a8b1` | the icon's tile, top |
 | `color.icon.settings-bottom` | `#6f737d` | the icon's tile, bottom |
 | `color.icon.settings-cog` | `#ffffff` | the cog, with a 2.2 px round join so its teeth are soft |
+
+The dock's liquid glass (2026-12-16, `dock-glass/`, 005 FR-068 as amended, FR-083), built as
+tokens: `color.dock-glass` (`color.base.glass-liquid`, `#1212184d`); `size.dock-blur` 2.5px;
+`scale.dock-brightness` 0.56; `scale.dock-saturate` 1.9 (was 1.6); `radius.dock` 26px (was 22px);
+the rim's stops `color.dock-rim` (`#ffffff57`), `-low` (`#ffffff14`), `-least` (`#ffffff08`),
+`-mid` (`#ffffff12`) and `-back` (`#ffffff38`); the inner glow `color.dock-glow` (`#ffffff0d`) at
+`size.dock-glow` 14px and `color.dock-glow-drop` (`#ffffff06`) at `size.dock-glow-drop` 8px and
+`size.dock-glow-wide` 18px; `shadow.dock` 0 18px 44px; the lens `size.dock-lens` 56px (was 24px),
+`size.dock-bevel` 26px and `scale.dock-fringe` 0.12; and `color.dock-glass-plain`
+(`color.base.glass-deep`) where there are no backdrop filters. The sheen and its colour are gone.
+Over a white window the names measure 4.66:1 as drawn in Chromium (dock.test.ts). D21 and D22 are
+exported from the built site by `dock-glass/export.mjs`.
 
 The icon is grey and white only: a white cog on a mid-grey tile, no hue, so it sits quietly beside the coloured icons.
 The window's offset is the rule Files uses (right edge 40 px inside, top 64 px below the window in
