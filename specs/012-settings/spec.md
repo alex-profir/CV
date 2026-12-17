@@ -8,6 +8,9 @@
 
 **Approved**: 2026-12-15 by the project owner.
 
+**Amended**: 2026-12-17, with release 1.0.0: About shows the version, linked to its commit (FR-004).
+Asked for by the owner.
+
 <!--
   Status moves from Draft to Approved only when the project owner approves the spec.
   No code is written for this feature before then (Constitution I).
@@ -310,7 +313,8 @@ references `012-settings-FR-###`. UI implementing a requirement carries
   dock options, contrast beyond the system's, per-app font sizes, an analytics opt-out or an
   install control.
 - **FR-004**: About MUST show the site's name, a link to `/cv`, a link to the repository and the
-  build the site is running, and Settings MUST have "Show specs" as every app does (007 FR-001).
+  version the site is running: the release, the commit it was built from and that commit's day,
+  linked to the commit in the repository. Settings MUST have "Show specs" as every app does (007 FR-001).
 
 **Themes**
 

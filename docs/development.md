@@ -38,3 +38,9 @@ How the repository is laid out and checked. To build and run the site, see the
 - **On every pull request**, CI runs the checks above `npm test`. All of them must pass to merge.
 - **By hand**, `npm test` and `npm run verify:feature` run the rest of the tests.
 - **On every push to `main`**, Vercel deploys the site.
+
+## Releases
+
+The version is in the root `package.json`, and Settings' About shows it with the commit the site was
+built from. To release, set it with `npm version <version> --no-git-tag-version` in a pull request.
+After the merge, tag that commit on `main` as `v<version>` and publish a GitHub release from the tag.
