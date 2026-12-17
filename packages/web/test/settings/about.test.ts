@@ -23,7 +23,7 @@ describe('012-settings-FR-004: About shows the site, its links and the version, 
     expect(await about.getByRole('link', { name: settingsText.about.source }).getAttribute('href')).toBe(siteData.repository);
     const [commit, day] = execFileSync('git', ['show', '-s', '--format=%H %cs', 'HEAD'], { encoding: 'utf8' }).trim().split(' ');
     const version = about.locator('a', { has: page.locator('code') });
-    expect((await version.textContent())?.trim()).toBe(`${packageJson.version} · ${commit!.slice(0, 7)} · ${DAY.format(new Date(day!))}`);
+    expect((await version.textContent())?.trim()).toBe(`v${packageJson.version} · ${commit!.slice(0, 7)} · ${DAY.format(new Date(day!))}`);
     expect(await version.getAttribute('href')).toBe(`${siteData.repository}/commit/${commit}`);
     expect(await page.locator(`${SETTINGS_WINDOW} .title-bar .show-specs`).count()).toBe(1);
   });

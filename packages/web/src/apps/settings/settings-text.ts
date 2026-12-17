@@ -70,6 +70,6 @@ export const settingsText = Object.freeze({
     repository: 'Repository',
     source: 'Source on GitHub',
     version: 'Version',
-    versionValue: '{version} · {hash} · {date}',
+    versionValue: 'v{version} · {hash} · {date}',
   },
 });
