@@ -50,11 +50,11 @@ function sectionContent(resume: Resume, section: SupportedSection): ReactNode | 
 }
 
 // `download` is the intro's download row, which only /cv gives (011 FR-005).
-export function CvDocument({ resume, as: Root, download }: { resume: Resume; as: 'main' | 'div'; download?: DownloadLink }) {
+export function CvDocument({ resume, openTo, as: Root, download }: { resume: Resume; openTo?: string; as: 'main' | 'div'; download?: DownloadLink }) {
   const sections = SUPPORTED_SECTIONS.map((section) => ({ section, content: sectionContent(resume, section) })).filter(({ content }) => content !== null);
   return (
     <Root className="cv" data-req="004-cv-page-FR-001 004-cv-page-FR-014 004-cv-page-FR-025 004-cv-page-FR-027">
-      <Intro basics={resume.basics ?? {}} download={download} />
+      <Intro basics={resume.basics ?? {}} openTo={openTo} download={download} />
       {sections.map(({ section, content }, index) => (
         <Section key={section} id={section} number={index + 1} heading={siteText.sections[section]}>
           {content}

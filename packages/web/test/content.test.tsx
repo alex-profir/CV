@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
-import { resume } from '@cv/content';
+import { resume, siteData } from '@cv/content';
 import type { Resume } from '@cv/content';
 import { dateRange, dateValue } from '../src/format/dates.ts';
 import { countryName, locationLine } from '../src/format/location.ts';
@@ -47,6 +47,13 @@ describe("004-cv-page-FR-001: /cv shows every supported section in the design's 
     const projects = (resume.projects ?? []).map((project) => project.name);
     const headings = await texts(page, 'main section h3');
     expect(headings.filter((heading) => projects.includes(heading))).toEqual(projects);
+  });
+});
+
+describe('004-cv-page-FR-008: the ways of working the owner is open to follow the location', () => {
+  test('the real site shows them after the location, in the intro', async () => {
+    const page = await openHtml(realHtml());
+    expect(await texts(page, '.intro dd.location')).toEqual(['Timișoara, Romania · Remote or hybrid']);
   });
 });
 
@@ -103,6 +110,8 @@ describe('004-cv-page-FR-003: every word of CV text on the page comes from the C
     const allowed = [
       ...strings(cv),
       ...strings(siteText),
+      // The one CV text the site data holds (FR-003, FR-008).
+      siteData.openTo!,
       ...entries.flatMap((entry) => {
         const range = dateRange(entry.startDate, entry.endDate);
         return range === null ? [] : [range.visible, range.spoken];

@@ -9,7 +9,7 @@ import { CvDocument } from '../../cv/CvDocument.tsx';
 import { siteText } from '../../site-text.ts';
 import { useCvTarget } from './target.ts';
 
-export function CvApp({ resume }: AppProps) {
+export function CvApp({ resume, siteData }: AppProps) {
   const root = useRef<HTMLDivElement>(null);
   useCvTarget(root);
   return (
@@ -20,7 +20,7 @@ export function CvApp({ resume }: AppProps) {
           <Arrow kind="right" />
         </a>
       </div>
-      <CvDocument as="div" resume={resume} />
+      <CvDocument as="div" resume={resume} openTo={siteData.openTo} />
     </div>
   );
 }

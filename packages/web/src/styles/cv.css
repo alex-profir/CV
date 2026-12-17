@@ -95,6 +95,11 @@ main.not-found {
   text-align: end;
 }
 
+/* A narrow row breaks before it, not inside it. */
+.open-to {
+  white-space: nowrap;
+}
+
 /* Sections: a strong rule above each, the number and heading, then the
    content. */
 .cv > section {

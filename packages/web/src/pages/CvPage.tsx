@@ -10,7 +10,7 @@ import { CV_PDF } from '../routes.ts';
 export function CvPage({ resume, siteData }: { resume: Resume; siteData: SiteData }) {
   return (
     <>
-      <CvDocument as="main" resume={resume} download={{ href: CV_PDF.path, name: downloadName(resume.basics?.name) }} />
+      <CvDocument as="main" resume={resume} openTo={siteData.openTo} download={{ href: CV_PDF.path, name: downloadName(resume.basics?.name) }} />
       <SiteFooter siteData={siteData} />
     </>
   );

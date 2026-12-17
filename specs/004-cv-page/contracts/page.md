@@ -51,7 +51,7 @@ main
 │   ├── h1                 basics.name, or "CV"                     FR-023
 │   ├── p.summary          basics.summary
 │   └── dl.contact
-│       ├── Based in   →   location line                            FR-008
+│       ├── Based in   →   location line · openTo                   FR-008
 │       ├── Email      →   a[href="mailto:…"] basics.email           FR-012
 │       ├── Website    →   a basics.url        (when present; label is site text)
 │       └── ul.profiles →  li per profile                            FR-026
