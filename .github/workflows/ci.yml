@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A new commit on a pull request stops the run of the commit it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   traceability:
     name: traceability
