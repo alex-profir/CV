@@ -55,7 +55,7 @@ describe('001-requirement-traceability-FR-038: the quick run takes the tests a c
   test.each([
     ['a terminal file', ['packages/web/src/apps/terminal/x.ts'], ['packages/web/test/terminal/b.test.ts']],
     ['a page file', ['packages/web/src/cv/x.tsx'], ['packages/web/test/a.test.ts']],
-    ['a document', ['docs/x.md', 'README.md', '.specify/memory/constitution.md'], []],
+    ['a document', ['docs/x.md', 'README.md', 'work/GH-1/plan.md', 'design/GH-1/review.md', 'asf.config.yaml'], []],
     ['the site check', ['tools/site-check/src/x.ts'], ['tools/site-check/test/d.test.ts']],
     ['a shared web file', ['packages/web/src/routes.ts'], ['packages/web/test/a.test.ts', 'packages/web/test/terminal/b.test.ts', 'packages/web/test/shell/c.test.ts']],
     ['a file no rule names', ['package.json'], TESTS.filter((file) => !file.includes('site-check'))],

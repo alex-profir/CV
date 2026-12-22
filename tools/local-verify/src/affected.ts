@@ -11,7 +11,7 @@ const SITE_CHECK_TESTS = 'tools/site-check/test/';
 // rule matches, such as package.json or a config, touches every test but the
 // site check's own.
 export const AREAS: { changed: string[]; tests: string[] }[] = [
-  { changed: ['docs/**', '.specify/**', '.claude/**', '*.md'], tests: [] },
+  { changed: ['docs/**', 'work/**', 'design/**', '.claude/**', '*.md', 'asf.config.yaml'], tests: [] },
   { changed: ['specs/**'], tests: ['packages/web/test/requirement-data/**', 'packages/web/test/spec-list.test.ts'] },
   { changed: ['.github/**'], tests: ['tools/*/test/repo-settings.test.ts'] },
   { changed: ['packages/content/**'], tests: ['packages/content/test/**', 'tools/content-check/test/**', WEB_PAGES] },
