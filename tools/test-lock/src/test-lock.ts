@@ -1,4 +1,4 @@
-// Lets one test run at a time on this machine, across every worktree and loop:
+// Lets one test run at a time on this machine, across every worktree and unattended run:
 // parallel runs can bring the machine down. Vitest takes the lock in its global
 // setup, however it was started, and the site check takes it in its entry point.
 //
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { TestProject } from 'vitest/node';
 
-const HELD = 'SPECKIT_TEST_LOCK_HELD';
+const HELD = 'CV_TEST_LOCK_HELD';
 const SQLITE_BUSY = 5;
 const POLL_MS = 1000;
 const DEFAULT_WAIT_MINUTES = 180;
@@ -40,19 +40,19 @@ function holder(holderFile: string): string {
 
 /**
  * Waits for the lock and returns the function that releases it. Exiting releases
- * it too. Exits with status 2 if it stays held for SPECKIT_TEST_LOCK_WAIT_MINUTES
+ * it too. Exits with status 2 if it stays held for CV_TEST_LOCK_WAIT_MINUTES
  * (default 180): an error thrown here would crash Vitest's error printer and hide
  * who holds the lock.
  */
 export async function acquireTestLock(): Promise<() => void> {
   if (process.env[HELD]) return () => {};
 
-  const file = process.env.SPECKIT_TEST_LOCK_FILE ?? path.join(os.homedir(), '.cache/speckit-auto/test.lock');
+  const file = process.env.CV_TEST_LOCK_FILE ?? path.join(os.homedir(), '.cache/cv/test.lock');
   const holderFile = `${file}.holder`;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file, { timeout: 0 });
 
-  const waitMinutes = Number(process.env.SPECKIT_TEST_LOCK_WAIT_MINUTES ?? DEFAULT_WAIT_MINUTES);
+  const waitMinutes = Number(process.env.CV_TEST_LOCK_WAIT_MINUTES ?? DEFAULT_WAIT_MINUTES);
   const started = Date.now();
   let waited = false;
   while (!tryLock(db)) {
@@ -78,7 +78,7 @@ export async function acquireTestLock(): Promise<() => void> {
 }
 
 // Vitest's global setup, listed by each project. The second project of a run
-// finds the lock held. Watch mode never exits, so it would block every loop
+// finds the lock held. Watch mode never exits, so it would block every other run
 // until it was closed, and goes without the lock.
 export default async function setup({ config }: Pick<TestProject, 'config'>): Promise<(() => void) | void> {
   if (!config.watch) return acquireTestLock();

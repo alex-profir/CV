@@ -7,7 +7,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
-const LOCK = path.join(ROOT, 'tools/speckit-auto/test-lock.ts');
+const LOCK = path.join(ROOT, 'tools/test-lock/src/test-lock.ts');
 
 let tmp: string;
 let env: NodeJS.ProcessEnv;
@@ -37,17 +37,17 @@ const exited = (child: ChildProcess) => new Promise((resolve) => child.once('exi
 const holds = (name: string) => vi.waitFor(() => expect(logged()).toContain(`${name} in\n`), { timeout: 10_000 });
 
 beforeEach(() => {
-  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-test-lock-')));
+  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cv-test-lock-')));
   log = path.join(tmp, 'log');
   children = [];
   env = {
     ...process.env,
-    SPECKIT_TEST_LOCK_FILE: path.join(tmp, 'locks', 'test.lock'),
+    CV_TEST_LOCK_FILE: path.join(tmp, 'locks', 'test.lock'),
     LOG: log,
     RELEASE: path.join(tmp, 'release'),
   };
   // Set by the run these tests are part of.
-  delete env.SPECKIT_TEST_LOCK_HELD;
+  delete env.CV_TEST_LOCK_HELD;
 });
 
 afterEach(() => {
@@ -98,7 +98,7 @@ describe('the lock', { timeout: 60_000 }, () => {
 
     const script = `import { acquireTestLock } from ${JSON.stringify(LOCK)}; await acquireTestLock();`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-      env: { ...env, SPECKIT_TEST_LOCK_WAIT_MINUTES: '0.01' },
+      env: { ...env, CV_TEST_LOCK_WAIT_MINUTES: '0.01' },
       encoding: 'utf8',
     });
 
@@ -113,7 +113,7 @@ describe('the lock', { timeout: 60_000 }, () => {
 
     const script = `import setup from ${JSON.stringify(LOCK)}; await setup({ config: { watch: true } }); console.log('ran');`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-      env: { ...env, SPECKIT_TEST_LOCK_WAIT_MINUTES: '0' },
+      env: { ...env, CV_TEST_LOCK_WAIT_MINUTES: '0' },
       encoding: 'utf8',
     });
 
@@ -124,7 +124,7 @@ describe('the lock', { timeout: 60_000 }, () => {
 describe('what takes the lock', { timeout: 120_000 }, () => {
   // Every run here gives up straight away, so nothing it would start ever does.
   function whileHeld(command: string, args: string[]) {
-    return spawnSync(command, args, { cwd: ROOT, env: { ...env, SPECKIT_TEST_LOCK_WAIT_MINUTES: '0' }, encoding: 'utf8' });
+    return spawnSync(command, args, { cwd: ROOT, env: { ...env, CV_TEST_LOCK_WAIT_MINUTES: '0' }, encoding: 'utf8' });
   }
 
   test.each(['fast', 'slow'])('a Vitest run of the %s project', async (project) => {

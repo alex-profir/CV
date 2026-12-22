@@ -27,6 +27,7 @@ export const AREAS: { changed: string[]; tests: string[] }[] = [
   { changed: ['tools/token-check/**'], tests: ['tools/token-check/test/**'] },
   { changed: ['tools/traceability/**'], tests: ['tools/traceability/test/**'] },
   { changed: ['tools/local-verify/**'], tests: ['tools/local-verify/test/**'] },
+  { changed: ['tools/test-lock/**'], tests: ['tools/test-lock/test/**'] },
   { changed: ['tools/speckit-auto/**'], tests: ['tools/speckit-auto/test/**'] },
 ];
 
