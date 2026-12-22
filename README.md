@@ -1,4 +1,4 @@
-# Alex Profir: interactive CV
+# Alex Profir: CV
 
 Senior Full-Stack Engineer in Timișoara, Romania, focused on frontend and mobile. Open to remote or
 hybrid work.
