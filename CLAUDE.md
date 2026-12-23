@@ -11,5 +11,5 @@ Read `docs/rules.md` before planning, building or reviewing.
 
 - No invented metrics and no obvious claims.
 - Show drafts before applying them.
-- Never name the source site or personal products.
+- Never name the source site or personal products. The one exception is Alex's Software Factory (asf), which the README, the docs and the config may name.
 - Use the owner's recorded facts (titles, timeline, team sizes) instead of guessing.
