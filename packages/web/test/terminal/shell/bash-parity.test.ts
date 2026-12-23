@@ -11,13 +11,15 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { FsNode } from '../../../src/apps/terminal/engine/files.ts';
 import { fileText } from '../../../src/apps/terminal/shell/fs.ts';
 import { runLine, shellFor, treeFor } from './context.ts';
+import { gnuPath } from './gnu-path.ts';
 
-const INSTALL = 'brew install bash coreutils grep gnu-sed gawk findutils diffutils, then put bash and each gnubin folder first on PATH';
+const INSTALL = 'brew install bash coreutils grep gnu-sed gawk findutils diffutils, or put bash and each gnubin folder first on PATH';
+const PATH = gnuPath();
 
 // Whether bash and grep on PATH are GNU's, and bash at least 5.
 function gnuMissing(): string | null {
-  const bash = spawnSync('bash', ['--version'], { encoding: 'utf8' });
-  const grep = spawnSync('grep', ['--version'], { encoding: 'utf8' });
+  const bash = spawnSync('bash', ['--version'], { env: { PATH }, encoding: 'utf8' });
+  const grep = spawnSync('grep', ['--version'], { env: { PATH }, encoding: 'utf8' });
   if (!/^GNU bash, version [5-9]/.test(bash.stdout ?? '')) return `bash on PATH is not GNU bash 5 (${(bash.stdout ?? '').split('\n')[0] || 'not found'})`;
   if (!/GNU grep/.test(grep.stdout ?? '')) return 'grep on PATH is not GNU grep';
   return null;
@@ -1012,7 +1014,7 @@ function writeTree() {
 const asShell = (text: string) => text.replaceAll(root, '').replace(/^bash: line \d+: /gm, 'bash: ');
 
 function inBash(line: string) {
-  const env = { PATH: process.env.PATH ?? '', HOME: home, USER: 'guest', LOGNAME: 'guest', SHELL: '/bin/bash', LC_ALL: 'C.UTF-8' };
+  const env = { PATH, HOME: home, USER: 'guest', LOGNAME: 'guest', SHELL: '/bin/bash', LC_ALL: 'C.UTF-8' };
   const result = spawnSync('bash', ['-c', line], { cwd: home, env, encoding: 'utf8' });
   return { stdout: asShell(result.stdout), stderr: asShell(result.stderr), status: result.status };
 }
