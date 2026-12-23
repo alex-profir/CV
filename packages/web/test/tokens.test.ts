@@ -181,7 +181,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 // The shell's tokens, as the design proposed them (design/os-shell), with
-// the desktop height renamed (cv-page research R7): 85, then 7 for the dock's glass
+// the desktop height renamed (os-shell research R7): 85, then 7 for the dock's glass
 // added on 2026-10-28 (SHELL-068), less the dock's sheen and its base colour, which
 // Settings' liquid glass retired (SHELL-068).
 const SHELL_TOKENS_FILE = 'design/os-shell/proposed-tokens.css';

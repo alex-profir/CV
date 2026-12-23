@@ -131,14 +131,13 @@ describe('INSPECT-009, INSPECT-021 and INSPECT-029: the checks pass over the ins
     const tokens = runTokenCheck(REPO_ROOT);
     expect(tokens.stdout).toContain('PASS: both token sources are valid and no literal design values were found.');
     expect(tokens.status).toBe(0);
-    // The inspector's spec has 35 active requirements, so the PASS line counts
-    // them.
+    // The PASS line counts the inspector's own requirements too.
     const file = 'specs/inspector.md';
     const spec = parseSpec('inspector', file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
-    expect(requirementsOf(spec).filter((requirement) => requirement.state === 'active')).toHaveLength(35);
+    const own = requirementsOf(spec).filter((requirement) => requirement.state === 'active').length;
     const traceability = runTraceability(REPO_ROOT);
     const pass = traceability.stdout.trim().split('\n').at(-1)!.match(/^PASS: all (\d+) active requirements in \d+ specs are covered\.$/);
-    expect(Number(pass?.[1])).toBeGreaterThanOrEqual(35);
+    expect(Number(pass?.[1])).toBeGreaterThan(own);
     expect(traceability.status).toBe(0);
   });
 

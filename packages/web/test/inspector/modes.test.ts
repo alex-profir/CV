@@ -63,7 +63,7 @@ async function expectBordered(page: Page, selector: string, styles: string[], co
 // note about uncommitted changes show in About this site's view.
 async function forcedPage(shell: 'desktop' | 'mobile'): Promise<Page> {
   const { server } = await copyBuild(
-    (root) => fs.appendFileSync(path.join(root, 'specs/inspector.md'), '\n### INSPECT-036 Added · planned → DEMO-7\nThe view MUST do more.\n'),
+    (root) => fs.appendFileSync(path.join(root, 'specs/inspector.md'), '\n### INSPECT-999 Added · planned → DEMO-7\nThe view MUST do more.\n'),
     { dirty: true },
   );
   return openShell({ ...SHELL_PAGE[shell], url: server.url, forcedColors: 'active' });

@@ -33,8 +33,10 @@ describe('PAGE-003: changing a CV fact takes one edit, in the CV document', () =
     expect(await page.locator('section[aria-labelledby="section-work"] h3').first().textContent()).toBe(position);
     expect(changedFiles(before, snapshot(root))).toEqual([RESUME_FILE]);
   });
+});
 
-  test("a new ink color in the copy's export changes the body's text color after token-output and a build, and only the export and the generated files changed (PAGE-003)", async () => {
+describe('TOKENS-002: changing a design token takes one edit, in the export', () => {
+  test("a new ink color in the copy's export changes the body's text color after token-output and a build, and only the export and the generated files changed", async () => {
     const root = repoCopy();
     const before = snapshot(root);
     editJson(root, EXPORT_FILE, (tokens) => (tokens.base.color.base.ink.$value = '#2a2723'));

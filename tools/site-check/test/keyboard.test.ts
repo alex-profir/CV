@@ -80,7 +80,7 @@ const terminalLines = async (edit: (copy: string) => void) => {
 
 const stepLine = (type: string, label: string, detail: string) => new RegExp(`^keyboard / ${TERMINAL_VARIANT} ${type} step \\d+ "${label}": ${detail}$`);
 
-describe("TERM-039 and TERM-039: the flow's new steps check the cursor, the line's keys, select all and Ctrl+C", () => {
+describe("TERM-039: the flow's new steps check the cursor, the line's keys, select all and Ctrl+C", () => {
   test('a copy whose focused command line has an outline fails with outline, naming the step', async () => {
     const lines = await terminalLines((copy) => replaceIn(copy, TERMINAL_STYLES, '#os .command-line:focus-visible {\n  outline: none;\n}', '#os .command-line:focus-visible {\n  outline: 2px solid red;\n}'));
     expect(lines.length).toBeGreaterThan(0);
@@ -115,7 +115,7 @@ describe("TERM-039 and TERM-039: the flow's new steps check the cursor, the line
   });
 });
 
-describe('TERM-039 and TERM-039: the flow proves Tab, the ways out and the editor', () => {
+describe('TERM-039: the flow proves Tab, the ways out and the editor', () => {
   const COMMAND_LINE = 'packages/web/src/apps/terminal/CommandLine.tsx';
   const VIM_VIEW = 'packages/web/src/apps/terminal/VimView.tsx';
   const problems = async (root: string) => (await runCheck(root, { parts: ['keyboard'] })).problems.filter((problem) => problem.variant === TERMINAL_VARIANT).map(renderProblem);

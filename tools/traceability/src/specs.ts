@@ -23,6 +23,8 @@ export type Spec = {
   prefixText: string | null;
   prefixLocation: Location;
   entries: RequirementEntry[];
+  // Headings of another level that start with one of the spec's own IDs.
+  misplaced: { rawId: string; location: Location }[];
 };
 
 export type Requirement = {
@@ -34,7 +36,6 @@ export type Requirement = {
 
 const HEADING = /^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const ENTRY = /^###[ \t]+/;
 const REMOVED = /^\(removed\)$/;
 const PLANNED = /·[ \t]*planned(?:[ \t]*→[ \t]*(\S+))?$/;
 
@@ -148,12 +149,18 @@ export function parseSpec(area: string, file: string, text: string): Spec {
   const prefix = prefixText !== null && PREFIX.test(prefixText) ? prefixText : null;
 
   const entries: RequirementEntry[] = [];
+  const misplaced: Spec['misplaced'] = [];
   lines.forEach((line, index) => {
-    const start = ENTRY.exec(line)?.[0].length;
-    if (start === undefined) return;
-    const rest = HEADING.exec(line)![2]!;
+    const heading = HEADING.exec(line);
+    if (heading === null) return;
+    const rest = heading[2]!;
     const rawId = rawIdOf(rest, prefix);
     if (rawId === null) return;
+    const location = { file, line: index + 1, column: line.indexOf(rest) + 1 };
+    if (heading[1] !== '###') {
+      if (prefix !== null && rawId.startsWith(`${prefix}-`)) misplaced.push({ rawId, location });
+      return;
+    }
     const name = rest.slice(rawId.length).trim();
     const planned = PLANNED.exec(name);
     entries.push({
@@ -161,11 +168,11 @@ export function parseSpec(area: string, file: string, text: string): Spec {
       wellFormed: prefix !== null && new RegExp(`^${prefix}-\\d{3}$`).test(rawId),
       state: REMOVED.test(name) ? 'removed' : planned !== null ? 'planned' : 'active',
       key: planned?.[1] ?? null,
-      location: { file, line: index + 1, column: start + 1 },
+      location,
     });
   });
 
-  return { area, file, title, prefix, prefixText, prefixLocation, entries };
+  return { area, file, title, prefix, prefixText, prefixLocation, entries, misplaced };
 }
 
 // Which state wins when an ID is defined more than once, which is a problem of
@@ -217,6 +224,7 @@ export function specProblems(spec: Spec, requirements: Requirement[]): Problem[]
       location: entry.location,
       detail: `a requirement ID in this spec must be ${spec.prefix}- followed by exactly three digits`,
     }));
+  for (const { rawId, location } of spec.misplaced) problems.push({ type: 'malformed', subject: `"${rawId}"`, location, detail: `a requirement is a heading of level 3, such as ### ${spec.prefix}-001 Title` });
   for (const { id, definitions } of requirements) {
     if (definitions.length < 2) continue;
     problems.push({

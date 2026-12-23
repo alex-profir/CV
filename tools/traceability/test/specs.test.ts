@@ -48,6 +48,14 @@ describe('TRACE-001: every spec is found and its title and prefix read', () => {
   });
 });
 
+describe('TRACE-001: a spec whose file name the check cannot use is reported', () => {
+  test('capitals or an underscore in the name, but not README.md or a name that starts with an underscore', () => {
+    const root = makeProject({ 'specs/Billing.md': specText('BILL', ['BILL-001 One']), 'specs/user_accounts.md': '# Accounts\n', 'specs/README.md': '# Specs\n', 'specs/_draft.md': '# Draft\n' });
+    const detail = "a spec's file name is lower-case letters, digits and hyphens";
+    expect(runCheck(root).problems).toEqual(['Billing', 'user_accounts'].map((name) => ({ type: 'malformed', subject: `"specs/${name}.md"`, location: { file: `specs/${name}.md`, line: 1, column: 1 }, detail })));
+  });
+});
+
 describe('TRACE-003: a missing, invalid or shared prefix is reported', () => {
   const detail = 'a prefix is 2 to 10 capitals or digits, a capital first';
 
@@ -71,7 +79,7 @@ describe('TRACE-003: a missing, invalid or shared prefix is reported', () => {
 });
 
 describe('TRACE-004: definitions come only from level-3 headings', () => {
-  test('ignores IDs in text, lists and headings of another level', () => {
+  test('ignores IDs in text and lists, and takes none from a heading of another level', () => {
     const text = [
       '# Example',
       'prefix: EX',
@@ -92,6 +100,14 @@ describe('TRACE-004: definitions come only from level-3 headings', () => {
       '',
     ].join('\n');
     expect(entriesOf(text)).toEqual(['EX-003 active 8:5', 'EX-007 active 16:5']);
+  });
+
+  test('a heading of another level that starts with one of the spec’s IDs is reported', () => {
+    const detail = 'a requirement is a heading of level 3, such as ### EX-001 Title';
+    expect(problemsOf(`${specText('EX', ['EX-001 One'])}#### EX-002 Two\n## EX-003 Three\n`)).toEqual([
+      { type: 'malformed', subject: '"EX-002"', at: `${FILE}:5:6`, detail },
+      { type: 'malformed', subject: '"EX-003"', at: `${FILE}:6:4`, detail },
+    ]);
   });
 
   test('ignores headings inside HTML comments and fenced code of both kinds', () => {

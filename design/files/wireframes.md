@@ -245,7 +245,7 @@ Files   Window
 
 The keys are research R13's: Rename `F2` (Enter opens, FILES-035), Delete `Delete`, and the Up key
 (`Cmd+↑` on a Mac, `Alt+↑` elsewhere). New Folder has no key: `Option+Shift+N` is the shell's
-next-window shortcut (SHELL-025, SHELL-007).
+next-window shortcut (SHELL-025, FILES-007).
 
 ### D21 · The folder shown was deleted elsewhere
 

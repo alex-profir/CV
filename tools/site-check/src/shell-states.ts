@@ -64,7 +64,7 @@ export const TERMINAL_MOBILE_STATES = [
 ] as const;
 
 // The inspector's states (inspector contracts/cli.md States) follow the
-// Terminal's. the Terminal's desktop `terminal-specs` is the `specs` command's
+// Terminal's. The Terminal's desktop `terminal-specs` is the `specs` command's
 // output, so the Terminal's spec view is `terminal-app-specs`.
 export const INSPECTOR_DESKTOP_STATES = ['cv-specs', 'cv-specs-whats-this', 'terminal-app-specs', 'terminal-app-specs-beside-cv', 'about-specs', 'cv-specs-narrow'] as const;
 

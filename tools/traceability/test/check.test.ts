@@ -80,13 +80,21 @@ describe('TRACE-002: a planned requirement needs no test until its work is done'
     expect([report.activeRequirements, report.plannedRequirements, report.coveredRequirements]).toEqual([1, 2, 1]);
   });
 
-  test('one that a finished plan built, by its key or by the plan’s own list, is reported', () => {
-    const plan = (status: string) => `# GH-1 A thing\nstatus: ${status}\nspecs: EX-003\n\n## Tasks\n`;
+  test('one that a finished plan built, by the key of its mark, is reported', () => {
+    const plan = (status: string) => `# GH-1 A thing\nstatus: ${status}\nspecs: EX-002\n\n## Tasks\n`;
     expect(lines(makeProject({ ...files, 'work/GH-1/plan.md': plan('building') }))).toEqual([]);
-    expect(lines(makeProject({ ...files, 'work/GH-1/plan.md': plan('done') }))).toEqual([
-      'specs/example.md:5:5 stale-plan EX-002: still marked planned, but work/GH-1/plan.md is done',
-      'specs/example.md:6:5 stale-plan EX-003: still marked planned, but work/GH-1/plan.md is done',
-    ]);
+    expect(lines(makeProject({ ...files, 'work/GH-1/plan.md': plan('done') }))).toEqual(['specs/example.md:5:5 stale-plan EX-002: still marked planned, but work/GH-1/plan.md is done']);
+  });
+
+  // A finished plan stays in work/ for a while, and names the requirements it
+  // built. Later work marks one of them planned again.
+  test('one that later work changes is not, though a finished plan built it before', () => {
+    const root = makeProject({
+      'specs/example.md': specText('EX', ['EX-001 One · planned → GH-2', 'EX-002 Two · planned']),
+      'work/GH-1/plan.md': '# GH-1 A thing\nstatus: done\nspecs: EX-001, EX-002\n',
+      'work/GH-2/plan.md': '# GH-2 Another\nstatus: building\nspecs: EX-001\n',
+    });
+    expect(lines(root)).toEqual([]);
   });
 });
 
@@ -117,6 +125,11 @@ describe('TRACE-029: files the check cannot read are reported', () => {
     });
     expect(lines(root)).toEqual(['specs/x.md:1:1 unreadable-file "specs/x.md": cannot be read: EISDIR']);
     expect(runCheck(root).specs).toBe(1);
+  });
+
+  test('a plan that cannot be read is reported, and a work folder without one is not', () => {
+    const root = makeProject({ 'specs/example.md': THREE, 'src/a.test.ts': "test('EX-001 EX-002 EX-003', () => {});\n", 'work/GH-1/plan.md/': '', 'work/GH-2/ticket.md': '# A ticket\n' });
+    expect(lines(root)).toEqual(['work/GH-1/plan.md:1:1 unreadable-file "work/GH-1/plan.md": cannot be read: EISDIR']);
   });
 
   // Root ignores file modes, so this can't run as root. The EISDIR test above

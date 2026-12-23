@@ -93,8 +93,11 @@ A well-formed ID defined in a spec. Derived from the spec's entries.
   and names every line (TRACE-007), whatever the states.
 - Only `active` requirements need coverage (TRACE-002, TRACE-005, TRACE-015).
 - A `planned` requirement that finished work built produces a `stale-plan` problem (TRACE-002): a
-  `work/<key>/plan.md` whose header says `status: done`, where `<key>` is the entry's `key` or the
-  header's `specs:` line names the ID.
+  `work/<key>/plan.md` whose header says `status: done`, where `<key>` is the entry's `key`. A done
+  plan that only names the ID doesn't count: later work may have marked it planned again.
+- A heading of another level that starts with one of the spec's IDs, and a file name in `specs/` that
+  isn't lower-case letters, digits and hyphens, each give a `malformed` problem (TRACE-001,
+  TRACE-004). `README.md` and names that start with `_` are passed over.
 
 **Coverage state** (for an active requirement)
 

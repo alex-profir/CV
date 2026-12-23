@@ -197,7 +197,7 @@ mode is `manual`). Confirmed by the offline check's root case.
 - *No timeout*: a dead-but-connected network would hang the page until the browser gives up.
 - *The Cache API without a worker*: can't answer navigations offline.
 
-## R5. Fonts: committed files, a generated `@font-face`, and no the token check amendment
+## R5. Fonts: committed files, a generated `@font-face`, and no change to the token check
 
 **Decision**:
 

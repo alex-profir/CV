@@ -51,7 +51,7 @@ describe('TERM-070: the os script is measured without the CV', () => {
   });
 });
 
-describe('TERM-070 and TERM-070: the shell is a second script, loaded only by the Terminal', () => {
+describe('TERM-070: the shell is a second script, loaded only by the Terminal', () => {
   test("assets holds one os script and one shell worker, each one file, with no import but the engine's and the program's computed ones", () => {
     const { dir } = builtSite();
     const scripts = fs.readdirSync(path.join(dir, 'assets')).filter((name) => name.endsWith('.js'));

@@ -87,10 +87,10 @@ export function readRequirementData(root: string, version: Version, carried: Car
   const specs = readSpecs(root);
   // Every requirement with its spec, and where each is defined.
   const known = new Map(specs.flatMap((spec) => [...spec.requirements].map(([id, requirement]) => [id, { spec, requirement }] as const)));
-  const places = new Map([...known].map(([id, { spec, requirement }]) => [id, { area: spec.record.area, line: definitionOf(requirement).location.line }]));
+  const places = new Map([...known].map(([id, { spec, requirement }]) => [id, { area: spec.record.area, file: spec.record.file, line: definitionOf(requirement).location.line }]));
 
   // Each view's IDs, checked against the specs, sorted by spec then ID.
-  const byPlace = (a: string, b: string) => compare(places.get(a)!.area, places.get(b)!.area) || compare(a, b);
+  const byPlace = (a: string, b: string) => compare(places.get(a)!.file, places.get(b)!.file) || compare(a, b);
   const views: Record<string, string[]> = {};
   for (const [view, ids] of carried.views) {
     for (const id of ids) if (!known.has(id)) throw new Error(`the ${view} view lists ${id}, which no spec defines`);

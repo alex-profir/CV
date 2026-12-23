@@ -173,7 +173,7 @@ describe('INSPECT-006: a view lists exactly what its app carries, grouped by spe
         expect(ids, `${shell} ${view}`).toEqual(data.views[dataKey(view)]);
         expect(new Set(ids).size, `${shell} ${view}: each once`).toBe(ids.length);
         const areas = groups.map((group) => group.area);
-        expect(areas, `${shell} ${view}: file-name order`).toEqual([...areas].sort());
+        expect(areas, `${shell} ${view}: file-name order`).toEqual([...areas].sort((a, b) => (`${a}.md` < `${b}.md` ? -1 : 1)));
         expect(new Set(areas).size, `${shell} ${view}: one group per spec`).toBe(areas.length);
         for (const group of groups) {
           const own = group.requirements.map((requirement) => requirement.id);

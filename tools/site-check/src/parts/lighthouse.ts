@@ -91,7 +91,7 @@ export async function lighthouseProblems(url: string, pageLabel: string, profile
 // Time, Cumulative Layout Shift and Interaction to Next Paint must each pass
 // (a score of 90 or more); and a snapshot with Files open, whose
 // Accessibility, Best Practices and SEO must score 90 or more. A snapshot has
-// no Performance score, so PAGE-003's stays the root's navigation runs.
+// no Performance score, so FILES-071's stays the root's navigation runs.
 
 export const FILES_SNAPSHOT_CATEGORIES = ['accessibility', 'best-practices', 'seo'] as const;
 

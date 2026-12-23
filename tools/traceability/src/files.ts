@@ -56,7 +56,7 @@ export function isTestFile(file: string): boolean {
 }
 
 // The area of a spec, `specs/<area>.md`, or undefined for any other file. An
-// area's name is lower case, so `specs/README.md` is no spec.
+// area's name is lower-case letters, digits and hyphens.
 export function specArea(file: string): string | undefined {
   return /^specs\/([a-z0-9][a-z0-9-]*)\.md$/.exec(file)?.[1];
 }
@@ -86,12 +86,16 @@ function entries(root: string, dir: string, unreadable: Map<string, string>): fs
 // any of these.
 export function listFiles(root: string): {
   specs: { area: string; file: string }[];
+  // Other Markdown files there, but README.md and those asf skips, which start
+  // with `_`: specs whose names the check can't use.
+  misnamedSpecs: string[];
   testFiles: string[];
   uiFiles: string[];
   unreadableDirs: { dir: string; code: string }[];
 } {
   const unreadable = new Map<string, string>();
   const specs: { area: string; file: string }[] = [];
+  const misnamedSpecs: string[] = [];
   const testFiles: string[] = [];
   const uiFiles: string[] = [];
   const walk = (dir: string) => {
@@ -100,6 +104,7 @@ export function listFiles(root: string): {
       // One of any kind counts, so one that can't be read is reported.
       const area = specArea(file);
       if (area !== undefined) specs.push({ area, file });
+      else if (dir === 'specs' && entry.isFile() && /^[^_.].*\.md$/.test(entry.name) && entry.name !== 'README.md') misnamedSpecs.push(file);
       if (entry.isDirectory()) {
         if (!isExcludedDir(entry.name)) walk(file);
       } else if (entry.isFile() && isTestFile(file)) {
@@ -113,7 +118,8 @@ export function listFiles(root: string): {
 
   const unreadableDirs = [...unreadable].map(([dir, code]) => ({ dir, code })).sort((a, b) => compare(a.dir, b.dir));
   return {
-    specs: specs.sort((a, b) => compare(a.area, b.area)),
+    specs: specs.sort((a, b) => compare(a.file, b.file)),
+    misnamedSpecs: misnamedSpecs.sort(compare),
     testFiles: testFiles.sort(compare),
     uiFiles: uiFiles.sort(compare),
     unreadableDirs,

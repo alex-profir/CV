@@ -67,7 +67,7 @@ Graphite** and in [wireframes.md](wireframes.md):
 
 | Change | Why | Exports |
 |--------|-----|---------|
-| D16: no key on New Folder; Rename `F2`, Delete `Delete`, Up `Cmd+↑` (the board already showed these three); the Accessibility notes' "`F2` or Enter … renames" becomes `F2` only | `Option+Shift+N` is the shell's next-window shortcut (SHELL-025, SHELL-007); Enter opens (FILES-035); research R13 | `desktop-16-files-menu-1440.png` (re-exported); `phone-12-actions-375.png` (re-exported, unchanged: the phone's Actions menu shows no keys) |
+| D16: no key on New Folder; Rename `F2`, Delete `Delete`, Up `Cmd+↑` (the board already showed these three); the Accessibility notes' "`F2` or Enter … renames" becomes `F2` only | `Option+Shift+N` is the shell's next-window shortcut (SHELL-025, FILES-007); Enter opens (FILES-035); research R13 | `desktop-16-files-menu-1440.png` (re-exported); `phone-12-actions-375.png` (re-exported, unchanged: the phone's Actions menu shows no keys) |
 | P08 and the Site text row "Code file on a phone" name both `node` and `ts-node` | FILES-012 | `phone-08-code-file-375.png` (re-exported) |
 | New D21 and P13: the folder shown was deleted elsewhere; Files goes to the nearest folder above and says so in an informing notice; Site text row "Folder gone" | FILES-024 | `desktop-21-folder-gone-1440.png`, `phone-13-folder-gone-375.png` (new) |
 | New D22 and P14: Files' interface couldn't load; one line in D15's form with Try again; Site text rows "Files couldn't load" and "Try again" | [files-app.md](../../docs/notes/files/contracts/files-app.md), The bundle (research R1) | `desktop-22-load-failed-1440.png`, `phone-14-load-failed-375.png` (new) |

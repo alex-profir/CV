@@ -126,7 +126,7 @@ site was built from, and whether that copy had uncommitted changes.
 
 ### INSPECT-015 No delay to first load
 The inspector MUST NOT delay the shell or the CV: the site root's first load MUST show the shell and
-the CV as soon as it does without this feature, and the requirement data MUST NOT be needed before a
+the CV as soon as it does without the inspector, and the requirement data MUST NOT be needed before a
 visitor shows a spec view.
 
 ## Keyboard and screen readers

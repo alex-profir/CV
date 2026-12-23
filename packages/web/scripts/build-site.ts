@@ -312,7 +312,7 @@ async function buildEngine(): Promise<BuiltEngine> {
 }
 
 // Monaco's style sheet under the rules every built style sheet keeps (
-// PAGE-012, the shell's layout rules): no `order` and no reversed flex direction,
+// PAGE-027, the shell's layout rules): no `order` and no reversed flex direction,
 // which would show boxes out of their reading order (they place the fixes
 // menu's details and toggles and a hover's actions, which then follow the
 // DOM), and the icon font shown with `swap`.
@@ -678,7 +678,7 @@ function stripTypes(source: string): string {
 // `sw.js` too.
 export function writeServiceWorker(siteDir: string): void {
   const workerPath = `/${WORKER_FILE}`;
-  // The Playground's engine is never precached (PLAY-009, cv-page research R4).
+  // The Playground's engine is never precached (PLAY-009, playground research R4).
   const files = servedFiles(siteDir).filter((file) => file.path !== workerPath && !file.path.startsWith(`/${ENGINE_DIR}/`));
   const code = stripTypes(fs.readFileSync(WORKER_SOURCE, 'utf8'));
   const version = sha256(`${filesDigest(files)}${code}`).slice(0, 16);

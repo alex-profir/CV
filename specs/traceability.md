@@ -14,7 +14,9 @@ because it records the sign-off on the repository's host (TRACE-036).
 
 ### TRACE-001 Every spec is read
 The check MUST examine every spec in the project's `specs/` folder, one file per area,
-`specs/<area>.md`, and read its prefix from its `prefix:` line.
+`specs/<area>.md`, and read its prefix from its `prefix:` line. An area's name is lower-case letters,
+digits and hyphens. The check MUST report a problem for any other Markdown file there, except
+`README.md` and names that start with `_`, which are not specs.
 
 ### TRACE-002 Only active requirements need a test
 The check MUST require test coverage only for active requirements: those neither removed
@@ -22,9 +24,8 @@ The check MUST require test coverage only for active requirements: those neither
 `· planned → KEY`, where `KEY` names the work that will build it, or in `· planned` alone. It MUST
 NOT need a test or count as active.
 
-The check MUST report a problem for a requirement still marked planned that finished work built: a
-plan, `work/<key>/plan.md`, has `status: done`, and its key is the mark's `KEY` or its `specs:` line
-names the requirement.
+The check MUST report a problem for a requirement still marked planned by finished work: the plan of
+the mark's `KEY`, `work/<key>/plan.md`, has `status: done`.
 
 ### TRACE-003 A valid prefix for each spec
 The check MUST report a problem for any spec whose `prefix:` line is missing, whose prefix is not 2
@@ -34,7 +35,8 @@ to 10 capital letters or digits starting with a letter, or whose prefix another 
 The check MUST take a spec's requirements only from its headings of the form
 `### PREFIX-NNN Title`, where `PREFIX` is the spec's prefix and `NNN` is exactly three digits. An ID
 mentioned anywhere else in the spec, in a comment or a code block included, MUST NOT count as a
-definition.
+definition. The check MUST report a problem for a heading of another level that starts with one of
+the spec's IDs.
 
 ### TRACE-005 Removed requirements
 The check MUST treat a requirement as removed when its heading has `(removed)` in place of a title,
@@ -105,12 +107,14 @@ The check MUST report a problem when the name or a tag of a test or group contai
 is not a well-formed ID (TRACE-009), and when a value in a `data-req` attribute is not one. In a
 name or tag, a reference is a run of letters, digits, `-` and `_` that either:
 
-- has the form of an ID: 2 to 10 capital letters or digits, a hyphen and three digits;
+- has the form of an ID: a capital letter, 1 to 9 more capital letters or digits, a hyphen and three
+  digits;
 - or starts, in any letter case, with a spec's prefix, a hyphen and a digit, such as `trace-001` or
   `TRACE-1`.
 
-Other names of that form, such as `SHA-256`, MUST NOT count as references. In a `data-req`
-attribute, every value is a reference.
+The two exceptions are the prefixes `SHA`, as in `SHA-256`, and `GH`, a ticket's key: those names MUST
+NOT count as references. Any other name of that form counts, and one whose prefix no spec has is
+reported under TRACE-016. In a `data-req` attribute, every value is a reference.
 
 ### TRACE-019 References to planned requirements
 A reference to a planned requirement, in a test, a group of tests or a `data-req` attribute, MUST be

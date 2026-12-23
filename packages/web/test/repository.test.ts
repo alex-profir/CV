@@ -21,7 +21,7 @@ describe('INSPECT-010: links name the built commit, the file and the line', () =
     expect(shortCommit(COMMIT)).toBe('0123456');
   });
 
-  test('the site names its repository, so the links can be made (cv-page research R8)', () => {
+  test('the site names its repository, so the links can be made (inspector research R8)', () => {
     expect(siteData.repository).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+$/);
   });
 });

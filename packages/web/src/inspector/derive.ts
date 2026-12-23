@@ -33,7 +33,7 @@ export function deriveView(data: RequirementData, view: ViewId, title: string): 
     byArea.set(requirement.area, list);
   }
   const groups = [...data.specs]
-    .sort((a, b) => compareNames(a.area, b.area))
+    .sort((a, b) => compareNames(a.file, b.file))
     .flatMap((spec): SpecGroupModel[] => {
       const requirements = byArea.get(spec.area);
       if (requirements === undefined) return [];

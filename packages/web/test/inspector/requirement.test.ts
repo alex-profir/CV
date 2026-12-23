@@ -18,7 +18,7 @@ const VIEWS: readonly InspectorView[] = ['cv', 'terminal', 'about'];
 const text = siteText.inspector;
 // The planned requirement the fixture adds to the inspector's spec, after its
 // last.
-const ADDED = 'INSPECT-036';
+const ADDED = 'INSPECT-999';
 const URL_TARGET = 'https://www.w3.org/WAI/';
 
 const dataKey = (view: InspectorView) => (view === 'about' ? 'shell' : view);
@@ -138,11 +138,13 @@ describe('INSPECT-008: each requirement lists the tests that cover it, or says n
     await showSpecs(page, 'about', 'desktop');
     expectRequirementsAsData(data, 'about', await readView(page, 'about'), await readItems(page, 'about'));
 
-    // Of the spec's 35 active requirements, those the unchanged build lists.
-    const listed = requirementData().views.shell!.filter((id) => id.startsWith('INSPECT-')).length;
+    // What the unchanged build leaves out: the planned one listed changes nothing.
+    const unchanged = requirementData();
+    const { active, planned } = unchanged.specs.find((spec) => spec.area === 'inspector')!;
+    const listed = unchanged.views.shell!.filter((id) => id.startsWith('INSPECT-')).length;
     const group = (await readView(page, 'about')).find((candidate) => candidate.area === 'inspector')!;
-    expect(group.planned).toBe('1 planned');
-    expect(group.notShown).toBe(`${35 - listed} more requirements in this spec aren't shown here`);
+    expect(group.planned).toBe(`${planned + 1} planned`);
+    expect(group.notShown).toBe(`${active - listed} more requirements in this spec aren't shown here`);
 
     const item = (await readItems(page, 'about')).find((candidate) => candidate.id === ADDED)!;
     expect(item.testsLabel).toBe(text.tests);

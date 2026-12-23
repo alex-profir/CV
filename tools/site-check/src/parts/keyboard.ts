@@ -422,7 +422,7 @@ async function tabTo(page: Page, target: string, presses: number, inside: boolea
   }
 }
 
-// PAGE-051: the open CV, or the CV icon, is reached in at most 3 presses.
+// SHELL-024, SHELL-036: the open CV, or the CV icon, is reached in at most 3 presses.
 const FIRST_PRESSES = 3;
 
 const MOVE = { subject: 'Alt+Shift+P', detail: 'the move pad did not open' };

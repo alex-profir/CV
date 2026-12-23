@@ -49,9 +49,9 @@ the status to 1.
 ### NODE-008 Programs behave as in Node
 A program MUST behave as a Node program does for what this spec lists: top-level code runs, then
 timers and promises, and it ends when nothing is left to do. A program MUST keep the text it started
-with when its file changes while it runs. A program that uses only what NODE-012 and NODE-013 list
-MUST print the same text here as under Node, leaving out stack lines and the version line. Programs
-run on the browser's own JavaScript engine, which differs by browser in small ways, such as the
+with when its file changes while it runs. A set of test programs that use only what NODE-012 and
+NODE-013 list MUST print the same text here as under Node, leaving out stack lines and the version
+line. Programs run on the browser's own JavaScript engine, which differs by browser in small ways, such as the
 wording of its error messages and stack lines.
 
 ### NODE-009 Output shows as it is printed

@@ -13,8 +13,9 @@ export type SpecTargets = { ids: Map<string, State>; prefixes: Set<string>; comp
 export const PREFIX = /^[A-Z][A-Z0-9]{1,9}$/;
 const ID = /^([A-Z][A-Z0-9]{1,9})-\d{3}$/;
 
-// Names of the same form that are no requirement's.
-const NOT_PREFIXES = new Set(['SHA']);
+// Prefixes of names with the same form that are no requirement's: a checksum
+// such as SHA-256, and a ticket's key such as GH-123.
+const NOT_PREFIXES = new Set(['SHA', 'GH']);
 
 // A run of letters, digits, `-` and `_`. Anything else ends a token.
 const RUN = /[\p{L}\p{N}_-]+/gu;

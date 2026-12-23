@@ -5,6 +5,7 @@ node_modules/
 dist/
 .vercel/
 coverage/
+.vitest/
 asf.config.local.yaml
 # The site check's fixture sites are laid out as a repository, built site included.
 !tools/site-check/test/__fixtures__/*/packages/web/dist/

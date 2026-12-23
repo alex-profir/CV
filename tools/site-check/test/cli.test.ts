@@ -178,8 +178,8 @@ describe("INSPECT-034: the inspector's checks run in the same command, name what
     const lines = first.problems.map(renderProblem);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).toMatch(/^inspector \/ (?:desktop\/(?:cv|terminal|about)-specs\/1440px|mobile\/(?:cv|terminal|about)-specs\/375px|(?:desktop\/elements\/1440px|mobile\/elements\/375px)) [a-z-]+ (?:[A-Z]+-\d{3}|[a-z]+(?:-[a-z]+)*): /);
-    // PAGE-034: an untracked file in the working copy, built again. The
-    // build is then a dirty one, so the site's version differs (cv-page research R8),
+    // INSPECT-034: an untracked file in the working copy, built again. The
+    // build is then a dirty one, so the site's version differs (inspector research R8),
     // but every result and problem is the same.
     dirty(copy);
     buildCopy(copy);

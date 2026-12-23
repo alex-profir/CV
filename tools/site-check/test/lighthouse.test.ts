@@ -73,7 +73,7 @@ describe('the name and role are visible within 2.5 s on the mobile profile (PAGE
   });
 });
 
-describe('the CV icon is visible within 2.5 s on the mobile profile, on the root (PAGE-061)', () => {
+describe('the CV icon is visible within 2.5 s on the mobile profile, on the root (SHELL-072)', () => {
   test.skipIf(process.env.CI)("on the real build's root, the median first contentful paint is under 2,500 ms and the CV icon is in the first paint's viewport", async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));

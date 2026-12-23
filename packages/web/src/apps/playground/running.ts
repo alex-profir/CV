@@ -3,7 +3,7 @@
 // session, its logs, the stuck popup's state, and the announcements. It
 // lives outside React, as the session does, so a run goes on while the
 // window's content unmounts for Show specs or a shell switch (PLAY-005,
-// PLAY-061), and the popup waits until the window is on screen (FILES-050).
+// PLAY-061), and the popup waits until the window is on screen (PLAY-050).
 import { counted, fill, siteText } from '../../site-text.ts';
 import { announce } from '../../os/announce.ts';
 import type { Engine, RunHandle } from './engine/contract.ts';
@@ -61,7 +61,7 @@ export function outcomeText(outcome: RunOutcome): string {
 
 // One window's runs (FILES-050): its own
 // sandbox, logs and stuck popup, so Stop in one window leaves another's run
-// alone. `onScreen` says whether its window is on screen (FILES-050).
+// alone. `onScreen` says whether its window is on screen (PLAY-050).
 export function createRunner(session: Store, onScreen: () => boolean) {
   let handle: RunHandle | null = null;
   let runIds = 0;

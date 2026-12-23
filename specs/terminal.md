@@ -321,8 +321,9 @@ the visit ends. The Terminal MUST make no request to any other site (SHELL-054).
 ### TERM-023 Output wraps and can be copied
 Output MUST wrap within the Terminal's width at every window and screen size the shell allows, from
 320 px wide, so nothing needs horizontal scrolling. A long word or URL MUST wrap too (as PAGE-022
-requires of `/cv`), and so MUST the command line and each command shown in the output. Text in the
-output MUST be selectable and copyable as it is on a page. The vim view wraps as TERM-063 sets.
+requires of `/cv`), and so MUST the command line and each command shown in the output. The names
+`ls` lists MUST wrap onto as many lines as they need, one name a line on a phone 320 px wide. Text in
+the output MUST be selectable and copyable as it is on a page. The vim view wraps as TERM-063 sets.
 
 ## The phone
 

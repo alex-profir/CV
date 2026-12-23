@@ -20,15 +20,15 @@ function realRun(): Run {
   return run;
 }
 
-// the Terminal added the Terminal's checks within the shell's 480 s plus 4 minutes, and the inspector
-// the inspector's within that plus 3 minutes. the Playground gives the whole check
+// The Terminal added its checks within the shell's 480 s plus 4 minutes, and the inspector
+// its own within that plus 3 minutes. The Playground gives the whole check
 // 1,020 s (PLAY-088), and the shell's, the Terminal's and the inspector's cases follow it (SHELL-060; TERM-042 and INSPECT-034).
 const PLAYGROUND_BUDGET_MS = 1_020_000;
 
 // Whichever test comes first waits for the one run.
 const RUN_TIMEOUT = 1_200_000;
 
-describe('performance (PAGE-049, PAGE-003)', () => {
+describe('performance (PAGE-049, SHELL-060)', () => {
   test.skipIf(process.env.CI)('npm run site-check on the real repository exits 0 within the latest budget, 1,020,000 ms', { timeout: RUN_TIMEOUT }, () => {
     const { status, stdout, elapsed } = realRun();
     expect(status, stdout).toBe(0);

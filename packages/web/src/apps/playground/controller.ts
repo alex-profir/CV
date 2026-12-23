@@ -203,7 +203,7 @@ export function createPlayground(path?: string) {
   // The editor's view while it is mounted, for the controls that put focus
   // back in it (the Errors pane, Reset, the panels' Escape).
   let view: EditorView | null = null;
-  // The window's content while mounted, for whether it is on screen (FILES-050).
+  // The window's content while mounted, for whether it is on screen (PLAY-050).
   let section: HTMLElement | null = null;
   const engineListeners = new Set<() => void>();
   const commandHandler = (id: EngineCommand) => (id === 'playground.run' ? runCode() : s.update({ popup: 'keys' }));
@@ -211,7 +211,7 @@ export function createPlayground(path?: string) {
   const focusEditor = () => view?.focus();
 
   // Whether the window is on screen: open on the desktop, not minimized and
-  // not showing its specs (FILES-050).
+  // not showing its specs (PLAY-050).
   const runner = createRunner(s, () => section !== null && !section.classList.contains('is-loading') && section.closest('[hidden]') === null);
 
   // Run (PLAY-032): the code as it is now, with a copy of the CV document; Run
@@ -432,7 +432,7 @@ export function createPlayground(path?: string) {
   // A link read on load (playground contracts/share-link.md Opening a link), once the
   // editor is ready: shared code replaces the editor's as one undoable edit;
   // a broken link shows the starting example and leaves kept code alone, with
-  // Undo where the Playground held the visitor's code (FILES-056).
+  // Undo where the Playground held the visitor's code (PLAY-056).
   // Nothing here runs the code (PLAY-053).
   function openPendingLink(): void {
     const link = s.get().pendingLink;
@@ -460,7 +460,7 @@ export function createPlayground(path?: string) {
     requestAnimationFrame(focusEditor);
   }
 
-  // Keys short as the os script's budget asks (PLAY-069); components name them
+  // Keys short as the os script's budget asks (TERM-070); components name them
   // in full where they take them from `usePlayground()`.
   const me = {
     // The window's session.

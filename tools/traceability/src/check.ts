@@ -48,6 +48,8 @@ export function runCheck(root: string): Report {
   const targets: SpecTargets = { ids: new Map(), prefixes: new Set(), complete: !inSpecs };
   const owners = new Map<string, string>();
   const done = donePlans(root);
+  problems.push(...done.unreadable.map(({ file, code }) => unreadableFile(file, code)));
+  for (const file of files.misnamedSpecs) problems.push({ type: 'malformed', subject: `"${file}"`, location: { file, line: 1, column: 1 }, detail: "a spec's file name is lower-case letters, digits and hyphens" });
   for (const { area, file } of files.specs) {
     const text = readText(root, file, problems);
     const spec = text === null ? null : parseSpec(area, file, text);
@@ -67,7 +69,7 @@ export function runCheck(root: string): Report {
       if (requirement.state !== 'planned') continue;
       planned += 1;
       const entry = definitionOf(requirement);
-      const plan = done.find((candidate) => candidate.key === entry.key || candidate.ids.includes(requirement.id));
+      const plan = done.plans.find((candidate) => candidate.key === entry.key);
       if (plan !== undefined) problems.push({ type: 'stale-plan', subject: requirement.id, location: entry.location, detail: `still marked planned, but ${plan.file} is done` });
     }
   }

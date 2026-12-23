@@ -67,8 +67,8 @@ describe('TRACE-018: malformed references are reported', () => {
     ]);
   });
 
-  test('other words in a title are no reference, a checksum’s name included', () => {
-    expect(report({ 'src/a.test.ts': "test('SHA-256 of UTF-8 text at EX001 and OTHER-1', () => {});" })).toEqual([]);
+  test('other words in a title are no reference, a checksum’s name and a ticket’s key included', () => {
+    expect(report({ 'src/a.test.ts': "test('SHA-256 of UTF-8 text at EX001 and OTHER-1, 10-100 and GH-123', () => {});" })).toEqual([]);
   });
 
   test('in data-req values, where every value is one, an empty one and a bare attribute included', () => {

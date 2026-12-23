@@ -17,7 +17,7 @@ import { SHELL_PAGE } from '../helpers/terminal.ts';
 vi.setConfig({ testTimeout: 300_000 });
 
 // The requirement the fixture adds to the inspector's spec, after its last.
-const ADDED = 'INSPECT-036';
+const ADDED = 'INSPECT-999';
 const LONG_WORD = 'Longword'.repeat(15);
 const LONG_TEST = `packages/web/test/${'a-very-long-folder-name-for-the-layout-fixture/'.repeat(2)}with-a-long-file-name-that-keeps-going.test.ts`;
 

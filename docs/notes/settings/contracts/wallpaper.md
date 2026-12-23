@@ -191,7 +191,7 @@ the speed is under `0.002` shorter sides per second or `2` s of simulated time h
 
 ## The dock's lens (SETTINGS-083, SHELL-068 as amended; added 2026-12-16)
 
-The dock's liquid glass (`design/dock-glass/`) bends what is behind it toward its edges. Who bends:
+The dock's liquid glass (`design/settings/dock-glass/`) bends what is behind it toward its edges. Who bends:
 
 - **The browser**, where it bends content with an SVG filter as a backdrop filter: Chromium's
   engine. Firefox and Safari take `backdrop-filter: url(#…)` and draw nothing, and `CSS.supports`
