@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+Read `docs/rules.md` before planning, building or reviewing.
+
 ## Checks
 
 - Text-only CV edits: run `npm run content-check` and the affected tests, not the full suite. CI runs the full suite.

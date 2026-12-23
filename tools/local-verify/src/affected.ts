@@ -29,7 +29,6 @@ export const AREAS: { changed: string[]; tests: string[] }[] = [
   { changed: ['tools/local-verify/**'], tests: ['tools/local-verify/test/**', 'tools/design-check/test/**'] },
   { changed: ['tools/design-check/**'], tests: ['tools/design-check/test/**'] },
   { changed: ['tools/test-lock/**'], tests: ['tools/test-lock/test/**'] },
-  { changed: ['tools/speckit-auto/**'], tests: ['tools/speckit-auto/test/**'] },
 ];
 
 const matches = (file: string, globs: string[]) => globs.some((glob) => path.posix.matchesGlob(file, glob));

@@ -1,7 +1,7 @@
 # Backlog
 
-Small adjustments to shipped features (Constitution, Principle II): where what ships differs from
-the signed design. The next design work on a screen takes its entries in.
+Small adjustments to shipped features ([the design gate](rules.md#design-gate)): where what ships
+differs from the signed design. The next design work on a screen takes its entries in.
 
 | Date | Feature | What changed | Why |
 |------|---------|--------------|-----|

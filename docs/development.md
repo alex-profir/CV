@@ -11,9 +11,10 @@ How the repository is laid out and checked. To build and run the site, see the
 | `packages/tokens` | The design tokens, the only place code reads design values from ([README](../packages/tokens/README.md)) |
 | `packages/os-core` | The OS logic behind the shells |
 | `packages/web` | The site: the pages, the two shells and the apps |
-| `tools` | The project's own checks, and the [speckit-auto](../tools/speckit-auto/README.md) runner |
+| `tools` | The project's own checks |
 | `specs` | Each feature's spec, plan and tasks |
-| `docs` | The vision, the backlog and this page |
+| `design` | Each signed design: wireframes, exports and the owner's review |
+| `docs` | [The rules](rules.md), [the vision](vision.md), [the backlog](backlog.md), [the manual checks](manual-checks.md) still owed and this page |
 
 ## Checks
 
@@ -22,6 +23,7 @@ How the repository is laid out and checked. To build and run the site, see the
 | `npm run traceability` | Every requirement in an approved spec has a test that names it |
 | `npm run content-check` | The CV content and where its facts may appear |
 | `npm run token-check` | The generated tokens match their sources |
+| `npm run design-check` | A change a visitor can see has a signed design, or says why it needs none |
 | `npm run typecheck` | The TypeScript types |
 | `npm run test:fast` | The fast test suite |
 | `npm run site-check` | Builds the site and checks it in a browser, including accessibility and Lighthouse |
@@ -32,6 +34,24 @@ How the repository is laid out and checked. To build and run the site, see the
 
 `npm run build`, `npm run site-check` and `npm test` need Chromium: run
 `npx playwright install chromium` first. `npm run verify:feature` also needs Firefox and WebKit.
+
+## How work runs
+
+Every change follows [the rules](rules.md). Work is planned and built with the skills of `asf`, a
+Claude Code plugin, set up in `asf.config.yaml`:
+
+1. `asf:start-ticket` turns a ticket into a plan, `work/<key>/plan.md`, on a new branch.
+2. When a visitor will see the change, its design goes in `design/<key>/`. The owner signs it before
+   approving the plan.
+3. `asf:pickup` builds an approved plan, has it reviewed and opens the pull request.
+
+`asf run` builds approved plans unattended. The checks need Node 26 first on `PATH`:
+
+```bash
+PATH="$(dirname "$(nvm which 26)"):$PATH" asf run <key>
+```
+
+`asf board` starts runs too, so start it the same way.
 
 ## What runs where
 

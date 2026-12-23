@@ -8,8 +8,7 @@ apps. The interaction is inspired by both, and the look is original.
 
 The site is built with spec-driven development, and the process is part of what it shows.
 Every feature starts as a spec, and every requirement can be traced through the UI to a test.
-The rules for how features are built live in
-[the constitution](../.specify/memory/constitution.md).
+The rules for how features are built are in [the rules](rules.md).
 
 ## Who it is for
 
