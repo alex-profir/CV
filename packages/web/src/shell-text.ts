@@ -88,7 +88,7 @@ const shellText = deepFreeze({
   },
   specs: {
     // Each counted phrase has its form for 1 and for any other count.
-    lead: { one: 'Every feature is specified before it is built. {n} spec:', other: 'Every feature is specified before it is built. {n} specs:' },
+    lead: { one: 'Every part of the site is specified before it is built. {n} spec:', other: 'Every part of the site is specified before it is built. {n} specs:' },
     tail: 'All specs and history:',
     link: '{repository}/blob/main/specs/{file}',
     requirements: { one: '{n} requirement', other: '{n} requirements' },

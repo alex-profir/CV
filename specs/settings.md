@@ -76,7 +76,7 @@ shells.
 The chosen preset MUST be kept on the device and applied before the first paint, so the first paint
 of a later visit is already in it, and no other preset flashes first.
 
-### SETTINGS-017 The still wallpaper's colours
+### SETTINGS-017 The still wallpaper's colors
 The still wallpaper MUST use the chosen preset's two glow colours.
 
 ### SETTINGS-018 The CV page never changes
@@ -85,7 +85,7 @@ JavaScript.
 
 ## Smooth theme change
 
-### SETTINGS-020 Colours change in one motion
+### SETTINGS-020 Colors change in one motion
 When the visitor changes the preset, the accent colours and the wallpaper's glows MUST move together
 from their old to their new colours over one duration of 600 ms, give or take 100 ms, on the site's
 standard easing, with no step, flash or overshoot, so the change reads as one motion.
@@ -150,7 +150,7 @@ with a lag and a falloff with distance, so the ball glides off and settles. The 
 the screen counts, including over a window. The wallpaper MUST NOT take a pointer or touch event
 from anything, so every click, drag and scroll works as it does without it.
 
-### SETTINGS-035 Balls keep off the centre
+### SETTINGS-035 Balls keep off the center
 Each ball's centre MUST stay at least a tenth of the screen's shorter side from the centre of the
 screen. A ball pushed toward the centre MUST slide around that zone, and the two balls MUST never
 cross.

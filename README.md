@@ -38,12 +38,13 @@ and I review each pull request before it merges. Automated checks on every pull 
 tests, signed designs, content, accessibility and performance.
 
 To see one small feature from start to finish, follow the CV as a PDF: its
-[spec](specs/011-cv-pdf/spec.md), [plan](specs/011-cv-pdf/plan.md),
-[tasks](specs/011-cv-pdf/tasks.md) and [pull request](https://github.com/alex-profir/CV/pull/61).
+[spec](specs/cv-pdf.md), [design](design/cv-pdf/review.md),
+[notes](docs/notes/cv-pdf/research.md) and
+[pull request](https://github.com/alex-profir/CV/pull/61).
 
 More detail:
 
-- [All the specs](specs), one folder per feature
+- [All the specs](specs), one file per area
 - [The rules](docs/rules.md) every change follows
 - [Development](docs/development.md), how work runs and what is checked
 - [The vision](docs/vision.md), what the site is for and what may come next

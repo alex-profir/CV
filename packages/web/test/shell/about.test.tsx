@@ -29,7 +29,7 @@ const content = (page: Page, root: string) =>
   }, root);
 
 const paragraph = (name: string) =>
-  `This is ${name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every feature has a public spec, a reviewed design and tests that trace back to its requirements.`;
+  `This is ${name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every part of it has a public spec, every new screen a reviewed design, and every requirement a test that names it.`;
 
 describe('SHELL-038: About this site says what the site is and links to /cv and the source', () => {
   test('on the desktop it opens from the site menu as a window listed in the Window menu, with no dock item', async () => {

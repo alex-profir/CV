@@ -94,7 +94,7 @@ describe('TERM-013: specs lists every spec from the build, and site ends with th
     const block = output(await run('specs', context));
     const text = await textOf('specs', context);
     const lines = text.split('\n');
-    expect(lines[0]).toBe('Every feature is specified before it is built. 2 specs:');
+    expect(lines[0]).toBe('Every part of the site is specified before it is built. 2 specs:');
     expect(lines[1]).toBe('First Thing  12 requirements');
     expect(lines[2]).toBe('Second Thing  3 requirements  2 planned');
     expect(lines[3]).toBe(`All specs and history: ${siteData.repository!.replace(/^https?:\/\//, '')}`);
@@ -106,7 +106,7 @@ describe('TERM-013: specs lists every spec from the build, and site ends with th
   test('a list of 1 spec, and a spec of 1 requirement, read in the singular', async () => {
     const context = contextFor('every-field', { specs: [{ file: 'first-thing.md', name: 'First Thing', requirements: 1, planned: 0 }] });
     const lines = (await textOf('specs', context)).split('\n');
-    expect(lines[0]).toBe('Every feature is specified before it is built. 1 spec:');
+    expect(lines[0]).toBe('Every part of the site is specified before it is built. 1 spec:');
     expect(lines[1]).toBe('First Thing  1 requirement');
   });
 

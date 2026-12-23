@@ -141,8 +141,8 @@ div[role=status].visually-hidden     announcements                              
   carries `data-req="SHELL-006 SHELL-008 SHELL-009"`.
 - About this site (`data-req="SHELL-038"`): `h1` "About this site", the paragraph
   ("This is {name}'s CV, presented as a small operating system that runs in the browser. It was
-  built spec first: every feature has a public spec, a reviewed design and tests that trace back
-  to its requirements."), "Open the CV as a page" → `/cv`, "Source code, specs and history on
+  built spec first: every part of it has a public spec, every new screen a reviewed design, and
+  every requirement a test that names it."), "Open the CV as a page" → `/cv`, "Source code, specs and history on
   GitHub" → `{siteData.repository}`, and on desktop only, "Keyboard shortcuts": a `dl` of the six
   shortcuts, then the two notes (`data-req="SHELL-029"`).
 - Icons (the site mark, the CV icon, the control glyphs, the Home chevron) are inline SVG with

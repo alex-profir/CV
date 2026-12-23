@@ -273,7 +273,7 @@ export const siteText = deepFreeze({
   about: {
     heading: 'About this site',
     paragraph:
-      "This is {name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every feature has a public spec, a reviewed design and tests that trace back to its requirements.",
+      "This is {name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every part of it has a public spec, every new screen a reviewed design, and every requirement a test that names it.",
     cvPage: 'Open the CV as a page',
     source: 'Source code, specs and history on GitHub',
     shortcutsHeading: 'Keyboard shortcuts',
@@ -324,13 +324,13 @@ export const siteText = deepFreeze({
       button: "What's this?",
       heading: "What's this?",
       paragraphs: [
-        'This site is built spec first. Every feature starts as a spec in the site\'s repository: a list of numbered requirements, each one thing the site must do. Every part of the interface that meets a requirement carries its ID, and every test that checks it names the ID too. A check on every pull request makes sure nothing ships without both.',
+        'This site is built spec first. Every part of the site starts as a spec in its repository: a list of numbered requirements, each one thing the site must do. Every part of the interface that meets a requirement carries its ID, and every test that checks it names the ID too. A check on every pull request makes sure nothing ships without both.',
         "This view lists the requirements this app's interface carries, read from the repository when the site was built, with a link to each one in its spec and to the tests that check it.",
       ],
-      chain: ['Feature', 'Spec', 'Requirement TERM-001', 'Interface', 'Tests'],
+      chain: ['Part of the site', 'Spec', 'Requirement TERM-001', 'Interface', 'Tests'],
       // Between the chain's labels, shown only.
       chainArrow: ' › ',
-      chainSpoken: 'Feature, then Spec, then Requirement, then Interface, then Tests',
+      chainSpoken: 'Part of the site, then Spec, then Requirement, then Interface, then Tests',
       repository: "The site's repository on GitHub",
     },
     offline: "You're offline. Everything here is saved on this device, but the links to GitHub need a connection.",

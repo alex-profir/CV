@@ -52,8 +52,8 @@ For About this site, it is first. No shortcut is shown.
   <section class="whats-this-panel" id="whats-this-cv" aria-labelledby="…" hidden>
     <h2>What's this?</h2>
     <p>…</p>
-    <p class="chain"><span aria-hidden="true">Feature › Spec › Requirement TERM-001 › Interface › Tests</span>
-       <span class="visually-hidden">Feature, then Spec, then Requirement, then Interface, then Tests</span></p>
+    <p class="chain"><span aria-hidden="true">Part of the site › Spec › Requirement TERM-001 › Interface › Tests</span>
+       <span class="visually-hidden">Part of the site, then Spec, then Requirement, then Interface, then Tests</span></p>
     <p>…</p>
     <a href="[repository]">The site's repository on GitHub</a>
   </section>

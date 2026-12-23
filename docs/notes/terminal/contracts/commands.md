@@ -43,7 +43,7 @@ take, or missing one it needs, replies `{command} takes {what}. Usage: {usage}` 
 | `contact` | | none | The email (`mailto:`), `basics.url` and every profile, as links named as `/cv` names them (PAGE-012, PAGE-013) |
 | `cv` | | none | Runs `cat cv.json \| jq \| vim -` as if typed (TERM-059) |
 | `site` | | none | What the site is and how it was built, ending with `Source code, specs and history:` and the repository link (TERM-008) |
-| `specs` | | none | `Every feature is specified before it is built. {n} specs:`, then one row per spec: its name as a link to its file, `{n} requirements`, and `{n} planned` when any are. Then `All specs and history:` and the repository link (TERM-013) |
+| `specs` | | none | `Every part of the site is specified before it is built. {n} specs:`, then one row per spec: its name as a link to its file, `{n} requirements`, and `{n} planned` when any are. Then `All specs and history:` and the repository link (TERM-013) |
 | `ls` | | GNU `ls`'s options and paths | GNU `ls`. When its output reaches the screen unchanged, the names are drawn as controls, in the design's order for the home folder, folders ending in `/`: a folder runs `ls ~/{path}`, a file `cat ~/{path}` (TERM-043, TERM-050, research R29). `ls -l` shows protected entries read only and owned by `root`, the visitor's by `guest` (TERM-049) |
 | `cd` | | bash's `cd` | bash's builtin. `cd` alone and `cd ~` go home, `cd /` goes to the root, `cd -` back (TERM-045, TERM-046) |
 | `cat` | | GNU `cat`'s options and paths | GNU `cat`. A protected file printed whole is drawn as its block (TERM-047, research R29). `cat cv.json` shows the JSON text as it is (TERM-055) |
