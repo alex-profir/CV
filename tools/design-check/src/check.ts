@@ -8,11 +8,15 @@ import { type Git, gitIn } from '../../local-verify/src/git.ts';
 import { messageDeclarations, parseDeclaration, planHeader } from './declare.ts';
 
 // What a visitor can see: components, styles, shaders, icons, the site's
-// words and the design tokens.
+// words, the design tokens, and the plain `.ts` files that decide how the
+// editor, the Terminal's output and the PDF look.
 export const VISIBLE = [
   'packages/web/src/**/*.{tsx,css,svg,wgsl}',
   'packages/web/src/**/{text,words}.ts',
   'packages/web/src/**/*-text.ts',
+  'packages/web/src/apps/playground/engine/theme.ts',
+  'packages/web/src/apps/terminal/shell/site-commands.ts',
+  'packages/web/scripts/cv-pdf.ts',
   'packages/tokens/{penpot,motion}/tokens.json',
 ];
 
@@ -54,23 +58,35 @@ function reviewProblems(root: string, key: string): string[] {
 // The rows of a Markdown table, its separator left out.
 const rows = (text: string) => text.split(/\r?\n/).filter((line) => line.startsWith('|') && !/^[|\s:-]+$/.test(line));
 
-// The commit that gave a plan the approval it has now, or null when that isn't
-// committed: the oldest one whose header holds the same line. So taking the
-// line out and putting it back is no new approval, and neither is quoting it
-// elsewhere in the plan.
-function approvalCommit(git: Git, plan: string, approved: string): string | null {
-  return git.commitsOf(plan).findLast((commit) => planHeader(git.fileAt(commit, plan) ?? '').approved === approved) ?? null;
+// The commit that gave a plan the approval it has now and the plan's path then,
+// or null when that isn't committed: the oldest one whose header holds the same
+// line. So taking the line out and putting it back is no new approval, and
+// neither is quoting it elsewhere in the plan. Moving the plan is none either:
+// when that commit deleted a plan with the same line, the approval is that
+// plan's. Two plans can be approved on one day, so one with the same design
+// comes first.
+function approvalCommit(git: Git, plan: string, approved: string): { commit: string; plan: string } | null {
+  const commit = git.commitsOf(plan).findLast((entry) => planHeader(git.fileAt(entry, plan) ?? '').approved === approved);
+  if (commit === undefined) return null;
+  const design = planHeader(git.fileAt(commit, plan) ?? '').design.join('\n');
+  const moved = git
+    .deletedIn(commit)
+    .filter((file) => matches(file, PLAN))
+    .map((file) => ({ file, header: planHeader(git.fileAt(`${commit}^`, file) ?? '') }))
+    .filter(({ header }) => header.approved === approved);
+  const from = moved.find(({ header }) => header.design.join('\n') === design) ?? moved[0];
+  return from === undefined ? { commit, plan } : approvalCommit(git, from.file, approved);
 }
 
 // Whether an approved plan and its design are still what was approved.
 function approvalProblems(git: Git, plan: string, header: ReturnType<typeof planHeader>): string[] {
-  const commit = approvalCommit(git, plan, header.approved);
-  if (commit === null) return [`${plan}: the approval is not committed`];
-  const then = planHeader(git.fileAt(commit, plan) ?? '').design;
+  const approval = approvalCommit(git, plan, header.approved);
+  if (approval === null) return [`${plan}: the approval is not committed`];
+  const then = planHeader(git.fileAt(approval.commit, approval.plan) ?? '').design;
   if (then.join('\n') !== header.design.join('\n')) return [`${plan}: the design: line changed after the approval`];
   const dirs = header.design.map(parseDeclaration).flatMap((entry) => (entry.kind === 'design' ? [`design/${entry.key}/`] : []));
   if (dirs.length === 0) return [];
-  const changed = git.changedSince(commit);
+  const changed = git.changedSince(approval.commit);
   if ('error' in changed) return [`${plan}: git diff failed: ${changed.error}`];
   return changed.files.filter((file) => dirs.some((dir) => file.startsWith(dir))).map((file) => `${plan}: ${file} differs from the design that was approved`);
 }

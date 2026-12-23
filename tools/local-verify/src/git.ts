@@ -112,6 +112,11 @@ export function gitIn(root: string, env: NodeJS.ProcessEnv, exec: Exec = default
       const result = git(['log', '--format=%H', '--', file]);
       return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : [];
     },
+    // The files `commit` deleted. A renamed file counts, under its old name.
+    deletedIn(commit: string): string[] {
+      const result = git(['diff-tree', '--no-commit-id', '--name-only', '--no-renames', '--diff-filter=D', '-r', '-z', commit]);
+      return result.status === 0 ? result.stdout.split('\0').filter(Boolean) : [];
+    },
     // `file` as `ref` has it, or null when it isn't there.
     fileAt(ref: string, file: string): string | null {
       const result = git(['show', `${ref}:${file}`]);

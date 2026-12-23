@@ -103,6 +103,13 @@ describe('the design check', { timeout: 30_000 }, () => {
     expect(check(repo)).toEqual({ problems: [DESIGN_CHANGED] });
   });
 
+  test('moving the plan does not approve a changed design', () => {
+    const repo = branch({ design: design(), plan: plan('design/GH-1/review.md'), commits: [{ files: { 'design/GH-1/exports/screen.png': 'v2\n' } }] });
+    repo.git(['mv', 'work/GH-1', 'work/GH-3']);
+    commit(repo, {});
+    expect(check(repo)).toEqual({ problems: ['work/GH-3/plan.md: design/GH-1/exports/screen.png differs from the design that was approved'] });
+  });
+
   test('an export moved out of the design after the approval is a problem', () => {
     const repo = branch({ design: { ...design(), 'design/GH-1/exports/extra.png': 'a second export\n' }, plan: plan('design/GH-1/review.md') });
     repo.git(['mv', 'design/GH-1/exports/extra.png', 'docs/extra.png']);
