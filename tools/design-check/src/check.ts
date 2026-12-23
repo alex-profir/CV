@@ -55,15 +55,11 @@ function reviewProblems(root: string, key: string): string[] {
 const rows = (text: string) => text.split(/\r?\n/).filter((line) => line.startsWith('|') && !/^[|\s:-]+$/.test(line));
 
 // The commit that gave a plan the approval it has now, or null when that isn't
-// committed: the oldest of the newest commits in a row that hold it. Reading
-// the header at each one means text quoted elsewhere in the plan never counts.
+// committed: the oldest one whose header holds the same line. So taking the
+// line out and putting it back is no new approval, and neither is quoting it
+// elsewhere in the plan.
 function approvalCommit(git: Git, plan: string, approved: string): string | null {
-  let found: string | null = null;
-  for (const commit of git.commitsOf(plan)) {
-    if (planHeader(git.fileAt(commit, plan) ?? '').approved !== approved) break;
-    found = commit;
-  }
-  return found;
+  return git.commitsOf(plan).findLast((commit) => planHeader(git.fileAt(commit, plan) ?? '').approved === approved) ?? null;
 }
 
 // Whether an approved plan and its design are still what was approved.
@@ -107,17 +103,15 @@ export function checkDesign(root: string, env: NodeJS.ProcessEnv): { problems: s
   };
 
   if (plans.length > 0) {
-    let declared = false;
     for (const { file, header } of plans) {
       const check = visible.length > 0 || header.approved !== '';
-      for (const entry of declare(header.design, check)) {
-        if (entry.kind !== 'invalid') declared = true;
-        else if (check) problems.push(`${file}: cannot read "design: ${entry.text}"`);
-      }
+      const declared = declare(header.design, check);
+      for (const entry of declared) if (entry.kind === 'invalid' && check) problems.push(`${file}: cannot read "design: ${entry.text}"`);
+      // Each plan answers for itself: another one's line doesn't cover it.
+      if (visible.length > 0 && !declared.some((entry) => entry.kind !== 'invalid')) problems.push(undeclared(`add a design: line to ${file} and have it approved`));
       if (header.approved !== '') problems.push(...approvalProblems(git, file, header));
       else if (visible.length > 0) problems.push(`${file}: a visible file changed before the plan was approved`);
     }
-    if (visible.length > 0 && !declared) problems.push(undeclared(`add a design: line to ${plans[0]!.file} and have it approved`));
   } else if (visible.length > 0) {
     const messages = git.messagesSince(base);
     if ('error' in messages) return { error: `git log failed: ${messages.error}` };

@@ -58,6 +58,11 @@ describe('the design check', { timeout: 30_000 }, () => {
     expect(check(repo)).toEqual({ problems: [IN_PLAN] });
   });
 
+  test("another plan's declaration does not cover a plan that has none", () => {
+    const repo = branch({ plan: plan(null), commits: [{ files: { ...visible.files, 'work/GH-2/plan.md': plan('none, a refactor') } }] });
+    expect(check(repo)).toEqual({ problems: [IN_PLAN] });
+  });
+
   test('a visible change needs its plan approved', () => {
     const repo = branch({ plan: plan('none, a refactor', null), commits: [visible] });
     expect(check(repo)).toEqual({ problems: [`${PLAN}: a visible file changed before the plan was approved`] });
@@ -85,6 +90,16 @@ describe('the design check', { timeout: 30_000 }, () => {
   test('quoting the approval in the plan again does not approve a changed design', () => {
     const declared = plan('design/GH-1/review.md');
     const repo = branch({ design: design(), plan: declared, commits: [{ files: { 'design/GH-1/exports/screen.png': 'v2\n', [PLAN]: `${declared}\n## Decisions\napproved: Alex, 2026-01-02\n` } }] });
+    expect(check(repo)).toEqual({ problems: [DESIGN_CHANGED] });
+  });
+
+  test('taking the approval out and putting the same line back does not approve a changed design', () => {
+    const declared = plan('design/GH-1/review.md');
+    const repo = branch({
+      design: design(),
+      plan: declared,
+      commits: [{ files: { 'design/GH-1/exports/screen.png': 'v2\n', [PLAN]: plan('design/GH-1/review.md', null) } }, { files: { [PLAN]: declared } }],
+    });
     expect(check(repo)).toEqual({ problems: [DESIGN_CHANGED] });
   });
 

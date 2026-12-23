@@ -8,7 +8,7 @@ it there.
 - A check costs what the risk is worth. Where two would catch the same problem, the cheaper one
   blocks the merge and the other runs later.
 - A bug fix or small change goes from push to mergeable in 10 minutes. A check that breaks this is
-  a defect: make it faster or move it later.
+  made faster or moved later.
 - A failure never restarts work from zero. A run stops at the first one, and the next takes only what
   failed or never ran.
 - Checks that take seconds stay on every pull request.
@@ -19,7 +19,7 @@ it there.
 - A change in behaviour updates its spec in the same pull request. Code that does what no spec
   describes is a defect.
 - A bug fix makes the code do what its spec already says, and changes no spec.
-- Specs say what and why. Frameworks, files and APIs belong in the plan.
+- Specs say what and why. How belongs in the plan.
 - Every requirement has a stable ID, never reused or renumbered. A dropped one is marked removed,
   not deleted.
 - Every requirement has an automated test that names its ID. CI fails without one.
@@ -37,7 +37,7 @@ plan says which in its header, in one of three forms:
 - `design: none, <reason>`: a refactor, or a fix the eye can't see.
 
 Work without a plan says the same in a commit message line starting with `Design: `. With a plan,
-only the plan counts.
+only the plan counts. A change to CV data alone needs neither.
 
 `design/<key>/` holds:
 
@@ -53,9 +53,10 @@ only the plan counts.
 
 The mockup is in Penpot, or an HTML page that reads the site's tokens.
 
-**Never ask for a plan's approval before its design is signed and committed.** The approval locks
-the `design:` line and everything in `design/<key>/`. To change either later, the commit that makes
-the change also removes the plan's `approved:` line. The owner signs and approves again.
+**Never ask for a plan's approval before its design is signed and committed**, and show its `design:`
+line when asking. The approval locks that line and everything in `design/<key>/`. To change either,
+the owner signs and approves again with a new `approved:` line. A second one on the same day must
+differ: `approved: <name> (2), <YYYY-MM-DD>`.
 
 `npm run design-check` enforces this in CI and in every local run.
 
@@ -66,9 +67,8 @@ the change also removes the plan's `approved:` line. The owner signs and approve
   form.
 - Motion tokens live in `packages/tokens/motion`, in the same format, because Penpot has no type
   for them. A token Penpot can hold moves there under its own name.
-- Code reads both through the generated token output. A token is defined once, and literal token
-  values in components or styles are defects.
-- Changing a fact or a token takes one edit, at its source.
+- Code reads both through the generated token output. Each fact and token is defined once, and
+  literal token values in components or styles are defects.
 
 ## Two shells
 
@@ -98,13 +98,13 @@ the change also removes the plan's `approved:` line. The owner signs and approve
   dock and menus, and leaving every app, with visible focus throughout.
 - With `prefers-reduced-motion`, non-essential animation goes or becomes a non-moving transition.
 - Lighthouse scores 90 or more in every category, on mobile and desktop.
-- These are checked before merge, by machine wherever possible. A check only a person can do may
+- These are checked before merge, by machine wherever possible. What only a person can check may
   wait in [the manual checks](manual-checks.md).
 
 ## Original design
 
-- Interaction may borrow from macOS and iOS, such as windows, a dock or a home screen.
-- The look is the site's own. No Apple icons, glyphs, fonts, wallpapers, logos or other assets,
+- Interaction may borrow from macOS and iOS. The look is the site's own.
+- No Apple icons, glyphs, fonts, wallpapers, logos or other assets,
   copied or traced.
 
 ## Simple and vetted
