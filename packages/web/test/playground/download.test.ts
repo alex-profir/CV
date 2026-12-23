@@ -181,6 +181,9 @@ describe('PLAY-011: a file cut short stops the download, and an engine that neve
       },
       { path: worker.path, name: `playground-${/\/playground\/([^/]+)$/.exec(engineFolder())![1]}` },
     );
+    // Until the service worker is active, a reload gets the whole file from the
+    // server, and nothing is cut short.
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.clock.install();
     await page.reload();
     await waitForReady(page);
