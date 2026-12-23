@@ -32,7 +32,7 @@ if (isScript) {
   } else {
     try {
       // One test run at a time on this machine. Exiting releases the lock.
-      const { acquireTestLock } = await import('../../speckit-auto/test-lock.ts');
+      const { acquireTestLock } = await import('../../test-lock/src/test-lock.ts');
       await acquireTestLock();
       await import('./cli.ts');
     } catch (error) {

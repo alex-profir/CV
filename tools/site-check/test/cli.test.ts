@@ -270,7 +270,7 @@ describe('004-cv-page-FR-058: the check exits 2 with one stderr line when it can
   test('in a copy of the repository with a broken render.tsx, npm run site-check exits 2', () => {
     const copy = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-repo-')));
     onTestFinished(() => fs.rmSync(copy, { recursive: true, force: true }));
-    const skip = new Set(['node_modules', 'dist', '.git', '__fixtures__', 'specs', '.specify', '.github']);
+    const skip = new Set(['node_modules', 'dist', '.git', '__fixtures__', 'specs', '.github']);
     fs.cpSync(REPO_ROOT, copy, { recursive: true, filter: (source) => !skip.has(path.basename(source)) });
     fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(copy, 'node_modules'));
     fs.appendFileSync(path.join(copy, 'packages/web/src/render.tsx'), '\nexport const broken = <;\n');

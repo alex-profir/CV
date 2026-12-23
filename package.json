@@ -17,6 +17,7 @@
     "content-shape": "node tools/content-check/src/generate-shape.ts",
     "token-check": "node --permission --allow-fs-read=. --allow-addons tools/token-check/src/main.js",
     "token-output": "node tools/token-check/src/generate-output.ts",
+    "design-check": "node tools/design-check/src/main.js",
     "build": "node packages/web/scripts/build-site.ts",
     "serve": "node tools/site-check/src/server.ts",
     "site-check": "npm run build && node tools/site-check/src/main.js",

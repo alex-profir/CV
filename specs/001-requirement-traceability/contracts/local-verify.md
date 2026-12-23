@@ -64,6 +64,7 @@ Run in this order, up to the first that fails (FR-040).
 | `traceability` | `npm run traceability` | `traceability` |
 | `content` | `npm run content-check` | `content` |
 | `tokens` | `npm run token-check` | `tokens` |
+| `design` | `npm run design-check` | `traceability` |
 | `test` | `npm test -- --bail=1 --reporter=default --reporter=json --outputFile.json=<result dir>/<sha>.vitest.json <files>` | `test`, which runs `npm run test:fast` |
 | `engines` | `npm run test:engines` | none: the Playground's sandbox, memory and key tests in Firefox and WebKit, `verify:feature` only (added by 008, research R25); `--failed` runs it again |
 

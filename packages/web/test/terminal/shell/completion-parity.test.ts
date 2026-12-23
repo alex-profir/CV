@@ -16,10 +16,12 @@ import type { FsNode } from '../../../src/apps/terminal/engine/files.ts';
 import { fileText } from '../../../src/apps/terminal/shell/fs.ts';
 import { SHELL_BUILTINS, STANDARD_COMMANDS } from '../../../src/apps/terminal/shell/standard.ts';
 import { completeLine, runLine, shellFor, treeFor } from './context.ts';
+import { gnuPath } from './gnu-path.ts';
 import type { TestShell } from './context.ts';
 
 const DRIVER = fileURLToPath(new URL('./readline-driver.py', import.meta.url));
-const INSTALL = 'brew install bash python, then put bash first on PATH';
+const INSTALL = 'brew install bash python, or put bash first on PATH';
+const PATH = gnuPath();
 
 // Each covers one of R45's cases.
 const LINES: readonly string[] = [
@@ -92,7 +94,7 @@ let home = '';
 let shell: TestShell;
 
 function missingTool(): string | null {
-  const bash = spawnSync('bash', ['--version'], { encoding: 'utf8' });
+  const bash = spawnSync('bash', ['--version'], { env: { PATH }, encoding: 'utf8' });
   if (!/^GNU bash, version [5-9]/.test(bash.stdout ?? '')) return `bash on PATH is not GNU bash 5 (${(bash.stdout ?? '').split('\n')[0] || 'not found'})`;
   if (spawnSync('python3', ['--version'], { encoding: 'utf8' }).status !== 0) return 'python3 is not on PATH';
   return null;
@@ -124,7 +126,7 @@ function inBash(): Map<string, Answer> {
   const bin = path.join(root, 'bin');
   fs.mkdirSync(bin);
   for (const name of new Set<string>([...SITE_WORDS, ...STANDARD_COMMANDS])) if (!(SHELL_BUILTINS as readonly string[]).includes(name)) fs.writeFileSync(path.join(bin, name), '', { mode: 0o755 });
-  const bash = spawnSync('which', ['bash'], { encoding: 'utf8' }).stdout.trim();
+  const bash = spawnSync('which', ['bash'], { env: { PATH }, encoding: 'utf8' }).stdout.trim();
   const builtins = spawnSync(bash, ['-c', 'compgen -b'], { encoding: 'utf8' }).stdout.split('\n').filter((name) => name !== '' && !(SHELL_BUILTINS as readonly string[]).includes(name));
   const job = { cwd: home, home, path: bin, bash, disable: builtins, setup: ['myfunc() { :; }', 'MYVAR=1'], lines: [...LINES, ...ONE_TAB] };
   const result = spawnSync('python3', ['-I', DRIVER], { input: JSON.stringify(job), encoding: 'utf8', timeout: 120_000 });

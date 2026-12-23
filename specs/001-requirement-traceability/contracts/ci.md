@@ -36,8 +36,8 @@ sign-off are in [local-verify.md](./local-verify.md).
 | Property | Value |
 |----------|-------|
 | Job id and `name` | `traceability`. This is the required status check's name **[tested]** |
-| Steps | checkout → setup-node → `npm ci` → `npm run traceability` **[tested]** |
-| Passes when | `npm run traceability` exits 0 ([cli.md](./cli.md#exit-codes)) |
+| Steps | checkout, with the full history → setup-node → `npm ci` → `npm run traceability` → `npm run design-check` **[tested]** |
+| Passes when | `npm run traceability` ([cli.md](./cli.md#exit-codes)) and `npm run design-check` exit 0 |
 | Output | The check's report, exactly as a local run prints it (FR-026) |
 
 ### Job `test` (amended 2026-10-29)
@@ -74,6 +74,7 @@ npm run typecheck
 npm run test:fast
 npm run content-check
 npm run token-check
+npm run design-check
 npx playwright install --with-deps chromium
 set -o pipefail; … npm run --silent site-check | tee -a "$GITHUB_STEP_SUMMARY" …
 ```

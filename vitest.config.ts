@@ -5,8 +5,8 @@ import { specListPlugin } from './packages/web/scripts/spec-list.ts';
 import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
 
 // Every project takes the machine-wide test lock first, so no two runs overlap,
-// in this worktree or another (tools/speckit-auto/test-lock.ts).
-const TEST_LOCK = 'tools/speckit-auto/test-lock.ts';
+// in this worktree or another (tools/test-lock/src/test-lock.ts).
+const TEST_LOCK = 'tools/test-lock/src/test-lock.ts';
 
 // No `tags` are declared: a tag carrying `skip` or `todo` would skip tests in
 // a way the traceability check can't see (research R3).

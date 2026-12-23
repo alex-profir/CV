@@ -55,7 +55,7 @@ describe('001-requirement-traceability-FR-038: the quick run takes the tests a c
   test.each([
     ['a terminal file', ['packages/web/src/apps/terminal/x.ts'], ['packages/web/test/terminal/b.test.ts']],
     ['a page file', ['packages/web/src/cv/x.tsx'], ['packages/web/test/a.test.ts']],
-    ['a document', ['docs/x.md', 'README.md', '.specify/memory/constitution.md'], []],
+    ['a document', ['docs/x.md', 'README.md', 'work/GH-1/plan.md', 'design/GH-1/review.md', 'asf.config.yaml'], []],
     ['the site check', ['tools/site-check/src/x.ts'], ['tools/site-check/test/d.test.ts']],
     ['a shared web file', ['packages/web/src/routes.ts'], ['packages/web/test/a.test.ts', 'packages/web/test/terminal/b.test.ts', 'packages/web/test/shell/c.test.ts']],
     ['a file no rule names', ['package.json'], TESTS.filter((file) => !file.includes('site-check'))],
@@ -80,7 +80,7 @@ describe('001-requirement-traceability-FR-038: the quick run takes the tests a c
     change(repo, 'tools/token-check/src/a.ts');
     const { code, stdout } = await runQuick(repo, fake);
     expect(code).toBe(0);
-    expect(fake.log().map((entry) => (entry.args[0] === 'test' ? 'test' : entry.args.at(-1)))).toEqual(['typecheck', 'traceability', 'content-check', 'token-check', 'test']);
+    expect(fake.log().map((entry) => (entry.args[0] === 'test' ? 'test' : entry.args.at(-1)))).toEqual(['typecheck', 'traceability', 'content-check', 'token-check', 'design-check', 'test']);
     expect(tested(fake)).toEqual(['tools/token-check/test/a.test.ts']);
     expect(stdout).toContain('PASS: the quick checks and 1 test file passed.');
     expect(repo.git(['status', '--porcelain=v1'])).toBe('M tools/token-check/src/a.ts');

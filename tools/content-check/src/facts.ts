@@ -10,9 +10,9 @@ export type SearchedFile = { file: string; state: 'searched'; text: string } | {
 
 // Root-level tooling files, by name. A new root file is searched until it's
 // added here, so the list fails safe (research R9).
-const ROOT_TOOLING = ['package.json', 'package-lock.json', 'tsconfig.json', 'vitest.config.ts', 'skills-lock.json', 'CLAUDE.md'];
+const ROOT_TOOLING = ['package.json', 'package-lock.json', 'tsconfig.json', 'vitest.config.ts', 'CLAUDE.md'];
 
-const ROOT_SKIPPED_DIRS = ['specs', 'docs', 'tools'];
+const ROOT_SKIPPED_DIRS = ['specs', 'docs', 'tools', 'work', 'design'];
 
 const TEST_DIRS = ['test', 'tests', '__tests__'];
 

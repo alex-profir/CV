@@ -24,6 +24,7 @@ export function checks(vitestJsonPath: string, files: string[], engines = false)
     { name: 'traceability', command: 'npm', args: ['run', 'traceability'] },
     { name: 'content', command: 'npm', args: ['run', 'content-check'] },
     { name: 'tokens', command: 'npm', args: ['run', 'token-check'] },
+    { name: 'design', command: 'npm', args: ['run', 'design-check'] },
     { name: 'test', command: 'npm', args: testArgs(vitestJsonPath, files) },
     ...(engines ? [{ name: 'engines' as const, command: 'npm', args: ['run', 'test:engines'] }] : []),
   ];

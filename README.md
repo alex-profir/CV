@@ -30,20 +30,22 @@ linked to its spec in this repository.
 
 The site is written in TypeScript and React, built with Vite, and tested with Vitest and Playwright.
 
-Every feature starts as a written spec, and each requirement needs a test that names it. Coding
-agents do much of the building. I approve each spec and design before work starts, and review each
-pull request before it merges. Automated checks on every pull request cover types, tests, content,
-accessibility and performance.
+Every feature starts as a written plan, and each requirement in the specs needs a test that names
+it. Coding agents do much of the building, run by
+[Alex's Software Factory](https://github.com/alex-profir/software-factory), a tool I built to take a
+ticket to a reviewed pull request. I approve each plan, and sign each design, before work starts,
+and I review each pull request before it merges. Automated checks on every pull request cover types,
+tests, signed designs, content, accessibility and performance.
 
-To see the process from start to finish, follow one small feature, the CV as a PDF: its
+To see one small feature from start to finish, follow the CV as a PDF: its
 [spec](specs/011-cv-pdf/spec.md), [plan](specs/011-cv-pdf/plan.md),
 [tasks](specs/011-cv-pdf/tasks.md) and [pull request](https://github.com/alex-profir/CV/pull/61).
 
 More detail:
 
 - [All the specs](specs), one folder per feature
-- [The constitution](.specify/memory/constitution.md), the rules every feature follows
-- [speckit-auto](tools/speckit-auto/README.md), the tool that runs agents between my approvals
+- [The rules](docs/rules.md) every change follows
+- [Development](docs/development.md), how work runs and what is checked
 - [The vision](docs/vision.md), what the site is for and what may come next
 
 ## Run it locally

@@ -87,6 +87,8 @@ describe('002-cv-content-FR-024: only files that make up the site are searched',
     const skipped = [
       'specs/x.md',
       'docs/x.md',
+      'work/GH-1/plan.md',
+      'design/GH-1/review.md',
       'packages/web/README.md',
       'LICENSE',
       'packages/web/src/a.test.ts',
