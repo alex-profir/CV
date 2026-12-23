@@ -1,4 +1,4 @@
-// The pages the check covers come from the site manifest (research R11).
+// The pages the check covers come from the site manifest (cv-page research R11).
 import { describe, expect, test, vi } from 'vitest';
 import { NOT_FOUND_PATH, runCheck } from '../src/check.ts';
 import { PARTS } from '../src/report.ts';
@@ -6,7 +6,7 @@ import { fixture } from './helpers/sites.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
 
-describe('004-cv-page-FR-056: every page the site serves is checked, with no change to the command', () => {
+describe('PAGE-056: every page the site serves is checked, with no change to the command', () => {
   test('second-page/: /about answers 200 and is checked by every page part and by Lighthouse', async () => {
     const report = await runCheck(fixture('second-page'));
     expect(report.pages).toEqual([

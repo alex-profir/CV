@@ -1,5 +1,5 @@
-// A requirement's text as a tree of inline nodes (007 research R7,
-// data-model.md Inline). Nothing here makes markup: the browser renders every
+// A requirement's text as a tree of inline nodes (inspector research R7,
+// inspector data-model.md Inline). Nothing here makes markup: the browser renders every
 // node as React text, so a spec can't put HTML in the page. Only the marks
 // the specs use are read; anything else stays text, as written.
 import path from 'node:path';
@@ -10,23 +10,18 @@ export type Inline =
   | { kind: 'strong' | 'em' | 's'; children: Inline[] }
   | { kind: 'link'; href: string; children: Inline[] }
   | { kind: 'file'; path: string; children: Inline[] }
-  | { kind: 'ref'; feature: string; id: string; line: number; text: string };
+  | { kind: 'ref'; area: string; id: string; line: number };
 
 export type InlineContext = {
-  // The spec the text is from, '005-os-shell', and its folder from the
-  // repository root, 'specs/005-os-shell'.
-  feature: string;
-  specDir: string;
-  // Each feature's active requirements and their lines.
-  lines: Map<string, Map<string, number>>;
+  // The spec the text is from, from the repository root: 'specs/os-shell.md'.
+  file: string;
+  // Where each requirement is defined.
+  places: ReadonlyMap<string, { area: string; line: number }>;
 };
 
 type Mark = '**' | '~~' | '*' | '_';
 
-const NUMBERED = /^(\d{3}) (FR-\d{3})(?![\w-])/;
-const BARE = /^FR-\d{3}(?![\w-])/;
-// What may stand between two references of one run: `001 FR-010 to FR-012`.
-const RUN_SEPARATOR = /^(?: to | and | or |, |, and |, or )$/;
+const REFERENCE = /^[A-Z][A-Z0-9]{1,9}-\d{3}(?![\w-])/;
 const WORD = /[\p{L}\p{N}_]/u;
 const SPACE = /\s/;
 
@@ -82,16 +77,9 @@ function target(address: string, specDir: string): { kind: 'link'; href: string 
 }
 
 export function parseInline(text: string, context: InlineContext): Inline[] {
-  // Where the last reference ended, and the feature its run belongs to: a
-  // bare ID right after it, with only a run separator between, is that
-  // feature's. A run that starts at an unknown spec stays unknown.
-  let run: { feature: string | null; end: number } | null = null;
   // Positions where a mark was looked for and never closed, so a text full
   // of lone marks is read in linear passes, not exponential ones.
   const unclosed = new Set<string>();
-
-  const featureOf = (number: string) => [...context.lines.keys()].find((feature) => feature.startsWith(`${number}-`)) ?? null;
-  const lineOf = (feature: string | null, id: string) => (feature === null ? undefined : context.lines.get(feature)?.get(id));
 
   // Whether the mark at `at` can open or close emphasis there.
   const opens = (mark: Mark, at: number) => {
@@ -157,7 +145,7 @@ export function parseInline(text: string, context: InlineContext): Inline[] {
         const close = closing(text, at, '[', ']');
         const parenClose = close !== -1 && close < end && text[close + 1] === '(' ? closing(text, close + 1, '(', ')') : -1;
         const address = parenClose === -1 || parenClose >= end ? '' : text.slice(close + 2, parenClose);
-        const resolved = address === '' || /\s/.test(address) ? null : target(address, context.specDir);
+        const resolved = address === '' || /\s/.test(address) ? null : target(address, path.posix.dirname(context.file));
         if (resolved !== null) {
           flush();
           const children = parse(at + 1, close, null)!.nodes;
@@ -173,22 +161,12 @@ export function parseInline(text: string, context: InlineContext): Inline[] {
         }
       }
       const boundary = !/[\w-]/.test(text[at - 1] ?? ' ');
-      const numbered = boundary && /\d/.test(char) ? NUMBERED.exec(text.slice(at, end)) : null;
-      const bare = boundary && char === 'F' ? BARE.exec(text.slice(at, end)) : null;
-      if (numbered !== null || bare !== null) {
-        const written = (numbered ?? bare)![0];
-        const inRun = run !== null && RUN_SEPARATOR.test(text.slice(run.end, at));
-        const feature = numbered !== null ? featureOf(numbered[1]!) : inRun ? run!.feature : context.feature;
-        const id = numbered !== null ? numbered[2]! : written;
-        const line = lineOf(feature, id);
-        if (line !== undefined) {
-          flush();
-          nodes.push({ kind: 'ref', feature: feature!, id, line, text: written });
-        } else {
-          buffer += written;
-        }
-        run = { feature, end: at + written.length };
-        at += written.length;
+      const id = boundary ? REFERENCE.exec(text.slice(at, end))?.[0] : undefined;
+      const place = id === undefined ? undefined : context.places.get(id);
+      if (id !== undefined && place !== undefined) {
+        flush();
+        nodes.push({ kind: 'ref', area: place.area, id, line: place.line });
+        at += id.length;
         continue;
       }
       buffer += char;

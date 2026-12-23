@@ -1,4 +1,4 @@
-// How fast the Playground answers (SC-001, SC-002): usable within 15 s of
+// How fast the Playground answers (PLAY-007, PLAY-016): usable within 15 s of
 // the first open on a 10 Mbit/s connection and within 2 s on a later open,
 // online and offline; with 300 lines of code, errors within 1 s of a pause
 // and a type or suggestions within 500 ms, in 95 of 100 tries. A timing says
@@ -46,8 +46,8 @@ const CODE = [
   ...Array.from({ length: 298 }, (_, i) => `export function step${i}(value: number): number { return value * ${i} + job.years; }`),
 ].join('\n');
 
-describe('the Playground is quick to open and to answer (SC-001, SC-002)', () => {
-  test('usable within 15 s of the first open at 10 Mbit/s, and within 2 s on a later open online and offline (SC-001)', async () => {
+describe('the Playground is quick to open and to answer (PLAY-007, PLAY-016)', () => {
+  test('usable within 15 s of the first open at 10 Mbit/s, and within 2 s on a later open online and offline (PLAY-007)', async () => {
     const page = await freshProfile({ beforeGoto: slowNetwork });
     const first = await timedOpen(page);
     await closePlayground(page);
@@ -57,7 +57,7 @@ describe('the Playground is quick to open and to answer (SC-001, SC-002)', () =>
     await page.waitForSelector('#os[data-ready]', { state: 'attached' });
     await settle(page);
     const offline = await timedOpen(page);
-    console.log(`SC-001: first open ${first} ms, later ${later} ms, offline ${offline} ms`);
+    console.log(`PLAY-007: first open ${first} ms, later ${later} ms, offline ${offline} ms`);
     if (ALONE) {
       expect(first).toBeLessThanOrEqual(15_000);
       expect(later).toBeLessThanOrEqual(2_000);
@@ -65,7 +65,7 @@ describe('the Playground is quick to open and to answer (SC-001, SC-002)', () =>
     }
   });
 
-  test('with 300 lines, errors within 1 s of a pause, and a type and suggestions within 500 ms, in 95 of 100 tries (SC-002)', async () => {
+  test('with 300 lines, errors within 1 s of a pause, and a type and suggestions within 500 ms, in 95 of 100 tries (PLAY-016)', async () => {
     const page = await openPlaygroundPage();
     const primary = (await onMac(page)) ? 'Meta' : 'Control';
     // The end of the code: VS Code's key on each system.
@@ -122,7 +122,7 @@ describe('the Playground is quick to open and to answer (SC-001, SC-002)', () =>
       for (let key = 0; key < 4; key += 1) await page.keyboard.press('Backspace');
     }
 
-    console.log(`SC-002: errors p95 ${p95(errors)} ms, types p95 ${p95(types)} ms, suggestions p95 ${p95(suggestions)} ms`);
+    console.log(`PLAY-016: errors p95 ${p95(errors)} ms, types p95 ${p95(types)} ms, suggestions p95 ${p95(suggestions)} ms`);
     if (ALONE) {
       expect(p95(errors)).toBeLessThanOrEqual(1_000);
       expect(p95(types)).toBeLessThanOrEqual(500);

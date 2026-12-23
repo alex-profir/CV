@@ -1,4 +1,4 @@
-# Drives real bash's readline (006 research R45): readline completes only in
+# Drives real bash's readline (terminal research R45): readline completes only in
 # an interactive bash on a terminal, and Node can't open one without a native
 # package. Reads a JSON job on stdin, { "cwd", "path", "disable", "setup",
 # "lines": [...] }, and prints, for each line, the line and cursor after one

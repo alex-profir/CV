@@ -1,21 +1,21 @@
-// The wallpaper's starter, in the `os` script (012-settings research R1, R9,
-// contracts/wallpaper.md The host and the starter, Held still). Once the
+// The wallpaper's starter, in the `os` script (settings research R1, R9,
+// settings contracts/wallpaper.md The host and the starter, Held still). Once the
 // shell is ready it loads the wallpaper's bundle wherever the browser has
-// WebGPU and an adapter and forced colors are off (FR-042, FR-043), whatever
+// WebGPU and an adapter and forced colors are off (SETTINGS-042, SETTINGS-043), whatever
 // the switch and motion, as the still wallpaper is the same drawing held still
-// (FR-032): the CSS glows show only until its first frame, which matches
+// (SETTINGS-032): the CSS glows show only until its first frame, which matches
 // them, and `data-wallpaper-live` then shows the canvas and hides them in one
-// frame, with no fade (FR-046). Turned off, the balls ease to a halt and are
+// frame, with no fade (SETTINGS-046). Turned off, the balls ease to a halt and are
 // held there; with motion reduced they are held at once where they are; turned
-// on again, they go on from there (FR-039, FR-042). Where they stop is written
+// on again, they go on from there (SETTINGS-039, SETTINGS-042). Where they stop is written
 // to two custom properties on the root, which the inline script sets from the
 // session before the first paint and the CSS glows use, and to the session
-// (FR-045). The adapter is asked for once, so a browser with none is marked
+// (SETTINGS-045). The adapter is asked for once, so a browser with none is marked
 // unavailable before the visitor tries; that, a failed import and a lost
-// device mark it for the visit (FR-040), which Settings shows as the reason,
+// device mark it for the visit (SETTINGS-040), which Settings shows as the reason,
 // and bring the CSS glows back at the held place. It gives the check back: the
 // shell calls it once a switch of shell has mounted the other shell's host,
-// and the wallpaper moves there (FR-037).
+// and the wallpaper moves there (SETTINGS-037).
 import { reducedMotion } from '../os/motion.ts';
 import { keepFrom, keepSession, keptSession } from '../os/session.ts';
 import type { Kept, Vec2 } from './physics.ts';
@@ -88,7 +88,7 @@ export function startWallpaper(): () => void {
         controller.abort();
       },
     };
-    // A browser with WebGPU but no adapter for it loads nothing (FR-042).
+    // A browser with WebGPU but no adapter for it loads nothing (SETTINGS-042).
     void adapter!
       .then((found) => found ?? Promise.reject(new Error('no adapter')))
       .then(() => import(/* @vite-ignore */ document.getElementById('os')!.dataset['wallpaperBundle']!) as Promise<Bundle>)

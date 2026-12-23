@@ -1,8 +1,8 @@
-// The spec view's build line and notes (007 contracts/inspector.md): the
+// The spec view's build line and notes (inspector contracts/inspector.md): the
 // counts and the commit the site was built from, linked to it, then, in a
 // build from a copy with uncommitted changes, a note that the links lead to
 // the last commit, and, offline, a note that the links to GitHub need a
-// connection (research R12). If the requirement data didn't load while
+// connection (inspector research R12). If the requirement data didn't load while
 // online, a note says so, with a way to try again. Notes are never live
 // regions.
 import { useSyncExternalStore } from 'react';
@@ -27,7 +27,7 @@ export function BuildLine({ model, siteData }: { model: SpecViewModel; siteData:
       {repository === undefined || repository === '' ? (
         <span className="build-commit">{model.version.short}</span>
       ) : (
-        <a className="build-commit" href={commitUrl(repository, model.version.commit)} data-req="007-requirement-inspector-FR-010 007-requirement-inspector-FR-013">
+        <a className="build-commit" href={commitUrl(repository, model.version.commit)} data-req="INSPECT-010 INSPECT-013">
           {model.version.short}
           <Arrow kind="up-right" />
         </a>
@@ -39,7 +39,7 @@ export function BuildLine({ model, siteData }: { model: SpecViewModel; siteData:
 export function UncommittedNote({ model }: { model: SpecViewModel }) {
   if (!model.version.dirty) return null;
   return (
-    <p className="spec-note note-uncommitted" data-req="007-requirement-inspector-FR-010">
+    <p className="spec-note note-uncommitted" data-req="INSPECT-010">
       <CommitGlyph />
       <span>{fill(siteText.inspector.uncommitted, { commit: model.version.short })}</span>
     </p>
@@ -73,7 +73,7 @@ export function FailedNote({ onRetry }: { onRetry: () => void }) {
 
 export function OfflineNote() {
   return (
-    <p className="spec-note note-offline" data-req="007-requirement-inspector-FR-027">
+    <p className="spec-note note-offline" data-req="INSPECT-027">
       <OfflineGlyph />
       <span>{siteText.inspector.offline}</span>
     </p>

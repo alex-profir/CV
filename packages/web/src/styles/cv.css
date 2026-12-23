@@ -1,14 +1,14 @@
 /* The layout of /cv and the not-found page, from the approved revision 10
-   exports (004 FR-020, FR-042; data-model.md Token roles, How the layout uses
+   exports (PAGE-020, PAGE-042; cv-page data-model.md Token roles, How the layout uses
    them). One column by default; from the wide breakpoint, a centered column
    at most size.page wide with each section's heading in its own column. Only
    tokens. Nothing is reordered: no `order`, no reversed flex direction and no
-   grid placement out of source order (FR-027). Decoration is drawn with
-   borders, so forced colors keep it (FR-030). There is no motion (FR-031). */
+   grid placement out of source order (PAGE-027). Decoration is drawn with
+   borders, so forced colors keep it (PAGE-030). There is no motion (PAGE-031). */
 
 /* The page column, shared by the CV, the not-found page and the footer.
    The CV's own selectors are scoped to its root, `.cv`, so they style it on
-   /cv and in the shell without reaching shell elements (005 research R5).
+   /cv and in the shell without reaching shell elements (os-shell research R5).
    `:where` keeps each rule's specificity as it was, so print.css still
    overrides them. */
 :where(.cv, main.not-found),
@@ -396,7 +396,7 @@ footer[data-site-element] {
 }
 
 /* The wide layout follows the CV's container: the page on /cv, the window
-   or full-screen view in the shell (005 research R5). */
+   or full-screen view in the shell (os-shell research R5). */
 @container (--token-breakpoint-wide) {
   :where(.cv, main.not-found),
   .footer-inner {

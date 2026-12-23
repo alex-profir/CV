@@ -1,4 +1,4 @@
-// The runtime (research R18, contracts/runner.md What the runtime gives the
+// The runtime (playground research R18, playground contracts/runner.md What the runtime gives the
 // code): the first part of the worker's script, bundled at build time into
 // one classic script text. The visitor's code follows it in the same script,
 // as `self.__playgroundMain = async () => { … }`, and runs when the page asks.
@@ -42,9 +42,9 @@ const BATCH_LIMIT = LOG_LIMITS.entries;
 // Past the limit below, a batch goes this long after the last.
 const BATCH_MS = 50;
 // A loop can't hear back from the page, so what it may send is limited by the
-// clock, and a port's queue on the page can't grow without end (FR-040, FR-044).
+// clock, and a port's queue on the page can't grow without end (PLAY-040, PLAY-044).
 // Within the limit each entry goes at once, as a task the code blocks never comes
-// (FR-034, FR-038); past it, the entries wait until the page has had time for
+// (PLAY-034, PLAY-038); past it, the entries wait until the page has had time for
 // what went. Both allowances fill by the clock up to what they start with.
 const CHARS_PER_MS = 4_000;
 const CHARS_AT_ONCE = CHARS_PER_MS * BATCH_MS;
@@ -174,7 +174,7 @@ playgroundConsole['trace'] = (...values) => {
 // These say nothing in a browser's console, whatever they are given.
 for (const name of ['groupEnd', 'profile', 'profileEnd', 'timeStamp']) playgroundConsole[name] = () => undefined;
 // The methods that print something other than their arguments, as browsers'
-// consoles do (FR-034).
+// consoles do (PLAY-034).
 const labelOf = (label: unknown): string => {
   try {
     return label === undefined ? 'default' : String(label);
@@ -239,7 +239,7 @@ define('confirm', () => {
 // A nested worker's loop couldn't be watched for the stuck popup (R18). A loop
 // sending on a `BroadcastChannel` fills the browser's own memory, with nothing
 // to tell it to wait, and the code's `MessageChannel` does what one is for here
-// (FR-040).
+// (PLAY-040).
 for (const name of ['Worker', 'SharedWorker', 'BroadcastChannel']) {
   try {
     delete scope[name];
@@ -249,7 +249,7 @@ for (const name of ['Worker', 'SharedWorker', 'BroadcastChannel']) {
   if (scope[name] !== undefined) define(name, undefined);
 }
 
-// ---- Uncaught errors (FR-035) --------------------------------------------
+// ---- Uncaught errors (PLAY-035) --------------------------------------------
 
 // Every uncaught error of the run, sent or dropped, for the end's note.
 let uncaught = 0;
@@ -271,7 +271,7 @@ function reportUncaught(error: unknown, line?: number, column?: number): void {
   if (ended) return;
   uncaught += 1;
   const { values, cut } = formatEntry([error]);
-  // Under the logs' limit, so a flood of them can't outrun the page (FR-040).
+  // Under the logs' limit, so a flood of them can't outrun the page (PLAY-040).
   push({ level: 'error', values, ...(cut ? { cut: true as const } : {}), at: position(error, line, column) });
   endCheckWanted = true;
   queueTask();
@@ -287,13 +287,13 @@ scope.addEventListener('unhandledrejection', (event) => {
   reportUncaught(event.reason);
 });
 
-// ---- Pending work (FR-036, FR-037, FR-041) -------------------------------
+// ---- Pending work (PLAY-036, PLAY-037, PLAY-041) -------------------------------
 
 const timers = new Map<number, 'timeout' | 'interval'>();
 let requests = 0;
 
 // The counts go at most this often: thousands of timers change them thousands
-// of times a second, and the page only needs the latest (FR-040).
+// of times a second, and the page only needs the latest (PLAY-040).
 let nextPending = -Infinity;
 let pendingTimer: number | null = null;
 
@@ -343,7 +343,7 @@ function call(handler: Function, args: unknown[]): void {
 }
 
 // A string of code is the browser's to refuse, as `eval` is: the frame's policy
-// lets none run, and building a function only asks (FR-037).
+// lets none run, and building a function only asks (PLAY-037).
 function refuseText(text: unknown): void {
   if (typeof text !== 'string') return;
   try {
@@ -421,7 +421,7 @@ define('cancelAnimationFrame', (id: unknown) => {
 // keeps the run going.
 // The code gets a promise of its own that settles as the browser's does: a
 // handler here on the browser's own would count as handling it, and a rejection
-// the code never handles would go unreported (FR-035).
+// the code never handles would go unreported (PLAY-035).
 function counting<T>(promise: Promise<T>): Promise<T> {
   requests += 1;
   changed();
@@ -443,7 +443,7 @@ function counting<T>(promise: Promise<T>): Promise<T> {
 
 // A loop can't hear back from the browser either, and starting a request takes
 // the page's process's time: a loop of them left the page not answering, Stop
-// included (FR-038, FR-040). So they start by the clock, as logs go. Past what
+// included (PLAY-038, PLAY-040). So they start by the clock, as logs go. Past what
 // may start at once each is held, in order and counted as pending, until the
 // code lets a task run; a loop that never does starts no more.
 const REQUESTS_AT_ONCE = 100;
@@ -488,7 +488,7 @@ function startRequest(start: () => void): void {
 }
 
 // No request of the code's sends cookies or other credentials, whatever it
-// asks (FR-041): Firefox and WebKit would otherwise send the site's own to
+// asks (PLAY-041): Firefox and WebKit would otherwise send the site's own to
 // another port on its host. The wrappers replace the originals where the
 // code could reach them, on the scope and its prototypes, and can't be
 // deleted to show them again.
@@ -506,7 +506,7 @@ if (realFetch !== null) {
 }
 
 // The browser's own promises settle in a later task, so each is pending work
-// too, or the run would end before they do (FR-037). Only a promise of the
+// too, or the run would end before they do (PLAY-037). Only a promise of the
 // code's own that never settles ends a run with nothing pending.
 function countCalls(holder: Record<string, unknown> | undefined, names: readonly string[]): void {
   if (holder === undefined) return;
@@ -795,7 +795,7 @@ if (typeof scope['EventSource'] === 'function') {
 
 // The browser reports a promise rejected and never handled in a task of its
 // own after the microtasks, which comes after the check below: this long is
-// its chance, before the end would lose the report (FR-035). A promise that
+// its chance, before the end would lose the report (PLAY-035). A promise that
 // never settles holds nothing, as there's only this wait.
 const REJECTIONS_MS = 10;
 let lastLook: number | null = null;
@@ -820,7 +820,7 @@ function checkEnd(): void {
 }
 
 // The code closing its own worker would read as a blocked run, with nobody to
-// answer the heartbeat (FR-045, FR-048): the run ends here and says why. On
+// answer the heartbeat (PLAY-045, PLAY-048): the run ends here and says why. On
 // every holder, as `fetch` is, so the original stays out of reach.
 const realClose = (scope['close'] as () => void).bind(scope);
 const closeWorker = () => {
@@ -837,7 +837,7 @@ for (let holder: object | null = scope; holder !== null; holder = Object.getProt
 }
 
 // Nothing listens to the code's own `postMessage`, and the frame's `Worker` has
-// no limit on it: a loop of them took the page down (FR-040). The runtime keeps
+// no limit on it: a loop of them took the page down (PLAY-040). The runtime keeps
 // its own for the first message.
 const sendNothing = () => undefined;
 for (let holder: object | null = scope; holder !== null; holder = Object.getPrototypeOf(holder)) {

@@ -1,6 +1,5 @@
-// The inspector test helper (007 plan, Dependencies: inspector test helper),
-// on 005's shell helper and 006's Terminal helper: it shows and leaves a
-// view's specs as a visitor does, and reads a spec view. Every inspector
+// The inspector test helper, on the shell's and the Terminal's helpers: it
+// shows and leaves a view's specs as a visitor does, and reads a spec view. Every inspector
 // browser test uses it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +21,7 @@ export const viewSelector = (view: InspectorView, shell: InspectorShell) =>
   shell === 'desktop' ? `#os .desktop .window[data-view="${view}"]` : `#os .full-screen[data-view="${view}"]`;
 
 // The element that scrolls the view's content, the app or its spec view:
-// `.window-content` in a window, `.view-content` full screen (005 FR-022).
+// `.window-content` in a window, `.view-content` full screen (SHELL-022).
 export const scrollerSelector = (view: InspectorView, shell: InspectorShell) =>
   `${viewSelector(view, shell)} ${shell === 'desktop' ? '.window-content' : '.view-content'}`;
 
@@ -75,18 +74,16 @@ export async function leaveSpecs(page: Page, view: InspectorView, shell: Inspect
 export type ReadTest = { name: string; place: string; href: string | null };
 
 export type ReadRequirement = {
-  fullId: string;
-  shortId: string;
+  id: string;
   text: string;
   specLine: string | null;
   tests: ReadTest[];
 };
 
 export type ReadGroup = {
-  feature: string;
-  number: string;
+  area: string;
   title: string;
-  status: string;
+  planned: string | null;
   notShown: string | null;
   openSpec: string | null;
   requirements: ReadRequirement[];
@@ -99,15 +96,13 @@ export function readView(page: Page, view: InspectorView): Promise<ReadGroup[]> 
     const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
     const href = (element: Element | null) => element?.getAttribute('href') ?? null;
     return [...document.querySelectorAll(`${selector} section.spec-group`)].map((group) => ({
-      feature: group.getAttribute('data-feature') ?? '',
-      number: text(group.querySelector('.spec-number')),
+      area: group.getAttribute('data-area') ?? '',
       title: text(group.querySelector('.spec-title')),
-      status: group.querySelector('.status')?.getAttribute('data-status') ?? '',
+      planned: group.querySelector('.planned') === null ? null : text(group.querySelector('.planned')),
       notShown: group.querySelector('.not-shown') === null ? null : text(group.querySelector('.not-shown')),
       openSpec: href(group.querySelector('a.open-spec')),
       requirements: [...group.querySelectorAll('li.requirement')].map((item) => ({
-        fullId: item.getAttribute('data-id') ?? '',
-        shortId: text(item.querySelector('.short-id')),
+        id: item.getAttribute('data-id') ?? '',
         text: text(item.querySelector('.requirement-text')),
         specLine: href(item.querySelector('a.spec-line')),
         tests: [...item.querySelectorAll('ul.tests > li')].map((test) => ({
@@ -131,7 +126,7 @@ export function requirementData(site: BuiltSite = builtSite()): RequirementData 
 // The text a view's requirement shows: its inline nodes' text, in order.
 export function inlineText(nodes: RequirementData['requirements'][string]['text']): string {
   return nodes
-    .map((node) => ('children' in node ? inlineText(node.children) : node.text))
+    .map((node) => ('children' in node ? inlineText(node.children) : node.kind === 'ref' ? node.id : node.text))
     .join('')
     .replace(/\s+/g, ' ')
     .trim();

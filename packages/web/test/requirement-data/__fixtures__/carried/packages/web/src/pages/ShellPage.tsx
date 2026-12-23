@@ -1,1 +1,1 @@
-export const ShellPage = () => <html data-req="002-example-FR-007" />;
+export const ShellPage = () => <html data-req="EXAMPLE-007" />;

@@ -1,4 +1,4 @@
-// "Show specs"'s glyph: a page holding a two-line list (007 design). Original.
+// "Show specs"'s glyph: a page holding a two-line list (the inspector design). Original.
 export function SheetGlyph() {
   return (
     <svg className="sheet-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

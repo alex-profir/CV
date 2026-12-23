@@ -12,7 +12,7 @@ const PLAIN = /^\s*-?(?:\d+\.?\d*|\.\d+)(?:%|[A-Za-z]+)?\s*$/;
 const OPERATOR = /[-+*/%^(]/;
 
 // Evaluates token arithmetic the way Penpot's resolver does, through
-// sd-transforms' checkAndEvaluateMath (research R7): units are taken off,
+// sd-transforms' checkAndEvaluateMath (tokens research R7): units are taken off,
 // the expression goes to expr-eval-fork, the result is rounded to 4 fraction
 // digits, and the one unit goes back on. `units` lists the units the type
 // allows. Text with no operator or function call is returned unchanged.

@@ -1,4 +1,4 @@
-// Files test helpers (010-files-app): opening Files in either shell on the
+// Files test helpers (Files): opening Files in either shell on the
 // real build, reading its list and place as a visitor sees them, and what
 // `ls` prints on the real CV, from the same shell the Terminal's worker runs.
 import type { Page } from 'playwright';
@@ -78,7 +78,7 @@ export async function catOf(path: string): Promise<string> {
 }
 
 // Records every text the shell's status region shows, in order, from the
-// page's first script on (as 008's announce test does).
+// page's first script on (as the Playground's announce test does).
 export const RECORD = () => {
   const heard: string[] = [];
   (window as unknown as { heard: string[] }).heard = heard;
@@ -98,7 +98,7 @@ export const DIALOG = `${FILES} .files-dialog[role="dialog"]`;
 export const NOTICE = `${FILES} .files-notice`;
 export const EDITOR = `${FILES} .files-editor`;
 
-// A visitor's entry as the page keeps it (010-files-app research R4).
+// A visitor's entry as the page keeps it (files research R4).
 export type Seed = { path: string; kind: 'file' | 'folder'; text?: string; time?: number };
 
 // Options that put `seeds` in the page's storage before its first script,

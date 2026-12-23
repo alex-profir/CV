@@ -1,4 +1,4 @@
-// The program host with a fake frame and port (contracts/program.md).
+// The program host with a fake frame and port (terminal-node contracts/program.md).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createHost } from '../../../../src/apps/terminal/program/host.ts';
 import type { FrameLike, HostEnv, PortLike } from '../../../../src/apps/terminal/program/host.ts';
@@ -65,7 +65,7 @@ export function fakeHost(overrides: Partial<HostEnv> = {}, request: ProgramReque
   };
 }
 
-describe('009-terminal-node-FR-034: the host starts a program and ends it once', () => {
+describe('NODE-034: the host starts a program and ends it once', () => {
   test('the frame gets the runtime and the port, and the worker the request once it started', () => {
     const host = fakeHost();
     host.load();
@@ -111,7 +111,7 @@ describe('009-terminal-node-FR-034: the host starts a program and ends it once',
   });
 });
 
-describe('009-terminal-node-FR-009: output reaches the session at most every 100 ms, in order', () => {
+describe('NODE-009: output reaches the session at most every 100 ms, in order', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
@@ -149,7 +149,7 @@ describe('009-terminal-node-FR-009: output reaches the session at most every 100
   });
 });
 
-describe('009-terminal-node-FR-031: Ctrl+C with no handler ends the program', () => {
+describe('NODE-031: Ctrl+C with no handler ends the program', () => {
   test('it ends at once with 130, and the frame is told to stop and removed', () => {
     const host = fakeHost();
     host.handle.interrupt();
@@ -160,7 +160,7 @@ describe('009-terminal-node-FR-031: Ctrl+C with no handler ends the program', ()
   });
 });
 
-describe('009-terminal-node-FR-032: with a SIGINT handler, the first Ctrl+C goes to it', () => {
+describe('NODE-032: with a SIGINT handler, the first Ctrl+C goes to it', () => {
   test('the first press posts the signal, and the program lives', () => {
     const host = fakeHost();
     host.fromWorker({ sigint: true, nonce: 'n' });
@@ -179,7 +179,7 @@ describe('009-terminal-node-FR-032: with a SIGINT handler, the first Ctrl+C goes
   });
 });
 
-describe('009-terminal-node-FR-033: the second Ctrl+C always ends it', () => {
+describe('NODE-033: the second Ctrl+C always ends it', () => {
   test.each([[true], [false]])('after a handler, and the program then says sigint is %s', (claim) => {
     const host = fakeHost();
     host.fromWorker({ sigint: true, nonce: 'n' });
@@ -192,7 +192,7 @@ describe('009-terminal-node-FR-033: the second Ctrl+C always ends it', () => {
   });
 });
 
-describe('009-terminal-node-FR-026: 1 MB by the page\'s own count stops a program', () => {
+describe('NODE-026: 1 MB by the page\'s own count stops a program', () => {
   test('one that never sends { limit }, keeping exactly what fits', () => {
     const host = fakeHost();
     host.fromWorker({ out: 'stdout', text: 'x'.repeat(OUTPUT_LIMIT - 1), nonce: 'n' });
@@ -217,7 +217,7 @@ describe('009-terminal-node-FR-026: 1 MB by the page\'s own count stops a progra
   });
 });
 
-describe('009-terminal-node-FR-028: a worker that dies', () => {
+describe('NODE-028: a worker that dies', () => {
   test.each([
     ['Out of memory', 'memory'],
     ['RangeError: Array buffer allocation failed: memory', 'memory'],
@@ -237,7 +237,7 @@ describe('009-terminal-node-FR-028: a worker that dies', () => {
   });
 });
 
-describe('009-terminal-node-FR-030: what a program changed', () => {
+describe('NODE-030: what a program changed', () => {
   test('the latest per path, removals and folders, carried by onEnded', () => {
     const host = fakeHost();
     host.fromWorker({ file: '/home/guest/a', text: 'one', nonce: 'n' });
@@ -305,7 +305,7 @@ describe('009-terminal-node-FR-030: what a program changed', () => {
   });
 });
 
-describe('009-terminal-node-FR-021 and 009-terminal-node-FR-037: a TypeScript program', () => {
+describe('NODE-021 and NODE-037: a TypeScript program', () => {
   const TS: ProgramRequest = { ...REQUEST, command: 'ts-node', script: '/home/guest/a.ts' };
   const made = (compile: HostEnv['compile']) => {
     const frames: unknown[] = [];
@@ -367,7 +367,7 @@ describe('009-terminal-node-FR-021 and 009-terminal-node-FR-037: a TypeScript pr
   });
 });
 
-describe('010-files-app-FR-024 and 010-files-app-FR-040: changes ride with the output batches', () => {
+describe('FILES-024 and FILES-040: changes ride with the output batches', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 

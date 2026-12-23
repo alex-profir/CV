@@ -1,4 +1,4 @@
-// The Playground on a phone (spec US5): the "best on desktop" screen, from
+// The Playground on a phone: the "best on desktop" screen, from
 // its icon and from a shared link, with Share link and Copy link; no editor,
 // no download and no run.
 import { createHash, randomBytes } from 'node:crypto';
@@ -59,7 +59,7 @@ async function expectNothingLoaded(page: Page, engineRequests: string[]): Promis
   expect(engineRequests).toEqual([]);
 }
 
-describe('008-typescript-playground-FR-058: on a phone the Playground shows the "best on desktop" screen', () => {
+describe('PLAY-058: on a phone the Playground shows the "best on desktop" screen', () => {
   test("the icon opens the screen full screen with the design's words, Share link and Copy link, and nothing of the editor", async () => {
     const { page, engineRequests } = await phone();
     await openFromHome(page);
@@ -138,7 +138,7 @@ describe('008-typescript-playground-FR-058: on a phone the Playground shows the 
   });
 });
 
-describe('008-typescript-playground-FR-059: the link the screen passes on opens the Playground at a desktop width', () => {
+describe('PLAY-059: the link the screen passes on opens the Playground at a desktop width', () => {
   test('the copied link opens the Playground at 1440 with the starting example', async () => {
     const { page } = await phone();
     await openFromHome(page);
@@ -186,7 +186,7 @@ describe('008-typescript-playground-FR-059: the link the screen passes on opens 
   });
 });
 
-describe('008-typescript-playground-FR-060: a shared link opened on a phone shows the link screen and runs nothing', () => {
+describe('PLAY-060: a shared link opened on a phone shows the link screen and runs nothing', () => {
   test('a link pasted into a tab already on the site shows the link screen, and changes the open screen', async () => {
     const path = linkPath(JSON.stringify({ c: 'console.log("pasted on a phone");' }));
     const { page, engineRequests } = await phone({});
@@ -224,7 +224,7 @@ describe('008-typescript-playground-FR-060: a shared link opened on a phone show
 const REFUSE_CLIPBOARD = () => Object.defineProperty(Clipboard.prototype, 'writeText', { configurable: true, value: () => Promise.reject(new DOMException('refused', 'NotAllowedError')) });
 const LINK_FIELD = '.playground-mobile-link input';
 
-describe('008-typescript-playground-FR-052: on a phone, a link that can\'t be copied shows in a field', () => {
+describe('PLAY-052: on a phone, a link that can\'t be copied shows in a field', () => {
   test.each([[375], [320]])('at %i px: Copy link shows it selected, and the card still fits', async (width) => {
     const { page } = await phone({
       width,
@@ -244,7 +244,7 @@ describe('008-typescript-playground-FR-052: on a phone, a link that can\'t be co
   });
 });
 
-describe('008-typescript-playground-FR-055: on a phone, code too long for a link says so', () => {
+describe('PLAY-055: on a phone, code too long for a link says so', () => {
   const planted = (code: string, refuse: boolean) => async (target: Page) => {
     await target.addInitScript((kept) => localStorage.setItem('cv-playground', kept), JSON.stringify({ format: 1, code, options: {} }));
     if (refuse) await target.addInitScript(REFUSE_CLIPBOARD);

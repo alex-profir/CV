@@ -3,7 +3,7 @@ import type { Problem } from './report.ts';
 import { definitionsOf, firstDefinitions } from './sources.ts';
 import type { Definition, SourceRead } from './sources.ts';
 
-// The CSS properties a typography token expands to (research R10).
+// The CSS properties a typography token expands to (tokens research R10).
 export const TYPOGRAPHY_PARTS = [
   'font-family',
   'font-size',
@@ -18,7 +18,7 @@ export const TYPOGRAPHY_PARTS = [
 const PART = /^[A-Za-z0-9_-]+$/;
 
 // How code reads a token: `--token-` and the name in lower case, with `.` and
-// `_` replaced by `-` (research R9). @cv/tokens builds the same name.
+// `_` replaced by `-` (tokens research R9). @cv/tokens builds the same name.
 export function codeName(name: string): string {
   return `--token-${name.toLowerCase().replace(/[._]/g, '-')}`;
 }
@@ -28,7 +28,7 @@ export function isBreakpoint(name: string): boolean {
 }
 
 // Custom properties and custom media names starting with `--token-`,
-// ignoring case, belong to tokens (FR-051).
+// ignoring case, belong to tokens (TOKENS-051).
 export function inTokenNamespace(cssName: string): boolean {
   return cssName.toLowerCase().startsWith('--token-');
 }
@@ -49,7 +49,7 @@ export function mediaNames(types: Map<string, string>): Set<string> {
   return new Set([...types.keys()].filter(isBreakpoint).map(codeName));
 }
 
-// FR-020 for one definition: an empty part, or one with other characters
+// TOKENS-020 for one definition: an empty part, or one with other characters
 // than ASCII letters, digits, hyphens and underscores, at its key.
 export function unusableNames(read: SourceRead): Problem[] {
   return definitionsOf(read).flatMap((definition) => {
@@ -69,14 +69,14 @@ export function unusableNames(read: SourceRead): Problem[] {
   });
 }
 
-// FR-021, FR-022 and FR-047 over every definition of the given sources.
+// TOKENS-021, TOKENS-022 and TOKENS-047 over every definition of the given sources.
 export function crossSourceNameRules(reads: SourceRead[]): Problem[] {
   const problems: Problem[] = [];
   const first = firstDefinitions(reads);
   const all = reads.flatMap(definitionsOf);
   const names = [...first.keys()].sort(compare);
 
-  // Names code would read the same, typography parts included (FR-021).
+  // Names code would read the same, typography parts included (TOKENS-021).
   const byCode = new Map<string, Set<string>>();
   const add = (code: string, name: string) => byCode.set(code, (byCode.get(code) ?? new Set()).add(name));
   for (const definition of all) {
@@ -97,7 +97,7 @@ export function crossSourceNameRules(reads: SourceRead[]): Problem[] {
     });
   }
 
-  // A token that is also a group of other tokens (FR-022).
+  // A token that is also a group of other tokens (TOKENS-022).
   for (const name of names) {
     const longer = names.find((candidate) => candidate.startsWith(`${name}.`));
     if (longer === undefined) continue;
@@ -109,7 +109,7 @@ export function crossSourceNameRules(reads: SourceRead[]): Problem[] {
     });
   }
 
-  // A name in both sources (FR-047).
+  // A name in both sources (TOKENS-047).
   const firstIn = (source: Definition['source']) => firstDefinitions(reads.filter((read) => read.source === source));
   const exported = firstIn('export');
   for (const [name, definition] of firstIn('motion')) {

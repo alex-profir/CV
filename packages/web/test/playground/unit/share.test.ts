@@ -1,4 +1,4 @@
-// Shared links (contracts/share-link.md, research R16): making and reading
+// Shared links (playground contracts/share-link.md, playground research R16): making and reading
 // `#playground=1.<payload>.<check>`.
 import { createHash } from 'node:crypto';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
@@ -46,8 +46,8 @@ function noise(length: number): string {
 
 const OPTION_SETS: ChangedOptions[] = [{}, { target: 'ES2017', noUnusedLocals: true }, withStrict({}, false), { exactOptionalPropertyTypes: true, removeComments: true }];
 
-describe('008-typescript-playground-FR-052: Share makes a link that carries the code and the changed options', () => {
-  test('every example, with and without options, comes back with identical code and options (SC-007)', async () => {
+describe('PLAY-052: Share makes a link that carries the code and the changed options', () => {
+  test('every example, with and without options, comes back with identical code and options (PLAY-053)', async () => {
     const codes = [...examples(true), ...examples(false)].map((example) => example.code);
     codes.push('const s = "naïve — ✓ 😀";\n\tconsole.log(s);', '', '#playground=1.a.b');
     for (const code of codes) {
@@ -83,7 +83,7 @@ describe('008-typescript-playground-FR-052: Share makes a link that carries the 
   });
 });
 
-describe('008-typescript-playground-FR-055: code too long for a link makes no link', () => {
+describe('PLAY-055: code too long for a link makes no link', () => {
   test('the full link is at most 8,000 characters; one more character makes no link and gives the length', async () => {
     expect(LINK_LIMIT).toBe(8000);
     const code = noise(5000);
@@ -104,7 +104,7 @@ describe('008-typescript-playground-FR-055: code too long for a link makes no li
   });
 });
 
-describe('008-typescript-playground-FR-056: a cut-off, altered or garbled link is broken, and reading it never runs or throws', () => {
+describe('PLAY-056: a cut-off, altered or garbled link is broken, and reading it never runs or throws', () => {
   test('no fragment is none, #playground alone is app', async () => {
     expect(await readLink(`${ORIGIN}/`)).toEqual({ kind: 'none' });
     expect(await readLink(`${ORIGIN}/#about`)).toEqual({ kind: 'none' });

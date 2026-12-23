@@ -26,7 +26,7 @@ function ofType(options: Parameters<typeof tokenProject>[0], type: string) {
     .map(({ subject, location, detail }) => ({ subject, location, detail }));
 }
 
-describe('003-design-tokens-FR-020: names code cannot use are reported', () => {
+describe('TOKENS-020: names code cannot use are reported', () => {
   test.each([
     ['color..x', (penpot: Record<string, any>) => (penpot.base['color..x'] = token('#000000', 'color')), 'color..x', 'color..x', 'has an empty name part'],
     ['an empty key', (penpot: Record<string, any>) => (penpot.base[''] = token('#000000', 'color')), '', '', 'has an empty name part'],
@@ -57,7 +57,7 @@ describe('003-design-tokens-FR-020: names code cannot use are reported', () => {
   });
 });
 
-describe('003-design-tokens-FR-021: names code would read the same are reported', () => {
+describe('TOKENS-021: names code would read the same are reported', () => {
   test.each([
     [
       'space.1-5 and space.1.5',
@@ -108,7 +108,7 @@ describe('003-design-tokens-FR-021: names code would read the same are reported'
   });
 });
 
-describe('003-design-tokens-FR-022: a name that is both a token and a group is reported', () => {
+describe('TOKENS-022: a name that is both a token and a group is reported', () => {
   test('in one set, through a dotted key', () => {
     const penpot = sample((value) => (value.light.color = { ...value.light.color, primary: token('#000000', 'color'), 'primary.light': token('#333333', 'color') }));
     expect(ofType({ penpot }, 'token-used-as-group')).toEqual([
@@ -135,7 +135,7 @@ describe('003-design-tokens-FR-022: a name that is both a token and a group is r
   });
 });
 
-describe('003-design-tokens-FR-047: a name is defined in only one of the two sources', () => {
+describe('TOKENS-047: a name is defined in only one of the two sources', () => {
   test('a name in both sources is one duplicate-token at the motion definition', () => {
     const penpot = sample((value) => (value.base.motion = { duration: { fast: token('150', 'number') } }));
     const exported = keyAt(EXPORT_FILE, penpot, 'fast');

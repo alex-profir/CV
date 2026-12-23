@@ -1,6 +1,6 @@
 // What a run set out to test and what has passed so far, so the next run can
-// take only the rest (FR-039). It's kept by branch under the clone's git
-// directory, beside the results (FR-037).
+// take only the rest (TRACE-039). It's kept by branch under the clone's git
+// directory, beside the results (TRACE-037).
 import fs from 'node:fs';
 import path from 'node:path';
 

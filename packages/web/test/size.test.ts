@@ -1,5 +1,5 @@
-// The shell's script stays small with the Playground in it (008 SC-009,
-// research R2): the Playground's interface adds at most 45 KB, brotli, to
+// The shell's script stays small with the Playground in it (PLAY-009,
+// cv-page research R2): the Playground's interface adds at most 45 KB, brotli, to
 // the `os` script, and the engine is reached only through the page's
 // `data-playground`, never named in the script.
 import fs from 'node:fs';
@@ -8,8 +8,8 @@ import zlib from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { builtSite } from './helpers/site.ts';
 
-// The built `os` script's brotli size (quality 11) before 008, from
-// a3f9532 (008 tasks.md T002).
+// The built `os` script's brotli size (quality 11) before the Playground, from
+// a3f9532.
 const BASE_BROTLI = 98_293;
 const BUDGET = 45_000;
 
@@ -20,7 +20,7 @@ function osScript(): { name: string; text: string } {
   return { name: file.path, text: fs.readFileSync(path.join(site.dir, file.path), 'utf8') };
 }
 
-describe('the os script with the Playground (SC-009)', () => {
+describe('the os script with the Playground (PAGE-049)', () => {
   test(`its brotli size is at most ${BASE_BROTLI} + ${BUDGET} bytes`, () => {
     const { text } = osScript();
     const size = zlib.brotliCompressSync(Buffer.from(text), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }).length;

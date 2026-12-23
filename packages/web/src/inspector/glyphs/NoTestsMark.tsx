@@ -1,4 +1,4 @@
-// The mark before "No test covers this yet.": a dashed ring (007 design).
+// The mark before "No test covers this yet.": a dashed ring (the inspector design).
 // Original.
 export function NoTestsMark() {
   return (

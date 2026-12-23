@@ -1,4 +1,4 @@
-// Reset settings when the browser can't keep them (012-settings US4, FR-063
+// Reset settings when the browser can't keep them (SETTINGS-063
 // from Data's side) on the real build: the defaults still return for the
 // visit, and Data says the settings aren't kept.
 import { describe, expect, test, vi } from 'vitest';
@@ -19,7 +19,7 @@ const REFUSE = () => {
   }
 };
 
-describe("012-settings-FR-063: with storage refusing, Reset settings still returns the defaults for the visit and the notice shows", () => {
+describe("SETTINGS-063: with storage refusing, Reset settings still returns the defaults for the visit and the notice shows", () => {
   test('Ember and Largest chosen, then Reset settings: Graphite and Default text for the visit, and the not-kept notice in Data', async () => {
     const page = await openSettingsPage({ ...DESKTOP, beforeGoto: async (target) => void (await target.addInitScript(REFUSE)) });
     await choosePreset(page, 'ember');

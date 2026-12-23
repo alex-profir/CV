@@ -20,7 +20,7 @@ export function runCli(cwd: string, args: string[] = []): { status: number | nul
 }
 
 // A small CV with made-up facts that passes every rule. It has no phone
-// (FR-003): tests that need one add the made-up `+44 20 7946 0958`.
+// (CONTENT-003): tests that need one add the made-up `+44 20 7946 0958`.
 export const SAMPLE_RESUME = {
   $schema: 'https://cdn.jsdelivr.net/npm/@jsonresume/schema@1.3.1/schema.json',
   basics: {
@@ -38,7 +38,7 @@ export const SAMPLE_RESUME = {
   ],
 };
 
-// The starting site data rules and document (contracts/site-data-rules.md).
+// The starting site data rules and document (content contracts/site-data-rules.md).
 export const STARTING_RULES = {
   $schema: 'http://json-schema.org/draft-07/schema#',
   title: 'Site data',

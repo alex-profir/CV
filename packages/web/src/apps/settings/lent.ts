@@ -1,5 +1,5 @@
 // What the shell lent Settings' bundle at mount, and the one store of the
-// page's settings the bundle keeps (012-settings contracts/settings-app.md).
+// page's settings the bundle keeps (settings contracts/settings-app.md).
 import { useSyncExternalStore } from 'react';
 import type { Settings as Values } from '../../settings/core.ts';
 import type { SettingsHost } from './host.ts';
@@ -34,7 +34,7 @@ export function useMedia(query: string): boolean {
 }
 
 // An attribute of the root, kept in step (the wallpaper starter's
-// `data-wallpaper-available`, contracts/wallpaper.md).
+// `data-wallpaper-available`, settings contracts/wallpaper.md).
 export function useRootData(name: string): string | undefined {
   return useSyncExternalStore(
     (changed) => {

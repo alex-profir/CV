@@ -1,6 +1,6 @@
-// The CV's body, shared by /cv and the shell's CV app (005 research R5): the
+// The CV's body, shared by /cv and the shell's CV app (os-shell research R5): the
 // basics block, then each supported section with at least one entry shown,
-// in the design's order (004 FR-001). `as` is `main` on /cv and `div` in the
+// in the design's order (PAGE-001). `as` is `main` on /cv and `div` in the
 // shell, where the desktop area or the mobile shell is the page's main.
 import type { ReactNode } from 'react';
 import type { Resume } from '@cv/content';
@@ -19,7 +19,7 @@ import type { SupportedSection } from '../supported.ts';
 const entries = <T,>(list: T[] | undefined, parts: (entry: T) => EntryParts | null) =>
   (list ?? []).map(parts).filter((entry): entry is EntryParts => entry !== null);
 
-// Each section's content, or null when it has nothing to show (FR-004).
+// Each section's content, or null when it has nothing to show (PAGE-004).
 function sectionContent(resume: Resume, section: SupportedSection): ReactNode | null {
   switch (section) {
     case 'work': {
@@ -49,11 +49,11 @@ function sectionContent(resume: Resume, section: SupportedSection): ReactNode | 
   }
 }
 
-// `download` is the intro's download row, which only /cv gives (011 FR-005).
+// `download` is the intro's download row, which only /cv gives (PDF-005).
 export function CvDocument({ resume, openTo, as: Root, download }: { resume: Resume; openTo?: string; as: 'main' | 'div'; download?: DownloadLink }) {
   const sections = SUPPORTED_SECTIONS.map((section) => ({ section, content: sectionContent(resume, section) })).filter(({ content }) => content !== null);
   return (
-    <Root className="cv" data-req="004-cv-page-FR-001 004-cv-page-FR-014 004-cv-page-FR-025 004-cv-page-FR-027">
+    <Root className="cv" data-req="PAGE-001 PAGE-014 PAGE-025 PAGE-027">
       <Intro basics={resume.basics ?? {}} openTo={openTo} download={download} />
       {sections.map(({ section, content }, index) => (
         <Section key={section} id={section} number={index + 1} heading={siteText.sections[section]}>

@@ -1,12 +1,12 @@
-// Shared links (contracts/share-link.md, research R16, FR-052 to FR-057):
+// Shared links (playground contracts/share-link.md, playground research R16, PLAY-052 to PLAY-057):
 // `#playground=1.<payload>.<check>`, made and read in the `os` script so the
 // mobile screen reads links without the engine. Reading never throws and
-// never runs anything; nothing here reaches the runner (FR-053).
+// never runs anything; nothing here reaches the runner (PLAY-053).
 import { changedOptions, readOptions, settle } from './compiler-options.ts';
 import type { ChangedOptions } from './compiler-options.ts';
 import type { ReadLink } from './types.ts';
 
-// The longest link Share makes, origin included (FR-055).
+// The longest link Share makes, origin included (PLAY-055).
 export const LINK_LIMIT = 8000;
 // Reading stops inflating here and calls the link broken: what a link of the
 // longest length can hold, as base64url carries 3 bytes in 4 characters and
@@ -73,7 +73,7 @@ async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array | nul
 }
 
 // The link for this code and these options, or the length it would have had
-// when that passes the limit (FR-052, FR-055).
+// when that passes the limit (PLAY-052, PLAY-055).
 export async function makeLink(origin: string, code: string, options: ChangedOptions): Promise<{ link: string } | { tooLong: number }> {
   const changed = changedOptions(settle(options));
   const content = Object.keys(changed).length === 0 ? { c: code } : { c: code, o: changed };
@@ -99,7 +99,7 @@ async function readShared(value: string): Promise<{ code: string; options: Chang
   return { code: content['c'], ...readOptions(content['o'] ?? {}) };
 }
 
-// What the address holds (contracts/share-link.md Reading a link).
+// What the address holds (playground contracts/share-link.md Reading a link).
 export async function readLink(href: string): Promise<ReadLink> {
   const fragment = fragmentOf(href);
   if (fragment === FRAGMENT) return { kind: 'app' };
@@ -127,5 +127,5 @@ export function holdsLink(href: string): boolean {
 // Whether it holds shared code, sound or not, rather than the app alone.
 export const holdsCode = (href: string): boolean => fragmentOf(href).startsWith(`${FRAGMENT}=`);
 
-// The link that opens the Playground with what it holds (FR-059).
+// The link that opens the Playground with what it holds (PLAY-059).
 export const appLink = (origin: string): string => `${origin}/#${FRAGMENT}`;

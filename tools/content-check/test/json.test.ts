@@ -14,7 +14,7 @@ function read(content: string | Buffer) {
   return readDocument(root, FILE);
 }
 
-describe('002-cv-content-FR-029: an unreadable document is reported at its first error', () => {
+describe('CONTENT-029: an unreadable document is reported at its first error', () => {
   test('a missing comma, a trailing comma and an unclosed string give the error position', () => {
     const missing = read('{\n  "a": 1\n  "b": 2\n}\n');
     expect(missing.state).toBe('unreadable');

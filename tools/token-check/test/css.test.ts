@@ -37,7 +37,7 @@ const unknown = (css: string, name: string, media = false) =>
 const local = (css: string, name: string) =>
   `${pos(css, name)} local-in-token-namespace ${name}: --token- names are reserved for tokens; use another name for a local variable`;
 
-describe('003-design-tokens-FR-026: every token name a style sheet reads exists', () => {
+describe('TOKENS-026: every token name a style sheet reads exists', () => {
   test('a token that exists gives nothing', () => {
     expect(check(rule('color: var(--token-color-text-primary);'))).toEqual([]);
   });
@@ -54,7 +54,7 @@ describe('003-design-tokens-FR-026: every token name a style sheet reads exists'
   });
 });
 
-describe('003-design-tokens-FR-051: local variables stay out of the token namespace', () => {
+describe('TOKENS-051: local variables stay out of the token namespace', () => {
   test('a local variable set from a token gives nothing', () => {
     expect(check(rule('--card-gap: var(--token-space-4);', 'gap: var(--card-gap);'))).toEqual([]);
   });
@@ -70,7 +70,7 @@ describe('003-design-tokens-FR-051: local variables stay out of the token namesp
   });
 });
 
-describe('003-design-tokens-FR-052: breakpoint tokens are read as custom media', () => {
+describe('TOKENS-052: breakpoint tokens are read as custom media', () => {
   test('a breakpoint token in a media query gives nothing', () => {
     expect(check(`@media (--token-breakpoint-wide) {\n${rule('padding: var(--token-space-4);')}}\n`)).toEqual([]);
     expect(check(`@media not (--token-breakpoint-wide) {\n${rule('padding: var(--token-space-4);')}}\n`)).toEqual([]);
@@ -84,13 +84,13 @@ describe('003-design-tokens-FR-052: breakpoint tokens are read as custom media',
   });
 });
 
-describe('003-design-tokens-FR-058: only names are checked, not which property reads them', () => {
+describe('TOKENS-058: only names are checked, not which property reads them', () => {
   test('a color token used as a padding gives nothing', () => {
     expect(check(rule('padding: var(--token-color-text-primary);'))).toEqual([]);
   });
 });
 
-describe('003-design-tokens-FR-027: literal design values in style sheets are reported', () => {
+describe('TOKENS-027: literal design values in style sheets are reported', () => {
   test('a length', () => {
     const css = rule('padding: 12px;');
     expect(check(css)).toEqual([literal(css, 'length', '12px')]);
@@ -142,7 +142,7 @@ describe('003-design-tokens-FR-027: literal design values in style sheets are re
   });
 });
 
-describe('003-design-tokens-FR-029: neutral values are not reported', () => {
+describe('TOKENS-029: neutral values are not reported', () => {
   test.each([
     ['zero in any unit', ['margin: 0;', 'padding: 0px;', 'transition-duration: 0s;']],
     [
@@ -163,7 +163,7 @@ describe('003-design-tokens-FR-029: neutral values are not reported', () => {
   });
 });
 
-describe('003-design-tokens-FR-030: keywords from the built-in palettes are reported where the property takes them', () => {
+describe('TOKENS-030: keywords from the built-in palettes are reported where the property takes them', () => {
   test('a named color, a line width and a font size keyword', () => {
     const css = rule('color: rebeccapurple;', 'border-width: thin;', 'font-size: x-large;');
     expect(check(css)).toEqual([literal(css, 'color', 'rebeccapurple'), literal(css, 'length', 'thin'), literal(css, 'length', 'x-large')]);
@@ -174,7 +174,7 @@ describe('003-design-tokens-FR-030: keywords from the built-in palettes are repo
   });
 });
 
-describe('003-design-tokens-FR-031: fallbacks are checked', () => {
+describe('TOKENS-031: fallbacks are checked', () => {
   test('the fallback of a token', () => {
     const css = rule('color: var(--token-color-text-primary, #000000);');
     expect(check(css)).toEqual([fallback(css, 'color', '#000000')]);
@@ -186,7 +186,7 @@ describe('003-design-tokens-FR-031: fallbacks are checked', () => {
   });
 });
 
-describe('003-design-tokens-FR-032: comments are not read', () => {
+describe('TOKENS-032: comments are not read', () => {
   test('values in a comment give nothing', () => {
     expect(check(`/* #1a1a1a and 12px */\n${rule('color: var(--token-color-text-primary);')}`)).toEqual([]);
     expect(check(rule('border: var(--token-space-4) /* 2px */ solid var(--token-color-text-primary);'))).toEqual([]);
@@ -198,14 +198,14 @@ describe('003-design-tokens-FR-032: comments are not read', () => {
   });
 });
 
-describe('003-design-tokens-FR-053: a plain number in stroke-width is a length', () => {
+describe('TOKENS-053: a plain number in stroke-width is a length', () => {
   test('stroke-width: 2', () => {
     const css = rule('stroke-width: 2;');
     expect(check(css)).toEqual([`${pos(css, '2;')} literal-value length: 2 is a length written out; use a token`]);
   });
 });
 
-describe('003-design-tokens-FR-056: system colors are allowed only where forced colors are active', () => {
+describe('TOKENS-056: system colors are allowed only where forced colors are active', () => {
   const forced = (prelude: string, inner: string) => `@media ${prelude} {\n  .button:focus-visible {\n    ${inner}\n  }\n}\n`;
 
   test('a system color in a forced-colors condition, directly or nested, gives nothing', () => {
@@ -233,7 +233,7 @@ describe('003-design-tokens-FR-056: system colors are allowed only where forced 
   });
 });
 
-describe('003-design-tokens-FR-057: no comment switches the search off', () => {
+describe('TOKENS-057: no comment switches the search off', () => {
   test.each([
     ['an ignore comment', rule('padding: 12px; /* token-check: ignore */')],
     ['a disable block', `/* token-check-disable */\n${rule('padding: 12px;')}/* token-check-enable */\n`],

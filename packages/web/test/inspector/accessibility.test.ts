@@ -1,5 +1,5 @@
 // WCAG 2.2 A and AA in every inspector state of both shells, and zoomed,
-// text-zoomed or with text spacing (FR-024, SC-007). axe runs through the
+// text-zoomed or with text spacing (INSPECT-024). axe runs through the
 // site check's accessibility part, sideways scroll through its layout
 // part, and clipping and overlap in the view by the check below.
 import { describe, expect, test, vi } from 'vitest';
@@ -36,7 +36,7 @@ const STATES: readonly State[] = [
   { name: 'about-specs', reach: (page, shell) => showSpecs(page, 'about', shell) },
 ];
 
-describe('007-requirement-inspector-FR-024: axe finds nothing in any inspector state (SC-007)', () => {
+describe('INSPECT-024: axe finds nothing in any inspector state', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     for (const state of STATES) {
       test(`${shell}, ${state.name}`, async () => {
@@ -133,7 +133,7 @@ const ZOOMS: { name: string; options: ShellOptions }[] = [
   { name: '400% zoom of 1280 × 1024', options: { ...SHELL_PAGE.mobile, width: 320, height: 256, deviceScaleFactor: 4 } },
 ];
 
-describe('007-requirement-inspector-FR-024: zoomed, text-zoomed and spaced, the view\'s text is neither clipped nor overlapping', () => {
+describe('INSPECT-024: zoomed, text-zoomed and spaced, the view\'s text is neither clipped nor overlapping', () => {
   for (const zoom of ZOOMS) {
     test(zoom.name, async () => {
       const page = await openShell(zoom.options);

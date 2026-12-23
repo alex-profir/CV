@@ -1,4 +1,4 @@
-// The list (010-files-app design D01, D02, P02, P03; research R16): one
+// The list (design/files/wireframes.md; files research R16): one
 // list box with one Tab stop, its active option named by
 // `aria-activedescendant`. Each option shows its kind's glyph, its name (a
 // folder's with a trailing slash), its kind and "Read only" in words, and a
@@ -7,7 +7,7 @@
 // An option's accessible name is its text (R16), so what it shows is always
 // in its name in the same order (WCAG 2.5.3). The kind comes last in the
 // document and is placed in its column by the grid; where its column isn't
-// shown it stays as hidden text, so the name still holds it (FR-036).
+// shown it stays as hidden text, so the name still holds it (FILES-036).
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, RefObject } from "react";
 import {
@@ -46,7 +46,7 @@ function settle(from: HTMLElement, editor: boolean): void {
 // Where the name field sits: over its row's name, in the layer over the list.
 type Spot = { top: number; left: number; width: number };
 
-// The name field (D05, D06): the whole name selected, Enter confirms,
+// The name field: the whole name selected, Enter confirms,
 // Escape keeps the name it had, and a refusal shows under it in words with
 // the typed name kept. It sits over its row's name rather than inside the
 // row, since an option can't hold a control (its children are presentational).
@@ -147,7 +147,7 @@ function NameField({
       spellCheck={false}
       autoCapitalize="off"
       autoComplete="off"
-      data-req="010-files-app-FR-031 010-files-app-FR-033"
+      data-req="FILES-031 FILES-033"
       onChange={(event) => typeName(event.currentTarget.value)}
       onKeyDown={onKeyDown}
       onBlur={onBlur}
@@ -197,7 +197,7 @@ export function List({
     // The name field's keys are its own.
     if (event.target !== event.currentTarget) return;
     // Research R13: Up is Backspace, and Cmd+Up on a Mac or Alt+Up elsewhere;
-    // Delete is also Cmd+Backspace on a Mac. None is a shell shortcut (FR-007).
+    // Delete is also Cmd+Backspace on a Mac. None is a shell shortcut (FILES-007).
     const mac = host().mac;
     const only = (meta: boolean, alt: boolean) =>
       event.metaKey === meta &&
@@ -254,7 +254,7 @@ export function List({
           aria-label={placeOf(folder)}
           aria-activedescendant={at < 0 ? undefined : optionId(at)}
           data-focus-home=""
-          data-req="010-files-app-FR-002 010-files-app-FR-035 010-files-app-FR-036"
+          data-req="FILES-002 FILES-035 FILES-036"
           onKeyDown={onKeyDown}
         >
           {rows.map((row, index) => {
@@ -284,12 +284,12 @@ export function List({
                   {named === null ? row.name : named.typed}
                   {row.kind === "folder" && <span aria-hidden="true">/</span>}
                 </span>
-                <span className="files-kind" data-req="010-files-app-FR-004">
+                <span className="files-kind" data-req="FILES-004">
                   {kind}
                 </span>
                 <span
                   className="files-mark"
-                  {...(row.readOnly ? { 'data-req': '010-files-app-FR-004' } : {})}
+                  {...(row.readOnly ? { 'data-req': 'FILES-004' } : {})}
                 >
                   {row.readOnly && (
                     <>
@@ -318,7 +318,7 @@ export function List({
             );
           })}
         </div>
-        {/* The name field, over its row's name (D05). */}
+        {/* The name field, over its row's name. */}
         {naming !== null && rows.some((row) => row.path === naming.path) && (
           <div className="files-name-layer">
             <NameField
@@ -329,7 +329,7 @@ export function List({
           </div>
         )}
         {/* The list's focus ring, over the rows, which a scrolling list's own
-          outline would sit under (FR-035). */}
+          outline would sit under (FILES-035). */}
         <span className="files-list-ring" aria-hidden="true" />
       </div>
       {rows.length === 0 && <p className="files-empty">{filesText.empty}</p>}

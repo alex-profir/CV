@@ -1,5 +1,5 @@
 // The moving wallpaper's real bundle with vgpu's mock adapter for its GPU,
-// the GPU being the only thing faked (012-settings T122). transition-
+// the GPU being the only thing faked. transition-
 // wallpaper.test.ts builds this file as the site builds the bundle and
 // serves it in place of `wallpaper-`. Each parameters write the device's
 // queue takes is kept in `window.wallpaperWrites` with the root's two glow

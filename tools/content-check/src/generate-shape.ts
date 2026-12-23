@@ -1,6 +1,6 @@
 // `npm run content-shape`: writes the shape description of both documents from
-// the derived official schema and the site data rules (research R10). The only
-// command in this feature that writes a file.
+// the derived official schema and the site data rules (content research R10). The only
+// content command that writes a file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readDocument } from './json.ts';

@@ -1,4 +1,4 @@
-// The OS reducer (data-model.md Actions and transitions). Pure: it returns
+// The OS reducer (os-shell data-model.md Actions and transitions). Pure: it returns
 // the next state, with the focus moves and announcements it causes appended
 // to `effects` for the Os root to run, and never mutates its arguments. An
 // action that doesn't apply returns `state` itself.
@@ -24,7 +24,7 @@ export function viewName(id: WindowId, context: ReducerContext): string {
 }
 
 // Whether a view can show in a shell: About always, an app when it declares
-// the shell (FR-003).
+// the shell (SHELL-003).
 function supports(view: ViewId, shell: ShellName, context: ReducerContext): boolean {
   return view === 'about' || context.apps.some((app) => app.id === view && app.shells.includes(shell));
 }
@@ -44,7 +44,7 @@ function frontShown(windows: readonly WindowState[]): { windows: WindowState[]; 
   return shown === undefined ? { windows: [...windows], focused: null } : { windows: raise(windows, idOf(shown)), focused: idOf(shown) };
 }
 
-// Where focus goes once `view` is closed or minimized (FR-023, FR-063): the
+// Where focus goes once `view` is closed or minimized (SHELL-023, SHELL-063): the
 // new front window's title, or the app's dock item, or the site menu's
 // title for About this site.
 function focusAfterLeaving(id: WindowId, focused: WindowId | null): Effect {
@@ -66,7 +66,7 @@ function update(windows: readonly WindowState[], id: WindowId, change: (window: 
 }
 
 // A session ends when its window stops being the focused, restored one
-// (data-model.md Invariants), keeping the geometry it reached.
+// (os-shell data-model.md Invariants), keeping the geometry it reached.
 function settle(state: OsState): OsState {
   const session = state.session;
   if (session === null) return state;
@@ -91,7 +91,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
     case 'hydrated': {
       if (state.shell !== 'both') return state;
       if (action.shell === 'mobile' || action.area === null) {
-        // The phone starts on its home screen (FR-005).
+        // The phone starts on its home screen (SHELL-005).
         return { ...state, shell: 'mobile', area: null, windows: [], focused: null };
       }
       const measured = action.area;
@@ -105,7 +105,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       if (state.shell === 'both' || state.shell === action.shell) return state;
       if (action.shell === 'mobile') {
         // The focused window's view opens full screen, or the home screen
-        // shows; windows keep their flags for the way back (research R12). A
+        // shows; windows keep their flags for the way back (os-shell research R12). A
         // keyboard move or resize ends where it is.
         const view = state.focused === null ? null : viewOf(state.focused);
         const open = view !== null && supports(view, 'mobile', context) ? view : null;
@@ -135,7 +135,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
     }
 
     case 'restore': {
-      // The kept layout, after hydration (012-settings FR-075, FR-076): known
+      // The kept layout, after hydration (SETTINGS-075, SETTINGS-076): known
       // windows only, once each, a document's only for an app that opens
       // documents; the focused one in front; fitted to this area; a layout
       // of the other shell then follows the shell switch. Nothing animates,
@@ -183,7 +183,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
         existing === undefined
           ? [{ ...(document ? { id: action.view } : {}), ...freeKey(state.windows, action.view), view, geometry: placeOpen(view, document, state.windows, area, metrics), minimized: false, maximized: null, placement: 'set' as const }, ...state.windows]
           : raise(update(state.windows, action.view, (window) => (window.minimized ? { ...window, minimized: false } : window)), action.view);
-      // A new window shows its app (007 FR-004), even if the view was left
+      // A new window shows its app (INSPECT-004), even if the view was left
       // showing its specs on mobile before a shell change.
       const specs = existing === undefined ? withoutSpecs(state.specs, action.view) : state.specs;
       return { ...state, windows, focused: action.view, specs, effects: withEffects(focusOn({ kind: 'window-title', view: action.view })) };
@@ -201,7 +201,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
       const shown = state.windows.filter((window) => !window.minimized);
       if (shown.length === 0) return state;
       // The front window goes behind the others, so repeated presses visit
-      // every shown window in turn (FR-026).
+      // every shown window in turn (SHELL-026).
       const order = state.focused === null || shown.length === 1 ? shown : [...shown.slice(1), shown[0]!];
       const windows = [...order, ...state.windows.filter((window) => window.minimized)];
       const focused = idOf(windows[0]!);
@@ -388,7 +388,7 @@ function reduce(state: OsState, action: OsAction, context: ReducerContext): OsSt
 // A new window's box: a document's window 'playgroundOffset' right of and
 // below the front window of its app, inside the area, shortened as the
 // Playground's own is so its title bar stays clear of the bottom
-// (010-files-app FR-050); any other is placed as geometry.ts sets.
+// (FILES-050); any other is placed as geometry.ts sets.
 function placeOpen(view: ViewId, document: boolean, windows: readonly WindowState[], area: NonNullable<OsState['area']>, metrics: ReducerContext['metrics']): Geometry {
   const front = document ? windows.find((window) => !window.minimized && window.view === view) : undefined;
   if (front === undefined) return placeWindow(view, windows, area, metrics);

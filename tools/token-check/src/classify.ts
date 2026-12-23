@@ -3,14 +3,14 @@ import type { CssNode, FunctionNode } from 'css-tree';
 import type { Capabilities } from './grammar.ts';
 import type { LiteralKind } from './report.ts';
 
-// Keyword and unit lists for the literal values search (research R15;
-// contracts/literal-values.md), and the rules that classify values with
+// Keyword and unit lists for the literal values search (tokens research R15;
+// tokens contracts/literal-values.md), and the rules that classify values with
 // them. Lists are lower case unless noted, and are matched ignoring case.
 
 const words = (text: string): readonly string[] => Object.freeze(text.trim().split(/\s+/));
 
 // The 148 named colors of CSS Color 4, plus `transparent`, which is neutral
-// (FR-029) but is still a color keyword.
+// (TOKENS-029) but is still a color keyword.
 export const NAMED_COLORS = words(`
   aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet
   brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan
@@ -61,13 +61,13 @@ export const FONT_SIZE_KEYWORDS = words('xx-small x-small small medium large x-l
 
 export const SYSTEM_FONT_KEYWORDS = words('caption icon menu message-box small-caption status-bar');
 
-// Never reported (FR-029).
+// Never reported (TOKENS-029).
 export const NEUTRAL_KEYWORDS = words('inherit initial unset revert currentcolor transparent none auto');
 
 // React DOM 19.3.1's unitless style properties, copied from `facebook/react`
 // tag v19.3.1 `packages/react-dom-bindings/src/shared/isUnitlessNumber.js`.
 // React appends `px` to a non-zero number on any other property, matching
-// these by exact camelCase name (FR-053, research R16).
+// these by exact camelCase name (TOKENS-053, tokens research R16).
 export const REACT_UNITLESS = words(`
   animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth boxFlex
   boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive flexShrink
@@ -115,7 +115,7 @@ export function colorFunctionIsLiteral(node: FunctionNode): boolean {
 
 // The kind of a bare keyword where a property with these capabilities takes
 // it, or null. System colors are allowed inside a forced-colors condition
-// (FR-056), and neutral keywords never count (FR-029).
+// (TOKENS-056), and neutral keywords never count (TOKENS-029).
 export function keywordKind(word: string, capabilities: Capabilities, inForcedColors: boolean): LiteralKind | null {
   if (has(NEUTRAL_KEYWORDS, word)) return null;
   if (capabilities.color && (has(NAMED_COLORS, word) || (!inForcedColors && SYSTEM_COLORS.some((color) => color.toLowerCase() === word.toLowerCase())))) {
@@ -144,7 +144,7 @@ const NO_CAPABILITIES: Capabilities = { color: false, easing: false, lineWidth: 
 
 // The kind of a string whose whole text, trimmed, is one design value: a
 // hex color, a color function, a length or duration with a unit, an easing
-// function, or a full shadow. Otherwise null (research R16).
+// function, or a full shadow. Otherwise null (tokens research R16).
 export function wholeStringKind(text: string): LiteralKind | null {
   const trimmed = text.trim();
   if (trimmed === '') return null;

@@ -1,5 +1,5 @@
-// Checks the committed workflow and ruleset against contracts/ci.md, reading
-// ci.yml as plain text with the same layout rules as 001's and 002's
+// Checks the committed workflow and ruleset against tokens contracts/ci.md, reading
+// ci.yml as plain text with the same layout rules as traceability's and content's
 // repo-settings tests (no YAML parser).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ function job(id: string) {
 
 const REQUIRED = RULESET.rules.find((rule: { type: string }) => rule.type === 'required_status_checks').parameters.required_status_checks;
 
-describe('003-design-tokens-FR-039: every pull request runs the token check, and merging needs it to pass', () => {
+describe('TOKENS-039: every pull request runs the token check, and merging needs it to pass', () => {
   test('the tokens job is named tokens and runs the check after installing', () => {
     expect(JOB_IDS).toContain('tokens');
     expect(job('tokens').name).toBe('tokens');

@@ -1,8 +1,8 @@
 import { NAMED_COLORS } from './classify.ts';
 
 // The 17 token types Penpot 2.18.3 supports in the export, from `penpot/penpot`
-// `common/src/app/common/types/token.cljc` lines 87-107 (research R3), and the
-// two the motion token source holds (research R4).
+// `common/src/app/common/types/token.cljc` lines 87-107 (tokens research R3), and the
+// two the motion token source holds (tokens research R4).
 export const PENPOT_TYPES = [
   'color',
   'dimension',
@@ -62,7 +62,7 @@ export const FONT_WEIGHT_ALIASES: Record<string, readonly string[]> = {
 };
 
 // Penpot's dimension pattern, from `common/src/app/common/files/tokens.cljc`
-// lines 347-361 (research R8).
+// lines 347-361 (tokens research R8).
 const DIMENSION = /^\s*(-?[0-9]+\.?[0-9]*)(px|%)?\s*$/;
 
 const NUMBER = /^\s*-?(?:\d+\.?\d*|\.\d+)\s*$/;
@@ -210,7 +210,7 @@ function cubicBezierProblem(value: unknown): string | null {
 }
 
 // The `invalid-value` detail for a resolved value, or null when Penpot (or,
-// for motion types, the motion token source) accepts it (data-model.md, Value
+// for motion types, the motion token source) accepts it (tokens data-model.md, Value
 // rules). `name` is the token's name, for the breakpoint rule. A type with no
 // rule here gives null: it's reported elsewhere.
 export function valueProblem(type: string, value: unknown, name: string): string | null {

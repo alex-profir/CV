@@ -1,5 +1,5 @@
 // Every design value the shell's scripts need, read once from the tokens
-// (005 research R7, data-model.md Metrics). @cv/os-core reads no token
+// (os-shell research R7, os-shell data-model.md Metrics). @cv/os-core reads no token
 // itself: it gets these numbers. A token that isn't a plain px length or a
 // plain number, or a duration that isn't in ms, throws here, so a bad token
 // fails the build rather than a visit.
@@ -63,26 +63,26 @@ export const METRICS: Metrics = Object.freeze({
 });
 
 // How far a focus indicator reaches past its element: its width and its
-// offset (FR-024), so a window brought into view shows it whole (FR-067).
+// offset (SHELL-024), so a window brought into view shows it whole (SHELL-067).
 export const FOCUS_REACH: number = px('border.thick') + px('space.0_5');
 
-// How far the dock's lens bends what is behind it, at its edges (FR-068).
+// How far the dock's lens bends what is behind it, at its edges (SHELL-068).
 // An SVG filter's attribute can't read a CSS variable, so the dock writes
 // it there from here.
 export const DOCK_LENS: number = px('size.dock-lens');
 
 // The lens's map at the dock's size: its corners, how deep the bevel along its
 // edges is, and how much further red and less far blue are pushed than green,
-// the colour fringe (FR-068, 012-settings design/dock-glass/).
+// the colour fringe (SHELL-068, design/settings/dock-glass/).
 export const DOCK_RADIUS: number = px('radius.dock');
 export const DOCK_BEVEL: number = px('size.dock-bevel');
 export const DOCK_FRINGE: number = plain('scale.dock-fringe');
 
-// The length of the minimize, restore and maximize animations (FR-069,
-// FR-070), outside `Metrics`: os-core never animates.
+// The length of the minimize, restore and maximize animations (SHELL-069,
+// SHELL-070), outside `Metrics`: os-core never animates.
 export const MOTION_BASE_MS: number = ms('motion.duration.base');
 
-// The easing of the open and close animations (research R13), outside
+// The easing of the open and close animations (os-shell research R13), outside
 // `Metrics`: os-core never animates.
 export const MOTION_EASING: string = tokenValue('motion.easing.standard');
 
@@ -91,19 +91,19 @@ export const MOTION_EASING: string = tokenValue('motion.easing.standard');
 export const MOTION_START_SCALE: number = plain('scale.open-start');
 
 // The advance width of the family `font.family.mono` names, in em: a fact of
-// the font file, recorded beside it (006 research R13), in a file of its own so
-// the page's script doesn't carry fonts.json for one number (SC-013).
+// the font file, recorded beside it (terminal research R13), in a file of its own so
+// the page's script doesn't carry fonts.json for one number (TERM-070).
 const windowWidth = px('size.terminal-window-width');
 const padding = px('size.terminal-padding');
 const fontSize = px('font.size.terminal');
 const { advance } = mono;
 
-// The design values the Terminal's scripts need (006 research R13, R22): the
+// The design values the Terminal's scripts need (terminal research R13, R22): the
 // command line's limit, and the desktop window's column count, which the
 // announcements count rows by on both shells.
 export const TERMINAL = Object.freeze({
   maxLength: plain('command-line.max-length'),
-  // How long the cursor blinks after focus or a key press (FR-032).
+  // How long the cursor blinks after focus or a key press (SHELL-032).
   cursorIdle: ms('motion.duration.cursor-idle'),
   windowWidth,
   padding,

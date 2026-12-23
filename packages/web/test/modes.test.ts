@@ -7,7 +7,7 @@ import { serveBuilt, serveFixture } from './helpers/site.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe('004-cv-page-FR-030: with forced colors, text, links, separators and focus stay visible', () => {
+describe('PAGE-030: with forced colors, text, links, separators and focus stay visible', () => {
   test('rules, the timeline, chips, link underlines and the focus outline stay visible on both pages', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {
@@ -58,7 +58,7 @@ describe('004-cv-page-FR-030: with forced colors, text, links, separators and fo
   });
 });
 
-describe('004-cv-page-FR-031: no motion, with or without reduced motion', () => {
+describe('PAGE-031: no motion, with or without reduced motion', () => {
   test('every computed transition and animation duration is 0 on both pages', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {

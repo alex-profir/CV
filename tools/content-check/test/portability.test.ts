@@ -10,7 +10,7 @@ const { validate } = require('@jsonresume/schema') as {
   validate: (resume: unknown, callback: (errors: unknown, valid: boolean) => void) => void;
 };
 
-describe('the CV is valid for JSON Resume\'s own validator (SC-002)', () => {
+describe('the CV is valid for JSON Resume\'s own validator (CONTENT-001)', () => {
   test('@jsonresume/schema reports no error on the real CV', () => {
     const resume = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, RESUME_FILE), 'utf8'));
     let result: { errors: unknown; valid: boolean } | undefined;

@@ -1,4 +1,4 @@
-// The logs (spec US2): each console level with its word and glyph, values
+// The logs: each console level with its word and glyph, values
 // shown by their kind, and nothing the code prints becoming markup.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -18,7 +18,7 @@ async function runCode(page: Page, code: string): Promise<void> {
 
 const entries = async (page: Page) => (await readLogs(page)).filter((row) => row.level !== 'note');
 
-describe('008-typescript-playground-FR-034: the logs show each level and every kind of value', () => {
+describe('PLAY-034: the logs show each level and every kind of value', () => {
   test('each console level with its word and glyph; other methods as log lines; clear empties the logs', async () => {
     const page = await openPlaygroundPage();
     await runCode(page, ['console.log("gone");', 'console.clear();', 'console.log("l");', 'console.info("i");', 'console.warn("w");', 'console.error("e");', 'console.debug("d");', 'console.table([1]);', 'console.trace("t");'].join('\n'));
@@ -79,7 +79,7 @@ describe('008-typescript-playground-FR-034: the logs show each level and every k
   });
 });
 
-describe('008-typescript-playground-FR-034: every console call shows its real output', () => {
+describe('PLAY-034: every console call shows its real output', () => {
   test('count, assert and time print what a console prints, and the browser\'s own objects show their state', async () => {
     const page = await openPlaygroundPage();
     await runCode(
@@ -113,7 +113,7 @@ describe('008-typescript-playground-FR-034: every console call shows its real ou
   });
 });
 
-describe('008-typescript-playground-FR-047: nothing the code prints becomes markup', () => {
+describe('PLAY-047: nothing the code prints becomes markup', () => {
   test('logging markup, a link and a style string adds no element, link or style to the page', async () => {
     const page = await openPlaygroundPage();
     // What the logged markup would add if it were markup: an image, the
@@ -139,7 +139,7 @@ describe('008-typescript-playground-FR-047: nothing the code prints becomes mark
   });
 });
 
-describe('008-typescript-playground-FR-034: the logs show what a browser\'s console shows', () => {
+describe('PLAY-034: the logs show what a browser\'s console shows', () => {
   test('placeholders, groups with nothing to show, causes, symbol keys and holes', async () => {
     const page = await openPlaygroundPage();
     await runCode(
@@ -158,7 +158,7 @@ describe('008-typescript-playground-FR-034: the logs show what a browser\'s cons
   });
 });
 
-describe('008-typescript-playground-FR-034: what the code logged shows, whatever comes after it', () => {
+describe('PLAY-034: what the code logged shows, whatever comes after it', () => {
   async function start(page: Page, code: string): Promise<void> {
     await setCode(page, code);
     await waitForCode(page, code);

@@ -1,24 +1,24 @@
-// The Playground's data (data-model.md), as types only: read by the
+// The Playground's data (playground data-model.md), as types only: read by the
 // interface in the `os` script and by the engine, which imports nothing else
-// from the interface (contracts/engine.md).
+// from the interface (playground contracts/engine.md).
 import type { ChangedOptions } from './compiler-options.ts';
 
 export type { ChangedOptions };
 
-// data-model.md TypeScript copy.
+// playground data-model.md TypeScript copy.
 export type EngineManifest = {
   api: 3;
   version: string;
   typescript: string;
   entry: string;
   style: string;
-  // The `ts.worker` file's address, for a program's TypeScript (009 research R12).
+  // The `ts.worker` file's address, for a program's TypeScript (terminal-node research R12).
   compiler: string;
   files: { path: string; bytes: number }[];
   total: number;
 };
 
-// data-model.md Download state.
+// playground data-model.md Download state.
 export type DownloadState =
   | { kind: 'idle' }
   | { kind: 'checking'; nothingStored?: true }
@@ -26,7 +26,7 @@ export type DownloadState =
   | { kind: 'offline'; total: number; stopped: boolean; wontOpen?: boolean }
   | { kind: 'ready'; typescript: string; kept: boolean };
 
-// data-model.md Diagnostic and check result.
+// playground data-model.md Diagnostic and check result.
 export type Diagnostic = {
   line: number;
   column: number;
@@ -45,7 +45,7 @@ export type CheckResult = {
   imports: { line: number; column: number; specifier: string }[];
 };
 
-// data-model.md Log book.
+// playground data-model.md Log book.
 export type Shown =
   | { t: 'str'; v: string }
   | { t: 'num' | 'bigint' | 'bool' | 'sym'; v: string }
@@ -87,7 +87,7 @@ export type LogEntry = {
 
 export type LogBook = { entries: LogEntry[]; dropped: number; newSinceAnnounce: number };
 
-// data-model.md Run.
+// playground data-model.md Run.
 export type RunOutcome = { kind: 'finished' | 'stopped' | 'errors' | 'crashed' | 'nothing-ran'; ms: number; reason?: string; uncaught?: number; errors?: number };
 
 export type Run = {
@@ -102,14 +102,14 @@ export type Run = {
   outcome: RunOutcome | null;
 };
 
-// data-model.md Shared link.
+// playground data-model.md Shared link.
 export type ReadLink =
   | { kind: 'none' }
   | { kind: 'app' }
   | { kind: 'code'; code: string; options: ChangedOptions; unknown: string[]; href: string }
   | { kind: 'broken'; href: string };
 
-// data-model.md Message.
+// playground data-model.md Message.
 export type MessageKey =
   | 'linkCopied'
   | 'linkField'

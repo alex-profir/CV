@@ -1,5 +1,4 @@
-// Forced colors (005 design/wireframes.md Forced colors and zoom, US5
-// scenario 3): with shadows, glass and dark fills gone, every part of the
+// Forced colors (design/os-shell/wireframes.md Forced colors and zoom): with shadows, glass and dark fills gone, every part of the
 // shell keeps an edge, the focused window stands out without color, and
 // nothing relies on a background image or color alone.
 import { describe, expect, test, vi } from 'vitest';
@@ -59,7 +58,7 @@ async function openAbout(page: Page): Promise<void> {
   await settle(page);
 }
 
-describe('005-os-shell-FR-047: every shell element stays visible in forced colors', () => {
+describe('SHELL-047: every shell element stays visible in forced colors', () => {
   test('windows, title bars, a menu, the dock, the pad and the menu bar have a border, and each control circle an outline', async () => {
     const page = await desktop();
     await openAbout(page);

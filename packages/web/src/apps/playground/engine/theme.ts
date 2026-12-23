@@ -1,6 +1,6 @@
-// The editor's theme (research R22): Monaco's `defineTheme` needs its colors
+// The editor's theme (playground research R22): Monaco's `defineTheme` needs its colors
 // in script, so they come from the interface, read from the token output
-// (contracts/engine.md EditorTheme). The engine holds no design value.
+// (playground contracts/engine.md EditorTheme). The engine holds no design value.
 import { editor } from 'monaco-editor/editor';
 import type { EditorTheme } from './contract.ts';
 

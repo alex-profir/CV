@@ -1,4 +1,4 @@
-// The root without scripts (005 FR-049, contracts/shell.md The no-script
+// The root without scripts (SHELL-049, os-shell contracts/shell.md The no-script
 // page): the role, the name, a sentence and a link to /cv, then /cv's
 // footer, in /cv's look. It holds no button, form control or anything else
 // that needs a script, and sits beside `#os`, outside what React hydrates.
@@ -12,7 +12,7 @@ import { siteText } from '../site-text.ts';
 export function NoScript({ resume, siteData }: { resume: Resume; siteData: SiteData }) {
   const label = resume.basics?.label;
   return (
-    <div className="no-script" data-req="005-os-shell-FR-049">
+    <div className="no-script" data-req="SHELL-049">
       <main className="no-script-main">
         {present(label) && <p className="role">{label}</p>}
         <h1>{siteName(resume)}</h1>

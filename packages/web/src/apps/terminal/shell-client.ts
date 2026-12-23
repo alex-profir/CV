@@ -1,9 +1,9 @@
-// The page's side of the shell worker (006 research R26, R34,
-// contracts/shell-worker.md Timing): one client per visit, outside React.
-// The worker starts when the Terminal first opens, never before (FR-070),
+// The page's side of the shell worker (terminal research R26, R34,
+// terminal contracts/shell-worker.md Timing): one client per visit, outside React.
+// The worker starts when the Terminal first opens, never before (TERM-070),
 // runs one line at a time, and is replaced by a new one, restored from the
 // last state and files, when a line outruns the watchdog or the visitor
-// presses Ctrl+C (FR-069, FR-075).
+// presses Ctrl+C (TERM-069, TERM-075).
 import { INITIAL_STATE, NO_FILES } from './shell/protocol.ts';
 import type { Completion, FromWorker, Limit, RunRequest, RunResult, ShellState, ToWorker, VisitorFiles, WriteOutcome, WriteRequest } from './shell/protocol.ts';
 import type { FileChanges } from './program/messages.ts';
@@ -36,7 +36,7 @@ export type ShellClient = {
   start(): void;
   retry(): void;
   run(request: RunRequest): Promise<RunResult>;
-  // Stops the running line at once (FR-075): the result is the line
+  // Stops the running line at once (TERM-075): the result is the line
   // stopped, its state as before it.
   cancel(): void;
   reset(): void;
@@ -44,18 +44,18 @@ export type ShellClient = {
   // Tab: null while a line runs or the shell isn't ready, when a later Tab
   // replaced this one, or with no answer in time.
   complete(line: string, cursor: number): Promise<Completion | null>;
-  // A program's end (009 contracts/program.md): what a restarted worker is given.
+  // A program's end (terminal-node contracts/program.md): what a restarted worker is given.
   setStatus(state: ShellState): void;
   // What it changed; the files after, or null with no shell to answer.
   apply(id: number, changes: FileChanges): Promise<VisitorFiles | null>;
-  // The page's files under home in place of the worker's (010-files-app
+  // The page's files under home in place of the worker's (files
   // research R6), `/tmp` kept unless `emptyTmp`. False when no worker is
   // ready to take them: nothing was sent.
   sync(files: VisitorFiles, emptyTmp: boolean): boolean;
   // What a restarted worker is given, in place of the last files it had: the
   // store's home and the session's `/tmp`.
   setRestore(files: () => VisitorFiles): void;
-  // The worker's protected paths under home, once it is ready (FR-027).
+  // The worker's protected paths under home, once it is ready (FILES-027).
   site(): readonly string[] | null;
 };
 
@@ -63,7 +63,7 @@ type Pending = { request: RunRequest; resolve: (result: RunResult) => void; time
 
 const newWorker = (): WorkerLike => new Worker(new URL('./shell/worker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike;
 
-// A stopped line: nothing it printed, the state as it was (FR-069).
+// A stopped line: nothing it printed, the state as it was (TERM-069).
 const stopped = (request: RunRequest, limit: Limit | null): RunResult => ({
   id: request.id,
   stdout: '',
@@ -85,7 +85,7 @@ export function createShellClient(makeWorker: () => WorkerLike = newWorker): She
   let completeIds = 0;
   const writes = new Map<number, { path: string; resolve: (outcome: WriteOutcome) => void; timer: ReturnType<typeof setTimeout> }>();
   const applies = new Map<number, (files: VisitorFiles | null) => void>();
-  // What a restarted worker is given back (research R26).
+  // What a restarted worker is given back (terminal research R26).
   let state: ShellState | null = null;
   let files: VisitorFiles = NO_FILES;
   let restoring: (() => VisitorFiles) | null = null;

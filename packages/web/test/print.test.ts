@@ -1,4 +1,4 @@
-// Printing /cv on A4 and US Letter (research R9, R18): Chromium prints the
+// Printing /cv on A4 and US Letter (cv-page research R9, R18): Chromium prints the
 // page to PDF with backgrounds off, and the print part's `pdfText` reads
 // each page's text with positions.
 import fs from 'node:fs';
@@ -63,8 +63,8 @@ async function missingAddresses(page: Page, pages: readonly PdfPage[]): Promise<
   return (await externalLinks(page)).filter(({ text: shown, href }) => shown !== href && !text.includes(compact(`${shown} (${href})`))).map(({ href }) => href);
 }
 
-describe('004-cv-page-FR-032: printing gives the whole CV and nothing else, with nothing cut off', () => {
-  test.each(PAPER_SIZES)('on %s the footer is left out, every heading is printed and no text leaves the page (US3 scenarios 1 and 6)', async (paper) => {
+describe('PAGE-032: printing gives the whole CV and nothing else, with nothing cut off', () => {
+  test.each(PAPER_SIZES)('on %s the footer is left out, every heading is printed and no text leaves the page', async (paper) => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440 });
     const footer = compact((await page.locator('footer').textContent()) ?? '');
@@ -91,7 +91,7 @@ describe('004-cv-page-FR-032: printing gives the whole CV and nothing else, with
     expect(await isOneColumn(page, '/cv', 'print')).toEqual([]);
   });
 
-  test('the built style sheets have no @page rule, so the page adds no header, footer or page number (US3 scenario 7)', () => {
+  test('the built style sheets have no @page rule, so the page adds no header, footer or page number', () => {
     const { dir } = builtSite();
     const sheets = fs.readdirSync(path.join(dir, 'assets')).filter((file) => file.endsWith('.css'));
     expect(sheets.length).toBeGreaterThan(0);
@@ -99,8 +99,8 @@ describe('004-cv-page-FR-032: printing gives the whole CV and nothing else, with
   });
 });
 
-describe('004-cv-page-FR-033: in print, every link shows its address unless its text is the address', () => {
-  test.each(PAPER_SIZES)('on %s the GitHub address is printed after its link and the email address once (US3 scenarios 2 and 3)', async (paper) => {
+describe('PAGE-033: in print, every link shows its address unless its text is the address', () => {
+  test.each(PAPER_SIZES)('on %s the GitHub address is printed after its link and the email address once', async (paper) => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440 });
     const github = resume.basics?.profiles?.find((profile) => profile.network === 'GitHub')?.url;
@@ -128,12 +128,12 @@ describe('004-cv-page-FR-033: in print, every link shows its address unless its 
   });
 });
 
-describe('004-cv-page-FR-034: in print, no section or entry heading is the last line of a page', () => {
+describe('PAGE-034: in print, no section or entry heading is the last line of a page', () => {
   // Turns the print rules that keep headings with what follows off, to show
   // that the sweep below does put headings on a page's last line.
   const WITHOUT_BREAK_RULES = '@media print { * { break-after: auto !important; break-inside: auto !important; } }';
 
-  test('with a spacer before Projects stepped one line at a time across a page, no page ends on a heading (US3 scenario 4)', async () => {
+  test('with a spacer before Projects stepped one line at a time across a page, no page ends on a heading', async () => {
     const cv = fixture('print-spacer');
     // One line of body text, as printed.
     const first = await serveFixture(cv);
@@ -163,8 +163,8 @@ describe('004-cv-page-FR-034: in print, no section or entry heading is the last 
   });
 });
 
-describe('004-cv-page-FR-035: in print, text is legible with backgrounds off and nothing relies on a background', () => {
-  test('every text color has 4.5:1 or more against white in print (US3 scenario 5)', async () => {
+describe('PAGE-035: in print, text is legible with backgrounds off and nothing relies on a background', () => {
+  test('every text color has 4.5:1 or more against white in print', async () => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440, media: 'print' });
     const colors = await page.evaluate(() =>

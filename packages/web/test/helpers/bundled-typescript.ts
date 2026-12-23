@@ -1,4 +1,4 @@
-// The bundled TypeScript in Node (008 FR-075): the same TypeScript, library
+// The bundled TypeScript in Node (PLAY-075): the same TypeScript, library
 // files, CV declaration and globals the Playground's worker uses, with the
 // compiler options the engine sets, so a test's expected diagnostics, emit
 // and quick info come from TypeScript itself, never from a hand-written copy.

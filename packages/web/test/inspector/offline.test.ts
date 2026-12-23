@@ -1,4 +1,4 @@
-// The inspector offline (FR-026, FR-027, SC-008): after one visit to `/`,
+// The inspector offline (INSPECT-026, INSPECT-027): after one visit to `/`,
 // or to `/cv` only, every spec view shows offline as it did online, in the
 // site's fonts, with a note that the links need a connection; the note
 // follows the connection; and with nothing stored and the network gone, the
@@ -42,7 +42,7 @@ const noteText = async (page: Page, view: InspectorView) => {
 };
 
 // `/` in a new page of the context, at a size, ready, as a first visit
-// opens it: with no windows the pages before it kept (012-settings FR-075).
+// opens it: with no windows the pages before it kept (SETTINGS-075).
 async function openRoot(context: BrowserContext, url: string, size: (typeof SIZES)[number]): Promise<Page> {
   const page = await firstVisitTab(context);
   await page.setViewportSize({ width: size.width, height: size.height });
@@ -64,7 +64,7 @@ async function readViews(context: BrowserContext, url: string, size: (typeof SIZ
   return found;
 }
 
-describe('007-requirement-inspector-FR-026: every spec view works offline after one visit (SC-008)', () => {
+describe('INSPECT-026: every spec view works offline after one visit', () => {
   for (const first of ['/', '/cv']) {
     test(`after one visit to ${first} only, each view at 375 and 1440 px shows offline what it showed online, in the site's fonts`, async () => {
       const server = await switchableServer();
@@ -84,7 +84,7 @@ describe('007-requirement-inspector-FR-026: every spec view works offline after 
           expect(before.text.length, where).toBeGreaterThan(200);
           expect(after.text, where).toBe(before.text);
           expect(before.note, `${where}: no offline note online`).toBeNull();
-          // FR-027: offline, the note says the links need a connection.
+          // INSPECT-027: offline, the note says the links need a connection.
           expect(after.note, where).toBe(text.offline);
           expect(after.unserved, where).toEqual([]);
         }
@@ -93,7 +93,7 @@ describe('007-requirement-inspector-FR-026: every spec view works offline after 
   }
 });
 
-describe('007-requirement-inspector-FR-027: offline, the view says its links need a connection', () => {
+describe('INSPECT-027: offline, the view says its links need a connection', () => {
   test('the note comes and goes with the connection while the view is open, and is never a live region', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await showSpecs(page, 'cv', 'desktop');

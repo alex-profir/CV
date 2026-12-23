@@ -1,9 +1,8 @@
-// Settings in the site check (012-settings FR-070, FR-073, FR-074, tasks.md
-// T082, T086): axe in each of Settings' states, the keyboard flow, a
+// Settings in the site check (SETTINGS-070, SETTINGS-073, SETTINGS-074): axe in each of Settings' states, the keyboard flow, a
 // Lighthouse snapshot with Settings open on each profile, and the offline
 // run, each passing on the real build; a copy with one fault fails the step
 // it breaks, saying what failed. That the offline part's Settings lines
-// pass on the real build is 005-os-shell-FR-059's test in offline.test.ts.
+// pass on the real build is SHELL-059's test in offline.test.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Browser } from 'playwright';
@@ -51,7 +50,7 @@ async function onRoot<T>(root: string, state: Pick<ShellState, 'shell' | 'width'
 const DESKTOP = { shell: 'desktop', width: 1440, height: 900 } as const;
 const KEYBOARD = stateVariant('desktop', 'settings-keyboard', 1440);
 
-describe('012-settings-FR-073: the accessibility part measures every Settings state in both shells, and axe finds nothing', () => {
+describe('SETTINGS-073: the accessibility part measures every Settings state in both shells, and axe finds nothing', () => {
   test('the driver lists each section, a preset chosen and both dialogs, and the phone’s list', () => {
     expect(SETTINGS_SHELL_STATES.map(({ shell, state, width }) => stateVariant(shell, state, width))).toEqual([
       ...['appearance', 'preset', 'accessibility', 'data', 'about', 'reset-files', 'reset-settings'].map((state) => `desktop/settings-${state}/1440px`),
@@ -74,7 +73,7 @@ describe('012-settings-FR-073: the accessibility part measures every Settings st
   });
 });
 
-describe('012-settings-FR-070: the keyboard part runs Settings’ flow on the desktop, checking focus and its indicator at each step', () => {
+describe('SETTINGS-070: the keyboard part runs Settings’ flow on the desktop, checking focus and its indicator at each step', () => {
   test('on the real build the flow passes', async () => {
     expect((await onRoot(realSiteProject(), DESKTOP, (page) => settingsKeyboardProblems(page, '/', KEYBOARD))).map(renderProblem)).toEqual([]);
   });
@@ -85,7 +84,7 @@ describe('012-settings-FR-070: the keyboard part runs Settings’ flow on the de
   });
 });
 
-describe('012-settings-FR-073: with Settings open and a preset chosen, a Lighthouse snapshot scores 90 or more in Accessibility, Best Practices and SEO on each profile', () => {
+describe('SETTINGS-073: with Settings open and a preset chosen, a Lighthouse snapshot scores 90 or more in Accessibility, Best Practices and SEO on each profile', () => {
   test('on the real build both profiles pass', { timeout: 900_000 }, async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));
@@ -99,7 +98,7 @@ describe('012-settings-FR-073: with Settings open and a preset chosen, a Lightho
   });
 });
 
-describe('012-settings-FR-074: offline, Settings works in both shells after one visit, its bundle and the wallpaper’s stored', () => {
+describe('SETTINGS-074: offline, Settings works in both shells after one visit, its bundle and the wallpaper’s stored', () => {
   test("a copy whose worker doesn't store the wallpaper's bundle fails Settings' offline run in both shells, naming it, and nothing else", async () => {
     const root = seededCopy((copy) =>
       replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/wallpaper-[^/]*\\.js$/.test(path)).map(precacheEntry);"),

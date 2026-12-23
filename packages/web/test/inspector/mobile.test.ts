@@ -1,4 +1,4 @@
-// The inspector on a phone (FR-019, contracts/inspector.md Keyboard and
+// The inspector on a phone (INSPECT-019, inspector contracts/inspector.md Keyboard and
 // focus): at 375 px every step works by touch and by an external keyboard,
 // every control and link is a target of 24 × 24 px or more, and Specs fills
 // the header's height.
@@ -48,7 +48,7 @@ function expectTargets(found: Awaited<ReturnType<typeof targets>>, where: string
   }
 }
 
-describe('007-requirement-inspector-FR-019: the inspector works on a phone, by touch or keyboard', () => {
+describe('INSPECT-019: the inspector works on a phone, by touch or keyboard', () => {
   test('at 375 by touch: tap Specs, open What\'s this?, read a link, tap Back', async () => {
     const page = await openShell(SHELL_PAGE.mobile);
     await openView(page, 'cv', 'mobile');
@@ -58,7 +58,7 @@ describe('007-requirement-inspector-FR-019: the inspector works on a phone, by t
     await settle(page);
     expect(await page.locator(`${SPEC} .whats-this-panel`).isVisible()).toBe(true);
     expect(await page.locator(`${SPEC} .whats-this-panel a`).getAttribute('href')).toBe(siteData.repository);
-    expect(await page.locator(`${SPEC} a.spec-line`).first().getAttribute('href')).toMatch(/\/blob\/[0-9a-f]{40}\/specs\/.+\/spec\.md\?plain=1#L\d+$/);
+    expect(await page.locator(`${SPEC} a.spec-line`).first().getAttribute('href')).toMatch(/\/blob\/[0-9a-f]{40}\/specs\/[a-z-]+\.md\?plain=1#L\d+$/);
     await page.locator(`${SPEC} button.spec-back`).tap();
     await page.waitForSelector(SPEC, { state: 'detached' });
     expect(await page.locator(`${VIEW} button.show-specs`).isVisible()).toBe(true);

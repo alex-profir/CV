@@ -1,5 +1,5 @@
 // The CV app's icon: an original glyph, a timeline of three dots and text
-// bars on an indigo tile (005 design/review.md, FR-044). Its colors come
+// bars on an indigo tile (design/os-shell/review.md, SHELL-044). Its colors come
 // from the style sheet, through classes. The gradient's id is unique per
 // icon, as the dock and the home screen are both in the page before
 // hydration.
@@ -8,7 +8,7 @@ import { useId } from 'react';
 export function CvIcon() {
   const gradient = `cv-icon-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
   return (
-    <svg className="app-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044">
+    <svg className="app-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="SHELL-044">
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="icon-top" />

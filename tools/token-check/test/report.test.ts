@@ -11,7 +11,7 @@ const token = (value: unknown, type: string) => ({ $value: value, $type: type, $
 
 const ZEROS = PROBLEM_TYPES.map((type) => `    ${type.padEnd(28)}0`);
 
-// A report as contracts/cli.md shows it, with the parts each test changes.
+// A report as tokens contracts/cli.md shows it, with the parts each test changes.
 function report(overrides: Partial<Report> = {}): Report {
   return {
     problems: [],
@@ -36,7 +36,7 @@ const problem = (file: string, line: number, column: number, type: Problem['type
   detail: 'something is wrong',
 });
 
-describe('003-design-tokens-FR-035: every problem states its file, position, subject and what is wrong', () => {
+describe('TOKENS-035: every problem states its file, position, subject and what is wrong', () => {
   test('every problem line has file, line, column, type, subject and detail', () => {
     const penpot = structuredClone(SAMPLE_EXPORT) as Record<string, any>;
     penpot.base.flag = token(true, 'boolean');
@@ -74,7 +74,7 @@ describe('003-design-tokens-FR-035: every problem states its file, position, sub
   });
 });
 
-describe('003-design-tokens-FR-036: every run ends with the summary', () => {
+describe('TOKENS-036: every run ends with the summary', () => {
   test('a passing run renders exactly as the contract shows', () => {
     expect(renderReport(report())).toBe(
       [
@@ -176,7 +176,7 @@ describe('003-design-tokens-FR-036: every run ends with the summary', () => {
   });
 });
 
-describe('003-design-tokens-FR-037: the same files give the same report', () => {
+describe('TOKENS-037: the same files give the same report', () => {
   test('problems sort by file, line, column, type and subject, whatever the input order', () => {
     const sorted = [
       problem('Z.json', 1, 1, 'missing-file', 'Z.json'),

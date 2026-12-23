@@ -1,16 +1,16 @@
 // The messages between the Terminal's interface and its shell worker, and
-// the data they carry (006 contracts/shell-worker.md Messages, data-model.md
+// the data they carry (terminal contracts/shell-worker.md Messages, terminal data-model.md
 // Shell state, Terminal file system, Run request and result). Types only:
 // both sides import them, and the worker sends back data, never markup
-// (research R39).
+// (terminal research R39).
 import type { Block, Effect } from '../engine/block.ts';
 import type { FileChanges } from '../program/messages.ts';
 
-// `set -o` options the adapter carries from line to line (research R27).
+// `set -o` options the adapter carries from line to line (terminal research R27).
 export type ShellOption = 'errexit' | 'nounset' | 'pipefail' | 'noglob' | 'noclobber' | 'xtrace' | 'allexport' | 'verbose';
 
 // What the shell keeps between lines, since just-bash resets it after each
-// run (research R27, G4).
+// run (terminal research R27, G4).
 export type ShellState = {
   cwd: string;
   // Shell variables that differ from a fresh shell's, without the shell's own
@@ -31,10 +31,10 @@ export type ShellState = {
   positional: readonly string[];
   // `shopt` settings that are on; empty until the first line.
   shopts: readonly string[];
-  // `$_` and `${PIPESTATUS[@]}` after the last line (T299, T305).
+  // `$_` and `${PIPESTATUS[@]}` after the last line.
   last: string;
   pipes: readonly number[];
-  // `dirs`' stack below the working folder (T305).
+  // `dirs`' stack below the working folder.
   stack: readonly string[];
 };
 
@@ -44,7 +44,7 @@ export type Owner = 'root' | 'guest';
 export type FsEntryInfo = { path: string; kind: 'file' | 'folder'; owner: Owner; protected: boolean };
 
 // The visitor's files, as the interface keeps them for a restarted worker
-// (research R26).
+// (terminal research R26).
 export type VisitorFiles = {
   // Absolute paths, parents first.
   folders: readonly string[];
@@ -55,26 +55,26 @@ export type VisitorFiles = {
   // Their total, at most QUOTA.
   bytes: number;
   // Each entry's last change in milliseconds, so `ls -l` and Files show the
-  // same time (010-files-app research R6).
+  // same time (files research R6).
   times?: Readonly<Record<string, number>>;
 };
 
 export const NO_FILES: VisitorFiles = { folders: [], files: {}, bytes: 0 };
 
-// The visitor's space: 1 MB (FR-073).
+// The visitor's space: 1 MB (TERM-073).
 export const QUOTA = 1_048_576;
 
 // `shell`: which shell shows the output, for the words that differ by shell
 // (`help`'s lead).
 export type RunRequest = { id: number; line: string; state: ShellState; history: readonly string[]; shell?: 'desktop' | 'mobile' };
 
-// What a site command printed, and its block (research R29).
+// What a site command printed, and its block (terminal research R29).
 export type Recorded = { text: string; block: Block };
 
 export type { Effect };
 
 export type RunEnd = 'done' | 'exited' | 'limit' | 'syntax';
-// `cancelled`: the visitor pressed Ctrl+C (FR-075).
+// `cancelled`: the visitor pressed Ctrl+C (TERM-075).
 export type Limit = 'time' | 'commands' | 'output' | 'cancelled';
 
 export type RunResult = {
@@ -87,16 +87,16 @@ export type RunResult = {
   // Applied by the interface after the line.
   effects: readonly Effect[];
   end: RunEnd;
-  // When `end` is 'limit' (FR-069).
+  // When `end` is 'limit' (TERM-069).
   limit?: Limit;
   // Unchanged when `end` is 'syntax', and from the last point it could be read
-  // when 'limit' (T310).
+  // when 'limit'.
   state: ShellState;
   // Only when the visitor's files changed.
   files?: VisitorFiles;
 };
 
-// Tab's request and answer (data-model.md Completion, research R43).
+// Tab's request and answer (terminal data-model.md Completion, terminal research R43).
 export type CompleteRequest = { id: number; line: string; cursor: number; state: ShellState };
 // As listed: the last part of a path, a folder with its `/`.
 export type CompletionMatch = { name: string; folder: boolean };
@@ -104,8 +104,8 @@ export type CompletionMatch = { name: string; folder: boolean };
 // added. `matches` are sorted in byte order and merged.
 export type Completion = { id: number; start: number; end: number; insert: string; matches: readonly CompletionMatch[] };
 
-// A write from the vim view (data-model.md Write request and outcome,
-// research R49). `path` as typed or the buffer's, resolved from `cwd`.
+// A write from the vim view (terminal data-model.md Write request and outcome,
+// terminal research R49). `path` as typed or the buffer's, resolved from `cwd`.
 // `own`: the open file's path, when `path` is another name and may still be
 // that file spelled another way (`:w ./a.txt` in `a.txt`); the outcome then
 // says whether it was.
@@ -123,14 +123,14 @@ export type ToWorker =
   | { type: 'run'; request: RunRequest }
   | { type: 'restore'; state: ShellState; files: VisitorFiles }
   // The page's files under home, replacing the worker's; `/tmp` is kept
-  // unless `emptyTmp` (010-files-app contracts/terminal.md). Answered `ready`.
+  // unless `emptyTmp` (files contracts/terminal.md). Answered `ready`.
   | { type: 'files'; files: VisitorFiles; emptyTmp: boolean }
   | { type: 'reset' }
   | { type: 'complete'; request: CompleteRequest }
   | { type: 'write'; request: WriteRequest }
-  // What a program changed, when it ended (009 contracts/program.md).
+  // What a program changed, when it ended (terminal-node contracts/program.md).
   | { type: 'apply'; id: number; changes: FileChanges };
 
 // `site`: after `start`, the protected paths under home, so the page knows
-// the site's names before Files has loaded (010-files-app FR-027).
+// the site's names before Files has loaded (FILES-027).
 export type FromWorker = { type: 'ready'; site?: readonly string[] } | { type: 'failed'; reason: string } | { type: 'result'; result: RunResult } | { type: 'completion'; completion: Completion } | { type: 'wrote'; outcome: WriteOutcome } | { type: 'applied'; id: number; files: VisitorFiles };

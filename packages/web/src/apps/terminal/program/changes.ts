@@ -1,5 +1,5 @@
-// What a program has changed, kept the same way by the runtime and the page (009
-// research R10, FR-029, FR-030): the latest of each path's file and of its folder, in
+// What a program has changed, kept the same way by the runtime and the page (terminal-node
+// research R10, NODE-029, NODE-030): the latest of each path's file and of its folder, in
 // the order they happened. A removal weighs nothing, and of a path that wasn't there
 // at the start nothing is kept, so what is held is bounded by what the program holds.
 // The runtime refuses a change past the limit with `ENOSPC`, so a program using this

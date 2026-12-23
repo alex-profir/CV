@@ -1,5 +1,4 @@
-// `/cv` is untouched by the settings (012-settings US1, FR-018,
-// Constitution VII) on the real build: its page carries no settings script,
+// `/cv` is untouched by the settings (SETTINGS-018) on the real build: its page carries no settings script,
 // and even with a preset's attribute forced onto its root, every colour it
 // computes is the same in all five; it reads in full without JavaScript.
 import { describe, expect, test, vi } from 'vitest';
@@ -27,7 +26,7 @@ const colours = (page: Page) =>
       .join('\n'),
   );
 
-describe('012-settings-FR-018: /cv does not change with any setting and reads in full without JavaScript', () => {
+describe('SETTINGS-018: /cv does not change with any setting and reads in full without JavaScript', () => {
   test('with Violet and the other settings kept, /cv has none of the attributes, and forcing each preset onto its root changes no colour', async () => {
     const page = await openCv(seededSettings(DESKTOP, record({ palette: 'violet', text: 'largest', transparency: 'solid', motion: 'reduce' })));
     expect(await page.evaluate(() => Object.keys(document.documentElement.dataset).filter((name) => ['palette', 'wallpaper', 'motion', 'transparency', 'text'].includes(name)))).toEqual([]);

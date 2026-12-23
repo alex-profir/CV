@@ -1,5 +1,4 @@
-// The title, description and link-preview tags each page declares (spec US5,
-// research R10, data-model.md Page title and description, contracts/page.md
+// The title, description and link-preview tags each page declares (cv-page research R10, cv-page data-model.md Page title and description, cv-page contracts/page.md
 // Document). Read from the rendered HTML in Chromium, so entities are decoded
 // as a browser or a link preview reads them.
 import fs from 'node:fs';
@@ -60,15 +59,15 @@ function withBasics(cv: Resume, basics: ResumeBasics): Resume {
   return { ...cv, basics };
 }
 
-// Every row of data-model.md's Page title and description table, with and
+// Every row of cv-page data-model.md's Page title and description table, with and
 // without a summary, from the made-up basics of `every-field.json`.
 const FULL = fixture('every-field').basics!;
 const NAME = FULL.name!;
 const LABEL = FULL.label!;
 const SUMMARY = FULL.summary!;
 
-describe("004-cv-page-FR-036: the title holds the name and role, the description is the summary, and previews use the same", () => {
-  test('the real /cv: title and og:title are the name and role, description and og:description the summary (US5 scenarios 1 and 3)', async () => {
+describe("PAGE-036: the title holds the name and role, the description is the summary, and previews use the same", () => {
+  test('the real /cv: title and og:title are the name and role, description and og:description the summary', async () => {
     const head = await readHead(builtHtml('cv.html'));
     expect(head.titles).toEqual(['Alex Profir — Senior Full-Stack Engineer']);
     expect(head.ogTitle).toEqual(['Alex Profir — Senior Full-Stack Engineer']);
@@ -84,7 +83,7 @@ describe("004-cv-page-FR-036: the title holds the name and role, the description
     expect(head.emptyContent).toEqual([]);
   });
 
-  test('changing the role in the CV document changes the title and the preview title, with no other edit (US5 scenario 2)', async () => {
+  test('changing the role in the CV document changes the title and the preview title, with no other edit', async () => {
     const changed = structuredClone(resume) as Resume;
     changed.basics = { ...changed.basics, label: 'Principal Fixture Engineer' };
     const head = await readHead(renderFixtureHtml(changed));
@@ -94,10 +93,10 @@ describe("004-cv-page-FR-036: the title holds the name and role, the description
   });
 });
 
-describe('004-cv-page-FR-037: a missing name, role or summary falls back to what is present, and nothing empty is declared', () => {
+describe('PAGE-037: a missing name, role or summary falls back to what is present, and nothing empty is declared', () => {
   const rows: { name: string; basics: ResumeBasics; title: string; description: string | undefined }[] = [
     { name: 'name and label, with a summary', basics: { name: NAME, label: LABEL, summary: SUMMARY }, title: `${NAME} — ${LABEL}`, description: SUMMARY },
-    { name: 'name and label, no summary: the label is the description (US5 scenario 4)', basics: { name: NAME, label: LABEL }, title: `${NAME} — ${LABEL}`, description: LABEL },
+    { name: 'name and label, no summary: the label is the description', basics: { name: NAME, label: LABEL }, title: `${NAME} — ${LABEL}`, description: LABEL },
     { name: 'name only, with a summary', basics: { name: NAME, summary: SUMMARY }, title: NAME, description: SUMMARY },
     { name: 'name only, no summary: no description', basics: { name: NAME }, title: NAME, description: undefined },
     { name: 'label only, with a summary: the label is the title', basics: { label: LABEL, summary: SUMMARY }, title: LABEL, description: SUMMARY },
@@ -151,7 +150,7 @@ describe('004-cv-page-FR-037: a missing name, role or summary falls back to what
   });
 });
 
-describe('004-cv-page-FR-017 004-cv-page-FR-060: each page declares its address at the domain and who the site is about', () => {
+describe('PAGE-017 PAGE-060: each page declares its address at the domain and who the site is about', () => {
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',

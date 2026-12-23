@@ -1,4 +1,4 @@
-// The command history (FR-020): Up and Down step through what was run,
+// The command history (TERM-020): Up and Down step through what was run,
 // newest first, and `history` lists it, oldest first.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -8,7 +8,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const value = (page: Page) => page.locator(COMMAND_LINE).inputValue();
 
-describe('006-terminal-FR-020: Up and Down step through the commands run, and history lists them', () => {
+describe('TERM-020: Up and Down step through the commands run, and history lists them', () => {
   test('after work and skills, Up twice gives work, Down gives skills, Down again the saved draft', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'work');
@@ -59,7 +59,7 @@ describe('006-terminal-FR-020: Up and Down step through the commands run, and hi
   });
 });
 
-describe('006-terminal-FR-020: history takes a count, and -c empties it', () => {
+describe('TERM-020: history takes a count, and -c empties it', () => {
   test('history 2 lists the last two; history -c empties the list', async () => {
     const page = await openTerminalPage('desktop');
     for (const line of ['about', 'work', 'skills']) await runGroup(page, line);
@@ -69,7 +69,6 @@ describe('006-terminal-FR-020: history takes a count, and -c empties it', () => 
     expect((await historyRows(page)).map((row) => row.line)).toEqual(['history']);
   });
 
-  // T372.
   test('history -d takes that entry out', async () => {
     const page = await openTerminalPage('desktop');
     for (const line of ['about', 'work']) await runGroup(page, line);

@@ -15,7 +15,7 @@ function literals(files: Record<string, string>, options: { penpot?: object; mot
   };
 }
 
-describe('003-design-tokens-FR-033: the search covers site source and nothing else', () => {
+describe('TOKENS-033: the search covers site source and nothing else', () => {
   test('specs, docs, tests, fixtures, tools, third-party code, dot-directories, generated files, images and fonts are not searched', () => {
     const penpot = structuredClone(SAMPLE_EXPORT) as Record<string, any>;
     penpot.base.color.base.ink = token('#1a1a1a', 'color');

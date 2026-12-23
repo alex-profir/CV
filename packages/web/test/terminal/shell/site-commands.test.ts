@@ -1,4 +1,4 @@
-// The site's commands in the shell (006 research R29): each prints the text
+// The site's commands in the shell (terminal research R29): each prints the text
 // of its block and records the block with that text; the wrappers of `cat`,
 // `ls` and `jq` record what the site adds; `vim`, `cv`, `open` and `clear`
 // return their effects.
@@ -28,7 +28,7 @@ const commandLines = (block: unknown): string[] => {
   return found;
 };
 
-describe('006-terminal-FR-008 and 006-terminal-FR-047: a site command prints its block’s text, and records it once', () => {
+describe('TERM-008 and TERM-047: a site command prints its block’s text, and records it once', () => {
   test('every printing command and alias', async () => {
     const shell = shellFor('every-field');
     for (const row of PRINTING) {
@@ -72,7 +72,7 @@ describe('006-terminal-FR-008 and 006-terminal-FR-047: a site command prints its
   });
 });
 
-describe('006-terminal-FR-050: ls records a listing whose names are controls', () => {
+describe('TERM-050: ls records a listing whose names are controls', () => {
   test('ls and ls ~/work: folders run ls on them, files cat; the home folder in the design’s order', async () => {
     const shell = shellFor('every-field');
     const home = await runLine(shell, 'ls');
@@ -87,7 +87,7 @@ describe('006-terminal-FR-050: ls records a listing whose names are controls', (
     for (const entry of lines) expect(entry).toMatch(/^cat ~\/work\//);
   });
 
-  test('a control quotes its path, so a name is only ever a name (T316)', async () => {
+  test('a control quotes its path, so a name is only ever a name', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, `mkdir "my dir"; touch 'q;touch pwned' '$(touch sub)' -- -x`);
     const lines = commandLines((await runLine(shell, 'ls')).recorded[0]!.block);
@@ -99,7 +99,7 @@ describe('006-terminal-FR-050: ls records a listing whose names are controls', (
     expect(pathLine('cat', '~')).toBe('cat ~');
   });
 
-  test('ls draws its names as controls with its other options, each line GNU’s text (T327)', async () => {
+  test('ls draws its names as controls with its other options, each line GNU’s text', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'mkdir a; touch a/f .h');
     for (const [line, expected] of [
@@ -120,7 +120,7 @@ describe('006-terminal-FR-050: ls records a listing whose names are controls', (
     expect(commandLines((await runLine(shell, 'ls -a')).recorded[0]!.block)).not.toContain('ls ~/.');
   });
 
-  test('ls takes --color, -p, -C and -m, and lists them in its help; -l’s columns are as wide as the widest (T329)', async () => {
+  test('ls takes --color, -p, -C and -m, and lists them in its help; -l’s columns are as wide as the widest', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'ls --color=auto')).stdout).toBe((await runLine(shell, 'ls')).stdout);
     expect((await runLine(shell, 'ls -p work | wc -l')).status).toBe(0);
@@ -139,7 +139,7 @@ describe('006-terminal-FR-050: ls records a listing whose names are controls', (
   });
 });
 
-describe('006-terminal-FR-058 and 006-terminal-FR-059: vim and cv open the vim view', () => {
+describe('TERM-058 and TERM-059: vim and cv open the vim view', () => {
   test('vim cv.json and cat cv.json | vim - give the file’s name and text', async () => {
     const shell = shellFor('every-field');
     const cvJson = JSON.stringify(fixture('every-field'), null, 2);
@@ -147,7 +147,7 @@ describe('006-terminal-FR-058 and 006-terminal-FR-059: vim and cv open the vim v
     expect((await runLine(shell, 'cat cv.json | vim -')).effects).toEqual([{ kind: 'vim', file: { name: '[No Name]', path: null, readonly: false, new: false }, pipe: 'cat cv.json | vim -', text: cvJson, type: 'json' }]);
   });
 
-  test('006-terminal-FR-081: a protected file opens read only, under the name typed', async () => {
+  test('TERM-081: a protected file opens read only, under the name typed', async () => {
     const shell = shellFor('every-field');
     for (const [line, name, path] of [['vim about', 'about', '/home/guest/about'], ['vim ~/about', '~/about', '/home/guest/about']] as const) {
       const [effect] = (await runLine(shell, line)).effects;
@@ -198,7 +198,7 @@ describe('006-terminal-FR-058 and 006-terminal-FR-059: vim and cv open the vim v
   });
 });
 
-describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return their effects, in order', () => {
+describe('TERM-014 and TERM-019: open and clear return their effects, in order', () => {
   test('open cv, open about, clear, and clear; open cv', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'open cv')).effects).toEqual([{ kind: 'open', view: 'cv' }]);
@@ -207,7 +207,6 @@ describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return the
     expect((await runLine(shell, 'clear; open cv')).effects).toEqual([{ kind: 'clear' }, { kind: 'open', view: 'cv' }]);
   });
 
-  // `files` since 010-files-app FR-041 amended 006 FR-014.
   test('open settings replies listing cv, playground, about and files as controls', async () => {
     const result = await runLine(shellFor('every-field'), 'open settings');
     expect(result.effects).toEqual([]);
@@ -215,7 +214,7 @@ describe('006-terminal-FR-014 and 006-terminal-FR-019: open and clear return the
   });
 });
 
-describe('010-files-app-FR-041: open takes files and paths', () => {
+describe('FILES-041: open takes files and paths', () => {
   const HOME = '/home/guest';
   const names = (result: Awaited<ReturnType<typeof runLine>>) => nodes(result.recorded[0]!.block).flatMap((node) => (node.kind === 'command' ? [node.line] : []));
 
@@ -249,7 +248,7 @@ describe('010-files-app-FR-041: open takes files and paths', () => {
   });
 });
 
-describe('006-terminal-FR-017 and 006-terminal-FR-020: usage replies and the history', () => {
+describe('TERM-017 and TERM-020: usage replies and the history', () => {
   test('work 2020 and open alone give the usage reply on stderr with status 2', async () => {
     const shell = shellFor('every-field');
     for (const line of ['work 2020', 'open', 'EXPERIENCE 1']) {
@@ -271,7 +270,7 @@ describe('006-terminal-FR-017 and 006-terminal-FR-020: usage replies and the his
   });
 });
 
-describe('006-terminal-FR-057: cv and clear where their output doesn’t reach the screen (T303)', () => {
+describe('TERM-057: cv and clear where their output doesn’t reach the screen', () => {
   test.each(['cv | head -1', 'cv | wc -l', 'x=$(cv); echo "$x" | head -1', 'cv > out; head -1 out', 'cv >> out2; head -1 out2', '{ cv; } | head -1'])('%s prints the JSON and opens no view', async (line) => {
     const result = await runLine(shellFor('every-field'), line);
     expect(result.status).toBe(0);
@@ -298,7 +297,6 @@ describe('006-terminal-FR-057: cv and clear where their output doesn’t reach t
     expect(listed.stdout).toBe(listed.recorded[0]!.text);
   });
 
-  // T330.
   test.each(['rm -f about', 'rm -fv about', 'rm --force about', 'rm -f ~/about'])('%s refuses a protected file, and the file stays', async (line) => {
     const shell = shellFor('every-field');
     const result = await runLine(shell, line);
@@ -321,7 +319,7 @@ describe('006-terminal-FR-057: cv and clear where their output doesn’t reach t
     expect((await runLine(shell, 'cat mine')).status).not.toBe(0);
   });
 
-  // T340, from tree 2.3.2.
+  // As tree 2.3.2 does.
   test('tree -f names a path as given, and -L takes a positive number', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'tree -f')).stdout).toContain('── ./about\n');
@@ -332,7 +330,7 @@ describe('006-terminal-FR-057: cv and clear where their output doesn’t reach t
   });
 });
 
-describe('006-terminal-FR-008: every name in help’s standard group has its help (T389)', () => {
+describe('TERM-008: every name in help’s standard group has its help', () => {
   test.each(STANDARD_GROUP)('help %s', async (name) => {
     const result = await runLine(shellFor('every-field'), `help ${name}`);
     expect(result.stdout.trim()).not.toBe('');

@@ -1,38 +1,34 @@
-// The requirement data (007 research R6, data-model.md Requirement data):
-// every requirement a view carries, with its spec's number, title and status,
-// its line and text, and the tests that count for it, all read with 001's own
+// The requirement data (inspector research R6, inspector data-model.md Requirement data):
+// every requirement a view carries, with its spec's title and counts,
+// its line and text, and the tests that count for it, all read with traceability's own
 // modules, so the view and `npm run traceability` can't disagree.
 import fs from 'node:fs';
 import path from 'node:path';
 import { listFiles } from '../../../../tools/traceability/src/files.ts';
-import { parseFullId } from '../../../../tools/traceability/src/ids.ts';
 import { compare } from '../../../../tools/traceability/src/report.ts';
-import { parseSpec, requirementText, requirementsOf, specTitle } from '../../../../tools/traceability/src/specs.ts';
+import { definitionOf, parseSpec, requirementText, requirementsOf } from '../../../../tools/traceability/src/specs.ts';
 import type { Requirement } from '../../../../tools/traceability/src/specs.ts';
 import { coveringTests, readTestFile } from '../../../../tools/traceability/src/test-files.ts';
-import { specFile } from '../../src/format/repository.ts';
-import { readSpecList } from '../spec-list.ts';
 import type { Carried } from './carried.ts';
 import { parseInline } from './inline.ts';
 import type { Inline } from './inline.ts';
 import type { Version } from './version.ts';
 
 export type SpecRecord = {
-  feature: string;
-  number: string;
+  area: string;
   title: string;
-  status: 'Approved' | 'Draft';
   file: string;
-  // Active requirements in the spec.
+  // Active requirements in the spec, and those not built yet.
   active: number;
+  planned: number;
 };
 
 export type TestReference = { name: string; file: string; line: number };
 
 export type RequirementRecord = {
-  fullId: string;
-  feature: string;
   id: string;
+  area: string;
+  planned: boolean;
   line: number;
   text: Inline[];
   tests: TestReference[];
@@ -45,7 +41,8 @@ export type RequirementData = {
   views: Record<string, string[]>;
 };
 
-type ReadSpec = { record: SpecRecord; text: string; active: Map<string, Requirement> };
+// A spec with its text and its requirements that aren't removed.
+type ReadSpec = { record: SpecRecord; text: string; requirements: Map<string, Requirement> };
 
 function readText(root: string, file: string): string {
   try {
@@ -55,25 +52,18 @@ function readText(root: string, file: string): string {
   }
 }
 
-// Every spec with a valid Status, by feature, with its active requirements.
-function readSpecs(root: string): Map<string, ReadSpec> {
-  const specs = new Map<string, ReadSpec>();
-  const byNumber = new Map<string, string>();
-  for (const entry of readSpecList(root)) {
-    const other = byNumber.get(entry.number);
-    if (other !== undefined) throw new Error(`specs ${other} and ${entry.folder} share the number ${entry.number}`);
-    byNumber.set(entry.number, entry.folder);
-    if (entry.status === 'Invalid') continue;
-    const file = specFile(entry.folder);
+// Every spec, by area.
+function readSpecs(root: string): ReadSpec[] {
+  return listFiles(root).specs.map(({ area, file }) => {
     const text = readText(root, file);
-    const active = new Map(requirementsOf(parseSpec(entry.folder, file, text)).filter((requirement) => requirement.state === 'active').map((requirement) => [requirement.id, requirement]));
-    const title = specTitle(text) ?? entry.folder;
-    specs.set(entry.folder, { record: { feature: entry.folder, number: entry.number, title, status: entry.status, file, active: active.size }, text, active });
-  }
-  return specs;
+    const spec = parseSpec(area, file, text);
+    const requirements = new Map(requirementsOf(spec).filter(({ state }) => state !== 'removed').map((requirement) => [requirement.id, requirement]));
+    const planned = [...requirements.values()].filter(({ state }) => state === 'planned').length;
+    return { record: { area, title: spec.title ?? area, file, active: requirements.size - planned, planned }, text, requirements };
+  });
 }
 
-// Each full ID's counting tests, over every test file 001 reads, in file
+// Each ID's counting tests, over every test file traceability reads, in file
 // then line order.
 function readTests(root: string, wanted: ReadonlySet<string>): Map<string, TestReference[]> {
   const tests = new Map<string, TestReference[]>();
@@ -81,11 +71,11 @@ function readTests(root: string, wanted: ReadonlySet<string>): Map<string, TestR
     const { nodes, problem } = readTestFile(file, readText(root, file));
     if (problem !== null) throw new Error(`${file}: ${problem.detail}`);
     for (const { node, tokens } of coveringTests(nodes)) {
-      for (const fullId of new Set(tokens.map((token) => token.text))) {
-        if (!wanted.has(fullId)) continue;
-        const list = tests.get(fullId) ?? [];
+      for (const id of new Set(tokens.map((token) => token.text))) {
+        if (!wanted.has(id)) continue;
+        const list = tests.get(id) ?? [];
         list.push({ name: node.title, file, line: node.location.line });
-        tests.set(fullId, list);
+        tests.set(id, list);
       }
     }
   }
@@ -95,33 +85,28 @@ function readTests(root: string, wanted: ReadonlySet<string>): Map<string, TestR
 
 export function readRequirementData(root: string, version: Version, carried: Carried): RequirementData {
   const specs = readSpecs(root);
-  const lines = new Map([...specs].map(([feature, spec]) => [feature, new Map([...spec.active].map(([id, requirement]) => [id, requirement.definitions.find((entry) => !entry.removed)!.location.line]))]));
+  // Every requirement with its spec, and where each is defined.
+  const known = new Map(specs.flatMap((spec) => [...spec.requirements].map(([id, requirement]) => [id, { spec, requirement }] as const)));
+  const places = new Map([...known].map(([id, { spec, requirement }]) => [id, { area: spec.record.area, line: definitionOf(requirement).location.line }]));
 
   // Each view's IDs, checked against the specs, sorted by spec then ID.
+  const byPlace = (a: string, b: string) => compare(places.get(a)!.area, places.get(b)!.area) || compare(a, b);
   const views: Record<string, string[]> = {};
   for (const [view, ids] of carried.views) {
-    for (const fullId of ids) {
-      const parsed = parseFullId(fullId);
-      if (parsed === null || specs.get(parsed.feature)?.active.has(parsed.id) !== true) throw new Error(`the ${view} view lists ${fullId}, which no spec defines`);
-    }
-    views[view] = [...ids].sort(compare);
+    for (const id of ids) if (!known.has(id)) throw new Error(`the ${view} view lists ${id}, which no spec defines`);
+    views[view] = [...ids].sort(byPlace);
   }
 
   const listed = new Set(Object.values(views).flat());
   const tests = readTests(root, listed);
   const requirements: Record<string, RequirementRecord> = {};
-  for (const fullId of [...listed].sort(compare)) {
-    const { feature, id } = parseFullId(fullId)!;
-    const spec = specs.get(feature)!;
-    const entry = spec.active.get(id)!.definitions.find((definition) => !definition.removed)!;
-    const text = parseInline(requirementText(spec.text, entry), { feature, specDir: `specs/${feature}`, lines });
-    requirements[fullId] = { fullId, feature, id, line: entry.location.line, text, tests: tests.get(fullId) ?? [] };
+  for (const id of [...listed].sort(byPlace)) {
+    const { spec, requirement } = known.get(id)!;
+    const { area, line } = places.get(id)!;
+    const text = parseInline(requirementText(spec.text, definitionOf(requirement)), { file: spec.record.file, places });
+    requirements[id] = { id, area, planned: requirement.state === 'planned', line, text, tests: tests.get(id) ?? [] };
   }
 
-  const features = new Set(Object.values(requirements).map((record) => record.feature));
-  const specRecords = [...specs.values()]
-    .map((spec) => spec.record)
-    .filter((record) => features.has(record.feature))
-    .sort((a, b) => compare(a.number, b.number));
-  return { version, specs: specRecords, requirements, views };
+  const areas = new Set(Object.values(requirements).map((record) => record.area));
+  return { version, specs: specs.map((spec) => spec.record).filter((record) => areas.has(record.area)), requirements, views };
 }

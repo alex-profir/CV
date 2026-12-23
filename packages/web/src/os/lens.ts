@@ -1,11 +1,11 @@
-// The dock's lens (005-os-shell FR-068 as amended by 012-settings FR-083,
-// design/dock-glass/): where it bends and the map it bends by.
+// The dock's lens (SHELL-068, SETTINGS-083,
+// design/settings/dock-glass/): where it bends and the map it bends by.
 
 // Whether the browser bends what is behind an element with an SVG filter as a
 // backdrop filter. Chromium's engine does; Firefox and Safari take the value
 // and draw nothing with it, and `CSS.supports` says yes in all three, so the
 // engine's brand is the test. Where it can't, the wallpaper's own drawing
-// bends the wallpaper under the dock (012-settings FR-083).
+// bends the wallpaper under the dock (SETTINGS-083).
 export const bendsContent = (): boolean => (navigator as { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.some((entry) => entry.brand === 'Chromium') === true;
 
 // The displacement map at the dock's own size, as RGBA: a rounded-rectangle

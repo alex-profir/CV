@@ -1,8 +1,8 @@
-// The session kept between visits (012-settings FR-045, FR-075 to FR-079,
-// contracts/keeping.md The session): the balls' place, velocity and clock, and
+// The session kept between visits (SETTINGS-045, SETTINGS-075 to SETTINGS-079,
+// settings contracts/keeping.md The session): the balls' place, velocity and clock, and
 // the layout of windows. One reading for the inline script, the shell and the
 // wallpaper's starter; each part is read alone, and nothing here throws
-// (FR-078). Kept small: the inline script carries `keptRecord` and `keptBalls`.
+// (SETTINGS-078). Kept small: the inline script carries `keptRecord` and `keptBalls`.
 import type { Geometry, KeptLayout, KeptWindow } from '@cv/os-core';
 
 export const SESSION_KEY = 'cv-session';
@@ -27,7 +27,7 @@ export function keptRecord(raw: string | null): Loose | null {
   }
 }
 
-// FR-033's ceiling bounds the velocity on each axis.
+// SETTINGS-033's ceiling bounds the velocity on each axis.
 export function keptBalls(value: unknown): Balls | null {
   if (!isObject(value)) return null;
   const { x, y, vx, vy, t } = value;

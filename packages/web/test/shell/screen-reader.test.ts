@@ -1,4 +1,4 @@
-// What a screen reader gets from the shell (spec US4, research R10): the
+// What a screen reader gets from the shell (os-shell research R10): the
 // language, the landmarks and names, where focus goes, the status region's
 // announcements and the page title, in both shells.
 import { describe, expect, test, vi } from 'vitest';
@@ -29,7 +29,7 @@ async function openAbout(page: Page): Promise<void> {
   await page.locator(ABOUT).waitFor();
 }
 
-describe('005-os-shell-FR-039: the language, landmarks and window names reach assistive technology', () => {
+describe('SHELL-039: the language, landmarks and window names reach assistive technology', () => {
   test('desktop: lang, Menu bar, Desktop, Dock, each window named by its app, and only the focused one current', async () => {
     const page = await desktop();
     const expectedMain = 'Desktop';
@@ -61,7 +61,7 @@ describe('005-os-shell-FR-039: the language, landmarks and window names reach as
   });
 });
 
-describe('005-os-shell-FR-040: opening a window or app moves focus to its title, and first load moves none', () => {
+describe('SHELL-040: opening a window or app moves focus to its title, and first load moves none', () => {
   test('first load leaves focus alone; the dock, a menu and the home screen each focus the title', async () => {
     const page = await desktop();
     expect(await focusedElement(page)).toBe('body');
@@ -81,7 +81,7 @@ describe('005-os-shell-FR-040: opening a window or app moves focus to its title,
   });
 });
 
-describe('005-os-shell-FR-041: the status region announces moves, resizes, maximizing and restoring', () => {
+describe('SHELL-041: the status region announces moves, resizes, maximizing and restoring', () => {
   test('each action puts its sentence in the status region', async () => {
     const page = await desktop();
     expect(await axNodes(page, '#os [role="status"]')).toEqual([{ role: 'status', name: '', ignored: false }]);
@@ -103,7 +103,7 @@ describe('005-os-shell-FR-041: the status region announces moves, resizes, maxim
   });
 });
 
-describe('005-os-shell-FR-042: the page title names the focused window or open app, then the site', () => {
+describe('SHELL-042: the page title names the focused window or open app, then the site', () => {
   test('desktop: the CV, About this site, and the site name with none focused', async () => {
     const page = await desktop();
     expect(await page.title()).toBe(`CV – ${NAME}`);

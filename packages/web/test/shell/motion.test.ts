@@ -1,4 +1,4 @@
-// Motion (005 research R13, US5 scenarios 1 and 2). An init script records
+// Motion (os-shell research R13). An init script records
 // each animation the page starts, on the visitor's side, and samples its
 // frames at once: the animation's own timing, and the element's computed
 // `transform`, `scale` and `opacity` at four points of it.
@@ -74,7 +74,7 @@ async function desktopActions(page: Page): Promise<Array<{ action: string; anima
 
 const easing = (value: string) => value.replace(/\s+/g, '');
 
-describe('005-os-shell-FR-046: windows, apps and menus animate, and only fade with reduced motion (SC-009)', () => {
+describe('SHELL-046: windows, apps and menus animate, and only fade with reduced motion', () => {
   test('first load and hydration start no animation', async () => {
     const page = await desktop('no-preference');
     await page.waitForTimeout(durationMs('motion.duration.fast') * 2);
@@ -189,7 +189,7 @@ const centreOf = async (page: Page, selector: string) => {
 
 const ABOUT = '#os .window[data-view="about"]';
 
-describe('005-os-shell-FR-069: a window minimizes into its dock item and restores out of it', () => {
+describe('SHELL-069: a window minimizes into its dock item and restores out of it', () => {
   test("the CV shrinks into the CV item's icon and grows back out of it", async () => {
     const page = await desktop('no-preference');
     const icon = await centreOf(page, '#os .dock-item[data-app="cv"] .dock-icon');
@@ -242,7 +242,7 @@ describe('005-os-shell-FR-069: a window minimizes into its dock item and restore
   });
 });
 
-describe('005-os-shell-FR-070: maximizing grows the window to fill the desktop, and restoring shrinks it back', () => {
+describe('SHELL-070: maximizing grows the window to fill the desktop, and restoring shrinks it back', () => {
   test('the box moves from where it was to the area and back, and a resize while maximized does not animate', async () => {
     const page = await desktop('no-preference');
     const before = await centreOf(page, CV);
@@ -265,7 +265,7 @@ describe('005-os-shell-FR-070: maximizing grows the window to fill the desktop, 
   });
 });
 
-describe('005-os-shell-FR-071: the animations hold nothing up', () => {
+describe('SHELL-071: the animations hold nothing up', () => {
   test('focus and the announcement come at once, and acting again ends the running animation', async () => {
     const page = await desktop('no-preference');
     await page.getByRole('button', { name: 'Minimize CV' }).click();

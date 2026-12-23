@@ -1,10 +1,10 @@
 // Dates at the CV document's precision, ongoing ranges and words for screen
-// readers (data-model.md Date value and Date range, research R7).
+// readers (cv-page data-model.md Date value and Date range, cv-page research R7).
 import { describe, expect, test } from 'vitest';
 import { dateRange, dateValue } from '../src/format/dates.ts';
 import { siteText } from '../src/site-text.ts';
 
-describe('004-cv-page-FR-009: dates keep the precision the CV document gives', () => {
+describe('PAGE-009: dates keep the precision the CV document gives', () => {
   test.each([
     ['2018', 'year', '2018', '2018'],
     ['2018-07', 'month', 'Jul 2018', 'July 2018'],
@@ -42,7 +42,7 @@ describe('004-cv-page-FR-009: dates keep the precision the CV document gives', (
   });
 });
 
-describe('004-cv-page-FR-010: an entry shows a range, an ongoing range, one date or no date line', () => {
+describe('PAGE-010: an entry shows a range, an ongoing range, one date or no date line', () => {
   test('a start and an end that differ give a range', () => {
     const range = dateRange('2018-07', '2026-10');
     expect(range?.visible).toBe('Jul 2018 – Oct 2026');
@@ -51,7 +51,7 @@ describe('004-cv-page-FR-010: an entry shows a range, an ongoing range, one date
     expect(range?.end?.raw).toBe('2026-10');
   });
 
-  test('a start and no end give an ongoing range to the present (US1 scenario 8)', () => {
+  test('a start and no end give an ongoing range to the present', () => {
     const range = dateRange('2025-12', undefined);
     expect(range?.visible).toBe('Dec 2025 – Present');
     expect(range?.ongoing).toBe(true);
@@ -82,13 +82,13 @@ describe('004-cv-page-FR-010: an entry shows a range, an ongoing range, one date
     expect(dateRange('2018-07-29', '2019')?.visible).toBe('29 Jul 2018 – 2019');
   });
 
-  test('no dates give no date line (US1 scenario 12)', () => {
+  test('no dates give no date line', () => {
     expect(dateRange(undefined, undefined)).toBeNull();
   });
 });
 
-describe('004-cv-page-FR-011: dates read as words, with a word between start and end', () => {
-  test('a range reads with long month names and "to" (US1 scenario 7)', () => {
+describe('PAGE-011: dates read as words, with a word between start and end', () => {
+  test('a range reads with long month names and "to"', () => {
     expect(dateRange('2018-07', '2026-10')?.spoken).toBe('July 2018 to October 2026');
   });
 

@@ -1,4 +1,4 @@
-// The Playground as an app of the shell (spec US1): in the dock and on the
+// The Playground as an app of the shell: in the dock and on the
 // home screen after the CV and the Terminal, with its own icon.
 import { describe, expect, test, vi } from 'vitest';
 import { APPS } from '../../src/apps/index.ts';
@@ -7,7 +7,7 @@ import { openShell, PHONE_USER_AGENT } from '../helpers/shell.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe('008-typescript-playground-FR-001: the Playground is an app of both shells, after the CV and the Terminal', () => {
+describe('PLAY-001: the Playground is an app of both shells, after the CV and the Terminal', () => {
   test('the dock reads CV, Terminal, Playground, with the Playground named from site text', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const items = page.locator('#os .dock .dock-item');

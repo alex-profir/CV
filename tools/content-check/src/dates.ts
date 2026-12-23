@@ -1,4 +1,4 @@
-// The CV document's date form, YYYY, YYYY-MM or YYYY-MM-DD (FR-009), read
+// The CV document's date form, YYYY, YYYY-MM or YYYY-MM-DD (CONTENT-009), read
 // into parts. Pure, so the page's date formatter reads dates by the same
 // rules the content check applies.
 
@@ -10,7 +10,7 @@ function daysIn(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-// A date of the form YYYY, YYYY-MM or YYYY-MM-DD (FR-009): its parts when it
+// A date of the form YYYY, YYYY-MM or YYYY-MM-DD (CONTENT-009): its parts when it
 // exists, `not-real` when the form is right but there's no such date, or
 // `bad-form`.
 export function parseDate(text: string): { parts: DateParts } | 'not-real' | 'bad-form' {

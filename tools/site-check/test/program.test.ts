@@ -1,6 +1,6 @@
-// The part `program` (009 FR-043, tasks.md): on the real build it passes in both
+// The part `program` (NODE-043): on the real build it passes in both
 // shells; a copy with one fault fails, naming what failed. Broken cases are copies
-// of the repository with one change, built, as 008's are.
+// of the repository with one change, built, as the Playground's are.
 import { describe, expect, test, vi } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { PROGRAM_CHECKS, programVariant } from '../src/parts/program.ts';
@@ -12,7 +12,7 @@ vi.setConfig({ testTimeout: 600_000 });
 
 const TERMINAL = 'packages/web/src/apps/terminal';
 
-// Each thing FR-043 lists: one fault in a copy, the check that must catch it, and the
+// Each thing NODE-043 lists: one fault in a copy, the check that must catch it, and the
 // line it must give.
 const FAULTS: readonly { what: string; check: string; file: string; from: string; to: string; line: RegExp }[] = [
   {
@@ -81,7 +81,7 @@ const FAULTS: readonly { what: string; check: string; file: string; from: string
   },
 ];
 
-describe('009-terminal-node-FR-001, 009-terminal-node-FR-009, 009-terminal-node-FR-036, 009-terminal-node-FR-037, 009-terminal-node-FR-039 and 009-terminal-node-FR-043: the part checks what a visitor sees of a program', () => {
+describe('NODE-001, NODE-009, NODE-036, NODE-037, NODE-039 and NODE-043: the part checks what a visitor sees of a program', () => {
   test('on the real build the part passes, with every check in order on each of its shells', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['program'] });
     expect(report.problems.map(renderProblem)).toEqual([]);

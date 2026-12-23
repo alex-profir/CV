@@ -1,4 +1,4 @@
-// What the Terminal keeps (FR-021): minimizing, going home and a shell
+// What the Terminal keeps (TERM-021): minimizing, going home and a shell
 // switch keep the output, history, draft, scroll position and an open vim
 // view; closing, however it is done, starts afresh.
 import { describe, expect, test, vi } from 'vitest';
@@ -96,7 +96,7 @@ async function expectHistory(page: Page, lines: string[]): Promise<void> {
   expect((await historyRows(page)).map((row) => row.line)).toEqual([...lines, 'history']);
 }
 
-describe('006-terminal-FR-021: minimizing, going home and a shell switch keep the session', () => {
+describe('TERM-021: minimizing, going home and a shell switch keep the session', () => {
   test('minimize and restore keep the output, history, draft and scroll position', async () => {
     const page = await openTerminalPage('desktop');
     const before = await fill(page);
@@ -174,7 +174,7 @@ describe('006-terminal-FR-021: minimizing, going home and a shell switch keep th
 });
 
 // The shell's own state: a variable, a function, a visitor's folder and the
-// working folder (FR-021, research R27).
+// working folder (TERM-021, terminal research R27).
 const SET_UP = 'X=kept; f() { echo fn; }; mkdir notes; cd work';
 const READ_BACK = 'echo $X; f; ls -d ~/notes; pwd';
 
@@ -184,7 +184,7 @@ async function expectShellKept(page: Page, how: string): Promise<void> {
   expect(await printed(page, READ_BACK), how).toEqual(['kept', 'fn', '/home/guest/notes', '/home/guest/work']);
 }
 
-describe('006-terminal-FR-021: the shell’s variables, functions, files and working folder are kept with the session', () => {
+describe('TERM-021: the shell’s variables, functions, files and working folder are kept with the session', () => {
   test('minimize and restore', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, SET_UP);
@@ -216,8 +216,8 @@ describe('006-terminal-FR-021: the shell’s variables, functions, files and wor
     await expectShellKept(page, '1440 → 375 → 1440');
   });
 
-  // The visitor's files under home outlast the Terminal since 010-files-app
-  // FR-061 amended 006 FR-021: `notes` is still there; the rest goes.
+  // The visitor's files under home outlast the Terminal
+  // (FILES-020, TERM-021): `notes` is still there; the rest goes.
   test('closing and opening again keeps none of them but the files under home', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, SET_UP);
@@ -243,7 +243,7 @@ const CLOSE: Record<string, (page: Page) => Promise<void>> = {
   exit: (page) => typeLine(page, 'exit'),
 };
 
-describe('006-terminal-FR-021: closing the Terminal starts it afresh', () => {
+describe('TERM-021: closing the Terminal starts it afresh', () => {
   for (const [way, close] of Object.entries(CLOSE)) {
     test(`closed by ${way} and opened again, it shows the starter chips, no output, no history and no draft`, async () => {
       const page = await openTerminalPage('desktop');
@@ -271,7 +271,7 @@ describe('006-terminal-FR-021: closing the Terminal starts it afresh', () => {
   }
 });
 
-describe('006-terminal-FR-021: an open editor is kept with the session', () => {
+describe('TERM-021: an open editor is kept with the session', () => {
   const edited = async (page: Page) => {
     await typeLine(page, 'vim todo');
     await vimView(page).waitFor();
@@ -340,7 +340,7 @@ describe('006-terminal-FR-021: an open editor is kept with the session', () => {
     const page = await openTerminalPage('desktop');
     await edited(page);
     await page.getByRole('button', { name: 'Close Terminal' }).click();
-    // Opening it again during the closing animation keeps the window (005 R13).
+    // Opening it again during the closing animation keeps the window (the shell R13).
     await expect.poll(() => page.locator(WINDOW).count()).toBe(0);
     await settle(page);
     await openTerminal(page, 'desktop');

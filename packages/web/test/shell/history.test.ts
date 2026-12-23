@@ -1,4 +1,4 @@
-// The address and Back (FR-050): the address stays the root's, Back closes
+// The address and Back (SHELL-050): the address stays the root's, Back closes
 // a full-screen app, and the desktop adds nothing to the history.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -18,7 +18,7 @@ async function fromBlank(open: () => Promise<Page>): Promise<Page> {
 
 const path = (page: Page) => new URL(page.url()).pathname + new URL(page.url()).search;
 
-describe('005-os-shell-FR-050: the address stays the root, and Back works as a visitor expects', () => {
+describe('SHELL-050: the address stays the root, and Back works as a visitor expects', () => {
   test('on a phone, Back from the CV goes home with focus on its icon, and a second Back leaves the site', async () => {
     const page = await fromBlank(() => openShell({ width: 375, height: 812, hasTouch: true }));
     await page.locator('#os .app-icon[data-view="cv"]').tap();

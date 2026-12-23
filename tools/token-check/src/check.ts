@@ -36,7 +36,7 @@ export type SourceCheck = {
 };
 
 // The tokens of every full combination, each source contributing its
-// resolution for the combination's picks of its own groups (data-model.md,
+// resolution for the combination's picks of its own groups (tokens data-model.md,
 // Full combinations). A name in both sources takes the export's.
 function combinationTokens(reads: SourceRead[], resolved: Record<SourceKind, Resolution>, groups: Groups) {
   return fullCombinations(groups).map((full) => {
@@ -50,7 +50,7 @@ function combinationTokens(reads: SourceRead[], resolved: Record<SourceKind, Res
   });
 }
 
-// FR-023 and FR-048: every full combination has the same names, each with
+// TOKENS-023 and TOKENS-048: every full combination has the same names, each with
 // the same type.
 function themeMismatches(reads: SourceRead[], combinations: SourceCheck['combinations']): Problem[] {
   const problems: Problem[] = [];
@@ -77,7 +77,7 @@ function themeMismatches(reads: SourceRead[], combinations: SourceCheck['combina
 }
 
 // Reads both sources and runs the export rules, the motion rules and the
-// cross-source rules (data-model.md, Check parts).
+// cross-source rules (tokens data-model.md, Check parts).
 export function checkSources(root: string): SourceCheck {
   const reads = { export: readSource(root, 'export'), motion: readSource(root, 'motion') };
   const checked = [reads.export, reads.motion].filter((read) => read.state === 'checked');
@@ -174,7 +174,7 @@ export function runCheck(root: string): Report {
   const problems = [...sources.problems];
   const checksNotRun = [...sources.partsNotRun];
 
-  // The derived output (FR-005).
+  // The derived output (TOKENS-005).
   let output: OutputState = 'not checked';
   const built = outputOf(sources);
   if (built === null) {

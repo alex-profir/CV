@@ -1,4 +1,4 @@
-// The license file of the shell worker (006 research R40): the name,
+// The license file of the shell worker (terminal research R40): the name,
 // version and license text of every package the worker bundles, written as
 // `assets/shell-licenses-<hash>.txt`, and named in a comment at the top of
 // the worker file. A package is found from the modules of the worker's

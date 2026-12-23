@@ -1,25 +1,24 @@
-// The spec list (006 research R10, contracts/site.md The spec list): every
-// `specs/<NNN-name>/spec.md` read when the site is built, with 001's own spec
-// reader, so a spec's status and its count of active requirements are what
-// `npm run traceability` reads. It reaches the bundle as the virtual module
+// The spec list (terminal research R10, terminal contracts/site.md The spec
+// list): every `specs/<area>.md` read when the site is built, with the
+// traceability check's own reader, so a spec's counts are what `npm run
+// traceability` reads. It reaches the bundle as the virtual module
 // `virtual:cv-spec-list`, which only `src/apps/terminal/data.ts` imports.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { specFeature } from '../../../tools/traceability/src/files.ts';
+import { specArea } from '../../../tools/traceability/src/files.ts';
 import { compare } from '../../../tools/traceability/src/report.ts';
 import { parseSpec, requirementsOf } from '../../../tools/traceability/src/specs.ts';
 
 export type SpecEntry = {
-  // '006', from the folder name.
-  number: string;
-  // '006-terminal'.
-  folder: string;
-  // The spec's name, after `Feature Specification: ` in its first heading.
+  // The file's name, 'terminal.md'.
+  file: string;
+  // The spec's title, 'The Terminal'.
   name: string;
-  status: 'Approved' | 'Draft' | 'Invalid';
-  // Active requirements, as 001 counts them.
+  // Active requirements, as the traceability check counts them.
   requirements: number;
+  // Requirements that aren't built yet.
+  planned: number;
 };
 
 export type SpecList = readonly SpecEntry[];
@@ -29,52 +28,47 @@ export const REPOSITORY_ROOT = path.resolve(import.meta.dirname, '../../..');
 
 const MODULE = 'virtual:cv-spec-list';
 const RESOLVED = `\0${MODULE}`;
-const NUMBERED = /^(\d+)-/;
-const TITLE = /^#\s+Feature Specification:\s*(.+?)\s*$/m;
 
 export const EMPTY_MESSAGE = 'the spec list is empty';
 
-// The spec files the list reads, with their folders, in numbered order.
-function specFiles(root: string): { folder: string; file: string }[] {
+// The spec files the list reads, in name order.
+function specFiles(root: string): string[] {
   let names: string[];
   try {
     names = fs.readdirSync(path.join(root, 'specs'));
   } catch {
     return [];
   }
-  return names
-    .filter((name) => NUMBERED.test(name) && specFeature(`specs/${name}`) === name)
-    .sort(compare)
-    .map((folder) => ({ folder, file: path.join(root, 'specs', folder, 'spec.md') }));
+  return names.filter((name) => specArea(`specs/${name}`) !== undefined).sort(compare);
 }
 
-// The list and every listed spec's text, read in one pass, so a spec can't
-// be listed without its text (010-files-app research R10).
+// The list and every listed spec's text, by file name, read in one pass, so a
+// spec can't be listed without its text (files research R10).
 export function readSpecs(root: string = REPOSITORY_ROOT): { list: SpecList; texts: Readonly<Record<string, string>> } {
   const list: SpecEntry[] = [];
   const texts: Record<string, string> = {};
-  for (const { folder, file } of specFiles(root)) {
+  for (const file of specFiles(root)) {
     let text: string;
     try {
-      text = fs.readFileSync(file, 'utf8');
+      text = fs.readFileSync(path.join(root, 'specs', file), 'utf8');
     } catch {
-      // 001's check reports an unreadable spec; the list leaves it out.
+      // The traceability check reports an unreadable spec; the list leaves it out.
       continue;
     }
-    const spec = parseSpec(folder, `specs/${folder}/spec.md`, text);
-    const requirements = requirementsOf(spec).filter((requirement) => requirement.state === 'active').length;
-    list.push({ number: NUMBERED.exec(folder)![1]!, folder, name: TITLE.exec(text)?.[1] ?? folder, status: spec.status, requirements });
-    texts[folder] = text;
+    const spec = parseSpec(specArea(`specs/${file}`)!, `specs/${file}`, text);
+    const states = requirementsOf(spec).map((requirement) => requirement.state);
+    list.push({ file, name: spec.title ?? spec.area, requirements: states.filter((state) => state === 'active').length, planned: states.filter((state) => state === 'planned').length });
+    texts[file] = text;
   }
   return { list, texts };
 }
 
 export const readSpecList = (root: string = REPOSITORY_ROOT): SpecList => readSpecs(root).list;
 
-// Every listed spec's text (FR-014); throws naming a spec whose text is empty.
+// Every listed spec's text (FILES-014); throws naming a spec whose text is empty.
 export function checkSpecTexts(root: string = REPOSITORY_ROOT): Readonly<Record<string, string>> {
   const { texts } = readSpecs(root);
-  for (const [folder, text] of Object.entries(texts)) if (text.trim() === '') throw new Error(`the spec ${folder} has no text`);
+  for (const [file, text] of Object.entries(texts)) if (text.trim() === '') throw new Error(`the spec ${file} has no text`);
   return texts;
 }
 
@@ -93,7 +87,7 @@ export function specListPlugin(root: string = REPOSITORY_ROOT): Plugin {
     load(id) {
       if (id !== RESOLVED) return null;
       const list = checkSpecList(root);
-      for (const { folder } of list) this.addWatchFile(path.join(root, 'specs', folder, 'spec.md'));
+      for (const { file } of list) this.addWatchFile(path.join(root, 'specs', file));
       return `export default ${JSON.stringify(list)};`;
     },
   };

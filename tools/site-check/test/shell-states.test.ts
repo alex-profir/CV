@@ -1,5 +1,5 @@
-// The state driver on the real build (005 research R17), and the root's
-// runs in the report (005 contracts/cli.md).
+// The state driver on the real build (os-shell research R17), and the root's
+// runs in the report (os-shell contracts/cli.md).
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { launchChromium } from '../src/browser.ts';
@@ -29,7 +29,7 @@ const shown = (page: Page, selector: string) => page.locator(selector).first().i
 
 const count = (page: Page, selector: string) => page.locator(selector).count();
 
-// The Terminal's states (006 contracts/cli.md States): what the newest run,
+// The Terminal's states (terminal contracts/cli.md States): what the newest run,
 // the vim view or the window shows.
 const runs = (page: Page) => count(page, TERMINAL.run);
 
@@ -41,7 +41,7 @@ const vim = async (page: Page) => ({ vim: await shown(page, TERMINAL.vimText), h
 
 const searched = async (page: Page) => ({ vim: await shown(page, TERMINAL.vimText), matches: (await count(page, `${TERMINAL.vim} mark`)) > 0 });
 
-// The amendment's states (2026-10-29): the shell's state, the cursor, a
+// The shell's state, the cursor, a
 // stopped line and the page's selection.
 const shellState = (page: Page) => page.getAttribute('#os .terminal', 'data-shell-state');
 
@@ -66,7 +66,7 @@ const selection = (page: Page) =>
 
 const STOPPED = expect.stringMatching(/^stopped: it /);
 
-// 009's: a program running, its still-running line, its frame and the phone's Stop key.
+// terminal-node's: a program running, its still-running line, its frame and the phone's Stop key.
 const programRunning = async (page: Page) => ({ busy: await count(page, TERMINAL.busyRun), still: await page.locator(TERMINAL.stillRunning).textContent(), frames: await count(page, TERMINAL.programFrame), stop: await count(page, `${TERMINAL.pocketKey}[aria-label="${siteText.terminal.program.stop}"]`) });
 
 const TERMINAL_SHOWS: Record<string, (page: Page) => Promise<unknown>> = {
@@ -160,7 +160,7 @@ const TERMINAL_EXPECTED: Record<string, unknown> = {
   'mobile/pocket-program-running': { busy: 1, still: siteText.terminal.program.stillRunning.phone, frames: 1, stop: 1 },
 };
 
-// The inspector's states (007 contracts/cli.md States): which spec view
+// The inspector's states (inspector contracts/cli.md States): which spec view
 // shows, with its groups, and what else the state sets.
 const specs = async (page: Page, view: 'cv' | 'terminal' | 'about') => ({ view: await shown(page, INSPECTOR.specView(view)), groups: (await count(page, INSPECTOR.groups(view))) > 0 });
 
@@ -199,7 +199,7 @@ const INSPECTOR_EXPECTED: Record<string, unknown> = {
 };
 
 // What each state's page shows, as a visitor would see it.
-// The Playground's states (008 contracts/cli.md States): the element each
+// The Playground's states (playground contracts/cli.md States): the element each
 // shows, and whether a run is going on.
 const PLAYGROUND_SHOWN: Record<string, string> = {
   'desktop/playground-downloading': PLAYGROUND.loading,
@@ -246,7 +246,7 @@ const PLAYGROUND_EXPECTED: Record<string, unknown> = Object.fromEntries(
   Object.keys(PLAYGROUND_SHOWN).map((name) => [name, { shown: true, running: name === 'desktop/playground-running' || name === 'desktop/playground-stuck', width: name === 'desktop/playground-narrow' ? 600 : null }]),
 );
 
-// Files' states (010-files-app FR-071): the place, and whether the preview,
+// Files' states (FILES-071): the place, and whether the preview,
 // a dialog, the name field and the phone's Actions menu show.
 const filesShows = async (page: Page) => ({
   place: (await page.locator(`${FILES.root} .files-place .files-place-level`).allTextContents()).join('/'),
@@ -272,7 +272,7 @@ const FILES_SHOWN: Record<string, { place: string; preview: boolean; dialog: str
   ['mobile/files-actions', { place: '~', preview: false, dialog: null, naming: false, menu: true }],
 ]);
 
-// Settings' states (012-settings FR-073): the section shown, whether the
+// Settings' states (SETTINGS-073): the section shown, whether the
 // phone's list shows, the dialog's heading and the preset on the root.
 const settingsShows = async (page: Page) => ({
   section: (await count(page, SETTINGS.heading)) === 0 ? null : await page.textContent(SETTINGS.heading),
@@ -340,8 +340,8 @@ const EXPECTED: Record<string, unknown> = {
   ...PLAYGROUND_EXPECTED,
 };
 
-describe('005-os-shell-FR-048: the checks measure the root in every shell state', () => {
-  test("the driver lists data-model.md's states at their sizes, and names each variant", () => {
+describe('SHELL-048: the checks measure the root in every shell state', () => {
+  test("the driver lists os-shell data-model.md's states at their sizes, and names each variant", () => {
     expect(SHELL_STATES.filter((state) => !TERMINAL_STATES.includes(state) && !INSPECTOR_SHELL_STATES.includes(state) && !PLAYGROUND_SHELL_STATES.includes(state) && !FILES_SHELL_STATES.includes(state) && !SETTINGS_SHELL_STATES.includes(state)).map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       'desktop/first-load/1440px 900',
       'desktop/no-window/1440px 900',
@@ -386,7 +386,7 @@ describe('005-os-shell-FR-048: the checks measure the root in every shell state'
   });
 });
 
-// The states contracts/cli.md adds on 2026-10-29.
+// The states os-shell contracts/cli.md adds on 2026-10-29.
 const AMENDMENT_STATES = [
   'desktop/terminal-tab-list/1440px',
   'desktop/terminal-vim-insert/1440px',
@@ -402,7 +402,7 @@ const AMENDMENT_STATES = [
   'mobile/pocket-stopped/375px',
 ];
 
-describe("006-terminal-FR-038: the checks measure the Terminal in every state of contracts/cli.md", () => {
+describe("TERM-038: the checks measure the Terminal in every state of os-shell contracts/cli.md", () => {
   test('the driver lists 25 desktop states at 1440 × 900 and 16 mobile states at 375 × 812, the pocket on its side at 812 × 375', () => {
     expect(TERMINAL_STATES.map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       ...[
@@ -447,14 +447,14 @@ describe("006-terminal-FR-038: the checks measure the Terminal in every state of
     expect(report.problems).toEqual([]);
     const summary = renderReport(report);
     for (const { shell, state, width } of TERMINAL_STATES) expect(summary).toContain(stateVariant(shell, state, width));
-    // The amendment's states (2026-10-29), each measured on `/`.
+    // The same states, each measured on `/`.
     expect(variants).toEqual(expect.arrayContaining(AMENDMENT_STATES));
     const line = summary.split('\n').find((text) => text.startsWith('  accessibility '))!;
     for (const variant of AMENDMENT_STATES) expect(line).toContain(`/ ${variant}`);
   });
 });
 
-describe('005-os-shell-FR-056: the checks cover the root in both shells', () => {
+describe('SHELL-056: the checks cover the root in both shells', () => {
   test('the report lists / under accessibility in every desktop state at 1440px and every mobile state, and under other-sites with the CV app open', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['accessibility', 'other-sites'] });
     const variants = (part: string) => report.results.filter((result) => result.part === part && result.page === '/').map((result) => result.variant);
@@ -480,7 +480,7 @@ describe('005-os-shell-FR-056: the checks cover the root in both shells', () => 
   });
 });
 
-describe("007-requirement-inspector-FR-031: the checks measure the inspector in every state of contracts/cli.md", () => {
+describe("INSPECT-031: the checks measure the inspector in every state of os-shell contracts/cli.md", () => {
   test('the driver lists six desktop states at 1440 × 900 and six mobile states, at 320 × 568 and 812 × 375 where named', () => {
     expect(INSPECTOR_SHELL_STATES.map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       ...['cv-specs', 'cv-specs-whats-this', 'terminal-app-specs', 'terminal-app-specs-beside-cv', 'about-specs', 'cv-specs-narrow'].map((state) => `desktop/${state}/1440px 900`),
@@ -511,7 +511,7 @@ describe("007-requirement-inspector-FR-031: the checks measure the inspector in 
   });
 });
 
-describe('008-typescript-playground-FR-076: the checks measure the Playground in every state of contracts/cli.md', () => {
+describe('PLAY-076: the checks measure the Playground in every state of os-shell contracts/cli.md', () => {
   test('the driver lists 22 desktop states at 1440 × 900 and four mobile states, at 320 × 568 and 812 × 375 where named', () => {
     expect(PLAYGROUND_SHELL_STATES.map(({ shell, state, width, height }) => `${stateVariant(shell, state, width)} ${height}`)).toEqual([
       ...Object.keys(PLAYGROUND_SHOWN)
@@ -570,7 +570,7 @@ describe('008-typescript-playground-FR-076: the checks measure the Playground in
   });
 });
 
-describe("010-files-app-FR-071: the checks measure Files' states in both shells", () => {
+describe("FILES-071: the checks measure Files' states in both shells", () => {
   test("a copy whose list moves under reduced motion fails modes in each of Files' states, in both shells", { timeout: 900_000 }, async () => {
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/files/files.css', '.files-scrim {\n', '.files-list {\n  transition: opacity 300ms !important;\n}\n\n.files-scrim {\n'));
     const report = await runCheck(root, { parts: ['modes'] });

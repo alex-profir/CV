@@ -1,4 +1,4 @@
-// Shell switches (spec US5): narrowing to the phone and widening back loses
+// Shell switches: narrowing to the phone and widening back loses
 // nothing the Playground held, a run goes on with the same runner frame,
 // and a link read on the phone opens once the shell widens.
 import { createHash } from 'node:crypto';
@@ -16,7 +16,7 @@ const SCREEN = '#os .full-screen[data-view="playground"] section.playground-mobi
 
 const ticks = async (page: Page) => (await readLogs(page)).filter((row) => row.level === 'log').length;
 
-describe('008-typescript-playground-FR-061: a shell switch loses nothing the Playground held', () => {
+describe('PLAY-061: a shell switch loses nothing the Playground held', () => {
   test('1440 → 375 → 1440 keeps the code, the option, the Logs pane and its logs, and the run goes on in the same frame', async () => {
     const page = await openPlaygroundPage();
     const code = 'let n = 0;\nsetInterval(() => console.log("tick", ++n), 200);';

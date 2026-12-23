@@ -1,4 +1,4 @@
-// When the code is checked (research R7), with fake timers.
+// When the code is checked (playground research R7), with fake timers.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CHECKING_AFTER_MS, CHECK_PAUSE_MS, LOST_CHECK_RETRIES, createChecker } from '../../../src/apps/playground/checker.ts';
 
@@ -14,7 +14,7 @@ function setUp() {
   return { checker, asked, checking, change, version: () => version };
 }
 
-describe('008-typescript-playground-FR-016: errors are checked once typing pauses, and the newest result wins', () => {
+describe('PLAY-016: errors are checked once typing pauses, and the newest result wins', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

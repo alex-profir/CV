@@ -1,4 +1,4 @@
-// The shell on the real build (006 research R25, R27): what a line prints in
+// The shell on the real build (terminal research R25, R27): what a line prints in
 // the page is what the same shell prints in Node, state carries from line
 // to line, and a pipe's output is plain text.
 import { describe, expect, test, vi } from 'vitest';
@@ -39,7 +39,7 @@ async function runAll(page: Page, lines: readonly string[]): Promise<string[][]>
   return shown;
 }
 
-describe('006-terminal-FR-067: the page shows what the shell prints', () => {
+describe('TERM-067: the page shows what the shell prints', () => {
   test('each feature’s line, typed, shows the same text as in Node', async () => {
     const lines = LANGUAGE_CASES.map(([, line]) => line);
     const expected = (await runLines(shellFor(), lines)).map((result) => (result.stdout === '' ? [] : result.stdout.replace(/\n$/, '').split('\n')));
@@ -55,7 +55,7 @@ describe('006-terminal-FR-067: the page shows what the shell prints', () => {
   });
 });
 
-describe('006-terminal-FR-057: a pipe’s output is plain text', () => {
+describe('TERM-057: a pipe’s output is plain text', () => {
   test('work | grep -i a word of the first role’s summary shows only the matching lines, with no heading or control', async () => {
     const summary = resume.work?.[0]?.summary ?? '';
     const word = summary.split(/\W+/).find((part) => part.length > 4)!;
@@ -76,7 +76,7 @@ describe('006-terminal-FR-057: a pipe’s output is plain text', () => {
       // A list item's `- ` mark is drawn by the list, not written.
       const piped = (await shownLines(await runGroup(page, `${command} | cat`))).map((line) => line.replace(/^- /, '')).join(' ').split(/\s+/).filter((word) => word !== '');
       // `ls` draws the home folder in the design's order, folders ending in
-      // `/`; piped, it is GNU's (FR-043).
+      // `/`; piped, it is GNU's (TERM-043).
       if (command === 'ls') expect(shown.map((name) => name.replace(/\/$/, '')).sort(), command).toEqual([...piped].sort());
       else expect(shown, command).toEqual(piped);
     }
@@ -86,8 +86,8 @@ describe('006-terminal-FR-057: a pipe’s output is plain text', () => {
 // A word of the first role's summary, read from the CV.
 const summaryWord = () => (resume.work?.[0]?.summary ?? '').split(/\W+/).find((part) => part.length > 4)!;
 
-describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-terminal-FR-073 and 006-terminal-FR-068: files in the %s shell', (shell) => {
-  test('006-terminal-FR-049: US3 scenario 9, protected files say Permission denied and stay as they were', async () => {
+describe.each<TerminalShell>(['desktop', 'mobile'])('TERM-049, TERM-073 and TERM-068: files in the %s shell', (shell) => {
+  test('TERM-049: protected files say Permission denied and stay as they were', async () => {
     const page = await openTerminalPage(shell);
     const before = await runAll(page, ['cat about', 'ls work', 'cat cv.json']);
     expect(await shownLines(await runGroup(page, 'rm about'))).toEqual(["rm: cannot remove 'about': Permission denied"]);
@@ -96,7 +96,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await runAll(page, ['cat about', 'ls work', 'cat cv.json'])).toEqual(before);
   });
 
-  test('006-terminal-FR-021 and 006-terminal-FR-073: a refused redirect or a line that fails inside the shell keeps the Terminal open', async () => {
+  test('TERM-021 and TERM-073: a refused redirect or a line that fails inside the shell keeps the Terminal open', async () => {
     const page = await openTerminalPage(shell);
     await runGroup(page, 'touch keep');
     expect(await shownLines(await runGroup(page, 'f=about; echo x > $f'))).toEqual(['bash: about: Permission denied']);
@@ -106,7 +106,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'unset x; wc -c < keep'))).toEqual(['0']);
   });
 
-  test('006-terminal-FR-021 and 006-terminal-FR-069: recursion, PATH= and set -u errors keep the Terminal and its files', async () => {
+  test('TERM-021 and TERM-069: recursion, PATH= and set -u errors keep the Terminal and its files', async () => {
     const page = await openTerminalPage(shell);
     await runGroup(page, 'touch keep');
     const stopped = await shownLines(await runGroup(page, ':(){ :|:& };:'));
@@ -119,9 +119,9 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'PATH=/usr/bin:/bin; wc -c < keep'))).toEqual(['0']);
   });
 
-  // Since 010-files-app FR-061 amended 006 FR-021, the visitor's folder under
-  // home stays after closing; /tmp is still emptied.
-  test('006-terminal-FR-073 and 006-terminal-FR-021: US3 scenario 10, the visitor’s folder kept after closing, /tmp emptied', async () => {
+  // The visitor's folder under home stays after closing (FILES-020); /tmp is
+  // emptied.
+  test('TERM-073 and TERM-021: the visitor’s folder kept after closing, /tmp emptied', async () => {
     const page = await openTerminalPage(shell);
     expect(await shownLines(await runGroup(page, 'mkdir notes && echo hi > notes/a && mv notes/a notes/b && cat notes/b'))).toEqual(['hi']);
     const listed = await runGroup(page, 'ls');
@@ -131,7 +131,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'rm -r notes'))).toEqual([]);
     expect(await shownLines(await runGroup(page, 'ls notes'))).toEqual(['ls: notes: No such file or directory']);
     await runGroup(page, 'mkdir notes');
-    // `exit` on a phone goes home and keeps the session (FR-021), and the
+    // `exit` on a phone goes home and keeps the session (TERM-021), and the
     // phone shell has no close: it is closed as a desktop window.
     if (shell === 'mobile') await resize(page, 1440, 900);
     await typeLine(page, 'exit');
@@ -144,7 +144,7 @@ describe.each<TerminalShell>(['desktop', 'mobile'])('006-terminal-FR-049, 006-te
     expect(await shownLines(await runGroup(page, 'ls /tmp'))).toEqual([]);
   });
 
-  test('006-terminal-FR-012 and 006-terminal-FR-068: US3 scenario 11, the standard commands search the CV’s files', async () => {
+  test('TERM-012 and TERM-068: the standard commands search the CV’s files', async () => {
     const word = summaryWord();
     expect(word).toBeDefined();
     const files = (await runLines(shellFor(), ['find ~/work -type f']))[0]!.stdout.split('\n').filter((path) => path !== '');

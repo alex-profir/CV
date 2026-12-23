@@ -1,6 +1,6 @@
 // The OS state as last rendered, for an app that must know where its own
 // window is, such as the Playground's stuck popup, which waits while its
-// window is minimized or shows its specs (008 FR-050). Read only: apps
+// window is minimized or shows its specs (PLAY-050). Read only: apps
 // change the OS through `AppOs`.
 import { useSyncExternalStore } from 'react';
 import { idOf } from '@cv/os-core';
@@ -18,7 +18,7 @@ export function publishOsState(state: OsState): void {
 export const osState = (): OsState | null => current;
 
 // What the shells dispatch, for an app that moves its own window, as the
-// Playground does when its file moves (010-files-app FR-052, FR-054).
+// Playground does when its file moves (FILES-052, FILES-054).
 export let osAct: (action: OsAction) => void = () => undefined;
 export const setOsAct = (act: typeof osAct) => void (osAct = act);
 

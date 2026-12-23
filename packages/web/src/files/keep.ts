@@ -1,10 +1,10 @@
-// Keeping the visitor's files in the browser (010-files-app research R4,
-// data-model.md Kept entry and the `keeping` transitions): one
+// Keeping the visitor's files in the browser (files research R4,
+// files data-model.md Kept entry and the `keeping` transitions): one
 // `localStorage` key per entry, `cv-files:<path>`, written as each change
 // lands, whole or put back. Storage that throws leaves the files in memory
-// for the visit (FR-022); kept keys that can't be read leave an empty store
-// until Reset my files (FR-028); a kept entry whose name the site now holds
-// moves to a free name, and the move is kept until Files has said so (FR-027).
+// for the visit (FILES-022); kept keys that can't be read leave an empty store
+// until Reset my files (FILES-028); a kept entry whose name the site now holds
+// moves to a free name, and the move is kept until Files has said so (FILES-027).
 import { HOME, nameOf } from './kinds.ts';
 import { isTaken, suffixed } from './names.ts';
 import type { Change, Keeper, Keeping, Listener, Moved, SiteNames, VisitorEntry } from './store.ts';
@@ -50,7 +50,7 @@ function readRenamed(storage: Storage): Moved[] {
   }
 }
 
-// FR-027: each home entry whose name the site now holds, with everything in
+// FILES-027: each home entry whose name the site now holds, with everything in
 // it, moved to the first free `-2`, `-3` before its extension.
 function movesFor(entries: readonly VisitorEntry[], site: SiteNames): Moved[] {
   const siteNames = site.names(HOME);
@@ -170,7 +170,7 @@ export function createKeeper(storageOf: () => Storage | null): Keeper {
   };
 }
 
-// Other tabs (research R5): each `storage` event for a `cv-files:` key lands
+// Other tabs (files research R5): each `storage` event for a `cv-files:` key lands
 // as its value says, a removed key removes its entry, and a cleared storage
 // empties the store. Other keys, and values that can't be read, are left.
 export function tabsListener(target: Pick<Window, 'addEventListener'>, storageOf: () => Storage | null): Listener {

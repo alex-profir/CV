@@ -1,4 +1,4 @@
-// Where each of os-core's focus targets is in the page (005 contracts/shell.md
+// Where each of os-core's focus targets is in the page (os-shell contracts/shell.md
 // Focus). The shells mark the elements with data attributes, so focus moves
 // never depend on markup order.
 import { viewOf } from '@cv/os-core';
@@ -21,7 +21,7 @@ function selector(target: FocusTarget): string {
       return `#os .full-screen[data-view="${target.view}"] .app-title`;
     case 'home-icon':
       return `#os .home [data-view="${target.view}"]`;
-    // 007 contracts/shell.md: inside the view's window or full-screen view.
+    // inspector contracts/shell.md: inside the view's window or full-screen view.
     case 'spec-heading':
     case 'show-specs': {
       const element = target.kind === 'spec-heading' ? '.spec-heading' : '.show-specs';
@@ -38,12 +38,12 @@ export function elementOf(target: FocusTarget): HTMLElement | null {
 // The visitor's last input, if any yet. A browser shows the focus indicator
 // after a focus move made by a script only if a key came last, and Chrome
 // doesn't count a key pressed with Alt, as every shortcut is, so the shell
-// asks for the indicator itself after a key (FR-024).
+// asks for the indicator itself after a key (SHELL-024).
 let last: 'key' | 'pointer' | null = null;
 
 // Whether a pointer, a mouse, a pen or touch, came last: focus that follows
 // it, given by the browser or by a script, leaves the window where the
-// visitor put it (FR-067). Focus a screen reader moves comes with no
+// visitor put it (SHELL-067). Focus a screen reader moves comes with no
 // pointer down.
 export const byPointer = () => last === 'pointer';
 
@@ -60,7 +60,7 @@ export function watchInput(): () => void {
 
 // Moves focus as the shell does, with the indicator after a key. An app's
 // own target inside its content is focused where it is, as the app keeps
-// its own scroll position (006 FR-021).
+// its own scroll position (TERM-021).
 export function moveFocus(element: HTMLElement | null | undefined, preventScroll = false): void {
   const options = { ...(last === 'key' ? { focusVisible: true } : {}), ...(preventScroll ? { preventScroll: true } : {}) };
   element?.focus(Object.keys(options).length === 0 ? undefined : options);
@@ -68,7 +68,7 @@ export function moveFocus(element: HTMLElement | null | undefined, preventScroll
 
 // Where a target's focus goes, first match first: an app that declares
 // `focusOnOpen` gets the element it names inside its window's or view's
-// content, before its title (006 contracts/shell.md, FR-004).
+// content, before its title (terminal contracts/shell.md, TERM-004).
 export function focusSelectors(target: FocusTarget, apps: readonly App[]): string[] {
   const title = selector(target);
   if (target.kind !== 'window-title' && target.kind !== 'mobile-title') return [title];

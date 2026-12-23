@@ -1,9 +1,9 @@
-// The Actions menu (010-files-app design D01's `⋯`, P12): New Folder, New
+// The Actions menu (design/files/wireframes.md, `⋯`): New Folder, New
 // File, Rename, Delete and Reset my files…, so every action is a tap or a
 // click away and none needs a swipe, a long press or a key. On a phone a
 // sheet of full-width 44 px items with Cancel; on a desktop a menu under the
 // toolbar's `⋯`. Items that can't act here stay reachable and say why
-// (FR-034).
+// (FILES-034).
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent } from 'react';
 import { siteText } from '../../site-text.ts';
@@ -43,11 +43,11 @@ export function Actions({ touch }: { touch: boolean }) {
   const makeable = canMakeIn(state.folder);
   const mine = isVisitor(state.selected);
   const items = [
-    { key: 'newFolder', label: words.newFolder, glyph: 'newFolder', off: !makeable, 'data-req': '010-files-app-FR-030', act: () => make('folder') },
-    { key: 'newFile', label: words.newFile, glyph: 'newFile', off: !makeable, 'data-req': '010-files-app-FR-030', act: () => make('file') },
-    { key: 'rename', label: words.rename, glyph: 'text', off: !mine, 'data-req': '010-files-app-FR-031 010-files-app-FR-033', act: () => startRename() },
-    { key: 'delete', label: words.delete, glyph: 'close', off: !mine, 'data-req': '010-files-app-FR-032', act: () => askDelete() },
-    { key: 'reset', label: words.reset, glyph: 'warn', off: false, 'data-req': '010-files-app-FR-026', act: askReset },
+    { key: 'newFolder', label: words.newFolder, glyph: 'newFolder', off: !makeable, 'data-req': 'FILES-030', act: () => make('folder') },
+    { key: 'newFile', label: words.newFile, glyph: 'newFile', off: !makeable, 'data-req': 'FILES-030', act: () => make('file') },
+    { key: 'rename', label: words.rename, glyph: 'text', off: !mine, 'data-req': 'FILES-031 FILES-033', act: () => startRename() },
+    { key: 'delete', label: words.delete, glyph: 'close', off: !mine, 'data-req': 'FILES-032', act: () => askDelete() },
+    { key: 'reset', label: words.reset, glyph: 'warn', off: false, 'data-req': 'FILES-026', act: askReset },
   ] as const;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -73,7 +73,7 @@ export function Actions({ touch }: { touch: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={touch ? undefined : filesText.actions}
-        {...(touch ? { 'data-req': '010-files-app-FR-037' } : {})}
+        {...(touch ? { 'data-req': 'FILES-037' } : {})}
         onClick={() => (open ? close(false) : setOpen(true))}
       >
         <Glyph name="more" />

@@ -1,4 +1,4 @@
-// The Playground by keys alone (spec US6, FR-062): every action, with focus
+// The Playground by keys alone (PLAY-062): every action, with focus
 // always visible; Tab indents in the editor until its key makes Tab move
 // focus, which the editor's description names; and the shell's shortcuts
 // work from inside the editor.
@@ -31,7 +31,7 @@ const USER_AGENTS = {
 // Whether the editor takes the system for a Mac.
 const editorOnMac = (page: Page) => page.evaluate(() => /Macintosh|Mac OS X/.test(navigator.userAgent));
 
-// The editor's key that makes Tab move focus (FR-083).
+// The editor's key that makes Tab move focus (PLAY-083).
 const tabKey = async (page: Page) => ((await editorOnMac(page)) ? 'Control+Shift+KeyM' : 'Control+KeyM');
 
 // Replaces the code by keys: select all, then the text as one input, so a
@@ -52,7 +52,7 @@ async function tabTo(page: Page, selector: string, limit = 30): Promise<void> {
   expect(await focusedElement(page), `Tab never reached ${selector}`).toBe(selector);
 }
 
-describe('008-typescript-playground-FR-062: Tab indents in the editor, and its key makes Tab move focus', () => {
+describe('PLAY-062: Tab indents in the editor, and its key makes Tab move focus', () => {
   for (const platform of ['Windows', 'macOS'] as const) {
     test(`on ${platform}, the description names the key; with it on, Tab leaves the editor and the status bar says so`, async () => {
       const page = await openPlaygroundPage({ platform, userAgent: USER_AGENTS[platform] });
@@ -83,7 +83,7 @@ describe('008-typescript-playground-FR-062: Tab indents in the editor, and its k
   }
 });
 
-describe("008-typescript-playground-FR-062: the shell's shortcuts work from inside the editor and type nothing", () => {
+describe("PLAY-062: the shell's shortcuts work from inside the editor and type nothing", () => {
   test('Alt+Shift+M, D, N and W from the editor', async () => {
     const page = await openPlaygroundPage();
     const code = 'let a = 1;';
@@ -110,7 +110,7 @@ describe("008-typescript-playground-FR-062: the shell's shortcuts work from insi
   });
 });
 
-describe('008-typescript-playground-FR-062: every action of the Playground by keys alone, with focus visible', () => {
+describe('PLAY-062: every action of the Playground by keys alone, with focus visible', () => {
   test('the toolbar, an example, an option, the panes, Run, the popup, Stop, Share and Show specs', async () => {
     const page = await openPlaygroundPage({ permissions: ['clipboard-read', 'clipboard-write'] });
 

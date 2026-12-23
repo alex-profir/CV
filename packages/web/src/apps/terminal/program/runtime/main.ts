@@ -1,6 +1,6 @@
-// The runtime (009 research R1, R2): a program's worker script, one classic
+// The runtime (terminal-node research R1, R2): a program's worker script, one classic
 // script, in a sandboxed frame. Before anything else it takes its port into a
-// closure, as 008's runtime does, and removes what a program must not reach.
+// closure, as the Playground's runtime does, and removes what a program must not reach.
 // The program's code comes later, as a message, and only `eval` runs it.
 import { inspect } from 'node-inspect-extracted';
 import { mapPosition } from '../../../playground/engine/source-map.ts';
@@ -60,7 +60,7 @@ const halt = (): never => {
 };
 
 let signal: (() => void) | null = null;
-// The page's changes, applied to the program's files (010-files-app research R7).
+// The page's changes, applied to the program's files (files research R7).
 let take: ((changes: readonly FileChange[]) => void) | null = null;
 
 function run(request: ProgramRequest, compiled: Compiled | undefined): void {
@@ -85,7 +85,7 @@ function run(request: ProgramRequest, compiled: Compiled | undefined): void {
   };
 
   let exiting = false;
-  // The `exit` handlers, once, with the code (FR-035), then the end.
+  // The `exit` handlers, once, with the code (NODE-035), then the end.
   function exit(code: number, uncaught = false): never {
     if (exiting) stopFor(Number(proc.process['exitCode'] ?? code), uncaught);
     exiting = true;
@@ -100,7 +100,7 @@ function run(request: ProgramRequest, compiled: Compiled | undefined): void {
     return stopFor(proc.code(), uncaught);
   }
 
-  // Nothing caught it: `uncaughtException` may keep the program alive (FR-019).
+  // Nothing caught it: `uncaughtException` may keep the program alive (NODE-019).
   function uncaught(error: unknown, origin: 'uncaughtException' | 'unhandledRejection' = 'uncaughtException'): void {
     if (exiting) {
       output.write('stderr', errors.uncaughtText(error));
@@ -217,7 +217,7 @@ function run(request: ProgramRequest, compiled: Compiled | undefined): void {
   define('__nodeMeta', (from: string) => loader.metaOf(from));
   removeLeft(scope);
 
-  // A rejection nothing handled (FR-019): the browser tells it as an event.
+  // A rejection nothing handled (NODE-019): the browser tells it as an event.
   listen('unhandledrejection', (event: { reason: unknown; promise: unknown; preventDefault(): void }) => {
     event.preventDefault();
     loop.call(() => {

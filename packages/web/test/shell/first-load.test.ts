@@ -1,4 +1,4 @@
-// The first load (spec US1): the CV open with no click on the desktop, one
+// The first load: the CV open with no click on the desktop, one
 // tap away on a phone, and nothing in front of either shell.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -27,7 +27,7 @@ async function uncovered(page: Page, selectors: string[]): Promise<Record<string
 
 const dialogs = (page: Page) => page.evaluate(() => document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]').length);
 
-describe('005-os-shell-FR-004: nothing stands between the visitor and the CV (SC-001)', () => {
+describe('SHELL-004: nothing stands between the visitor and the CV', () => {
   test('at 1440 × 900 nothing overlays the shell, and the CV shows with no click', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     expect(await dialogs(page)).toBe(0);
@@ -73,7 +73,7 @@ describe('005-os-shell-FR-004: nothing stands between the visitor and the CV (SC
   });
 });
 
-describe('005-os-shell-FR-005: the desktop opens with the CV window open and focused, the phone on its home screen', () => {
+describe('SHELL-005: the desktop opens with the CV window open and focused, the phone on its home screen', () => {
   test('at 1440 × 900 the CV window is open, focused and in front, at 1000 × 716 from 220, 56, with the menu bar and dock shown and focus at the start of the page', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const windows = page.locator('#os .desktop-area > .window');
@@ -95,7 +95,7 @@ describe('005-os-shell-FR-005: the desktop opens with the CV window open and foc
     expect(await focusedElement(page)).toBe('body');
   });
 
-  test('the CV window has the same box before and after hydration, within half a pixel (research R3)', async () => {
+  test('the CV window has the same box before and after hydration, within half a pixel (os-shell research R3)', async () => {
     for (const [width, height] of [
       [1024, 640],
       [1440, 900],

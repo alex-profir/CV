@@ -1,4 +1,4 @@
-// Running the code (spec US2): Run and its key run the code, open Logs and
+// Running the code: Run and its key run the code, open Logs and
 // empty it; a second Run ends the first; the code's errors are said first;
 // with noEmitOnError and errors nothing runs; the toolbar shows the run's
 // state and its end.
@@ -21,7 +21,7 @@ async function withCode(page: Page, code: string): Promise<void> {
 const notes = async (page: Page) => (await readLogs(page)).filter((row) => row.level === 'note').map((row) => row.text);
 const values = async (page: Page) => (await readLogs(page)).filter((row) => row.level !== 'note').map((row) => row.text);
 
-describe('008-typescript-playground-FR-032: Run and its key run the code, open the logs and empty them', () => {
+describe('PLAY-032: Run and its key run the code, open the logs and empty them', () => {
   test('Run opens Logs, empties it and shows what the code logs', async () => {
     const page = await openPlaygroundPage();
     await withCode(page, 'console.log("first");');
@@ -57,7 +57,7 @@ describe('008-typescript-playground-FR-032: Run and its key run the code, open t
   });
 });
 
-describe('008-typescript-playground-FR-032: code with exports runs as a script', () => {
+describe('PLAY-032: code with exports runs as a script', () => {
   for (const [name, code, shown] of [
     ['an anonymous default function', 'export default function () { console.log("never called"); }\nconsole.log("ran");', ['ran']],
     ['an anonymous default async function', 'export default async function () { console.log("never called"); }\nconsole.log("ran");', ['ran']],
@@ -76,7 +76,7 @@ describe('008-typescript-playground-FR-032: code with exports runs as a script',
   }
 });
 
-describe('008-typescript-playground-FR-033: code with errors runs, and the logs say so first', () => {
+describe('PLAY-033: code with errors runs, and the logs say so first', () => {
   test('code with 2 errors runs and says so first', async () => {
     const page = await openPlaygroundPage();
     await withCode(page, 'const a: number = "one";\nconst b: string = 2;\nconsole.log(a, b);');
@@ -106,7 +106,7 @@ describe('008-typescript-playground-FR-033: code with errors runs, and the logs 
   });
 });
 
-describe('008-typescript-playground-FR-033: the logs count what the Errors pane counts, and only noEmitOnError stops a run', () => {
+describe('PLAY-033: the logs count what the Errors pane counts, and only noEmitOnError stops a run', () => {
   const CANT_DECLARE = 'export const f = () => { class L { private x = 1; } return new L(); };\nconsole.log("ran");';
   const option = async (page: Page, name: string, on: boolean) => {
     await page.locator(`${TOOLBAR} button.options`).click();
@@ -152,7 +152,7 @@ describe('008-typescript-playground-FR-033: the logs count what the Errors pane 
   });
 });
 
-describe('008-typescript-playground-FR-036: the toolbar shows the run, its pending timers and its end', () => {
+describe('PLAY-036: the toolbar shows the run, its pending timers and its end', () => {
   test('a 2 s timer shows one timer left, then Finished in about 2 s', async () => {
     const page = await openPlaygroundPage();
     await withCode(page, 'console.log("start");\nsetTimeout(() => console.log("done"), 2000);');
@@ -186,7 +186,7 @@ describe('008-typescript-playground-FR-036: the toolbar shows the run, its pendi
   });
 });
 
-describe("008-typescript-playground-FR-032: the script body doesn't change the visitor's strings", () => {
+describe("PLAY-032: the script body doesn't change the visitor's strings", () => {
   test('a template literal holding export {} keeps it', async () => {
     const page = await openPlaygroundPage();
     await withCode(page, 'const s = `\nexport {}\n`;\nconsole.log(s.length);');
@@ -202,7 +202,7 @@ describe("008-typescript-playground-FR-032: the script body doesn't change the v
   });
 });
 
-describe('008-typescript-playground-FR-032: the code runs as a module does', () => {
+describe('PLAY-032: the code runs as a module does', () => {
   test('a #! line at the start runs, with no errors said', async () => {
     const page = await openPlaygroundPage();
     await withCode(page, '#!/usr/bin/env node\nconsole.log("after shebang");');

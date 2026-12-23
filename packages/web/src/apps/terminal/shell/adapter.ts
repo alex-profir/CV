@@ -1,4 +1,4 @@
-// The shell adapter (006 research R27, contracts/shell-worker.md "The shell
+// The shell adapter (terminal research R27, terminal contracts/shell-worker.md "The shell
 // just-bash is given"): just-bash with TerminalFs, the standard commands and
 // the site's, run one line at a time. just-bash starts every run from a
 // fresh state (G4), so the adapter carries the variables, functions,
@@ -24,17 +24,17 @@ type AstNode = { type: string; [key: string]: unknown };
 
 const ENV = { HOME, USER: 'guest', LOGNAME: 'guest', SHELL: '/bin/bash', SHLVL: '1' };
 
-// FR-069's limits: the spec's numbers, not design values (research R33).
+// TERM-069's limits: the spec's numbers, not design values (terminal research R33).
 // `output` is what the line prints; `pipe`, all its commands may pass on
-// inside it, so `seq 1000000 | wc -l` runs as in bash (T325).
+// inside it, so `seq 1000000 | wc -l` runs as in bash.
 export const LIMITS = { time: 5000, commands: 10_000, output: QUOTA, pipe: 32 * QUOTA };
 
 export type Limits = typeof LIMITS;
 
-// just-bash's other limits, which bash doesn't have: out of reach, so FR-069's
-// three are what stop a line (research R33, G15, T315). Recursion runs into the
+// just-bash's other limits, which bash doesn't have: out of reach, so TERM-069's
+// three are what stop a line (terminal research R33, G15). Recursion runs into the
 // limit on commands, the one bash's line would meet here, not a depth bash
-// doesn't have (T286).
+// doesn't have.
 const UNREACHED = { maxLoopIterations: 1_000_000_000, maxAwkIterations: 1_000_000_000, maxSedIterations: 1_000_000_000, maxQueryElements: 20_000_000, maxBraceExpansionResults: 20_000_000, maxArrayElements: 20_000_000, maxStringLength: 128 * 1024 * 1024, maxCallDepth: 20_000, maxSubstitutionDepth: 20_000, maxExecDepth: 20_000, maxSourceDepth: 20_000, maxWorkUnits: 1_000_000_000_000 };
 
 // The `shopt` names just-bash keeps.
@@ -42,20 +42,20 @@ const KNOWN_SHOPTS = ['extglob', 'dotglob', 'nullglob', 'failglob', 'globstar', 
 
 const OPTIONS: readonly ShellOption[] = ['errexit', 'nounset', 'pipefail', 'noglob', 'noclobber', 'xtrace', 'allexport', 'verbose'];
 
-// The shell's own variables, left to it (research R27).
+// The shell's own variables, left to it (terminal research R27).
 const OWN = new Set(['PWD', 'SHELLOPTS', 'BASHOPTS', 'LINENO', 'RANDOM', 'SECONDS', 'PIPESTATUS', 'FUNCNAME', 'PPID', 'UID', 'EUID', 'BASHPID', 'OPTIND', 'OPTARG', '_', 'BASH_VERSINFO']);
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const TWO_SLASHES = /^\/\/(?!\/)/;
 
-// The adapter's own variables and commands (T299): no other name holds MARK.
+// The adapter's own variables and commands: no other name holds MARK.
 const isOwn = (name: string) => name.startsWith(MARK);
 const WORDS = `${MARK}a`;
 const TARGET = `${MARK}to`;
 const COMMAND = `${MARK}w`;
 const LAST = `${MARK}l`;
 
-// The last thing a line stopped by one of just-bash's own limits says (T314).
+// The last thing a line stopped by one of just-bash's own limits says.
 export const LIMIT_WORDS = /(limit exceeded|size exceeded|exceeded maximum|too many|maximum recursion|invalid bounded allocation|Invalid string length|Maximum call stack|out of memory)[^\n]*\n?$/i;
 
 const LIMIT_LINE = /[^\n]*\n$/;
@@ -79,13 +79,13 @@ const STATEMENT = `${MARK}s\n`;
 // bash's builtins that just-bash runs as commands, so found only on PATH.
 const PATH_BUILTINS = new Set(['echo', 'printf', 'pwd', 'true', 'false', 'test', '[']);
 
-// The builtins that answer `--help` in bash with their `help` text (T294).
+// The builtins that answer `--help` in bash with their `help` text.
 const HELPED_BUILTINS = new Set(['.', 'break', 'builtin', 'cd', 'command', 'compgen', 'complete', 'continue', 'declare', 'dirs', 'eval', 'exec', 'exit', 'export', 'getopts', 'hash', 'help', 'let', 'local', 'mapfile', 'popd', 'pushd', 'pwd', 'read', 'readarray', 'readonly', 'return', 'set', 'shift', 'shopt', 'source', 'type', 'typeset', 'unset', 'wait', 'history']);
 
 // The output redirects, of `WRITES`, a command can have.
 const WRITES = new Set(['>', '>>', '>|', '&>', '&>>', '>&']);
 
-// Whether a command's own redirects send its output to a file (T303).
+// Whether a command's own redirects send its output to a file.
 const redirectsOutput = (node: AstNode) => Array.isArray(node.redirections) && (node.redirections as Redirection[]).some((redirection) => WRITES.has(redirection.operator) && (redirection.fd === null || redirection.fd === 1));
 
 // Every node of an AST, depth first, with whether its output goes somewhere
@@ -104,20 +104,20 @@ function walk(node: unknown, visit: (node: AstNode, piped: boolean) => void, out
     commands.forEach((child, index) => walk(child, visit, piped || index < commands.length - 1));
     return;
   }
-  // What a `$(…)` prints becomes a word, not output (FR-018).
+  // What a `$(…)` prints becomes a word, not output (TERM-018).
   const inner = piped || typed.type === 'CommandSubstitution' || typed.type === 'ProcessSubstitution';
   for (const [key, value] of Object.entries(typed)) if (key !== 'type') walk(value, visit, inner);
 }
 
 const literalWord = (value: string) => ({ type: 'Word', parts: [{ type: 'Literal', value }] });
 
-// A hidden command under a path, so a visitor's PATH can't hide it (T286).
+// A hidden command under a path, so a visitor's PATH can't hide it.
 const hidden = (name: string) => `/usr/bin/${name.startsWith(MARK) ? name : `${MARK}${name}`}`;
 
 type Tools = { parse: Parse; serialize: (node: unknown) => string; done: WeakSet<object>; builtinHelp: () => boolean; noCase: () => boolean; failGlob: () => boolean; globStar: () => boolean; setsSeconds: () => boolean; integers: () => ReadonlySet<string>; isFile: (typed: string) => boolean };
 
 // `${x:?word}` ends the line as `exit` does in just-bash; the mark tells them
-// apart (T286), and the name is bash's wording of it.
+// apart, and the name is bash's wording of it.
 function markFatal(node: AstNode) {
   const operation = node.operation as { type: string; word: { parts: unknown[] } | null; checkEmpty: boolean } | null;
   if (operation?.type !== 'ErrorIfUnset' || typeof node.parameter !== 'string') return;
@@ -153,7 +153,7 @@ function staticWord(word: { parts?: AstNode[] } | null | undefined): string | nu
 const typedWord = (text: string) => encodeURIComponent(text).replace(/[!'()*~]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
 
 // A name that only an expansion gives: split and globbed as bash does, then
-// run under the name the site's commands have (T297, T304). just-bash takes
+// run under the name the site's commands have. just-bash takes
 // the name whole, and runs a first argument as the command when it is empty.
 function rewriteExpanded(node: AstNode, piped: boolean, tools: Tools) {
   const typed = typedWord(tools.serialize({ ...node, assignments: [] }));
@@ -167,8 +167,8 @@ function rewriteExpanded(node: AstNode, piped: boolean, tools: Tools) {
   Object.assign(node, { type: 'Group', body: statements, redirections: [] });
 }
 
-// The builtins the adapter finishes for just-bash (T287, T289, T294), and
-// PATH's (T286). Each is a literal name the visitor hasn't redefined.
+// The builtins the adapter finishes for just-bash, and
+// PATH's. Each is a literal name the visitor hasn't redefined.
 function rewriteBuiltin(node: AstNode, word: string | null, defined: ReadonlySet<string>, pathChanged: boolean, tools: Tools) {
   if (word === null || defined.has(word)) return;
   const args = node.args as { parts: { type: string; value?: string }[] }[];
@@ -196,16 +196,16 @@ function rewriteBuiltin(node: AstNode, word: string | null, defined: ReadonlySet
 // clean-up.
 const CLEAN_UP = `${hidden('keep')} "$?" "$_" "\${PIPESTATUS[@]}"; builtin unset -v ${WORDS} ${TARGET} ${COMMAND} ${TYPED} ${PIPED}; ${hidden('after')} "$${LAST}"`;
 
-// `cd`: the check decides as bash does, the builtin moves (T287).
+// `cd`: the check decides as bash does, the builtin moves.
 const CD_TEMPLATE = `${WORDS}=(); ${hidden('cd')} "\${${WORDS}[@]}" && builtin cd -- "$${TARGET}" && ${hidden('slashes')} "$_"; ${CLEAN_UP}`;
 
 // `eval` and `source`: the check reads the text for the functions it defines,
-// which just-bash can't print (T289, G10), leaving `$?` as it was for the text.
+// which just-bash can't print (G10), leaving `$?` as it was for the text.
 const sawTemplate = (word: string) => `${WORDS}=(); ${hidden('saw')} ${word === 'eval' ? 'eval' : 'source'} "\${${WORDS}[@]}" && ((1)); builtin ${word} "\${${WORDS}[@]}"; ${CLEAN_UP}`;
 
-// The site's part of every run (research R29): the site's commands under
+// The site's part of every run (terminal research R29): the site's commands under
 // the names the shell runs them by, in any case wherever a command can stand
-// (FR-007), unless the visitor's function has that name; and each command
+// (TERM-007), unless the visitor's function has that name; and each command
 // whose output goes into a pipe marked, so it prints text there and no block.
 function sitePlugin(functions: () => ReadonlySet<string>, pathChanged: () => boolean, tools: Tools): Plugin {
   return {
@@ -234,7 +234,7 @@ function sitePlugin(functions: () => ReadonlySet<string>, pathChanged: () => boo
           }
         }
         if (node.type === 'For') {
-          // `for a; do` holds every parameter whole, as `in "$@"` does (T362).
+          // `for a; do` holds every parameter whole, as `in "$@"` does.
           node.words ??= [allParameters()];
           if ((node.words as { parts?: AstNode[] }[]).some((word) => slashGlob(word) && !(tools.globStar() && starSlash(word)))) return wrapSlashGlobs(node, 'words', tools);
           return void listFirst(node, 'words', tools);
@@ -262,10 +262,10 @@ function sitePlugin(functions: () => ReadonlySet<string>, pathChanged: () => boo
         if (!defined.has(word) && (rewriteDeclareF(node, word, tools) || rewriteCommandV(node, word, tools) || rewriteType(node, word, tools) || rewriteExec(node, word, tools))) return;
         const assignments = node.assignments as unknown[];
         const mark = (assignment: string, value: string) => assignments.unshift({ type: 'Assignment', name: assignment, value: literalWord(value), append: false, array: null });
-        // `command help` and `builtin help` reach the site's too (T304).
+        // `command help` and `builtin help` reach the site's too.
         if ((word === 'command' || word === 'builtin') && !defined.has(word) && !tools.builtinHelp()) renameFirstArgument(node, word);
         if (!defined.has(word) && rewriteBashBuiltin(node, word, tools)) return;
-        // `>&-`: nowhere to write (T397).
+        // `>&-`: nowhere to write.
         if (!defined.has(word) && (word === 'echo' || word === 'printf') && (node.redirections as Redirection[]).some((redirection) => redirection.operator === '>&' && (redirection.fd === null || redirection.fd === 1) && staticWord(redirection.target as never) === '-')) {
           node.name = literalWord(hidden('closed-output'));
           node.args = [literalWord(word)];
@@ -275,7 +275,7 @@ function sitePlugin(functions: () => ReadonlySet<string>, pathChanged: () => boo
         const lower = word.toLowerCase();
         const site = commandNamed(word) !== null && !defined.has(word);
         if (site) {
-          // Replies name the word as typed (FR-017).
+          // Replies name the word as typed (TERM-017).
           if (lower !== word) mark(TYPED, word);
           node.name = literalWord(RENAMED[lower] ?? lower);
         }
@@ -292,8 +292,8 @@ function sitePlugin(functions: () => ReadonlySet<string>, pathChanged: () => boo
 }
 
 // What brace expansion gives past just-bash's fixed caps, which cut a list in
-// silence (T315): 10,000 from a range, 100,000 in all. The adapter expands such
-// a word itself, up to a list that can't be printed in FR-069's 1 MB.
+// silence: 10,000 from a range, 100,000 in all. The adapter expands such
+// a word itself, up to a list that can't be printed in TERM-069's 1 MB.
 const BRACE_OWN = 1000;
 const BRACE_MOST = LIMITS.output;
 
@@ -349,7 +349,7 @@ function expandBraces(ast: unknown) {
 }
 
 // `exit` where it ends the shell, not a subshell or a pipe's part, says so first:
-// only that and `set -e` close the Terminal (FR-021, T314).
+// only that and `set -e` close the Terminal (TERM-021).
 function markExits(node: unknown) {
   if (Array.isArray(node)) {
     for (const child of node) markExits(child);
@@ -384,7 +384,7 @@ function withoutDashes(node: AstNode) {
 }
 
 // bash refuses it and stays open: a word that's no number fails alone, too many
-// ends the line there (T357).
+// ends the line there.
 function refusedExit(words: readonly unknown[], closing: unknown) {
   const pipeline = (one: unknown) => ({ type: 'Pipeline', commands: [one], negated: false, timed: false, timePosix: false });
   const stop = { type: 'Group', body: [{ type: 'Statement', pipelines: [pipeline(simpleCommand(hidden('exit-stop'), [])), pipeline(simpleCommand('exit', [literalWord('1')]))], operators: ['&&'], background: false }], redirections: [] };
@@ -443,7 +443,7 @@ function errexitSet(ast: unknown): boolean | null {
 const INTEGER_TESTS = new Set(['-eq', '-ne', '-lt', '-le', '-gt', '-ge']);
 
 // bash's builtins, where just-bash's differ and the adapter can run them
-// itself (T305). True when `node` was rewritten.
+// itself. True when `node` was rewritten.
 function rewriteBashBuiltin(node: AstNode, word: string, tools: Tools): boolean {
   const args = node.args as { parts?: AstNode[] }[];
   const words = args.map((arg) => staticWord(arg));
@@ -454,7 +454,7 @@ function rewriteBashBuiltin(node: AstNode, word: string, tools: Tools): boolean 
   };
   if (word === 'export' && words[0] === '-f') return to('export-f', args.slice(1));
   // `export d` leaves an unset `d` unset; the lists go through here to say so
-  // and to leave out `?` (T337).
+  // and to leave out `?`.
   const names = (list: readonly (string | null)[]) => list.length > 0 && list.every((each) => each !== null && NAME.test(each));
   const isDeclare = word === 'declare' || word === 'typeset';
   if (word === 'export' && names(words)) return to('export-bare');
@@ -482,7 +482,7 @@ function rewriteBashBuiltin(node: AstNode, word: string, tools: Tools): boolean 
 
 const COMPGEN_KINDS: ReadonlySet<string> = new Set(['-c', '-b', '-k', '-u', 'function', 'command', 'builtin', 'keyword', 'user']);
 
-// `mapfile`'s options, which just-bash takes and doesn't do (T391): what they ask
+// `mapfile`'s options, which just-bash takes and doesn't do: what they ask
 // for is read by a command, which leaves the assignments to run in the line's shell.
 function rewriteMapfile(node: AstNode, words: readonly (string | null)[], tools: Tools): boolean {
   if (words.some((each) => each === null) || !words.some((each) => /^-[a-zA-Z]*[nsOdCc]/.test(each!))) return false;
@@ -515,7 +515,7 @@ function badSetOption(words: readonly (string | null)[]): string | null {
   return null;
 }
 
-// `type`, and `command -v` and `-V`: what doesn't run isn't found (T336). Each
+// `type`, and `command -v` and `-V`: what doesn't run isn't found. Each
 // word is looked at once expanded.
 function rewriteType(node: AstNode, word: string, tools: Tools): boolean {
   const args = node.args as never[];
@@ -533,7 +533,7 @@ function rewriteType(node: AstNode, word: string, tools: Tools): boolean {
 }
 
 // The shell's lists, through a command that leaves out `?` and the positional
-// parameters and adds what's exported and unset (T337).
+// parameters and adds what's exported and unset.
 function rewriteListing(node: AstNode, word: 'export' | 'declare', args: unknown[], named: boolean, tools: Tools): true {
   const { statements } = tools.parse(`builtin ${word} ${named ? '2>/dev/null' : ''} | ${hidden('listed')} ${word}`);
   const [list, filter] = statements[0]!.pipelines[0]!.commands as unknown as AstNode[];
@@ -546,7 +546,7 @@ function rewriteListing(node: AstNode, word: 'export' | 'declare', args: unknown
 }
 
 // `exec` with a command: that command in place of the shell, so the line stops
-// there and, outside a subshell or pipe, the Terminal closes (T343). One it can't
+// there and, outside a subshell or pipe, the Terminal closes. One it can't
 // find fails alone, as in an interactive bash.
 function rewriteExec(node: AstNode, word: string, tools: Tools): boolean {
   if (word !== 'exec') return false;
@@ -573,7 +573,7 @@ function rewriteExec(node: AstNode, word: string, tools: Tools): boolean {
 
 // With `failglob` on, a word that matches nothing stops the line where it stood:
 // its words are expanded once first, by a command that does nothing, and the exit
-// there isn't one `markExits` saw, so the Terminal stays open (T341).
+// there isn't one `markExits` saw, so the Terminal stays open.
 const globChecked = new WeakSet<object>();
 
 function stopAtFailedGlob(node: AstNode, tools: Tools): boolean {
@@ -597,7 +597,7 @@ function stopAtFailedGlob(node: AstNode, tools: Tools): boolean {
 }
 
 // An assignment to a `declare -i` variable with a bad expression: bash's error
-// stops the line, where just-bash reads it as 0 (T337).
+// stops the line, where just-bash reads it as 0.
 function checkInteger(node: AstNode, tools: Tools) {
   if (tools.done.has(node)) return;
   const assignment = (node.assignments as { name: string; value: { parts?: unknown[] } | null; array: unknown }[]).find((each) => tools.integers().has(each.name) && each.value !== null && each.array === null);
@@ -612,7 +612,7 @@ function checkInteger(node: AstNode, tools: Tools) {
 }
 
 // `$BASH_SUBSHELL`, which just-bash doesn't have: how many subshells the text
-// is inside (T345).
+// is inside.
 function countSubshells(node: unknown, depth = 0) {
   if (Array.isArray(node)) {
     for (const child of node) countSubshells(child, depth);
@@ -625,7 +625,7 @@ function countSubshells(node: unknown, depth = 0) {
     Object.assign(typed, { type: 'Literal', value: String(depth) });
     return;
   }
-  // just-bash's own, which says 5.1.0 beside `BASH_VERSINFO` (T397).
+  // just-bash's own, which says 5.1.0 beside `BASH_VERSINFO`.
   if (typed.type === 'ParameterExpansion' && typed.parameter === 'BASH_VERSION' && typed.operation === null) {
     for (const key of Object.keys(typed)) delete typed[key];
     Object.assign(typed, { type: 'Literal', value: '5.3.0(1)-release' });
@@ -647,7 +647,7 @@ function withoutMark(ast: Script): Script {
 
 // The first `!(…)` a line holds: just-bash reads it as a lookahead its regular
 // expressions don't have, so it matches nothing or fails in JavaScript's words
-// (T344, research G31).
+// (research G31).
 function negatedPattern(ast: Script): string | null {
   let found: string | null = null;
   walk(ast, (node) => {
@@ -657,7 +657,7 @@ function negatedPattern(ast: Script): string | null {
 }
 
 // An extended pattern where `extglob` is off, which bash can't parse outside
-// `[[ ]]` and an expansion's own pattern (T344).
+// `[[ ]]` and an expansion's own pattern.
 function holdsExtendedPattern(node: unknown): boolean {
   if (Array.isArray(node)) return node.some(holdsExtendedPattern);
   if (node === null || typeof node !== 'object') return false;
@@ -671,7 +671,7 @@ function holdsExtendedPattern(node: unknown): boolean {
 let outOfRange = false;
 
 // `break`, `continue` and `return` where bash says they mean nothing: the
-// ones no loop or function holds in the line itself (T305).
+// ones no loop or function holds in the line itself.
 function markOutOfPlace(node: unknown, inLoop = false, inFunction = false) {
   if (Array.isArray(node)) {
     for (const child of node) markOutOfPlace(child, inLoop, inFunction);
@@ -686,7 +686,7 @@ function markOutOfPlace(node: unknown, inLoop = false, inFunction = false) {
       typed.name = literalWord(hidden('out-of-place'));
       typed.args = [literalWord(word)];
     } else if (!help && (word === 'break' || word === 'continue') && /^-?\d+$/.test(staticWord((typed.args as never[])[0]) ?? '') && Number(staticWord((typed.args as never[])[0])) <= 0) {
-      // Out of range: every loop ends, with status 1, and the line goes on (T397).
+      // Out of range: every loop ends, with status 1, and the line goes on.
       const count = (typed.args as unknown[])[0];
       if (inLoop) {
         outOfRange = true;
@@ -714,7 +714,7 @@ function markOutOfPlace(node: unknown, inLoop = false, inFunction = false) {
 }
 
 // A glob ending in `/` matches only folders and keeps the slash, as bash's
-// (T317): just-bash drops the slash and takes any entry. The glob expands
+//: just-bash drops the slash and takes any entry. The glob expands
 // without it, the folders are kept, and with none the word stays as typed.
 const slashGlob = (word: { parts?: AstNode[] }) => word.parts !== undefined && word.parts.some((part) => part.type === 'Glob') && word.parts.at(-1)?.type === 'Literal' && (word.parts.at(-1)!.value as string).endsWith('/');
 
@@ -757,13 +757,13 @@ function wrapSlashGlobs(node: AstNode, field: 'args' | 'words', tools: Tools) {
 const allParameters = () => ({ type: 'Word', parts: [{ type: 'DoubleQuoted', parts: [{ type: 'ParameterExpansion', parameter: '@', operation: null }] }] });
 
 // `${#@}` and `${#*}`: how many, where just-bash gives the joined text's length
-// (T367).
+//.
 function countOfAll(node: AstNode) {
   if ((node.parameter === '@' || node.parameter === '*') && (node.operation as { type?: string } | null)?.type === 'Length') Object.assign(node, { parameter: '#', operation: null });
 }
 
 // `${x^b}`: a pattern tests the first character alone, where just-bash changes the
-// first that matches (T390).
+// first that matches.
 function firstCase(node: AstNode, tools: Tools) {
   const operation = node.operation as { type?: string; direction?: string; all?: boolean; pattern?: { parts?: AstNode[] } | null } | null;
   if (operation?.type !== 'CaseModification' || operation.all === true || operation.pattern === null || operation.pattern === undefined) return;
@@ -777,11 +777,11 @@ function firstCase(node: AstNode, tools: Tools) {
   Object.assign(node, substitution);
 }
 
-// `${a[@]~}`, which just-bash's parser refuses (T390): written as a case change
+// `${a[@]~}`, which just-bash's parser refuses: written as a case change
 // whose pattern says which, and made item by item in `listing`.
 const TOGGLE = `${MARK}t`;
 
-// `"${a[@]^}"`: each item, where just-bash changes only the first (T390).
+// `"${a[@]^}"`: each item, where just-bash changes only the first.
 function caseOfItems(word: { parts?: AstNode[] }): AstNode | null {
   const only = word.parts?.length === 1 ? word.parts[0]! : null;
   const inner = only?.type === 'DoubleQuoted' && (only.parts as AstNode[]).length === 1 ? (only.parts as AstNode[])[0]! : only;
@@ -792,14 +792,14 @@ function caseOfItems(word: { parts?: AstNode[] }): AstNode | null {
 }
 
 // An unquoted `${a[@]#x}`: bash drops what comes out empty, just-bash keeps it
-// (T367).
+//.
 const emptiedArray = (word: { parts?: AstNode[] }) => {
   const part = word.parts?.length === 1 ? word.parts[0]! : null;
   const operation = (part?.operation as { type?: string } | null | undefined)?.type;
   return part?.type === 'ParameterExpansion' && /^(?:@|\*|\w+\[@\])$/.test(part.parameter as string) && (operation === 'PatternRemoval' || operation === 'PatternReplacement');
 };
 
-// `**` at a word's end under `globstar`, with no other pattern before it (T375):
+// `**` at a word's end under `globstar`, with no other pattern before it:
 // just-bash matches it only with a `/` after it.
 const starWord = (word: { parts?: AstNode[] }) => {
   const parts = word.parts;
@@ -808,7 +808,7 @@ const starWord = (word: { parts?: AstNode[] }) => {
   return before === undefined || (before.type === 'Literal' && (before.value as string).endsWith('/'));
 };
 
-// `**/` at a word's end: every folder below (T397).
+// `**/` at a word's end: every folder below.
 const starSlash = (word: { parts?: AstNode[] }) => {
   const parts = word.parts;
   if (parts === undefined || parts.at(-1)?.type !== 'Literal' || parts.at(-1)!.value !== '/' || parts.at(-2)?.type !== 'Glob' || parts.at(-2)!.pattern !== '**' || parts.slice(0, -2).some((part) => part.type === 'Glob')) return false;
@@ -877,7 +877,7 @@ function listAssigned(node: AstNode, tools: Tools): boolean {
 }
 
 // `SECONDS=5`: counts on from there, where just-bash's only counts from the start
-// (T375). A running line can't change that, so it reads what it assigned.
+//. A running line can't change that, so it reads what it assigned.
 const SECONDS_SET = `${MARK}c`;
 function readSeconds(node: AstNode, tools: Tools) {
   if (node.operation !== null || tools.done.has(node)) return;
@@ -903,7 +903,7 @@ function setSeconds(node: AstNode, tools: Tools): boolean {
   return true;
 }
 
-// `nocaseglob`, which just-bash takes and doesn't do (T323): a word's letters
+// `nocaseglob`, which just-bash takes and doesn't do: a word's letters
 // beside a glob match either case.
 function caselessGlob(word: AstNode) {
   const parts = word.parts as AstNode[];
@@ -914,7 +914,7 @@ function caselessGlob(word: AstNode) {
   });
 }
 
-// `~` with HOME unset is the user's home folder, here this one (T323).
+// `~` with HOME unset is the user's home folder, here this one.
 function tildeHome(word: AstNode, tools: Tools) {
   const parts = word.parts as AstNode[];
   if (parts[0]?.type !== 'TildeExpansion' || parts[0].user !== null) return;
@@ -922,7 +922,7 @@ function tildeHome(word: AstNode, tools: Tools) {
   parts[0] = (statement.args[0] as { parts: AstNode[] }).parts[0]!;
 }
 
-// `~-`: the last folder, and as typed when there's none (T375).
+// `~-`: the last folder, and as typed when there's none.
 function tildeMinus(word: AstNode, tools: Tools) {
   const parts = word.parts as AstNode[];
   if (parts[0]?.type !== 'TildeExpansion' || parts[0].user !== '-') return;
@@ -933,7 +933,7 @@ function tildeMinus(word: AstNode, tools: Tools) {
 }
 
 // `$((…))` of numbers alone, in bash's 64 bits, where just-bash's are a double
-// (T323). Null for anything else, which just-bash reads.
+//. Null for anything else, which just-bash reads.
 function bigArithmetic(text: string): string | null {
   const tokens = text.match(/0[xX][0-9a-fA-F]*|\d+|\*\*|<<|>>|[-+*/%&^|~()]|\S/g) ?? [];
   let at = 0;
@@ -951,7 +951,7 @@ function bigArithmetic(text: string): string | null {
     }
     if (!/^\d/.test(token)) return null;
     if (/^0\d/.test(token)) return /^[0-7]+$/.test(token) ? wrap(BigInt(`0o${token.slice(1)}`)) : null;
-    // `0x` alone is 0 (T397).
+    // `0x` alone is 0.
     return wrap(BigInt(/^0[xX]$/.test(token) ? 0 : token));
   };
   const power = (): bigint | null => {
@@ -985,7 +985,7 @@ function bigArithmetic(text: string): string | null {
 
 const SITE_DECLARE = new Set(['declare', 'typeset']);
 
-// `declare -f` prints no body in just-bash (T323); `type` does, after a line.
+// `declare -f` prints no body in just-bash; `type` does, after a line.
 function rewriteDeclareF(node: AstNode, word: string, tools: Tools): boolean {
   const args = node.args as never[];
   if (!SITE_DECLARE.has(word) || staticWord(args[0]) !== '-f') return false;
@@ -999,7 +999,7 @@ function rewriteDeclareF(node: AstNode, word: string, tools: Tools): boolean {
   return true;
 }
 
-// `command -v a b`: bash 5.3 says found if any is (T323).
+// `command -v a b`: bash 5.3 says found if any is.
 function rewriteCommandV(node: AstNode, word: string, tools: Tools): boolean {
   const args = node.args as never[];
   if (word !== 'command' || staticWord(args[0]) !== '-v' || args.length < 3) return false;
@@ -1015,8 +1015,7 @@ function rewriteCommandV(node: AstNode, word: string, tools: Tools): boolean {
 }
 
 // `$(…)` in arithmetic and in an array's subscript, which just-bash runs in a
-// shell of its own, with none of the line's functions or variables (T348,
-// research G35): run before the command that holds it, in the line's shell, and
+// shell of its own, with none of the line's functions or variables (research G35): run before the command that holds it, in the line's shell, and
 // read from a variable.
 let hoisted = 0;
 const ARITHMETIC_HOLDERS = new Set(['SimpleCommand', 'ArithmeticCommand', 'ConditionalCommand', 'For', 'Case', 'CStyleFor']);
@@ -1074,7 +1073,7 @@ function hoistArithmetic(node: unknown, parse: (text: string) => Script) {
   for (const [key, value] of Object.entries(typed)) if (key !== 'type') hoistArithmetic(value, parse);
 }
 
-// A `$(…)` whose text can print a NUL, which bash drops with a warning (T360).
+// A `$(…)` whose text can print a NUL, which bash drops with a warning.
 function holdsNul(body: unknown): boolean {
   let holds = false;
   walk(body, (part) => {
@@ -1091,7 +1090,7 @@ function withoutNul(node: AstNode, tools: Tools) {
 }
 
 // A command reading a folder on its standard input: its own error, where
-// just-bash can't open it (T360).
+// just-bash can't open it.
 const READS_FOLDER = new Set(['cat', 'wc', 'grep', 'read', 'sort', 'head', 'tail', 'tr']);
 const folderChecked = new WeakSet<object>();
 
@@ -1116,7 +1115,7 @@ function readsFolder(node: AstNode, tools: Tools): boolean {
   return true;
 }
 
-// `~+` and `~+/x`: the working folder (T305).
+// `~+` and `~+/x`: the working folder.
 function expandTildePlus(word: AstNode) {
   const parts = word.parts as AstNode[];
   const first = parts[0];
@@ -1139,7 +1138,7 @@ function renameFirstArgument(node: AstNode, word: string) {
 }
 
 // A function whose output goes into a pipe: the site's commands in it print
-// text there, by a count no variable holds (T299).
+// text there, by a count no variable holds.
 function runPiped(node: AstNode, tools: Tools) {
   const statement = (command: unknown) => ({ type: 'Statement', pipelines: [{ type: 'Pipeline', commands: [command], negated: false, timed: false, timePosix: false }], operators: [], background: false });
   const call = (name: string, args: unknown[]) => ({ type: 'SimpleCommand', name: literalWord(hidden(name)), args, assignments: [], redirections: [] });
@@ -1153,8 +1152,7 @@ function runPiped(node: AstNode, tools: Tools) {
 // `$?` and `$_` as arguments, to end a group with them.
 const LAST_RESULT = () => [{ type: 'Word', parts: [{ type: 'ParameterExpansion', parameter: '?', operation: null }] }, { type: 'Word', parts: [{ type: 'DoubleQuoted', parts: [{ type: 'ParameterExpansion', parameter: '_', operation: null }] }] }];
 
-// The redirect check, until just-bash's G1 fix is released (research R28, G1;
-// T129's upstream issue): just-bash rejects `exec` when the file system
+// The redirect check, until just-bash's G1 fix is released (terminal research R28, G1): just-bash rejects `exec` when the file system
 // refuses `>`, `>>`, `>|`, `&>` or `&>>`, and ends the whole line, where bash
 // says why and fails that command alone. It only reports the refusal of a
 // redirect to a descriptor above 2. So each output redirect first opens its
@@ -1162,8 +1160,7 @@ const LAST_RESULT = () => [{ type: 'Word', parts: [{ type: 'ParameterExpansion',
 // target without creating it, in the redirects' order and as the target
 // expands when the command runs. A write past the 1 MB limit is only known
 // after the command, so the `wrote` command follows it and gives its status. Delete
-// this plugin, OPENING and `wrote` once the fix ships (plan,
-// Dependencies).
+// this plugin, OPENING and `wrote` once the fix ships.
 const CHECK_FD = 99;
 
 // Expanding a word twice would do these twice (`> f$((i++))`).
@@ -1173,7 +1170,7 @@ type Redirection = { fd: number | null; operator: string; target: { type: string
 
 // A redirect that names a file: `>&` does only with a literal word that isn't
 // a descriptor, and a word that has effects isn't expanded a second time.
-// `/dev/fd/1` and `/dev/fd/2` as the targets the shell writes to itself (T332).
+// `/dev/fd/1` and `/dev/fd/2` as the targets the shell writes to itself.
 const FD_STREAMS: Readonly<Record<string, string>> = { '/dev/fd/1': '/dev/stdout', '/dev/fd/2': '/dev/stderr' };
 function namedStream(redirection: Redirection) {
   const parts = redirection.target.parts as { type: string; value?: string }[] | undefined;
@@ -1192,7 +1189,7 @@ function checkable(redirection: Redirection): boolean {
   return !effects;
 }
 
-// `a[1.5]=1`: bash's error, which stops the line, as `$((1.5))`'s does (T397).
+// `a[1.5]=1`: bash's error, which stops the line, as `$((1.5))`'s does.
 function floatSubscript(node: AstNode, tools: Tools): boolean {
   const subscript = (node.assignments as { name: string }[]).flatMap((each) => /^\w+\[(\d*\.\d[^\]]*)\]$/.exec(each.name)?.[1] ?? [])[0];
   if (subscript === undefined) return false;
@@ -1231,7 +1228,7 @@ function opensFirst(node: AstNode, redirections: readonly Redirection[]): boolea
   });
 }
 
-// What `cat`, `grep` and `wc` need of their redirects (T355, T360).
+// What `cat`, `grep` and `wc` need of their redirects.
 function tellRedirects(node: AstNode, redirections: readonly Redirection[]) {
   if (node.type !== 'SimpleCommand') return;
   const word = staticWord(node.name as never);
@@ -1265,7 +1262,7 @@ const redirectPlugin: Plugin = {
       for (const key of Object.keys(node)) delete node[key];
       const pipeline = (one: unknown) => ({ type: 'Pipeline', commands: [one], negated: false, timed: false, timePosix: false });
       // bash opens a command's redirects before it runs, so a file it also reads
-      // is empty by then; just-bash writes after (T355).
+      // is empty by then; just-bash writes after.
       const opening = { type: 'SimpleCommand', name: literalWord(hidden('open')), args: [], assignments: [], redirections: structuredClone(emptied(command, command.redirections as Redirection[])) };
       done.add(opening);
       const first = opens ? { type: 'Statement', pipelines: [pipeline(opening), pipeline(command)], operators: ['&&'], background: false } : statement(command);
@@ -1302,21 +1299,21 @@ const END_OF_FILE = 'syntax error: unexpected end of file';
 const MARK_ASSIGNMENT = new RegExp(`^(\\++ )(?:${MARK}\\w*=\\S* )+`);
 const TRACED_OWN = new RegExp(`^\\++ .*${MARK}(?!to)|^\\++ builtin (?:declare -[Fp]|dirs -l -p)$|^\\++ builtin unset -v|^\\++ \\(\\(.*\\)\\)$`);
 
-// bash 5.3's `shopt` names, those on by default marked (T323).
+// bash 5.3's `shopt` names, those on by default marked.
 const SHOPTS = 'array_expand_once assoc_expand_once autocd bash_source_fullpath cdable_vars cdspell checkhash checkjobs +checkwinsize +cmdhist compat31 compat32 compat40 compat41 compat42 compat43 compat44 +complete_fullquote direxpand dirspell dotglob execfail expand_aliases extdebug extglob +extquote failglob +force_fignore +globasciiranges +globskipdots globstar gnu_errfmt histappend histreedit histverify +hostcomplete huponexit inherit_errexit +interactive_comments lastpipe lithist localvar_inherit localvar_unset login_shell mailwarn no_empty_cmd_completion nocaseglob nocasematch noexpand_translation nullglob +patsub_replacement +progcomp progcomp_alias +promptvars restricted_shell shift_verbose +sourcepath varredir_close xpg_echo'.split(' ');
 
 // bash's `set -o`, on in a shell that runs a line, whatever else is set.
 const ALWAYS_ON = ['braceexpand', 'hashall', 'interactive-comments'];
 const SET_OPTIONS = ['allexport', 'braceexpand', 'emacs', 'errexit', 'errtrace', 'functrace', 'hashall', 'histexpand', 'history', 'ignoreeof', 'interactive-comments', 'keyword', 'monitor', 'noclobber', 'noexec', 'noglob', 'nolog', 'notify', 'nounset', 'onecmd', 'physical', 'pipefail', 'posix', 'privileged', 'verbose', 'vi', 'xtrace'];
 
-// What's left of a run's output after the last `clear` in it (T298).
+// What's left of a run's output after the last `clear` in it.
 const afterClear = (text: string) => text.slice(text.lastIndexOf(CLEARED) + 1);
 
 // A line with its quoted text taken out.
 const unquoted = (line: string) => line.replace(/\\.|'[^']*'|"(?:\\.|[^"\\])*"/g, (quoted) => (quoted.startsWith('\\') ? '_' : `_${' '.repeat(Math.max(0, quoted.length - 1))}`));
 
 // just-bash's text for `${x}y` is `$xy`, a different name, so a function's body
-// lost it on the next line (T361, research G37). What it prints for a bad
+// lost it on the next line (research G37). What it prints for a bad
 // substitution is the text it's given, so that gives it the braces.
 function closedNames(node: unknown): unknown {
   const copy = structuredClone(node);
@@ -1331,7 +1328,7 @@ function closedNames(node: unknown): unknown {
   return copy;
 }
 
-// `"$x""y"`, which just-bash's parser reads as `"$xy"` (T361, research G37): the
+// `"$x""y"`, which just-bash's parser reads as `"$xy"` (research G37): the
 // name closed off, and a lone `$` escaped, before the two quotes join.
 function keepNames(line: string): string {
   if (!line.includes('""')) return line;
@@ -1362,13 +1359,13 @@ function keepNames(line: string): string {
 }
 
 // What just-bash's parser refuses before anything runs: a number with a point in
-// arithmetic. In its place, what fails when the line gets there (T368).
+// arithmetic. In its place, what fails when the line gets there.
 const BAD_ARITHMETIC = `${MARK}b`;
 const FLOAT_EXPANSION = /(\$?)\(\(((?:(?!\)\)).)*?\d*\.\d(?:(?!\)\)).)*)\)\)/g;
 const floatMessage = (typed: string, text = typed.trimStart()) => `${text}: arithmetic syntax error: invalid arithmetic operator (error token is "${text.slice(text.indexOf('.'))}")`;
 const withoutFloats = (line: string) => line.replace(FLOAT_EXPANSION, (_, dollar: string, text: string) => (dollar === '$' ? `\${${BAD_ARITHMETIC}:?${typedWord(floatMessage(text))}}` : `${hidden('bad-arithmetic')} ${typedWord(`((: ${floatMessage(text)}`)}`));
 
-// The construct the line leaves open, the innermost, as bash names it (T324).
+// The construct the line leaves open, the innermost, as bash names it.
 const CLOSERS: Readonly<Record<string, string>> = { if: 'fi', for: 'done', while: 'done', until: 'done', select: 'done', case: 'esac', '{': '}', '(': ')', '[[': ']]' };
 function openConstruct(line: string): string | null {
   const stack: string[] = [];
@@ -1389,7 +1386,7 @@ function openConstruct(line: string): string | null {
   return stack.at(-1) ?? null;
 }
 
-// A `;` where bash needs a command or a word (T342), which just-bash reads as
+// A `;` where bash needs a command or a word, which just-bash reads as
 // the end of the input.
 const STRAY_SEMICOLON = /(?:&&|\|\||\||^\s*\(|(?:^|[;&|(]\s*)(?:\{|if|then|else|elif|while|until|do)|\bcase\s+\S+\s+in|(?<!=)\(\s*\)|;[ \t])\s*;(?!;)|(?<![&>;|])&[ \t]*;(?!;)/;
 
@@ -1405,7 +1402,7 @@ function conditionalMessage(test: string): string {
   return `line 1: ${wording}\nbash: line 1: syntax error near \`${near}'`;
 }
 
-// just-bash's parse errors as bash words them (T293): `line 1: …`, and an
+// just-bash's parse errors as bash words them: `line 1: …`, and an
 // unfinished line as the end of the input bash would have reached.
 function parseMessage(message: string, line: string): string {
   const text = message.replace(/^Parse error at \d+:\d+: /, '').replace(/^line \d+: /, '');
@@ -1474,22 +1471,22 @@ function unterminated(ast: Script): string {
 }
 
 export type Shell = {
-  // Runs `true` once, so the first line pays no first-run cost (research
-  // R34) and the shell's own variables are known.
+  // Runs `true` once, so the first line pays no first-run cost (terminal
+  // research R34) and the shell's own variables are known.
   warm(): Promise<void>;
   run(request: RunRequest): Promise<RunResult>;
   reset(): Promise<void>;
   restore(state: ShellState, files: VisitorFiles): Promise<void>;
-  // The page's files under home (010-files-app research R6).
+  // The page's files under home (files research R6).
   sync(files: VisitorFiles, emptyTmp: boolean): Promise<void>;
-  // The protected paths under home (010-files-app FR-027).
+  // The protected paths under home (FILES-027).
   site(): readonly string[];
-  // `:w` and its kin (research R49): through TerminalFs, so its rules and
+  // `:w` and its kin (terminal research R49): through TerminalFs, so its rules and
   // the 1 MB limit hold.
   write(request: WriteRequest): Promise<WriteOutcome>;
-  // Tab (research R43): over TerminalFs and the tables the shell is built from.
+  // Tab (terminal research R43): over TerminalFs and the tables the shell is built from.
   complete(request: CompleteRequest): Promise<Completion>;
-  // What a program changed, when it ended (009 research R10): through TerminalFs,
+  // What a program changed, when it ended (terminal-node research R10): through TerminalFs,
   // which checks the rules again; a change it refuses is skipped.
   apply(changes: FileChanges): Promise<VisitorFiles>;
 };
@@ -1501,7 +1498,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   const fs = new TerminalFs(context.fs);
   let record: RunRecord = { line: '', history: [], shell: 'desktop', recorded: [], effects: [], pipe: null, pipedFunctions: 0, builtinHelp: false, stopped: null, deadline: 0 };
   // The last checkpoint the line reached, and whether it was the one after
-  // the line (T286).
+  // the line.
   let captured: Captured | null = null;
   let previous: Captured | null = null;
   let finished = false;
@@ -1511,7 +1508,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   // The checkpoint's three steps, which run as commands of the shell: the
   // status, `$_`, PIPESTATUS, the working folder and the variables; then, from
   // a pipe, the stack, the functions and what `declare -p` lists, with the
-  // settings; then all that `$?`, `$_` and PIPESTATUS were, again (research R27).
+  // settings; then all that `$?`, `$_` and PIPESTATUS were, again (terminal research R27).
   let reading: { taken: Captured; held: [string, string][]; last: boolean } | null = null;
   const quiet = (exitCode = 0) => ({ stdout: '', stderr: '', exitCode });
   const quoted = (word: string) => `'${word.replaceAll("'", `'\\''`)}'`;
@@ -1555,30 +1552,30 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     previous = captured;
     captured = taken;
     finished = last;
-    // Where a statement ended in what the line printed (T325), unless `exec`
+    // Where a statement ended in what the line printed, unless `exec`
     // may have sent the text elsewhere.
     return { ...resulting(taken.status, taken.pipes), ...(last || !marking ? {} : { stdout: STATEMENT, stderr: STATEMENT }) };
   });
   let marking = false;
   const cvOk = own('ok', async () => quiet());
   // `yes` as just-bash can't give it, as nothing stops it: what the output limit
-  // lets through, however much of the line's budget is gone (T325, G13).
+  // lets through, however much of the line's budget is gone (G13).
   const yes = defineCommand('yes', async (args, ctx) => {
     if (args[0] === '--help') return ctx.origCommand!(args);
     const text = `${args.join(' ') || 'y'}\n`;
     return { stdout: text.repeat(Math.ceil(limits.output / new TextEncoder().encode(text).length)), stderr: '', exitCode: 0 };
   });
   // The prelude's last: `$?` and PIPESTATUS as the last line left them, and
-  // `$_` by its argument (T299, T305).
+  // `$_` by its argument.
   let starting: ShellState = INITIAL_STATE;
   const cvStart = own('start', async () => resulting(starting.status, starting.pipes));
-  // `<builtin> --help`: `help <builtin>`'s text, with bash's status (T294).
+  // `<builtin> --help`: `help <builtin>`'s text, with bash's status.
   const cvUsage = own('usage', async (args, ctx) => {
     const help = commands.find((command) => command.name === RENAMED.help)!;
     return { ...(await help.execute(args, ctx)), exitCode: 2 };
   });
 
-  // How this line may end (T314): an `exit` it reached, `set -e` in text only
+  // How this line may end: an `exit` it reached, `set -e` in text only
   // the run itself reads, and a limit a command met by its own means.
   let exiting = false;
   let evalErrexit = false;
@@ -1586,7 +1583,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     exiting = true;
     return quiet(Number(args[0] ?? 0));
   });
-  // `exit`'s words, as bash reads them before it goes (T357).
+  // `exit`'s words, as bash reads them before it goes.
   let tooManyExits = false;
   const cvExitCheck = own('exit-check', async (args) => {
     const words = args[0] === '--' ? args.slice(1) : args;
@@ -1597,9 +1594,9 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return { stdout: '', stderr: 'bash: exit: too many arguments\n', exitCode: 1 };
   });
   const cvExitStop = own('exit-stop', async () => quiet(tooManyExits ? 0 : 2));
-  // A command's redirects, opened ahead of it (T355).
+  // A command's redirects, opened ahead of it.
   const cvOpen = own('open', async () => quiet());
-  // What's left of `$(…)` once bash drops its NULs (T360).
+  // What's left of `$(…)` once bash drops its NULs.
   let nulStatus = 0;
   const cvNulStatus = own('nul-status', async (args) => {
     nulStatus = Number(args[0] ?? 0);
@@ -1611,7 +1608,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return { stdout: decodeLatin(kept), stderr: kept === text ? '' : 'bash: warning: command substitution: ignored null byte in input\n', exitCode: nulStatus };
   });
   const decodeLatin = (text: string) => new TextDecoder().decode(Uint8Array.from(text, (char) => char.charCodeAt(0)));
-  // A folder on a command's standard input, in its own words (T360).
+  // A folder on a command's standard input, in its own words.
   const cvReadFolder = own('read-folder', async (args) => {
     const [word, ...rest] = args as [string, ...string[]];
     if (word === 'wc') {
@@ -1649,7 +1646,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     ctx.env.delete(LAST);
     return resulting(status, evalFailed ? [] : heldPipes);
   });
-  // A name from an expansion: the one the shell runs it by (T297, T304).
+  // A name from an expansion: the one the shell runs it by.
   const cvName = own('name', async (args, ctx) => {
     const [piping, word = ''] = args;
     if (word === 'exit') exiting = true;
@@ -1694,7 +1691,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     const result = await ctx.exec!(`builtin test ${rest.map((each) => `'${each.replaceAll("'", `'\\''`)}'`).join(' ')}`, { cwd: ctx.cwd });
     return { ...result, stderr: result.stderr.replace(/^(?:bash: )?test: /m, `bash: ${word}: `) };
   });
-  // `shopt` with bash's full table, over the settings just-bash carries (T323).
+  // `shopt` with bash's full table, over the settings just-bash carries.
   const cvShopt = own('shopt', async (args) => {
     const on = new Set((args[1] ?? '').split(':'));
     const known = new Set(baselineKnown);
@@ -1718,12 +1715,12 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     }).join('');
     return { stdout, stderr: '', exitCode: 0 };
   });
-  // Whether `type` may look for a name: 1 for what doesn't run (T336).
+  // Whether `type` may look for a name: 1 for what doesn't run.
   const cvRuns = own('runs', async (args) => {
     const name = args[0] ?? '';
     return quiet(NAMED_NOT_RUN.has(name) && !functions.has(name) && !ran.has(name) ? 1 : 0);
   });
-  // What's exported and has no value yet (T337).
+  // What's exported and has no value yet.
   const bareExports = (ctx: { env: Map<string, string> }) => [...(activeState()?.exportedVars ?? [])].filter((name) => NAME.test(name) && !isOwn(name) && !ctx.env.has(name));
   const cvListed = own('listed', async (args, ctx) => {
     const [word, ...named] = args as [string, ...string[]];
@@ -1751,7 +1748,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     if (wrong === null) return quiet();
     return { stdout: '', stderr: `bash: ${value}: arithmetic syntax error: ${wrong[1] || `operand expected (error token is "${value.at(-1)!}")`}\n`, exitCode: 1 };
   });
-  // `exec`'s command (T343).
+  // `exec`'s command.
   let execRan = false;
   const cvExec = own('exec', async (args, ctx) => {
     const word = args[0]!;
@@ -1781,23 +1778,23 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   const cvHeld = own('held', async () => quiet(heldStatus));
   const cvFolder = own('folder', async (args, ctx) => quiet((await fs.stat(fs.resolvePath(ctx.cwd, args[0] ?? '')).catch(() => null))?.isDirectory === true ? 0 : 1));
   const cvKeeps = own('keeps', async (args) => quiet((args[0] ?? '').split(':').includes('nullglob') ? 1 : 0));
-  // `\${x~}` and `\${x~~}`, which just-bash's parser refuses (T323).
+  // `\${x~}` and `\${x~~}`, which just-bash's parser refuses.
   const cvToggle = own('toggle', async (args) => {
     const [kind, value = ''] = args;
     const flip = (text: string) => [...text].map((char) => (char === char.toLowerCase() ? char.toUpperCase() : char.toLowerCase())).join('');
     const chars = [...value];
     return { stdout: kind === '~~' ? flip(value) : `${flip(chars[0] ?? '')}${chars.slice(1).join('')}`, stderr: '', exitCode: 0 };
   });
-  // `((1.5))`, which fails alone (T368).
+  // `((1.5))`, which fails alone.
   const cvBadArithmetic = own('bad-arithmetic', async (args) => ({ stdout: '', stderr: `bash: ${decodeURIComponent(args[0] ?? '')}\n`, exitCode: 1 }));
-  // `SECONDS=n`, kept for later lines (T375).
+  // `SECONDS=n`, kept for later lines.
   const cvSeconds = own('seconds', async (args, ctx) => {
     const value = Number.parseInt(args[0] ?? '', 10) || 0;
     secondsFrom = Date.now() - 1000 * value;
     ctx.env.set(SECONDS_SET, String(value));
     return quiet();
   });
-  // Every path under a folder, for `**` at a word's end, sorted as bash's (T375).
+  // Every path under a folder, for `**` at a word's end, sorted as bash's.
   const cvGlobstar = own('globstar', async (args, ctx) => {
     const [settings = '', prefix = '', kind = ''] = args;
     const on = settings.split(':');
@@ -1820,7 +1817,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     if (paths.length === 0) return { stdout: on.includes('nullglob') ? '' : `${prefix}**${folders ? '/' : ''}\n`, stderr: '', exitCode: 0 };
     return { stdout: `${paths.sort().join('\n')}\n`, stderr: '', exitCode: 0 };
   });
-  // `${x^b}`: the first character alone (T390).
+  // `${x^b}`: the first character alone.
   const cvCase = own('case', async (args) => {
     const [direction, pattern = '', value = ''] = args;
     const [first = ''] = value;
@@ -1828,7 +1825,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     const matches = first !== '' && new RegExp(source, 'su').test(first);
     return { stdout: matches ? `${direction === 'upper' ? first.toUpperCase() : first.toLowerCase()}${value.slice(first.length)}` : value, stderr: '', exitCode: 0 };
   });
-  // `mapfile`'s options (T391): the assignments and calls, for the line's shell to run.
+  // `mapfile`'s options: the assignments and calls, for the line's shell to run.
   const cvMapfile = own('mapfile', async (args, ctx) => {
     let [most, skip, origin, delimiter, callback, quantum, strip, name] = [0, 0, -1, '\n', '', 5000, false, 'MAPFILE'];
     const valued = (letter: string, value: string) => {
@@ -1858,7 +1855,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     ctx.env.set(TARGET, script === '' ? ':' : script);
     return quiet();
   });
-  // `compgen`'s kinds, as Tab has them (T392).
+  // `compgen`'s kinds, as Tab has them.
   const cvCompgen = own('compgen', async (args) => {
     const [kind = '', prefix = ''] = args;
     const named = [...functions, ...ran.keys()];
@@ -1900,7 +1897,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return quiet(Number(args[0] ?? 0));
   });
 
-  // `eval` and `source`: the functions their text defines (T289).
+  // `eval` and `source`: the functions their text defines.
   const ran = new Map<string, string>();
   const cvSaw = own('saw', async (args, ctx) => {
     const [kind, ...words] = args;
@@ -1927,7 +1924,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return quiet();
   });
 
-  // `cd` as bash decides it (T287): too many operands, OLDPWD or HOME unset,
+  // `cd` as bash decides it: too many operands, OLDPWD or HOME unset,
   // and `..` going up from a folder that has gone.
   const cvCd = own('cd', async (args, ctx) => {
     const refuse = (stderr: string, exitCode = 1) => ({ stdout: '', stderr, exitCode });
@@ -1963,7 +1960,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     }
     ctx.env.set(TARGET, to);
     // A path that starts with exactly two slashes keeps them, and so does what's
-    // reached from it (T375).
+    // reached from it.
     twoSlashes = TWO_SLASHES.test(asked) || (!asked.startsWith('/') && TWO_SLASHES.test(ctx.env.get('PWD') ?? ''));
     leaving = ctx.env.get('PWD') ?? ctx.cwd;
     return { stdout, stderr: '', exitCode: 0 };
@@ -1989,7 +1986,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   let functions: ReadonlySet<string> = new Set();
 
   // What this line runs: the setup, the functions, `$?`, the line and the
-  // checkpoints, all parsed already (research R27). The exec's own text is
+  // checkpoints, all parsed already (terminal research R27). The exec's own text is
   // a placeholder; the plugins see the functions and the line.
   let pending: { functions: unknown[]; setup: unknown[]; status: unknown[]; line: unknown[]; check: (last: boolean) => unknown[]; between: boolean } | null = null;
   let pathChanged = false;
@@ -1997,7 +1994,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   let failGlob = false;
   let globStar = false;
   // What the line's `<` redirects name that's a file when it starts: only the
-  // rest may be folders, by the time the command runs (T365).
+  // rest may be folders, by the time the command runs.
   let filesAtStart: ReadonlySet<string> = new Set();
   let integers: ReadonlySet<string> = new Set();
 
@@ -2030,7 +2027,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
         const all = context.ast.statements as unknown[];
         const definitions = all.slice(0, all.length - line.length);
         // In one group, so an arithmetic error drops the rest of the line
-        // (T293) and the checkpoint after it still runs.
+        // and the checkpoint after it still runs.
         const statement = (command: unknown) => ({ type: 'Statement', pipelines: [{ type: 'Pipeline', commands: [command], negated: false, timed: false, timePosix: false }], operators: [], background: false });
         const body = line.flatMap((each, index) => (between && index < line.length - 1 ? [each, ...check(false)] : [each]));
         return { ast: { type: 'Script', statements: [...setup, ...definitions, ...status, statement({ type: 'Group', body, redirections: [] }), ...check(true)] } as unknown as Script };
@@ -2039,7 +2036,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return bash;
   };
 
-  // A second shell that only parses and serializes (research R27).
+  // A second shell that only parses and serializes (terminal research R27).
   const parser = new Bash({ commands: [] });
   let swap: Script | null = null;
   let parsed: Script | null = null;
@@ -2061,7 +2058,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     }
     return parsed!;
   };
-  // Text of the adapter's: `set -v` doesn't print it (T299).
+  // Text of the adapter's: `set -v` doesn't print it.
   const parseOwn = (text: string): Script => {
     const script = parse(text);
     walk(script, (node) => {
@@ -2087,7 +2084,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return found;
   };
 
-  // Each definition reports itself when it runs (T289): only those not inside
+  // Each definition reports itself when it runs: only those not inside
   // another's body, so a body stays as typed. Serialized before anything is
   // rewritten.
   const reported = (ast: Script) => {
@@ -2114,8 +2111,8 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   };
 
   // The variables go with `exec`'s `env`, not in the script: the parser
-  // takes 1,000,000 bytes at most, and a variable may be bigger (research R27).
-  // Before the functions, so none of them runs in it (T290).
+  // takes 1,000,000 bytes at most, and a variable may be bigger (terminal research R27).
+  // Before the functions, so none of them runs in it.
   const setupOf = (state: ShellState): string[] => {
     const lines: string[] = ['declare -ar BASH_VERSINFO=(5 3 0 1 release aarch64-unknown-linux-gnu)', 'BASH=/bin/bash TERM=xterm-256color'];
     if (logicalCwd !== null && fs.canonical(logicalCwd) === state.cwd) lines.push(`PWD=${logicalCwd}`);
@@ -2145,7 +2142,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   };
 
   // The listings go to a path the file system keeps apart, each by its own
-  // redirect: what `exec` did to the line's output doesn't reach them (T326).
+  // redirect: what `exec` did to the line's output doesn't reach them.
   const checkpoint = (last: boolean) => `${hidden('begin')} "$?" ${last ? 'last' : 'mid'} "$_" "\${PIPESTATUS[@]}"\nbuiltin dirs -l -p >| ${CHECK_FILE}\nbuiltin declare -F >> ${CHECK_FILE}\nbuiltin declare -p >> ${CHECK_FILE}\n${hidden('read')} "$SHELLOPTS" "$BASHOPTS"\n${hidden('end')} "$${LAST}" && ((1))`;
 
   const stateFrom = (taken: Captured, before: ShellState): ShellState => {
@@ -2179,7 +2176,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
   };
 
   // A function as `type` prints it holds what the adapter runs: each is printed
-  // again from the text it was typed as, by a shell with none of that (T336).
+  // again from the text it was typed as, by a shell with none of that.
   const typedBodies = async (stdout: string, state: ShellState) => {
     let text = stdout;
     for (const [name, typed] of [...Object.entries(state.functions), ...ran]) {
@@ -2209,12 +2206,12 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     return null;
   };
 
-  // The working folder bash shows, where it isn't just-bash's (T375).
+  // The working folder bash shows, where it isn't just-bash's.
   let logicalCwd: string | null = null;
   let baselineShopts: readonly string[] = [];
   let warmed: Promise<void> | null = null;
   // The shell's own variables on a fresh line, so only the visitor's are
-  // carried (research R27).
+  // carried (terminal research R27).
   const warm = () => {
     warmed ??= runLine({ id: 0, line: 'true', state: INITIAL_STATE, history: [] }).then(() => {
       const taken = captured as Captured | null;
@@ -2246,12 +2243,12 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
         ast = parse(source);
       } catch (error) {
         // A function whose body is `[[ ]]` or `(( ))`, which only bash's parser
-        // takes bare (T360).
+        // takes bare.
         const braced = source.replace(BARE_BODY, '$1{ $2; }');
         const floats = withoutFloats(source);
         if (floats !== source && /invalid arithmetic operator/.test((error as Error).message)) ast = parse(floats);
         else if (braced !== source) ast = parse(braced);
-        // just-bash reads `!` at a word's start as the operator (T344).
+        // just-bash reads `!` at a word's start as the operator.
         else if (!extglob || !source.includes('!(')) throw error;
         else ast = withoutMark(parse(source.replace(/(?<=[^\s;|&(]\s+)!\(/g, `${WORD_START}!(`)));
       }
@@ -2269,13 +2266,13 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     if (negated !== null) return { ...base, stdout: '', stderr: `bash: ${negated}: negated patterns aren't supported\n`, status: 1, end: 'done', state: { ...state, status: 1 } };
     const error = syntaxError(ast);
     if (error !== null) return { ...base, stdout: '', stderr: `bash: ${parseMessage(error, line)}\n`, status: 2, end: 'syntax' };
-    // One of the program commands anywhere but alone: none of the line runs (009 FR-006).
+    // One of the program commands anywhere but alone: none of the line runs (NODE-006).
     if (holdsProgram(ast) && !isSoleCommand(ast)) return { ...base, stdout: '', stderr: `${context.text.terminal.nodeCommand.ownLine}\n`, status: 1, end: 'done', state: { ...state, status: 1, pipes: [1] } };
 
     const warning = unterminated(ast);
     const setup = setupOf(state);
-    // An error can end the line as `exit` does (T286), and a limit stop it
-    // anywhere (T310): only a check before that can keep what ran. A check
+    // An error can end the line as `exit` does, and a limit stop it
+    // anywhere: only a check before that can keep what ran. A check
     // leaves `$?`, `$_` and PIPESTATUS as it found them.
     const between = ast.statements.length > 1;
     marking = between && !/\bexec\b/.test(line);
@@ -2343,7 +2340,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
       variables['*'] = state.positional.join(' ');
     }
     // `exec` rejecting, or the script not parsing, isn't the line ending the
-    // shell as `exit` and `set -e` do: the Terminal stays open (FR-021).
+    // shell as `exit` and `set -e` do: the Terminal stays open (TERM-021).
     let failed = false;
     let result: { stdout: string; stderr: string; exitCode: number };
     try {
@@ -2351,7 +2348,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
       running = bash as unknown as { state: { exportedVars?: Set<string>; startTime: number } };
       running.state.startTime = secondsFrom;
       // The one piece of just-bash's state a run can't set otherwise: the
-      // stack has no command that sets it whole (T305, research R27).
+      // stack has no command that sets it whole (terminal research R27).
       (bash as unknown as { state: { directoryStack?: string[] } }).state.directoryStack = [...state.stack];
       result = await bash.exec(':', { cwd: state.cwd, env: variables, rawScript: true });
       failed = /^bash: syntax error: /.test(result.stderr) && !finished;
@@ -2375,7 +2372,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
       .filter((entry) => !TRACED_OWN.test(entry))
       .map((entry) => entry.replace(/^(\++ )builtin (cd --|eval|source|\.) /, (_, lead: string, word: string) => `${lead}${word === 'cd --' ? 'cd' : word} `))
       // bash says nothing of a shift past the end, and names itself on `[`'s
-      // and `test`'s errors (T305).
+      // and `test`'s errors.
       .filter((entry) => entry !== 'bash: shift: shift count out of range')
       .map((entry) => entry.replace(/^(?:bash: )?(\d+): unbound variable$/, 'bash: $$$1: unbound variable'))
       .map((entry) => (/\bcommand\s+-[a-zA-Z]*V/.test(line) ? entry.replace(/^([^:\s]+: not found)$/, 'bash: command: $1') : entry))
@@ -2397,7 +2394,7 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
     // only the stopped line (research G14), so a megabyte of text never
     // reaches the screen.
     // What ran up to the last check stays, as bash stopped with Ctrl+C keeps it
-    // (T310).
+    //.
     const lastGood = finished ? previous : taken;
     const stopped = lastGood === null ? state : stateFrom(lastGood, state);
     if (limit === 'output') {
@@ -2406,10 +2403,10 @@ export function createShell(input: SiteInput, options: { limits?: Partial<Limits
       const kept = new TextEncoder().encode(keptOut + keptErr).length < limits.output;
       return { ...shared, stdout: kept ? keptOut : '', stderr: kept ? keptErr : '', recorded: kept ? record.recorded : [], effects: [], status: result.exitCode, end: 'limit', limit, state: stopped };
     }
-    // FR-069's text says why, not just-bash's words (T315).
+    // TERM-069's text says why, not just-bash's words.
     if (limit !== null) return { ...shared, stderr: result.exitCode === 126 ? stderr.replace(LIMIT_LINE, '') : stderr, effects: [], status: result.exitCode, end: 'limit', limit, state: stopped };
     if (finished) return { ...shared, effects: record.effects, status: taken!.status, end: 'done', state: stateFrom(taken!, state) };
-    // Ended by an error that leaves an interactive bash open (FR-021, T286):
+    // Ended by an error that leaves an interactive bash open (TERM-021):
     // what ran up to the last check stays.
     const errexit = evalErrexit || (setsErrexit ?? (taken?.options ?? state.options).includes('errexit'));
     if (!failed && !fatal && (exiting || errexit)) return { ...shared, effects: record.effects, status: result.exitCode, end: 'exited', state };

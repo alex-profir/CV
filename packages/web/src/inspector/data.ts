@@ -1,4 +1,4 @@
-// The visit's requirement data (007 data-model.md The loader, research R9):
+// The visit's requirement data (inspector data-model.md The loader, inspector research R9):
 // one low-priority fetch of the file `#os` names, started once the shell is
 // ready, kept in memory for the visit and never written to storage. A
 // failed fetch is tried again on the next "Show specs", or by the spec

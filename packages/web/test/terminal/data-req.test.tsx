@@ -1,12 +1,9 @@
-// Every target in contracts/terminal.md's `data-req` table carries exactly
-// its 006 IDs in the rendered Terminal, the 2026-10-29 amendment's
-// included, and every 006 ID in a `data-req`, in the source and the page,
-// names a requirement of the spec (FR-037).
-import fs from 'node:fs';
-import path from 'node:path';
+// Every target in terminal contracts/terminal.md's `data-req` table carries exactly
+// its TERM IDs in the rendered Terminal, and every TERM ID in a `data-req`, in
+// the source and the page, names a requirement of the spec (TERM-037).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
-import { REPO_ROOT } from '../helpers/copy.ts';
+import { carriedIn, requirementIds } from '../helpers/requirements.ts';
 import { openShell, settle } from '../helpers/shell.ts';
 import { linesRun, openTerminalLoading, openTerminalPage, openVimView, runGroup, SHELL_PAGE, typeLine, vimEntry } from '../helpers/terminal.ts';
 
@@ -14,7 +11,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const ids = (...numbers: number[]) =>
   numbers
-    .map((number) => `006-terminal-FR-${String(number).padStart(3, '0')}`)
+    .map((number) => `TERM-${String(number).padStart(3, '0')}`)
     .sort()
     .join(' ');
 
@@ -41,7 +38,7 @@ const DESKTOP: [string, string][] = [
   ['#os .terminal ul.out-standard button', ids(15, 34)],
   ['#os .terminal .out-specs', ids(13)],
   ['#os .terminal .out-json', ids(56)],
-  ['#os .dock-item[data-app="terminal"] [data-req*="006-terminal-"]', ids(1)],
+  ['#os .dock-item[data-app="terminal"] [data-req*="TERM-"]', ids(1)],
 ];
 
 const VIM: [string, string][] = [
@@ -58,12 +55,12 @@ const MOBILE: [string, string][] = [
   ['#os .pocket-case', ids(54)],
   ['#os .pocket-foot', ids(54)],
   ['#os .pocket-keys', ids(51, 66, 78)],
-  ['#os .home .app-icon[data-view="terminal"] [data-req*="006-terminal-"]', ids(1)],
+  ['#os .home .app-icon[data-view="terminal"] [data-req*="TERM-"]', ids(1)],
 ];
 
-// Each matching element's 006 IDs, sorted.
+// Each matching element's TERM IDs, sorted.
 const idsOf = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('006-')).sort().join(' ')));
+  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('TERM-')).sort().join(' ')));
 
 async function expectRows(page: Page, rows: [string, string][], label: string): Promise<void> {
   for (const [selector, expected] of rows) {
@@ -76,14 +73,13 @@ async function expectRows(page: Page, rows: [string, string][], label: string): 
 // The controls in the last run's output, by their IDs.
 const lastControls = (page: Page) => idsOf(page, '#os .terminal section.run:last-of-type .run-output button');
 
-const spec = fs.readFileSync(path.join(REPO_ROOT, 'specs/006-terminal/spec.md'), 'utf8');
-const REQUIREMENTS = new Set([...spec.matchAll(/^- \*\*(FR-\d{3})\*\*/gm)].map((match) => `006-terminal-${match[1]}`));
+const REQUIREMENTS = requirementIds('terminal');
 
-// Each matching element's 009 IDs, sorted.
+// Each matching element's NODE IDs, sorted.
 const programIds = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('009-')).sort().join(' ')));
+  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('NODE-')).sort().join(' ')));
 
-const fr = (...numbers: number[]) => numbers.map((number) => `009-terminal-node-FR-${String(number).padStart(3, '0')}`).sort().join(' ');
+const fr = (...numbers: number[]) => numbers.map((number) => `NODE-${String(number).padStart(3, '0')}`).sort().join(' ');
 
 async function expectProgramRows(page: Page, rows: [string, string][], label: string): Promise<void> {
   for (const [selector, expected] of rows) {
@@ -104,17 +100,17 @@ async function expectProgramTargets(page: Page, label: string): Promise<void> {
   await expectProgramRows(page, [['#os .terminal p.run-stopped', fr(26)]], label);
   await page.locator('#os .terminal input.command-line').fill('node -e "while (true) {}"');
   await page.keyboard.press('Enter');
-  await page.locator('#os .terminal section.run[aria-busy="true"] [data-req="009-terminal-node-FR-027"]').waitFor({ timeout: 15_000 });
+  await page.locator('#os .terminal section.run[aria-busy="true"] [data-req="NODE-027"]').waitFor({ timeout: 15_000 });
   await expectProgramRows(page, [['#os .terminal section.run[aria-busy="true"] div.run-output', fr(9)], ['#os .terminal div.terminal-screen', fr(41)], ['#os .terminal .terminal-status', fr(40)]], label);
 }
 
-describe('009-terminal-node-FR-007, 009-terminal-node-FR-009, 009-terminal-node-FR-026, 009-terminal-node-FR-027, 009-terminal-node-FR-031, 009-terminal-node-FR-037, 009-terminal-node-FR-039, 009-terminal-node-FR-040 and 009-terminal-node-FR-041: every target of a program carries its requirement IDs', () => {
+describe('NODE-007, NODE-009, NODE-026, NODE-027, NODE-031, NODE-037, NODE-039, NODE-040 and NODE-041: every target of a program carries its requirement IDs', () => {
   test('desktop: the help rows, the output, the stopped and still-running lines, the live region and the ^C mark', async () => {
     const page = await openTerminalPage('desktop');
     await expectProgramTargets(page, 'desktop');
     await page.keyboard.press('Control+C');
     await linesRun(page);
-    await expectProgramRows(page, [['#os .terminal section.run:last-of-type [data-req="009-terminal-node-FR-031"]', fr(31)]], 'desktop');
+    await expectProgramRows(page, [['#os .terminal section.run:last-of-type [data-req="NODE-031"]', fr(31)]], 'desktop');
   });
 
   test('mobile: the same, and the Stop key', async () => {
@@ -123,7 +119,7 @@ describe('009-terminal-node-FR-007, 009-terminal-node-FR-009, 009-terminal-node-
     await expectProgramRows(page, [['#os .pocket-keys button.pocket-key-stop', fr(39)]], 'mobile');
     await page.locator('#os .pocket-keys button.pocket-key-stop').tap();
     await linesRun(page);
-    await expectProgramRows(page, [['#os .terminal section.run:last-of-type [data-req="009-terminal-node-FR-031"]', fr(31)]], 'mobile');
+    await expectProgramRows(page, [['#os .terminal section.run:last-of-type [data-req="NODE-031"]', fr(31)]], 'mobile');
   });
 
   test('the download line of a first TypeScript run', async () => {
@@ -131,11 +127,11 @@ describe('009-terminal-node-FR-007, 009-terminal-node-FR-009, 009-terminal-node-
     await runGroup(page, "printf 'console.log(1)' > app.ts");
     await page.locator('#os .terminal input.command-line').fill('ts-node app.ts');
     await page.keyboard.press('Enter');
-    await page.locator('#os .terminal [data-req="009-terminal-node-FR-037"]').first().waitFor({ timeout: 30_000 });
+    await page.locator('#os .terminal [data-req="NODE-037"]').first().waitFor({ timeout: 30_000 });
   });
 });
 
-describe('006-terminal-FR-037: every Terminal target carries its requirement IDs', () => {
+describe('TERM-037: every Terminal target carries its requirement IDs', () => {
   test('desktop: after help, ls, specs, cat cv.json | jq and cd work, an unknown command and a missing path, and the vim view searched with its help open', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'help');
@@ -169,7 +165,7 @@ describe('006-terminal-FR-037: every Terminal target carries its requirement IDs
     await page.locator('.terminal .vim-text').focus();
     await vimEntry(page, ':', 'q');
     await page.click('#menu-title-app');
-    expect(await idsOf(page, '#menu-app [role="menuitem"][data-req*="006-terminal-"]')).toEqual([ids(3, 19)]);
+    expect(await idsOf(page, '#menu-app [role="menuitem"][data-req*="TERM-"]')).toEqual([ids(3, 19)]);
   });
 
   test('the shell’s states: loading, failed with its try again control, and a stopped line', async () => {
@@ -193,7 +189,7 @@ describe('006-terminal-FR-037: every Terminal target carries its requirement IDs
     await expectRows(page, [['#os .pocket-keys', ids(51, 66, 78)], ...VIM.filter(([selector]) => !/mark|vim-help/.test(selector))], 'mobile vim');
   });
 
-  test('the 2026-10-30 amendment’s targets: the list, the status and message lines, the text area, the Tab key and the strip', async () => {
+  test('the completion list, the status and message lines, the text area, the Tab key and the strip', async () => {
     const page = await openTerminalPage('desktop');
     await typeLine(page, 'mkdir notes');
     await linesRun(page);
@@ -227,21 +223,13 @@ describe('006-terminal-FR-037: every Terminal target carries its requirement IDs
     await expectRows(phone, [['#os div.pocket-strip', ids(66, 78)]], 'the strip');
   });
 
-  test('every 006 ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
-    expect(REQUIREMENTS.size).toBe(81);
-    const source: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const file = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(file);
-        else if (/\.tsx?$/.test(entry.name)) source.push(...[...fs.readFileSync(file, 'utf8').matchAll(/data-req[^\n]*?(006-terminal-FR-\d{3}(?:\s+006-terminal-FR-\d{3})*)/g)].flatMap((match) => match[1]!.split(/\s+/)));
-      }
-    };
-    walk(path.join(REPO_ROOT, 'packages/web/src'));
+  test('every TERM ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
+    expect(REQUIREMENTS.size).toBe(84);
+    const source = carriedIn('packages/web/src', 'TERM');
     expect(source.length).toBeGreaterThan(40);
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'help');
-    const rendered = await page.evaluate(() => [...document.querySelectorAll('[data-req*="006-terminal-"]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('006-'))));
+    const rendered = await page.evaluate(() => [...document.querySelectorAll('[data-req*="TERM-"]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('TERM-'))));
     expect([...new Set([...source, ...rendered])].filter((id) => !REQUIREMENTS.has(id))).toEqual([]);
   });
 });

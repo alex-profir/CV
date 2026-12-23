@@ -1,10 +1,10 @@
-// The one reading of the kept settings (012-settings contracts/keeping.md).
+// The one reading of the kept settings (settings contracts/keeping.md).
 import { describe, expect, test } from 'vitest';
 import { parseSettings } from '../../../src/settings/core.ts';
 
 const DEFAULTS = { palette: 'graphite', wallpaper: 'moving', motion: 'system', transparency: 'system', text: 'default' };
 
-describe('012-settings-FR-066: damaged, unknown and missing values fall back field by field', () => {
+describe('SETTINGS-066: damaged, unknown and missing values fall back field by field', () => {
   test('nothing kept, damaged text and a non-object give the defaults', () => {
     expect(parseSettings(null)).toEqual(DEFAULTS);
     expect(parseSettings('{"format":1,"palette":"oc')).toEqual(DEFAULTS);

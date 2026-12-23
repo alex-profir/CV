@@ -1,5 +1,5 @@
-// The engine's loader and its download state (data-model.md Download state,
-// research R4), with fake Cache Storage and network.
+// The engine's loader and its download state (playground data-model.md Download state,
+// playground research R4), with fake Cache Storage and network.
 import { describe, expect, test } from 'vitest';
 import { forgetCopy, loadEngine, requestRetry, retryDelay, startWithin, stepOf, waitForNetwork } from '../../../src/apps/playground/engine/loader.ts';
 import type { LoaderEnv } from '../../../src/apps/playground/engine/loader.ts';
@@ -92,7 +92,7 @@ const record = () => {
   return { states, events: { onState: (state: DownloadState) => void states.push(state) } };
 };
 
-describe('008-typescript-playground-FR-007: the download stores a whole copy, marker last', () => {
+describe('PLAY-007: the download stores a whole copy, marker last', () => {
   test('idle → checking → downloading → ready, with every file, then the marker, in the cache', async () => {
     const caches = new FakeCaches();
     const current = manifestFor('aaaa');
@@ -145,7 +145,7 @@ describe('008-typescript-playground-FR-007: the download stores a whole copy, ma
   });
 });
 
-describe('008-typescript-playground-FR-011: offline, and a download that stops, wait for the network or Retry', () => {
+describe('PLAY-011: offline, and a download that stops, wait for the network or Retry', () => {
   test('checking → offline with the page\'s total when offline, then downloading → ready when the network comes back', async () => {
     const caches = new FakeCaches();
     const current = manifestFor('aaaa');
@@ -182,7 +182,7 @@ describe('008-typescript-playground-FR-011: offline, and a download that stops, 
   });
 });
 
-describe('008-typescript-playground-FR-011: the download restarts by itself whenever the network returns', () => {
+describe('PLAY-011: the download restarts by itself whenever the network returns', () => {
   // The browser's wait, on an event target of the test's, with short delays.
   const netEnv = (caches: FakeCaches, current: EngineManifest, net: Net, target: EventTarget) => {
     const fake = env(caches, [current], net);
@@ -255,7 +255,7 @@ describe('008-typescript-playground-FR-011: the download restarts by itself when
   });
 });
 
-describe('008-typescript-playground-FR-011: a copy that won\'t open shows the stopped state and counts as incomplete', () => {
+describe('PLAY-011: a copy that won\'t open shows the stopped state and counts as incomplete', () => {
   const failingImports = (fake: LoaderEnv & { imported: string[] }, times: number) => {
     const real = fake.importModule;
     let left = times;
@@ -333,7 +333,7 @@ describe('008-typescript-playground-FR-011: a copy that won\'t open shows the st
   });
 });
 
-describe('008-typescript-playground-FR-013: an older complete copy is used when the current one can\'t be had, and goes once it can', () => {
+describe('PLAY-013: an older complete copy is used when the current one can\'t be had, and goes once it can', () => {
   test('offline, the newest other complete copy of the same api opens, showing its version; one of another api never does', async () => {
     const caches = new FakeCaches();
     const old = manifestFor('old1', 3, '5.8.0');
@@ -404,7 +404,7 @@ describe('008-typescript-playground-FR-013: an older complete copy is used when 
   });
 });
 
-describe("008-typescript-playground-FR-014: when the browser can't keep TypeScript, it loads from the network", () => {
+describe("PLAY-014: when the browser can't keep TypeScript, it loads from the network", () => {
   test('with caches missing, the entry loads and kept is false', async () => {
     const net: Net = { online: true, requests: [] };
     const fake = env(undefined, [manifestFor('aaaa')], net);
@@ -426,7 +426,7 @@ describe("008-typescript-playground-FR-014: when the browser can't keep TypeScri
   });
 });
 
-describe('008-typescript-playground-FR-011: a file cut short is a stopped download, and an engine that never starts has a limit', () => {
+describe('PLAY-011: a file cut short is a stopped download, and an engine that never starts has a limit', () => {
   test('a file answered 200 at half its size stores no marker, says stopped, and a whole answer completes it', async () => {
     const caches = new FakeCaches();
     const current = manifestFor('aaaa');

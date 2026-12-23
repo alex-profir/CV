@@ -4,7 +4,7 @@ import type { Problem } from './report.ts';
 
 export type SiteFile = { file: string; kind: 'style-sheet' | 'component'; text: string };
 
-// Image and font files, skipped by name (FR-033, research R13).
+// Image and font files, skipped by name (TOKENS-033, tokens research R13).
 const SKIPPED = ['.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.ico', '.bmp', '.woff', '.woff2', '.ttf', '.otf', '.eot'];
 
 const STYLE_SHEETS = ['.css'];
@@ -20,8 +20,8 @@ function extension(file: string): string {
   return dot <= 0 ? '' : name.slice(dot).toLowerCase();
 }
 
-// The site files the literal values search reads (data-model.md, SiteFile):
-// 002's site-file walk without the two token sources. `filesSearched` counts
+// The site files the literal values search reads (tokens data-model.md, SiteFile):
+// content's site-file walk without the two token sources. `filesSearched` counts
 // style sheets and components, `filesWithoutStyles` every other text file.
 export function siteFiles(root: string): { files: SiteFile[]; problems: Problem[]; filesSearched: number; filesWithoutStyles: number } {
   const search = searchFiles(root, [EXPORT_FILE, MOTION_FILE]);

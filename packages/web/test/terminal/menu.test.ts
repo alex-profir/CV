@@ -1,5 +1,5 @@
-// The Terminal's own menu in the menu bar (FR-003, FR-019): titled
-// Terminal, `Clear output` first, then 005's window commands.
+// The Terminal's own menu in the menu bar (TERM-003, TERM-019): titled
+// Terminal, `Clear output` first, then the shell's window commands.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { settle } from '../helpers/shell.ts';
@@ -14,12 +14,12 @@ const entries = (page: Page) =>
     list.map((entry) => (entry.getAttribute('role') === 'separator' ? '---' : (entry.querySelector('.label')?.textContent ?? '').trim())),
   );
 
-describe('006-terminal-FR-003: the Terminal has its own menu in the menu bar', () => {
+describe('TERM-003: the Terminal has its own menu in the menu bar', () => {
   test('with the Terminal focused, the menu is titled Terminal and holds Clear output, a separator, then the window commands', async () => {
     const page = await openTerminalPage('desktop');
     expect((await page.locator('#menu-title-app').textContent())?.trim()).toBe('Terminal');
     await page.click('#menu-title-app');
-    // 007 adds Show specs after Clear output, in its group (007 contracts/shell.md).
+    // the inspector adds Show specs after Clear output, in its group (inspector contracts/shell.md).
     expect(await entries(page)).toEqual(['Clear output', 'Show specs', '---', 'Move…', 'Resize…', '---', 'Minimize', 'Maximize', '---', 'Close']);
     const clear = page.getByRole('menuitem', { name: 'Clear output' });
     expect(await clear.getAttribute('aria-keyshortcuts')).toBeNull();
@@ -27,7 +27,7 @@ describe('006-terminal-FR-003: the Terminal has its own menu in the menu bar', (
   });
 });
 
-describe('006-terminal-FR-019: Clear output clears the output', () => {
+describe('TERM-019: Clear output clears the output', () => {
   test('it removes every run and the starter chips, and focus returns to the command line', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'help');

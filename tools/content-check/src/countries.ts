@@ -1,5 +1,5 @@
 // The 249 officially assigned ISO 3166-1 alpha-2 codes, uppercase and sorted
-// (research R4). No user-assigned or reserved codes such as XK, EU or UK.
+// (content research R4). No user-assigned or reserved codes such as XK, EU or UK.
 export const COUNTRY_CODES: readonly string[] = Object.freeze([
   'AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AW', 'AX', 'AZ',
   'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR', 'BS',

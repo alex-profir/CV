@@ -1,5 +1,5 @@
 // Site text: English, set by the design, and holding no CV fact
-// (data-model.md Site text).
+// (cv-page data-model.md Site text).
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseSync } from 'oxc-parser';
@@ -23,9 +23,9 @@ function strings(value: unknown): string[] {
 }
 
 // Printable ASCII and the few typographic characters the design uses,
-// including the shell's ellipsis (005 `Move…`) and the arrow between the
-// inspector's chain labels (007 contracts/inspector.md), and the
-// Playground's marks for no errors and for errors (008 wireframes, The
+// including the shell's ellipsis (the shell `Move…`) and the arrow between the
+// inspector's chain labels (inspector contracts/inspector.md), and the
+// Playground's marks for no errors and for errors (the Playground wireframes, The
 // editor with errors).
 const ENGLISH = /^[\x20-\x7E–—·’↗…›✓⊗]*$/u;
 
@@ -41,7 +41,7 @@ const keyFacts = () =>
     ...(resume.education ?? []).map((entry) => entry.institution),
   ].filter((fact): fact is string => typeof fact === 'string' && fact !== '');
 
-describe('004-cv-page-FR-006: site text is English, set by the design, and holds no CV fact', () => {
+describe('PAGE-006: site text is English, set by the design, and holds no CV fact', () => {
   test('every site text string uses only English characters', () => {
     const values = strings(siteText);
     expect(values.length).toBeGreaterThan(30);
@@ -97,7 +97,7 @@ function exampleText(): { id: string; text: string }[] {
   return [...seen.values()];
 }
 
-describe('008-typescript-playground-FR-001: the Playground\'s name and words are site text', () => {
+describe('PLAY-001: the Playground\'s name and words are site text', () => {
   test('the app name and every playground string are English and hold no key fact of the real CV', () => {
     expect(siteText.os.views.playground).toBe('Playground');
     const values = strings([siteText.os.views.playground, siteText.playground]);
@@ -110,7 +110,7 @@ describe('008-typescript-playground-FR-001: the Playground\'s name and words are
   });
 });
 
-describe("008-typescript-playground-FR-031: the examples' titles, descriptions and comments are English site text with no CV fact", () => {
+describe("PLAY-031: the examples' titles, descriptions and comments are English site text with no CV fact", () => {
   test('every title, description and comment is English and holds no key fact of the real CV', () => {
     const texts = exampleText();
     expect(new Set(texts.map(({ id }) => id)).size).toBe(11);

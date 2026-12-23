@@ -1,8 +1,8 @@
-// The runner's host (contracts/runner.md, research R17, R19, R24): on the
+// The runner's host (playground contracts/runner.md, playground research R17, R19, R24): on the
 // page, it makes one sandboxed frame per run in a hidden host of its own on
 // `document.body`, never inside `section.playground` and never moved, so a
 // run outlives the window's content unmounting for Show specs or a shell
-// switch (FR-005, FR-061); removing or moving a frame would end its worker.
+// switch (PLAY-005, PLAY-061); removing or moving a frame would end its worker.
 // It talks to the worker over one port, with the run's nonce; pings it every
 // 250 ms to tell a blocked run (R19); maps uncaught errors to the code's
 // lines; and ends the run on Stop, the end, or the worker's death.
@@ -152,7 +152,7 @@ export function startFrame(runnable: Runnable, cv: unknown, events: RunEvents, s
   }
 
   // An uncaught error's line in the code, from its place in the worker's
-  // script; none when it maps to nothing (FR-035).
+  // script; none when it maps to nothing (PLAY-035).
   function withLine(entry: LogEntry, at: unknown): LogEntry {
     if (!isPlace(at) || at.line <= PRELUDE_LINES) return entry;
     const mapped = mapPosition(runnable.map, at.line - PRELUDE_LINES, at.column);
@@ -167,7 +167,7 @@ export function startFrame(runnable: Runnable, cv: unknown, events: RunEvents, s
   }
 
   // JavaScript the browser refused, so none of the worker's script ran: the
-  // note, then the browser's message at its line (FR-033, FR-035). The browser's
+  // note, then the browser's message at its line (PLAY-033, PLAY-035). The browser's
   // message counts when TypeScript found no error.
   function unreadable(message: string, at: unknown): void {
     const text = message.replace(/^Uncaught /, '');

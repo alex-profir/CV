@@ -43,7 +43,7 @@ function changedFiles(root: string, before: Map<string, string>): string[] {
 
 const problemLines = (stdout: string) => stdout.slice(0, Math.max(stdout.indexOf('\n\nSummary'), 0)).split('\n').filter((line) => line !== '');
 
-describe('003-design-tokens-FR-002: a new export needs only the export and a regenerated output', () => {
+describe('TOKENS-002: a new export needs only the export and a regenerated output', () => {
   test('a changed color is stale until token-output runs, then passes with only three files changed', TIMEOUT, () => {
     const { root, before } = copyOfTokens();
     change(root, EXPORT_FILE, (value) => (value.base.color.base.ink.$value = '#2a2723'));
@@ -60,7 +60,7 @@ describe('003-design-tokens-FR-002: a new export needs only the export and a reg
   });
 });
 
-describe('003-design-tokens-FR-005: the committed output matches the sources', () => {
+describe('TOKENS-005: the committed output matches the sources', () => {
   test('the repository output is current', () => {
     const report = runCheck(REPO_ROOT);
     expect(report.output).toBe('current');
@@ -68,7 +68,7 @@ describe('003-design-tokens-FR-005: the committed output matches the sources', (
   });
 });
 
-describe('003-design-tokens-FR-050: a motion value changes with one edit and a regenerated output', () => {
+describe('TOKENS-050: a motion value changes with one edit and a regenerated output', () => {
   test('a faster duration passes with only three files changed', TIMEOUT, () => {
     const { root, before } = copyOfTokens();
     change(root, MOTION_FILE, (value) => (value.motion.motion.duration.fast.$value = '200ms'));
@@ -79,7 +79,7 @@ describe('003-design-tokens-FR-050: a motion value changes with one edit and a r
   });
 });
 
-describe('the repository passes its own check (SC-008)', () => {
+describe('the repository passes its own check (TOKENS-039)', () => {
   test('no problems, both sources checked, output current, and the starter themes active', () => {
     const report = runCheck(REPO_ROOT);
     expect(report.problems).toEqual([]);
@@ -90,7 +90,7 @@ describe('the repository passes its own check (SC-008)', () => {
   });
 });
 
-describe('a changed spacing needs only the export and a regenerated output (SC-003)', () => {
+describe('a changed spacing needs only the export and a regenerated output (TOKENS-002)', () => {
   test('a changed spacing passes after token-output with only three files changed', TIMEOUT, () => {
     const { root, before } = copyOfTokens();
     change(root, EXPORT_FILE, (value) => (value.base.space['4'].$value = '20'));

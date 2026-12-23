@@ -1,12 +1,12 @@
-// The desktop shell (005 contracts/shell.md Desktop shell): the menu bar,
+// The desktop shell (os-shell contracts/shell.md Desktop shell): the menu bar,
 // the desktop area with its windows, and the dock. DOM order is Tab order
-// (research R9): a window opened goes first, as it opens in front, but
+// (os-shell research R9): a window opened goes first, as it opens in front, but
 // raising a window changes only its z-index. Were the DOM reordered as
 // focus raised windows, Tab from one window into the one behind would put
 // the first after it again, and Tab would go between them for ever
-// (FR-030). The area never scrolls; each window's
-// content does (FR-022). The keyboard shortcuts live here, so they work
-// only while the desktop is shown (Constitution V).
+// (SHELL-030). The area never scrolls; each window's
+// content does (SHELL-022). The keyboard shortcuts live here, so they work
+// only while the desktop is shown.
 import { useEffect, useRef } from 'react';
 import type { WindowId, WindowState } from '@cv/os-core';
 import { idOf, matchShortcut } from '@cv/os-core';
@@ -28,20 +28,20 @@ export function Desktop(props: ShellProps & { active: boolean }) {
   const area = useRef<HTMLElement>(null);
   const order = useRef<WindowId[]>([]);
   // Windows mounted with the shell, at hydration or a shell switch, don't
-  // animate; those opened later do (research R13). Children's effects run
+  // animate; those opened later do (os-shell research R13). Children's effects run
   // before this one, so they see `false` on the shell's first commit.
   const settled = useRef(false);
   useEffect(() => {
     settled.current = true;
   }, []);
-  // Nor do the windows a reload brings back (012-settings FR-076).
+  // Nor do the windows a reload brings back (SETTINGS-076).
   const canAnimate = () => settled.current && !document.documentElement.hasAttribute('data-restoring');
-  // By the window's first id, so a window whose id changes (010-files-app
+  // By the window's first id, so a window whose id changes (Files
   // `rekey`) stays the same element.
   const keyOf = (window: WindowState) => window.key ?? idOf(window);
   order.current = domOrder(order.current, state.windows.map(keyOf));
 
-  // The area's size, as the viewport changes (FR-021, FR-065).
+  // The area's size, as the viewport changes (SHELL-021, SHELL-065).
   useEffect(() => {
     const element = area.current;
     if (!active || element === null) return undefined;
@@ -53,10 +53,10 @@ export function Desktop(props: ShellProps & { active: boolean }) {
     return () => observer.disconnect();
   }, [active, dispatch]);
 
-  // The shortcuts (FR-025 to FR-029): one listener, added and removed with
+  // The shortcuts (SHELL-025 to SHELL-029): one listener, added and removed with
   // the shell, in the capture phase so a shortcut reaches the shell before
   // an editor or a text field sees the key, and no character is typed
-  // (FR-062, 008 FR-084). A shortcut whose window it needs isn't there does
+  // (SHELL-062, PLAY-084). A shortcut whose window it needs isn't there does
   // nothing, and lets the key through.
   const latest = useRef(state);
   latest.current = state;
@@ -94,9 +94,9 @@ export function Desktop(props: ShellProps & { active: boolean }) {
   }, [active, mac, dispatch]);
 
   return (
-    <div className="desktop" data-req="005-os-shell-FR-005 005-os-shell-FR-010 005-os-shell-FR-024 005-os-shell-FR-025 005-os-shell-FR-037">
-      {/* The moving wallpaper's place, under everything (012-settings R9). */}
-      <div className="wallpaper" aria-hidden="true" data-req="012-settings-FR-030 012-settings-FR-034 012-settings-FR-043" />
+    <div className="desktop" data-req="SHELL-005 SHELL-010 SHELL-024 SHELL-025 SHELL-037">
+      {/* The moving wallpaper's place, under everything (Settings R9). */}
+      <div className="wallpaper" aria-hidden="true" data-req="SETTINGS-030 SETTINGS-034 SETTINGS-043" />
       <MenuBar {...props} />
       <main ref={area} className="desktop-area" aria-label={siteText.desktop.area}>
         {order.current.map((view) => {

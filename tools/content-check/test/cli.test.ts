@@ -11,7 +11,7 @@ const PACKAGE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'),
 // fall back to the npm bundled beside this Node.
 const NPM_CLI = process.env.npm_execpath ?? path.join(path.dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js');
 
-describe('002-cv-content-FR-034: one local command gives the same report as a direct run', () => {
+describe('CONTENT-034: one local command gives the same report as a direct run', () => {
   test('npm run content-check and the CLI print the same report with the same exit code', { timeout: 30_000 }, () => {
     const viaNpm = spawnSync(process.execPath, [NPM_CLI, 'run', '--silent', 'content-check'], { cwd: REPO_ROOT, encoding: 'utf8' });
     const direct = runCli(REPO_ROOT);
@@ -39,7 +39,7 @@ describe('002-cv-content-FR-034: one local command gives the same report as a di
   });
 });
 
-describe('002-cv-content-FR-035: the check makes no network requests', () => {
+describe('CONTENT-035: the check makes no network requests', () => {
   test('a CV whose $schema is a remote address passes with no network grant', () => {
     const root = makeProject(contentFiles({ resume: { ...SAMPLE_RESUME, $schema: 'https://json-resume.invalid/schema.json' } }));
     const result = runCli(root);
@@ -69,7 +69,7 @@ describe('002-cv-content-FR-035: the check makes no network requests', () => {
   });
 });
 
-// The seeded samples (SC-001). Each seeded case and the line it produces in
+// The seeded samples (CONTENT-028). Each seeded case and the line it produces in
 // expected-report.txt:
 //
 // seeded/ (every part runs):
@@ -107,7 +107,7 @@ describe('002-cv-content-FR-035: the check makes no network requests', () => {
 //   no rules file                             → missing-document
 //   site.json with a trailing comma           → unreadable-document
 //   contact.ts with the email                 → hardcoded-fact email
-describe('seeded samples (SC-001)', () => {
+describe('seeded samples (CONTENT-028)', () => {
   const FIXTURES = path.join(REPO_ROOT, 'tools/content-check/test/__fixtures__');
   const SAMPLES = ['seeded', 'seeded-broken'];
   const expected = (sample: string) => fs.readFileSync(path.join(FIXTURES, sample, 'expected-report.txt'), 'utf8');

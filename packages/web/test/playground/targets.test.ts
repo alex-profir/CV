@@ -1,4 +1,4 @@
-// Target sizes (spec US6, FR-067): every control the Playground draws is at
+// Target sizes (PLAY-067): every control the Playground draws is at
 // least 24 × 24 CSS px in every state; the phone's two buttons are 44 px
 // tall. Monaco's own widgets are its, and are left out.
 import { describe, expect, test, vi } from 'vitest';
@@ -35,7 +35,7 @@ function expectSizes(found: Target[], state: string): void {
   }
 }
 
-describe('008-typescript-playground-FR-067: every control is at least 24 × 24 px', () => {
+describe('PLAY-067: every control is at least 24 × 24 px', () => {
   test('ready, with a message, the options and examples panels, the reset popup and the offline state', async () => {
     const page = await openPlaygroundPage({ permissions: ['clipboard-read', 'clipboard-write'] });
     expectSizes(await targets(page, PLAYGROUND), 'ready');

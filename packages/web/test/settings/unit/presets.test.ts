@@ -1,5 +1,5 @@
-// The five presets as a token theme group (012-settings research R2,
-// contracts/palettes.md The token export).
+// The five presets as a token theme group (settings research R2,
+// settings contracts/palettes.md The token export).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -11,7 +11,7 @@ const EXPORT = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/tokens/penpo
 const MOTION = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/tokens/motion/tokens.json'), 'utf8'));
 const DERIVED = fs.readFileSync(path.join(ROOT, 'packages/web/src/styles/palettes.generated.css'), 'utf8');
 
-// The audited list (T005, contracts/palettes.md).
+// The audited list (settings contracts/palettes.md).
 const AUDITED = [
   'color.code.selection',
   'color.focus-shell',
@@ -32,7 +32,7 @@ function names(node: Record<string, unknown>, prefix = ''): string[] {
   });
 }
 
-describe('012-settings-FR-010 012-settings-FR-011: five presets, Graphite active, each swapping exactly the audited tokens', () => {
+describe('SETTINGS-010 SETTINGS-011: five presets, Graphite active, each swapping exactly the audited tokens', () => {
   test('the palette group holds Graphite, Ocean, Ember, Forest and Violet in that order, as the picker shows them, and Graphite is active', () => {
     const presets = EXPORT.$themes.filter((theme: { group: string }) => theme.group === 'palette').map((theme: { name: string }) => theme.name);
     expect(presets).toEqual(['graphite', 'ocean', 'ember', 'forest', 'violet']);
@@ -49,7 +49,7 @@ describe('012-settings-FR-010 012-settings-FR-011: five presets, Graphite active
   });
 });
 
-describe('012-settings-FR-021: the theme change takes the motion token for its duration', () => {
+describe('SETTINGS-021: the theme change takes the motion token for its duration', () => {
   test('motion.duration.theme is 600ms, and the derived CSS reads it with no duration of its own', () => {
     expect(MOTION.motion.motion.duration.theme.$value).toBe('600ms');
     expect(DERIVED).toContain('var(--token-motion-duration-theme) var(--token-motion-easing-standard)');

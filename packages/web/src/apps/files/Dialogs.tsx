@@ -1,7 +1,7 @@
-// Files' questions (010-files-app design D07, D08, D09, P07, P09, P11): a
+// Files' questions (design/files/wireframes.md): a
 // dialog inside Files' window, the scrim over Files only, focus on the safe
 // button, Escape for it, and focus back where it was after. Focus is never
-// trapped (005 FR-030).
+// trapped (SHELL-030).
 import { HOME, nameOf, parentOf } from '../../files/kinds.ts';
 import { answer, cancelSaveAs, confirmDelete, confirmReset, holds, isFolder, isVisitor, made, saveGone } from './actions.ts';
 import { Frame } from './Frame.tsx';
@@ -23,7 +23,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       <Frame
         heading={fill(filesText.deleteHeading, { name })}
         text={text}
-        data-req="010-files-app-FR-032"
+        data-req="FILES-032"
         buttons={[
           { label: filesText.keepIt, run: close, safe: true },
           { label: filesText.delete, run: () => confirmDelete(dialog.path), tone: 'danger' },
@@ -31,7 +31,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       />
     );
   }
-  // A file gone elsewhere: a name and a folder for its text (D11, D18).
+  // A file gone elsewhere: a name and a folder for its text.
   if (dialog.kind === 'save-as') return <SaveAs start={preview !== null && (parentOf(preview.path) === HOME || isFolder(parentOf(preview.path))) ? parentOf(preview.path) : view.get().folder} name={preview === null ? '' : nameOf(preview.path)} onSave={saveGone} onCancel={cancelSaveAs} />;
   if (dialog.kind === 'reset') {
     const { folders, files } = made();
@@ -39,7 +39,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
       <Frame
         heading={filesText.resetHeading}
         text={fill(filesText.resetText, { folders: fill(counted(filesText.folders, folders), { n: folders }), files: fill(counted(filesText.files, files), { n: files }) })}
-        data-req="010-files-app-FR-026"
+        data-req="FILES-026"
         buttons={[
           { label: filesText.keepThem, run: close, safe: true },
           { label: filesText.reset, run: confirmReset, tone: 'danger' },
@@ -51,7 +51,7 @@ export function Dialogs({ dialog, preview }: { dialog: DialogState; preview: Pre
     <Frame
       heading={fill(filesText.unsavedHeading, { name: preview === null || preview.gone === true ? filesText.noName : nameOf(preview.path) })}
       text={filesText.unsavedText}
-      data-req="010-files-app-FR-016"
+      data-req="FILES-016"
       buttons={[
         { label: filesText.save, run: () => answer('save'), tone: 'primary' },
         { label: filesText.dontSave, run: () => answer('discard') },

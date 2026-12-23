@@ -1,8 +1,8 @@
-// Settings' content in the `os` script (012-settings research R1, R13,
-// contracts/settings-app.md The bundle): on first render it loads Settings'
+// Settings' content in the `os` script (settings research R1, R13,
+// settings contracts/settings-app.md The bundle): on first render it loads Settings'
 // bundle through Files' loader, which mounts it once a page with the os
 // script's React and what the shell lends it, and renders its `Settings`.
-// Nothing of Settings loads before. A failed load shows D18 with Try again;
+// Nothing of Settings loads before. A failed load says so with Try again;
 // the settings already applied stay applied, as they are the root's
 // attributes.
 import { useEffect, useState } from 'react';

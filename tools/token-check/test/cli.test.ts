@@ -11,7 +11,7 @@ const PACKAGE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'),
 // fall back to the npm bundled beside this Node.
 const NPM_CLI = process.env.npm_execpath ?? path.join(path.dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js');
 
-describe('003-design-tokens-FR-040: one local command gives the same report as a direct run', () => {
+describe('TOKENS-040: one local command gives the same report as a direct run', () => {
   test('npm run token-check and the CLI print the same report with the same exit code', { timeout: 30_000 }, () => {
     const viaNpm = spawnSync(process.execPath, [NPM_CLI, 'run', '--silent', 'token-check'], { cwd: REPO_ROOT, encoding: 'utf8' });
     const direct = runCli(REPO_ROOT);
@@ -28,7 +28,7 @@ describe('003-design-tokens-FR-040: one local command gives the same report as a
     const result = runCli(tokenProject(), ['--fix']);
     expect(result.status).toBe(2);
     expect(result.stdout).toBe('');
-    // Node's own warning about --allow-addons may come first, as in 001.
+    // Node's own warning about --allow-addons may come first, as in traceability.
     expect(result.stderr.endsWith('usage: npm run token-check (takes no arguments)\n')).toBe(true);
   });
 
@@ -40,7 +40,7 @@ describe('003-design-tokens-FR-040: one local command gives the same report as a
   });
 });
 
-describe('003-design-tokens-FR-041: the check makes no network requests', () => {
+describe('TOKENS-041: the check makes no network requests', () => {
   test('the check passes on a sample with no network grant', () => {
     const result = runCli(tokenProject());
     expect(result.status).toBe(0);
@@ -75,7 +75,7 @@ describe('003-design-tokens-FR-041: the check makes no network requests', () => 
   });
 });
 
-// The seeded samples, each with the report the check must print (SC-001).
+// The seeded samples, each with the report the check must print (TOKENS-034).
 // Across the five, every problem type appears.
 //
 // seeded/, both sources readable:
@@ -131,7 +131,7 @@ const sampleDir = (name: string) => path.join(REPO_ROOT, 'tools/token-check/test
 
 const expected = (name: string) => fs.readFileSync(path.join(sampleDir(name), 'expected-report.txt'), 'utf8');
 
-describe('seeded samples (SC-001)', () => {
+describe('seeded samples (TOKENS-034)', () => {
   test.each(SEEDED)('%s prints its expected report and fails', { timeout: 30_000 }, (name) => {
     const result = runCli(sampleDir(name));
     expect(result.status).toBe(1);

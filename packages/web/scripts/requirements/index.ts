@@ -1,4 +1,4 @@
-// The requirement data for a repository (007 contracts/requirement-data.md):
+// The requirement data for a repository (inspector contracts/requirement-data.md):
 // what the build writes and the site check compares the page with.
 import { readCarried } from './carried.ts';
 import { readRequirementData } from './read.ts';

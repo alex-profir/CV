@@ -1,4 +1,4 @@
-// A program's host on the page (009 contracts/program.md, research R2, R7 to R10,
+// A program's host on the page (terminal-node contracts/program.md, terminal-node research R2, R7 to R10,
 // R14): one sandboxed frame and worker per program, its port and its end. It knows
 // nothing of the session: it takes a request and gives events. The worker runs the
 // visitor's code, so nothing it claims is trusted: the page keeps its own count of
@@ -24,7 +24,7 @@ export type HostEnv = {
   nonce(): string;
   // Messages from frames, until the function it gives back is called.
   listen(listener: (event: { source: unknown; data: unknown }) => void): () => void;
-  // TypeScript's answer for a request that needs it (research R12).
+  // TypeScript's answer for a request that needs it (terminal-node research R12).
   compile(request: ProgramRequest, onProgress: ProgramEvents['onProgress'], signal: AbortSignal): Promise<CompileOutcome>;
 };
 

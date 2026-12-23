@@ -9,11 +9,11 @@ import type { Pattern } from './schema.ts';
 
 type SchemaNode = Record<string, any>;
 
-// The rules, derived for validation (research R4), with the format locations
+// The rules, derived for validation (content research R4), with the format locations
 // the check's own rules apply to.
 export type Rules = { schema: object; formats: { pattern: Pattern; format: string }[] };
 
-// A value in site data that names a CV entry (data-model.md, Reference).
+// A value in site data that names a CV entry (content data-model.md, Reference).
 export type Reference = { path: FieldPath; kind: string; value: unknown };
 
 function isNode(value: unknown): value is SchemaNode {
@@ -49,8 +49,8 @@ function referenceFormProblem(node: SchemaNode, name: string, kind: EntryKind): 
   return exact ? undefined : `${withArticle(name)} reference must be an object with ${fieldList(kind.fields)}`;
 }
 
-// The rules, or the problem that makes them unusable for this run (FR-005,
-// contracts/site-data-rules.md).
+// The rules, or the problem that makes them unusable for this run (CONTENT-005,
+// content contracts/site-data-rules.md).
 export function loadRules(read: DocumentRead): { rules: Rules | null; problem: Problem | null } {
   const unusable = (at: FieldPath, reason: string) => ({
     rules: null,
@@ -79,8 +79,8 @@ export function loadRules(read: DocumentRead): { rules: Rules | null; problem: P
   return { rules, problem: null };
 }
 
-// Validates site data against its rules (FR-005, FR-017), collecting every
-// reference on the way (research R7).
+// Validates site data against its rules (CONTENT-005, CONTENT-017), collecting every
+// reference on the way (content research R7).
 export function siteDataRules(site: DocumentRead, rules: Rules): { problems: Problem[]; references: Reference[] } {
   const references = new Map<string, Reference>();
   const errors = validate(rules.schema, site.value, {
@@ -102,7 +102,7 @@ export function siteDataRules(site: DocumentRead, rules: Rules): { problems: Pro
   return { problems, references: [...references.values()] };
 }
 
-// Resolves each reference against the CV (FR-018, FR-019, FR-021).
+// Resolves each reference against the CV (CONTENT-018, CONTENT-019, CONTENT-021).
 export function resolveReferences(references: Reference[], site: DocumentRead, resume: DocumentRead): Problem[] {
   const problems: Problem[] = [];
   for (const reference of references) {

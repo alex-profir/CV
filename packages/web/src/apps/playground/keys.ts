@@ -1,5 +1,5 @@
-// The editor's commands and keys (data-model.md Editor command and key,
-// research R12, FR-083 to FR-085): what the list of keys shows, with VS
+// The editor's commands and keys (playground data-model.md Editor command and key,
+// playground research R12, PLAY-083 to PLAY-085): what the list of keys shows, with VS
 // Code's defaults beside the Playground's own and why any differs, and the
 // keys the Playground never binds because a browser, the system or a screen
 // reader keeps them. The commands' names are site text.
@@ -37,7 +37,7 @@ export const KEY_COMMANDS: readonly KeyCommand[] = Object.freeze<KeyCommand[]>([
   { id: 'editor.action.quickCommand', group: 'run', keys: { mac: ['F1'], other: ['F1'] }, vsCode: { mac: ['F1', 'Shift+Cmd+P'], other: ['F1', 'Ctrl+Shift+P'] }, differs: 'browser', kept: { mac: 'Shift+Cmd+P', other: 'Ctrl+Shift+P' } },
   { id: 'playground.keys', group: 'run', ...same(['Option+F1'], ['Alt+F1']) },
   { id: 'editor.action.showContextMenu', group: 'run', ...same(['Shift+F10'], ['Shift+F10']) },
-  // The open file (010-files-app FR-050): VS Code's keys.
+  // The open file (FILES-050): VS Code's keys.
   { id: 'playground.open', group: 'run', ...same(['Cmd+O'], ['Ctrl+O']) },
   { id: 'playground.save', group: 'run', ...same(['Cmd+S'], ['Ctrl+S']) },
   { id: 'playground.saveAs', group: 'run', ...same(['Shift+Cmd+S'], ['Ctrl+Shift+S']) },
@@ -141,7 +141,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = Object.freeze([...new Set(KEY_COM
 // Run, types, errors and editing come first; selecting on make the second.
 export const KEY_GROUPS_FIRST_COLUMN = 4;
 
-// Keys a page can't take or must leave alone (research R12), each with its
+// Keys a page can't take or must leave alone (playground research R12), each with its
 // source. The editor binds none of them.
 export const RESERVED_KEYS: readonly { key: string; system: 'mac' | 'other' | 'both'; source: string }[] = Object.freeze([
   { key: 'Ctrl+Shift+P', system: 'other', source: 'Firefox: new private window' },

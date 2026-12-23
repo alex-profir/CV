@@ -1,6 +1,6 @@
-// A folder's rows in Files (010-files-app research R9, FR-002, FR-004): the
+// A folder's rows in Files (files research R9, FILES-002, FILES-004): the
 // site's own entries from the Terminal's tree, then the visitor's from the
-// store, in the order `ls` lists them: at home the tree's order (006 FR-043),
+// store, in the order `ls` lists them: at home the tree's order (TERM-043),
 // in the site's other folders their names' order, as TerminalFs reads them.
 // In the bundle.
 import type { Folder } from '../terminal/engine/files.ts';
@@ -37,7 +37,7 @@ export function listFolder(folder: string, tree: Folder, store: FilesStore): Row
   return order(siteRows, visitorRows);
 }
 
-// What the store needs to know of the site's files (contracts/files-store.md).
+// What the store needs to know of the site's files (files contracts/files-store.md).
 export function siteNamesOf(tree: Folder): SiteNames {
   return {
     names: (folder) => {

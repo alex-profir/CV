@@ -1,5 +1,5 @@
-// The Terminal in forced colors and with reduced transparency (FR-033,
-// research R19): every part outlined in system colors, the cursor in
+// The Terminal in forced colors and with reduced transparency (TERM-033,
+// terminal research R19): every part outlined in system colors, the cursor in
 // Highlight, nothing shown by a background alone; the glass made solid.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -43,7 +43,7 @@ async function forcedPage(shell: TerminalShell): Promise<Page> {
   return page;
 }
 
-describe('006-terminal-FR-033: with forced colors every part of the Terminal shows', () => {
+describe('TERM-033: with forced colors every part of the Terminal shows', () => {
   const color = (page: Page, selector: string, property: 'color' | 'backgroundColor' | 'borderInlineStartColor' = 'color') => page.locator(selector).first().evaluate((element, name) => getComputedStyle(element)[name], property);
 
   test('the list’s folders keep their / and stay distinct without color', async () => {
@@ -112,7 +112,7 @@ describe('006-terminal-FR-033: with forced colors every part of the Terminal sho
       await runGroup(page, 'help');
       await expectBorders(page, shell === 'desktop' ? WINDOW : '#os .pocket-screen', 'frame');
       await expectBorders(page, '.terminal button.command-chip', 'chips');
-      // The cursor is the command line's indicator: no box (FR-072).
+      // The cursor is the command line's indicator: no box (TERM-072).
       for (const each of await borders(page, '.terminal :is(.command-field, input.command-line)')) expect(each.style, each.name).toBe('none');
       if (shell === 'mobile') await expectBorders(page, '#os .pocket-key', 'keys');
       const highlight = await systemColor(page, 'Highlight');
@@ -148,7 +148,7 @@ describe('006-terminal-FR-033: with forced colors every part of the Terminal sho
   });
 });
 
-describe('006-terminal-FR-033: the amendment’s parts in forced colors', () => {
+describe('TERM-033: the output and the cursor in forced colors', () => {
   // An element's colors and edges, or its ::selection's.
   const look = (page: Page, selector: string, pseudo?: string) =>
     page.locator(selector).first().evaluate((element, which) => {
@@ -193,7 +193,7 @@ describe('006-terminal-FR-033: the amendment’s parts in forced colors', () => 
   });
 });
 
-describe('006-terminal-FR-033: with reduced transparency the glass is solid', () => {
+describe('TERM-033: with reduced transparency the glass is solid', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`in the ${shell} shell, the frame is color.shell-surface with no backdrop-filter`, async () => {
       const page = await openShell({

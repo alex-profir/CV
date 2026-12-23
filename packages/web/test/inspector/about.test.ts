@@ -1,4 +1,4 @@
-// About this site's spec view (FR-011, contracts/inspector.md The spec
+// About this site's spec view (INSPECT-011, inspector contracts/inspector.md The spec
 // view): About has "Show specs" as an app does, and its view is the shell's
 // own, listing what the menu bar, the dock, the windows' frames, the home
 // screen and the inspector's own controls carry.
@@ -24,9 +24,9 @@ const carriedIn = (page: Page, selector: string) =>
     selector,
   );
 
-const listed = async (page: Page) => (await readView(page, 'about')).flatMap((group) => group.requirements.map((requirement) => requirement.fullId));
+const listed = async (page: Page) => (await readView(page, 'about')).flatMap((group) => group.requirements.map((requirement) => requirement.id));
 
-describe('007-requirement-inspector-FR-011: About this site shows the shell\'s own specs', () => {
+describe('INSPECT-011: About this site shows the shell\'s own specs', () => {
   for (const shell of SHELLS) {
     test(`${shell}: About has Show specs for About this site, and its view is the shell's, headed and named for it`, async () => {
       const data = requirementData();
@@ -61,8 +61,8 @@ describe('007-requirement-inspector-FR-011: About this site shows the shell\'s o
       expect(own.length + home.length).toBeGreaterThan(0);
       for (const id of [...own, ...home]) expect(ids, `${shell}: carried by the shell's parts`).toContain(id);
       if (shell === 'mobile') expect(home.length, 'the home screen carries requirements').toBeGreaterThan(0);
-      expect(ids.some((id) => id.startsWith('005-os-shell-'))).toBe(true);
-      expect(ids).toContain('007-requirement-inspector-FR-001');
+      expect(ids.some((id) => id.startsWith('SHELL-'))).toBe(true);
+      expect(ids).toContain('INSPECT-001');
       // None of the CV's content alone: what only the CV app carries.
       const cvOnly = data.views.cv!.filter((id) => !data.views.shell!.includes(id));
       expect(cvOnly.length).toBeGreaterThan(0);

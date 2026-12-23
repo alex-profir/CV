@@ -1,7 +1,7 @@
-/* The page's base styles (004 research R8, R19). Every value is a token:
+/* The page's base styles (cv-page research R8, R19). Every value is a token:
    `var(--token-…)` and `@media (--token-…)` only. The font faces come from
    the fonts plugin, which generates them from src/fonts/fonts.json at build
-   time, so no style sheet here names a family (research R5). */
+   time, so no style sheet here names a family (cv-page research R5). */
 @import "virtual:cv-fonts.css";
 @import "@cv/tokens/tokens.css";
 @import "./cv.css";
@@ -15,7 +15,7 @@ html {
 
 /* The footer sits at the bottom of a short page, such as the not-found
    page. The body is the CV's size container, so cv.css's container queries
-   follow the page's width here (005 research R5). */
+   follow the page's width here (os-shell research R5). */
 body {
   container-type: inline-size;
   margin: 0;
@@ -36,7 +36,7 @@ main {
 }
 
 /* Text that holds CV content wraps within its column, however long a word
-   or address is (FR-022). */
+   or address is (PAGE-022). */
 main,
 footer {
   overflow-wrap: anywhere;

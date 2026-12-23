@@ -1,5 +1,5 @@
-// Keeping the visitor's files (010-files-app US2, FR-020, FR-022, FR-027,
-// FR-028) at 1440 px on the real build: what Files makes outlasts a reload
+// Keeping the visitor's files (FILES-020, FILES-022, FILES-027,
+// FILES-028) at 1440 px on the real build: what Files makes outlasts a reload
 // and shows in a new page of the same browser; storage that can't keep says
 // so in Files only; a kept name the site now holds moves aside and says so
 // once; kept files that can't be read leave the site's files listed, every
@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const SITE_HOME = ['cv.json', 'about', 'contact', 'work', 'projects', 'skills', 'education', 'languages', 'interests', 'readme', 'specs'];
 
-describe('010-files-app-FR-020: files made in Files are kept in this browser', () => {
+describe('FILES-020: files made in Files are kept in this browser', () => {
   test('a folder and a saved file are there after a reload and in a new page of the same browser', async () => {
     const page = await openFilesPage(DESKTOP);
     await makeNamed(page, 'folder', 'notes');
@@ -37,8 +37,8 @@ describe('010-files-app-FR-020: files made in Files are kept in this browser', (
   });
 });
 
-describe("010-files-app-FR-022: a browser that can't keep them still lets the visitor work, and says so in Files only", () => {
-  test('with setItem throwing, a file is made, and D13 shows inside Files and nowhere else', async () => {
+describe("FILES-022: a browser that can't keep them still lets the visitor work, and says so in Files only", () => {
+  test('with setItem throwing, a file is made, and the notice shows inside Files and nowhere else', async () => {
     const page = await openFilesPage({
       ...DESKTOP,
       beforeGoto: async (target) =>
@@ -53,17 +53,17 @@ describe("010-files-app-FR-022: a browser that can't keep them still lets the vi
     await makeNamed(page, 'file', 'todo.txt');
     expect(await names(page)).toEqual([...SITE_HOME, 'todo.txt']);
     expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe(filesText.notKept);
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-022');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('FILES-022');
     expect(await page.evaluate((words) => [...document.querySelectorAll('#os *')].filter((element) => element.children.length === 0 && element.textContent === words).map((element) => element.closest('.files') !== null), filesText.notKept)).toEqual([true]);
   });
 });
 
-describe('010-files-app-FR-027: a kept name the site now holds moves aside, and Files says so once', () => {
-  test('a kept ~/Work folder with a file is listed as Work-2, D14 shows once and not at the next open', async () => {
+describe('FILES-027: a kept name the site now holds moves aside, and Files says so once', () => {
+  test('a kept ~/Work folder with a file is listed as Work-2, the notice shows once and not at the next open', async () => {
     const page = await openFilesPage(seeded(DESKTOP, [{ path: `${HOME}/Work`, kind: 'folder' }, { path: `${HOME}/Work/a.txt`, kind: 'file', text: 'a' }]));
     expect(await names(page)).toEqual([...SITE_HOME, 'Work-2']);
     expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe('The site now has a work folder. Yours is now called Work-2.');
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-027');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('FILES-027');
     expect(await page.evaluate(() => localStorage.getItem('cv-files-renamed'))).toBe(null);
     await page.locator(`${FILES_WINDOW} .control-close`).click();
     await expect.poll(() => page.locator(FILES_WINDOW).count()).toBe(0);
@@ -77,12 +77,12 @@ describe('010-files-app-FR-027: a kept name the site now holds moves aside, and 
   });
 });
 
-describe("010-files-app-FR-028: kept files that can't be read leave the site's files and every app working", () => {
-  test('an unparseable key gives D15 with Reset my files over the site entries, and the other apps open', async () => {
+describe("FILES-028: kept files that can't be read leave the site's files and every app working", () => {
+  test('an unparseable key gives the notice with Reset my files over the site entries, and the other apps open', async () => {
     const page = await openFilesPage(seeded(DESKTOP, [], { [`cv-files:${HOME}/broken`]: '{not json' }));
     expect(await names(page)).toEqual(SITE_HOME);
     expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe(filesText.unreadable);
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('010-files-app-FR-028');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('FILES-028');
     for (const app of ['cv', 'terminal', 'playground']) {
       await page.locator(`#os .dock-item[data-app="${app}"]`).click();
       await expect.poll(() => page.locator(`#os .window[data-view="${app}"]`).count()).toBe(1);

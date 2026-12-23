@@ -1,5 +1,5 @@
-// Checks the committed workflow and ruleset against contracts/ci.md, reading
-// ci.yml as plain text with the same layout rules as 001's
+// Checks the committed workflow and ruleset against content contracts/ci.md, reading
+// ci.yml as plain text with the same layout rules as traceability's
 // tools/traceability/test/repo-settings.test.ts (no YAML parser).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ function job(id: string) {
 
 const REQUIRED = RULESET.rules.find((rule: { type: string }) => rule.type === 'required_status_checks').parameters.required_status_checks;
 
-describe('002-cv-content-FR-033: every pull request runs the content check, and merging needs it to pass', () => {
+describe('CONTENT-033: every pull request runs the content check, and merging needs it to pass', () => {
   test('the content job is named content and runs the check after installing', () => {
     expect(JOB_IDS).toContain('content');
     expect(job('content').name).toBe('content');

@@ -1,4 +1,4 @@
-// Settings as an app of both shells (012-settings US1, FR-001): after Files
+// Settings as an app of both shells (SETTINGS-001): after Files
 // in the dock and on the home screen; one window on desktop, brought to the
 // front, minimized and closed as every app; full screen on a phone.
 import { describe, expect, test, vi } from 'vitest';
@@ -10,7 +10,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const NAME = siteText.os.views.settings;
 
-describe('012-settings-FR-001: Settings is an app of both shells, opening, closing and coming to the front as every app does', () => {
+describe('SETTINGS-001: Settings is an app of both shells, opening, closing and coming to the front as every app does', () => {
   test('the dock and the home screen end with Settings, after Files', async () => {
     const desktop = await openShell(DESKTOP);
     expect(await desktop.locator('#os .dock .dock-item').evaluateAll((items) => items.map((item) => item.getAttribute('data-app')))).toEqual(['cv', 'terminal', 'playground', 'files', 'settings']);

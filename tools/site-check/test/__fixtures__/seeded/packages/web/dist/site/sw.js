@@ -1,4 +1,4 @@
-// A hand-written worker for the seeded fixture site, after contracts/site.md,
+// A hand-written worker for the seeded fixture site, after cv-page contracts/site.md,
 // with two seeded faults: it doesn't store the not-found page, and offline it
 // answers the site root with a network error instead of the redirect.
 const CACHE = 'cv-fixture';

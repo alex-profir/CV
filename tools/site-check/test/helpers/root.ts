@@ -1,5 +1,5 @@
-// Helpers for the site check's tests on the site root, the OS shell (005
-// tasks.md Notes). A hand-written shell would have to pass every keyboard
+// Helpers for the site check's tests on the site root, the OS shell.
+// A hand-written shell would have to pass every keyboard
 // flow, so these tests use the real build, or a temporary copy of the
 // repository with one change, built into the copy. Nothing is written inside
 // the repository.

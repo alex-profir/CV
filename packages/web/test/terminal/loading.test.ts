@@ -1,4 +1,4 @@
-// The shell loads with the Terminal (FR-070, SC-013, research R34): no page
+// The shell loads with the Terminal (TERM-070, terminal research R34): no page
 // fetches it until the Terminal opens; while it loads the Terminal takes
 // typing and runs the lines once it is ready; a failed load offers a retry;
 // and it is ready quickly, even on a slow phone.
@@ -44,7 +44,7 @@ const runs = (page: Page) =>
     }),
   );
 
-describe('006-terminal-FR-070: the shell loads when the Terminal first opens (SC-013)', () => {
+describe('TERM-070: the shell loads when the Terminal first opens', () => {
   test('/ and /cv request no shell script; opening the Terminal requests it once, and reopening requests nothing more', async () => {
     const { url } = await serveBuilt();
     let cvRequests: string[] = [];
@@ -134,7 +134,7 @@ describe('006-terminal-FR-070: the shell loads when the Terminal first opens (SC
   });
 });
 
-describe('006-terminal-FR-075: Ctrl+C while the shell loads', () => {
+describe('TERM-075: Ctrl+C while the shell loads', () => {
   test('the waiting line shows ^C, stays in the history and never runs', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const release = await openTerminalLoading(page, 'desktop');

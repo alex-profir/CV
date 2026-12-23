@@ -1,7 +1,7 @@
 // `npm run verify:feature`: the local run a new feature passes once, on the
 // commit checked out: the quick checks, every test but the site check's own,
-// and the Playground's tests in Firefox and WebKit (FR-032, FR-033, FR-039, FR-040, research R16). It needs no
-// network and writes only under the clone's git directory (FR-037). It
+// and the Playground's tests in Firefox and WebKit (TRACE-032, TRACE-033, TRACE-039, TRACE-040, traceability research R16). It needs no
+// network and writes only under the clone's git directory (TRACE-037). It
 // returns the exit code and never calls process.exit().
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,11 +24,11 @@ export type RunCommand = (command: string, args: string[], options: { cwd: strin
 
 // The real probes for Node and the installed dependencies default here.
 // Chromium's can't: it lives in tools/site-check/src/browser.ts, which
-// imports playwright, and the fast set's tests import this file (research
+// imports playwright, and the fast set's tests import this file (traceability research
 // R14, rule 3). main.js supplies it.
 export type Prerequisites = {
   hasChromium: () => boolean | Promise<boolean>;
-  // Playwright's Firefox and WebKit, for the `engines` check (008 R25).
+  // Playwright's Firefox and WebKit, for the `engines` check (the Playground R25).
   hasOtherEngines?: () => boolean | Promise<boolean>;
   nodeVersion?: string;
 };
@@ -36,7 +36,7 @@ export type Prerequisites = {
 export type VerifyOptions = {
   root: string;
   env: NodeJS.ProcessEnv;
-  // Takes only what the last run on this branch left: FR-039.
+  // Takes only what the last run on this branch left: TRACE-039.
   failed?: boolean;
   exec?: Exec;
   prerequisites: Prerequisites;
@@ -66,7 +66,7 @@ function readJson(file: string): unknown {
 }
 
 // What's missing before any check can run, each with the command that fixes
-// it, listed together (contracts/local-verify.md).
+// it, listed together (traceability contracts/local-verify.md).
 async function missingPrerequisites(root: string, prerequisites: Prerequisites): Promise<string[]> {
   const missing: string[] = [];
   const version = prerequisites.nodeVersion ?? process.versions.node;
@@ -154,8 +154,8 @@ export async function verify(options: VerifyOptions): Promise<number> {
   const paths = resultPaths(dir, sha);
   const branch = git.branch();
 
-  // What this run tests: every test but the site check's own (SC-010), or,
-  // with --failed, only what the last run on this branch left (FR-039).
+  // What this run tests: every test but the site check's own (TRACE-032), or,
+  // with --failed, only what the last run on this branch left (TRACE-039).
   const planFile = planPath(dir, 'feature', branch);
   const expected = withoutSiteCheckTests(listFiles(root).testFiles);
   let files = expected;
@@ -179,7 +179,7 @@ export async function verify(options: VerifyOptions): Promise<number> {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(paths.log, '');
   // An earlier result goes before the first check, so a run that's stopped
-  // or still going leaves no earlier pass to sign off (FR-033).
+  // or still going leaves no earlier pass to sign off (TRACE-033).
   fs.rmSync(paths.json, { force: true });
   fs.rmSync(paths.vitest, { force: true });
   const toOut = (chunk: string) => {
@@ -191,7 +191,7 @@ export async function verify(options: VerifyOptions): Promise<number> {
     fs.appendFileSync(paths.log, chunk);
   };
 
-  // 4. The checks, in order, up to the first that fails (FR-040).
+  // 4. The checks, in order, up to the first that fails (TRACE-040).
   const startedAt = new Date().toISOString();
   const results: Check[] = [];
   let tests: LocalRunResult['tests'] = { files: 0, expectedFiles: 0, passed: 0, failed: 0, skipped: 0 };

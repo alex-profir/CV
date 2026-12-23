@@ -1,11 +1,11 @@
-// The pdf part (011 research R12, contracts/site.md): the built `/cv.pdf`,
+// The pdf part (cv-pdf research R12, cv-pdf contracts/site.md): the built `/cv.pdf`,
 // read once with PDF.js, holds every text field of the CV document in order
 // and a link for every address, no site element, A4 pages with nothing in
 // the margins and no page ending on a heading, its title, author and
 // language, a tagged structure with /cv's headings, the design's fonts
 // embedded, and at most 1,000,000 bytes. Its headers say it's a PDF to
 // revalidate. The part measures the PDF /cv links to: a page with no
-// download link and a manifest without the file (004's fixture sites) leave
+// download link and a manifest without the file (the CV page's fixture sites) leave
 // nothing to measure.
 import { OPS, getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';

@@ -1,5 +1,5 @@
-// The Logs pane (contracts/playground.md, FR-034, FR-035, FR-043, FR-044,
-// FR-047): what the code logged, oldest first, each entry with its level's
+// The Logs pane (playground contracts/playground.md, PLAY-034, PLAY-035, PLAY-043, PLAY-044,
+// PLAY-047): what the code logged, oldest first, each entry with its level's
 // word and glyph, its values as text, and for an uncaught error a button to
 // its line. Values reach the page only as React text: nothing the code
 // prints is ever markup.
@@ -102,7 +102,7 @@ const LINE_CHARS = 40;
 // How many lines a row's text takes at most. A row out of view keeps that
 // height until it is first drawn: a batch of 1,000 rows of 10,000 characters
 // had the height of one line each, so the rows laid out in view held up a key
-// past 100 ms (SC-005).
+// past 100 ms (PLAY-040).
 export function shownLines(text: string): number {
   return text.split('\n').reduce((lines, line) => lines + Math.max(1, Math.ceil(line.length / LINE_CHARS)), 0);
 }

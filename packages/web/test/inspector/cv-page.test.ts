@@ -1,4 +1,4 @@
-// The plain CV page (FR-025): `/cv` stays 004's page, with no "Show specs",
+// The plain CV page (INSPECT-025): `/cv` stays the plain page, with no "Show specs",
 // no spec view and no requirement data, and loads no script but the service
 // worker's registration.
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ const cvHtml = () => {
   return fs.readFileSync(path.join(site.dir, page.file), 'utf8');
 };
 
-describe('007-requirement-inspector-FR-025: /cv stays the plain page, with no inspector', () => {
+describe('INSPECT-025: /cv stays the plain page, with no inspector', () => {
   test('its HTML holds no show-specs, spec-view or data-requirements, and names no script but the registration', () => {
     const html = cvHtml();
     for (const word of ['show-specs', 'spec-view', 'data-requirements', 'requirements-']) expect(html.includes(word), word).toBe(false);
@@ -46,7 +46,7 @@ describe('007-requirement-inspector-FR-025: /cv stays the plain page, with no in
     expect(scripts).toHaveLength(1);
     expect(scripts[0]).toMatch(REGISTRATION);
     expect(requests.filter((request) => /\/assets\/requirements-/.test(request.path))).toEqual([]);
-    expect(await page.locator('.show-specs, .spec-view, [data-requirements], [data-req*="007-requirement-inspector-"]').count()).toBe(0);
+    expect(await page.locator('.show-specs, .spec-view, [data-requirements], [data-req*="INSPECT-"]').count()).toBe(0);
     expect(await page.locator('main h1').count()).toBe(1);
   });
 });

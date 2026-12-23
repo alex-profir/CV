@@ -1,9 +1,9 @@
-// The Lighthouse part (research R13, FR-051): each page that answers 200 is
+// The Lighthouse part (cv-page research R13, PAGE-051): each page that answers 200 is
 // measured three times on each profile, Lighthouse's default mobile config
 // and its desktop config, and each category's score is the median of the
 // three. A category under 90 fails. Chromium is Playwright's, started by
 // chrome-launcher with the isolation flags, so Lighthouse can reach only
-// 127.0.0.1 (research R17). Like Playwright's own launches, it runs without
+// 127.0.0.1 (cv-page research R17). Like Playwright's own launches, it runs without
 // Chromium's renderer sandbox, which Linux CI runners and sandbox-exec can't
 // provide. Lighthouse clears the page's storage before each run, so a service
 // worker never answers a measured load.
@@ -11,7 +11,7 @@ import * as chromeLauncher from 'chrome-launcher';
 import lighthouse, { startFlow } from 'lighthouse';
 import { screenEmulationMetrics } from 'lighthouse/core/config/constants.js';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
-// Lighthouse's own Puppeteer, for its user flows (010-files-app research R17):
+// Lighthouse's own Puppeteer, for its user flows (files research R17):
 // installed with it, no dependency of the site's own.
 import puppeteer from 'puppeteer-core';
 import { ISOLATION_ARGS, chromiumPath } from '../browser.ts';
@@ -27,7 +27,7 @@ export const RUNS = 3;
 export const MIN_SCORE = 90;
 
 // One run: every category's score, 0 to 100, in Lighthouse's order, and the
-// first contentful paint in milliseconds (SC-003).
+// first contentful paint in milliseconds (PAGE-061).
 export type LighthouseRun = { scores: Record<string, number>; firstContentfulPaint: number };
 
 export type LighthouseResult = { scores: Record<string, { median: number; runs: number[] }>; problems: Problem[] };
@@ -81,7 +81,7 @@ export async function lighthouseProblems(url: string, pageLabel: string, profile
   return lighthouseResult(await lighthouseRuns(url, profile), pageLabel, profile);
 }
 
-// ---- Files (010-files-app FR-071, research R17) -----------------------------
+// ---- Files (FILES-071, files research R17) -----------------------------
 //
 // On each profile, one user flow at the root, loaded at the profile's screen
 // size, which sets its shell (Lighthouse's own screen emulation is turned off
@@ -91,7 +91,7 @@ export async function lighthouseProblems(url: string, pageLabel: string, profile
 // Time, Cumulative Layout Shift and Interaction to Next Paint must each pass
 // (a score of 90 or more); and a snapshot with Files open, whose
 // Accessibility, Best Practices and SEO must score 90 or more. A snapshot has
-// no Performance score, so SC-008's stays the root's navigation runs.
+// no Performance score, so PAGE-003's stays the root's navigation runs.
 
 export const FILES_SNAPSHOT_CATEGORIES = ['accessibility', 'best-practices', 'seo'] as const;
 
@@ -183,7 +183,7 @@ export function filesFlowProblems(flows: readonly FilesFlow[], pageLabel: string
   };
 }
 
-// ---- Settings (012-settings FR-073, tasks.md T086) ---------------------------
+// ---- Settings (SETTINGS-073) ---------------------------
 //
 // On each profile, one user flow at the root, as Files' is: Settings opened
 // from the dock or its icon, Appearance shown, a preset chosen and its theme

@@ -1,5 +1,5 @@
 // The fixed paths the check reads, relative to the run root with `/`
-// separators (contracts/cli.md).
+// separators (tokens contracts/cli.md).
 export const EXPORT_FILE = 'packages/tokens/penpot/tokens.json';
 
 export const MOTION_FILE = 'packages/tokens/motion/tokens.json';

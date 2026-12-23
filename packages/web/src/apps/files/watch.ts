@@ -1,4 +1,4 @@
-// Following the store's changes (010-files-app FR-017, FR-024, FR-025, FR-054),
+// Following the store's changes (FILES-017, FILES-024, FILES-025, FILES-054),
 // shared by Files' preview and the Playground's open file, so both follow
 // moves, and another tab's renames, alike.
 import { nameOf } from '../../files/kinds.ts';
@@ -10,7 +10,7 @@ export function movedTo(path: string, change: Change): string | null {
   return null;
 }
 
-// Another tab's rename reaches this one as values (research R5): the new
+// Another tab's rename reaches this one as values (files research R5): the new
 // path set, then the old one removed, each its own change. A removed file
 // whose text a file just made by that tab holds, by the same name or the only
 // one, is taken as moved there, so the open file follows it.

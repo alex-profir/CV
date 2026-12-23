@@ -1,17 +1,17 @@
-// Save As (010-files-app design D18; FR-017, FR-033, FR-034): a name and a
+// Save As (design/files/wireframes.md; FILES-017, FILES-033, FILES-034): a name and a
 // folder for text that has no file, in Files for a file gone elsewhere and in
 // the picker for the Playground. The place, its folders to go into (the site's
 // with a lock, not chosen), its files, the name field with the name selected,
 // Save and Cancel. A refused name says why under the field; focus is never
 // trapped, and Escape cancels. Given `onReplace`, a name taken by a visitor's
-// file asks first (D23): Cancel goes back to the name, Replace writes there.
+// file asks first: Cancel goes back to the name, Replace writes there.
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { HOME, parentOf } from '../../files/kinds.ts';
 import type { Outcome } from '../../files/store.ts';
 
 // What a save answers: the store's outcome, or the Playground's refusal of
-// a file another window holds with unsaved changes (010-files-app FR-052).
+// a file another window holds with unsaved changes (FILES-052).
 export type Said = Outcome | { ok: false; refusal: 'openElsewhere' };
 import { filesText } from './files-text.ts';
 import { Frame, focusHome } from './Frame.tsx';
@@ -49,7 +49,7 @@ export function SaveAs({ start, name, onSave, onCancel, onReplace, home = '.file
     setRefused('');
   };
   const refuse = (outcome: Said) => {
-    // A site folder is named as the refusal's subject (FR-034).
+    // A site folder is named as the refusal's subject (FILES-034).
     if (!outcome.ok) setRefused(refusalText(outcome.refusal, outcome.refusal === 'protected' ? nameOf(folder) : typed));
   };
   const save = () => {

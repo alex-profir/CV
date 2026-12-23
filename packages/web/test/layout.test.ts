@@ -1,5 +1,5 @@
 // The layout at every width, zoomed and with text spacing overridden, using
-// the site check's layout part (research R19).
+// the site check's layout part (cv-page research R19).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -47,7 +47,7 @@ function readingOrderProblems(page: Page): Promise<string[]> {
   });
 }
 
-describe('004-cv-page-FR-020: no horizontal scrolling from 320 px to 2560 px, with a readable column on wide screens', () => {
+describe('PAGE-020: no horizontal scrolling from 320 px to 2560 px, with a readable column on wide screens', () => {
   test('the real CV at every width has no horizontal scroll', async () => {
     const { url } = await serveBuilt();
     for (const width of WIDTHS) {
@@ -78,15 +78,15 @@ describe('004-cv-page-FR-020: no horizontal scrolling from 320 px to 2560 px, wi
   });
 });
 
-describe('004-cv-page-FR-021: content and function survive 200% and 400% zoom and overridden text spacing', () => {
-  test('at 200% zoom nothing scrolls sideways or is clipped (US1 scenario 5)', async () => {
+describe('PAGE-021: content and function survive 200% and 400% zoom and overridden text spacing', () => {
+  test('at 200% zoom nothing scrolls sideways or is clipped', async () => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 640, height: 450, deviceScaleFactor: 2 });
     expect(await horizontalScroll(page, '/cv', '200%-zoom')).toEqual([]);
     expect(await clippedOrOverlapping(page, '/cv', '200%-zoom')).toEqual([]);
   });
 
-  test('at 400% zoom nothing scrolls sideways or is clipped, and the layout is one column (US1 scenario 4)', async () => {
+  test('at 400% zoom nothing scrolls sideways or is clipped, and the layout is one column', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {
       const page = await openPage(`${url}${target}`, { width: 320, height: 225, deviceScaleFactor: 4 });
@@ -126,7 +126,7 @@ describe('004-cv-page-FR-021: content and function survive 200% and 400% zoom an
   });
 });
 
-describe('004-cv-page-FR-022: a long word or address wraps within its column', () => {
+describe('PAGE-022: a long word or address wraps within its column', () => {
   test('long-words.json at 320 px stays inside the column', async () => {
     const { url } = await serveFixture(fixture('long-words'));
     const page = await openPage(`${url}/cv`, { width: 320 });
@@ -146,7 +146,7 @@ describe('004-cv-page-FR-022: a long word or address wraps within its column', (
   });
 });
 
-describe('004-cv-page-FR-027: the reading order matches the visual order at every width', () => {
+describe('PAGE-027: the reading order matches the visual order at every width', () => {
   test('each box comes after the previous one in DOM order, at every width', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {

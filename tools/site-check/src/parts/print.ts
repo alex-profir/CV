@@ -1,4 +1,4 @@
-// The print part (research R18, FR-032 to FR-035): Chromium prints the page
+// The print part (cv-page research R18, PAGE-032 to PAGE-035): Chromium prints the page
 // to PDF on A4 and US Letter with backgrounds off, and PDF.js reads each
 // page's text with positions. No text may reach past the page, no site
 // element may print, every external link's address must print, an address
@@ -138,7 +138,7 @@ function endingHeading(lines: readonly string[], headings: readonly PageHeading[
 }
 
 // Every page but the last that ends on a section or entry heading, as a
-// problem's subject and detail (the print and pdf parts' rule, FR-034).
+// problem's subject and detail (the print and pdf parts' rule, PAGE-034).
 export function headingsAtPageEnd(pages: readonly PdfPage[], headings: readonly PageHeading[]): { subject: string; detail: string }[] {
   return pages.slice(0, -1).flatMap((pdfPage) => {
     const heading = endingHeading(pdfPage.lines, headings);

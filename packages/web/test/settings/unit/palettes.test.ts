@@ -1,4 +1,4 @@
-// Every preset's colours meet WCAG 2.2 AA where they are seen (012-settings
+// Every preset's colours meet WCAG 2.2 AA where they are seen (settings
 // contracts/palettes.md The contrast pairs), read from the token output.
 import { describe, expect, test } from 'vitest';
 import { themeValues } from '@cv/tokens';
@@ -38,10 +38,10 @@ const ratio = (a: [number, number, number], b: [number, number, number]) => {
 };
 
 // The closest the balls come, centre to centre, on the narrowest screen
-// (FR-035, FR-073), in CSS px.
+// (SETTINGS-035, SETTINGS-073), in CSS px.
 const CLOSEST = 64;
 
-// The brightest wallpaper (contracts/palettes.md): `color.wallpaper-top`, the
+// The brightest wallpaper (settings contracts/palettes.md): `color.wallpaper-top`, the
 // second glow at what its gradient gives CLOSEST px from its centre (the stop
 // at 60% of `size.wallpaper-glow`), then the first glow at full alpha, stacked
 // as the CSS stacks them. No bar or dock surface over it.
@@ -81,7 +81,7 @@ function failures(preset: string, values: Values): string[] {
   });
 }
 
-describe('012-settings-FR-013 012-settings-FR-044: every pair in every preset at its ratio, over the brightest wallpaper too', () => {
+describe('SETTINGS-013 SETTINGS-044: every pair in every preset at its ratio, over the brightest wallpaper too', () => {
   test('all five presets pass every pair', () => {
     expect(['graphite', 'ocean', 'ember', 'forest', 'violet'].flatMap((preset) => failures(preset, valuesOf(preset)))).toEqual([]);
   });

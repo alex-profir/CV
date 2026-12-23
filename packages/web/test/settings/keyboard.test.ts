@@ -1,4 +1,4 @@
-// Settings with the keyboard alone (012-settings US5, FR-070, research R15)
+// Settings with the keyboard alone (SETTINGS-070, settings research R15)
 // on the real build at 1440 px: the sections, the picker by its arrow keys,
 // the switch and the choices, both resets and their dialogs, with focus
 // visible at every stop and back on the opener when a dialog closes. A
@@ -36,7 +36,7 @@ async function open(raw?: string): Promise<Page> {
   return page;
 }
 
-describe('012-settings-FR-070: every action in Settings by keyboard alone, focus visible throughout', () => {
+describe('SETTINGS-070: every action in Settings by keyboard alone, focus visible throughout', () => {
   test('opened from the dock by keys, on its first load, Settings puts focus on its section’s heading', async () => {
     const page = await openShell(ableToDraw(DESKTOP));
     await page.keyboard.press('Alt+Shift+D');

@@ -1,4 +1,4 @@
-// Kept code (spec US1): a fresh browser holds Welcome and stores nothing;
+// Kept code: a fresh browser holds Welcome and stores nothing;
 // after that the visitor's code and options come back after closing the
 // window, a reload and a new page; a browser that can't keep them says so
 // once; a kept option this version doesn't know is left out and named.
@@ -45,7 +45,7 @@ async function reopen(page: Page): Promise<void> {
   await waitReady(page);
 }
 
-describe('008-typescript-playground-FR-019: the starting example first, then the visitor\'s code, kept in this browser', () => {
+describe('PLAY-019: the starting example first, then the visitor\'s code, kept in this browser', () => {
   test('a fresh browser holds Welcome with the defaults and stores nothing', async () => {
     const page = await freshProfile();
     await reopen(page);
@@ -184,7 +184,7 @@ describe('008-typescript-playground-FR-019: the starting example first, then the
   });
 });
 
-describe('008-typescript-playground-FR-056: a broken link leaves kept code to come back', () => {
+describe('PLAY-056: a broken link leaves kept code to come back', () => {
   test("after a broken link's Undo the visitor's code is kept, and a reload holds it", async () => {
     const page = await freshProfile();
     await reopen(page);
@@ -211,7 +211,7 @@ describe('008-typescript-playground-FR-056: a broken link leaves kept code to co
   });
 });
 
-describe('008-typescript-playground-FR-026: the compiler options are kept as the code is', () => {
+describe('PLAY-026: the compiler options are kept as the code is', () => {
   test('choosing Welcome or editing back to it keeps nothing, so a reload shows Welcome; Undo keeps the code again', async () => {
     const page = await freshProfile();
     await reopen(page);

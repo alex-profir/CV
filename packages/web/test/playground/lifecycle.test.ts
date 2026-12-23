@@ -1,4 +1,4 @@
-// A run and its window (spec US2): closing the window or reloading the page
+// A run and its window: closing the window or reloading the page
 // ends the run; minimizing doesn't.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -18,7 +18,7 @@ async function startInterval(page: Page): Promise<void> {
   await expect.poll(async () => (await readLogs(page)).length).toBeGreaterThan(2);
 }
 
-describe('008-typescript-playground-FR-046: a run ends with its window and its page, not when minimized', () => {
+describe('PLAY-046: a run ends with its window and its page, not when minimized', () => {
   test('closing the window removes the runner frame, and nothing logs after reopening', async () => {
     const page = await openPlaygroundPage();
     await startInterval(page);

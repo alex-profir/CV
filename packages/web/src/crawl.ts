@@ -1,4 +1,4 @@
-// What the build tells search engines (004 FR-060): `robots.txt` lets every
+// What the build tells search engines (PAGE-060): `robots.txt` lets every
 // crawler in and names the sitemap, and `sitemap.xml` lists every page's full
 // address. The PDF is left out, so it doesn't compete with the pages. Pure:
 // no Node or DOM import.

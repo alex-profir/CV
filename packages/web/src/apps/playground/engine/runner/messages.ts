@@ -1,7 +1,7 @@
-// What the page accepts from the worker (contracts/runner.md Messages). The
+// What the page accepts from the worker (playground contracts/runner.md Messages). The
 // worker runs the visitor's code, so nothing it sends is trusted, nonce or
 // not: an entry that isn't one the runtime could make is dropped before it
-// reaches the session and the page's render (FR-039, FR-040).
+// reaches the session and the page's render (PLAY-039, PLAY-040).
 import { LOG_LIMITS } from '../../limits.ts';
 import type { LogEntry, Shown } from '../../types.ts';
 
@@ -69,7 +69,7 @@ export function isWorkerEntry(value: unknown): value is LogEntry {
 }
 
 // An entry that isn't one keeps its place, shortened: code can forge one, and
-// the logs must not lose a line of the runtime's without a trace (FR-034).
+// the logs must not lose a line of the runtime's without a trace (PLAY-034).
 const REFUSED: Omit<LogEntry, 'id'> = { level: 'log', values: [{ t: 'deep' }] };
 
 export const workerEntries = (value: unknown): LogEntry[] => (Array.isArray(value) ? value.map((entry) => (isWorkerEntry(entry) ? entry : { id: 0, ...REFUSED })) : []);

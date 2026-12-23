@@ -1,4 +1,4 @@
-// Settings' declaration (012-settings contracts/settings-app.md Declaration):
+// Settings' declaration (settings contracts/settings-app.md Declaration):
 // both shells, nothing from the network, its content the loader of its
 // bundle, focus on the section's heading when it opens. Its controls are in
 // its window; it adds no menu items of its own.

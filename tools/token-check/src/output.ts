@@ -82,7 +82,7 @@ function shadow(value: unknown): string {
     .join(', ');
 }
 
-// A resolved value written as CSS (contracts/token-output.md, Values).
+// A resolved value written as CSS (tokens contracts/token-output.md, Values).
 export function cssText(type: string, value: unknown): CssText {
   switch (type) {
     case 'color':
@@ -131,9 +131,9 @@ function literal(value: unknown, indent: string): string {
   return `{\n${entries.map(([key, item]) => `${inner}${JSON.stringify(key)}: ${literal(item, inner)}`).join(',\n')}\n${indent}}`;
 }
 
-// The derived output: the CSS file and the TS file (research R10, R11;
-// contracts/token-output.md). Nothing in either tells which source a token
-// came from (FR-025, FR-049).
+// The derived output: the CSS file and the TS file (tokens research R10, R11;
+// tokens contracts/token-output.md). Nothing in either tells which source a token
+// came from (TOKENS-025, TOKENS-049).
 export function buildOutput(input: OutputInput): { css: string; ts: string } {
   const activeName = combinationName(sorted(input.active));
   const values = new Map(

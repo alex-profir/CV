@@ -1,4 +1,4 @@
-// Waiting is not being stuck (spec US2): a run waiting on a long timer or a
+// Waiting is not being stuck: a run waiting on a long timer or a
 // slow request is pending, never blocking, and gets no stuck popup.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { counted, fill, siteText } from '../../src/site-text.ts';
@@ -14,7 +14,7 @@ afterEach(async () => {
   other = null;
 });
 
-describe('008-typescript-playground-FR-037: a run waiting on a timer or a request is waiting, not stuck', () => {
+describe('PLAY-037: a run waiting on a timer or a request is waiting, not stuck', () => {
   // Playwright's clock doesn't reach the sandboxed frame's worker, so the
   // test waits the real 60 s.
   test('a 60 s timer waits with no popup, and the run ends after it fires', async () => {
@@ -69,7 +69,7 @@ console.log("caches done");`;
     expect((await readLogs(page)).filter((row) => row.level === 'log').map((row) => row.text)).toEqual(['blob four', 'digest done', 'caches done']);
   });
 
-  // The work the runtime has to count, or the run ends under it (FR-036).
+  // The work the runtime has to count, or the run ends under it (PLAY-036).
   for (const [name, code, shown] of [
     ['a stream read with getReader', 'const reader = new Response("abc").body!.getReader();\nconst { value } = await reader.read();\nconsole.log("chunk", value!.length);', ['chunk 3']],
     ['a stream read with for await', 'for await (const chunk of new Response("abc").body as any) console.log("chunk", chunk.length);', ['chunk 3']],
@@ -118,7 +118,7 @@ console.log("caches done");`;
   });
 });
 
-describe('008-typescript-playground-FR-037: the rest of the browser\'s own work counts as pending', () => {
+describe('PLAY-037: the rest of the browser\'s own work counts as pending', () => {
   test.each([
     ['a FileReader', 'const r = new FileReader();\nr.onload = () => console.log(r.result);\nr.readAsText(new Blob(["hi"]));', 'hi'],
     ['an OffscreenCanvas', 'const canvas = new OffscreenCanvas(1, 1);\ncanvas.getContext("2d");\ncanvas.convertToBlob().then((blob) => console.log(blob.size > 0 ? "hi" : "none"));', 'hi'],
@@ -132,7 +132,7 @@ describe('008-typescript-playground-FR-037: the rest of the browser\'s own work 
   });
 });
 
-describe("008-typescript-playground-FR-037: a timer given a string says the browser refused it", () => {
+describe("PLAY-037: a timer given a string says the browser refused it", () => {
   test('setTimeout and setInterval with a string log the refusal at its line, and run nothing', async () => {
     const page = await openPlaygroundPage();
     const code = 'console.log("before");\nconst a = setTimeout("console.log(1)", 1);\nconst b = setInterval("console.log(2)", 1);\nconsole.log(a, b);';

@@ -1,5 +1,5 @@
-// What screen readers hear without focus moving (spec US6, FR-064 to
-// FR-066): the panes are named tabs; the error count after a pause; new
+// What screen readers hear without focus moving (PLAY-064 to
+// PLAY-066): the panes are named tabs; the error count after a pause; new
 // logs summed at most once a second; the download's steps; a run's start,
 // its timers and its end; and every message.
 import { describe, expect, test, vi } from 'vitest';
@@ -63,7 +63,7 @@ async function runByKey(page: Page): Promise<void> {
 }
 
 
-describe('008-typescript-playground-FR-064: the panes are named tabs; errors and logs are told without moving focus', () => {
+describe('PLAY-064: the panes are named tabs; errors and logs are told without moving focus', () => {
   test('the panes are a tab list named Panes, each tab named', async () => {
     const page = await openPlaygroundPage();
     const list = page.locator(`${PLAYGROUND} .pane-tabs`);
@@ -110,7 +110,7 @@ describe('008-typescript-playground-FR-064: the panes are named tabs; errors and
   });
 });
 
-describe("008-typescript-playground-FR-065: the download's start, steps, end and failure are told without moving focus", () => {
+describe("PLAY-065: the download's start, steps, end and failure are told without moving focus", () => {
   test('a slow download tells its start, 25%, 50%, 75% and its end, with focus on the window title', async () => {
     const page = await freshProfile(
       recording({
@@ -147,7 +147,7 @@ describe("008-typescript-playground-FR-065: the download's start, steps, end and
   });
 });
 
-describe("008-typescript-playground-FR-066: a run's start, its timers and its end are told without a message per timer", () => {
+describe("PLAY-066: a run's start, its timers and its end are told without a message per timer", () => {
   test('100 timers over three seconds: the start, timer counts at most once a second, and the end', async () => {
     const page = await openPlaygroundPage(recording());
     await setCode(page, 'for (let i = 0; i < 100; i += 1) setTimeout(() => {}, 30 * i);');
@@ -182,7 +182,7 @@ describe("008-typescript-playground-FR-066: a run's start, its timers and its en
   });
 });
 
-describe('008-typescript-playground-FR-064: every message is told', () => {
+describe('PLAY-064: every message is told', () => {
   test('an example and Share each tell their message', async () => {
     const page = await openPlaygroundPage(recording({ permissions: ['clipboard-read', 'clipboard-write'] }));
     await clearHeard(page);

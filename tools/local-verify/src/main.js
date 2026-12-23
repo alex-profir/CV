@@ -1,7 +1,7 @@
 // The entry point of `npm run verify`, `verify:feature` and `signoff`
-// (contracts/local-verify.md). It's plain JavaScript, like the other tools'
+// (traceability contracts/local-verify.md). It's plain JavaScript, like the other tools'
 // entry points, and loads the TypeScript only after the Node version is
-// known to be recent enough. 001's message mentions blocking network access,
+// known to be recent enough. traceability's message mentions blocking network access,
 // which isn't this tool's reason, so it has its own, like the site check's.
 import { nodeVersionProblem } from './node-version.js';
 
@@ -26,7 +26,7 @@ if (versionProblem !== null) {
     } else if (command === 'verify') {
       const { verify } = await import('./verify.ts');
       // The only place the real Chromium probe is loaded: it imports
-      // playwright, which the fast set's tests must not reach (research R14,
+      // playwright, which the fast set's tests must not reach (traceability research R14,
       // rule 3). It's loaded when the probe runs, after the clean-tree check.
       const hasChromium = async () => (await import('../../site-check/src/browser.ts')).hasChromium();
       const hasOtherEngines = async () => (await import('../../site-check/src/browser.ts')).hasOtherEngines();

@@ -1,4 +1,4 @@
-// The Errors pane (FR-016, FR-022): every diagnostic with its line, column,
+// The Errors pane (PLAY-016, PLAY-022): every diagnostic with its line, column,
 // message and TS number; activating one puts the editor's cursor there and
 // focuses it. With none, the site text says so.
 import { siteText } from '../../site-text.ts';

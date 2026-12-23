@@ -1,5 +1,5 @@
 // A program in the Terminal's session, with a fake client and a fake host
-// (009 contracts/program.md, data-model.md Session additions).
+// (terminal-node contracts/program.md, terminal-node data-model.md Session additions).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createSession } from '../../../../src/apps/terminal/session.ts';
 import type { ProgramHost } from '../../../../src/apps/terminal/session.ts';
@@ -17,7 +17,7 @@ const NONE: FileChanges = [];
 const words = siteText.terminal;
 
 // `linked`: a worker that said it is ready with the site's names, so the
-// session works on the page's store (010-files-app research R6).
+// session works on the page's store (files research R6).
 function fakeClient(linked = false) {
   const lines: string[] = [];
   const statuses: number[] = [];
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('009-terminal-node-FR-009: output is added to the running entry as it arrives', () => {
+describe('NODE-009: output is added to the running entry as it arrives', () => {
   test('in order, each flush a new text node carrying its stream, existing nodes kept', async () => {
     const { session, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -136,7 +136,7 @@ describe('009-terminal-node-FR-009: output is added to the running entry as it a
   });
 });
 
-describe('009-terminal-node-FR-010: $? holds how the program ended', () => {
+describe('NODE-010: $? holds how the program ended', () => {
   test.each([[0], [3], [130]])('status %d is in the shell state and the client', async (status) => {
     const { session, shell, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -149,7 +149,7 @@ describe('009-terminal-node-FR-010: $? holds how the program ended', () => {
   });
 });
 
-describe('009-terminal-node-FR-015: a program changes nothing of the shell', () => {
+describe('NODE-015: a program changes nothing of the shell', () => {
   test('folder and variables stay as they were', async () => {
     const { session, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -162,7 +162,7 @@ describe('009-terminal-node-FR-015: a program changes nothing of the shell', () 
   });
 });
 
-describe('009-terminal-node-FR-036: a bundle that cannot load', () => {
+describe('NODE-036: a bundle that cannot load', () => {
   test('ends the line with the words and status 1, never a blank view', async () => {
     const { session, flush } = await setUp({ open: () => Promise.reject(new Error('offline')) });
     session.run('node a.js', 'desktop');
@@ -174,7 +174,7 @@ describe('009-terminal-node-FR-036: a bundle that cannot load', () => {
   });
 });
 
-describe('009-terminal-node-FR-031 and 006-terminal-FR-075: Ctrl+C on a running program', () => {
+describe('NODE-031 and TERM-075: Ctrl+C on a running program', () => {
   test('goes to the host, and not the shell worker', async () => {
     const { session, shell, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -215,7 +215,7 @@ describe('009-terminal-node-FR-031 and 006-terminal-FR-075: Ctrl+C on a running 
   });
 });
 
-describe('009-terminal-node-FR-026: a program past 1 MB', () => {
+describe('NODE-026: a program past 1 MB', () => {
   test('ends with the stopped line', async () => {
     const { session, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -227,7 +227,7 @@ describe('009-terminal-node-FR-026: a program past 1 MB', () => {
   });
 });
 
-describe('009-terminal-node-FR-028: a program the browser ended', () => {
+describe('NODE-028: a program the browser ended', () => {
   test.each([['memory', words.program.memory], ['died', words.program.died]] as const)('%s says so, status 1', async (reason, text) => {
     const { session, program, flush } = await setUp();
     session.run('node a.js', 'desktop');
@@ -239,7 +239,7 @@ describe('009-terminal-node-FR-028: a program the browser ended', () => {
   });
 });
 
-describe('009-terminal-node-FR-027 and 006-terminal-FR-069: no time limit, and one still-running line', () => {
+describe('NODE-027 and TERM-069: no time limit, and one still-running line', () => {
   const still = (session: ReturnType<typeof createSession>) => shown(session.get().running?.block).filter((text) => text.startsWith('Still running'));
 
   test('after 5 s with nothing printed one line shows, once, and the program goes on', async () => {
@@ -288,8 +288,8 @@ describe('009-terminal-node-FR-027 and 006-terminal-FR-069: no time limit, and o
   });
 });
 
-describe('009-terminal-node-FR-034: closing, resetting and leaving end the program', () => {
-  // With no store linked: 010-files-app FR-063 keeps a closed program's home
+describe('NODE-034: closing, resetting and leaving end the program', () => {
+  // With no store linked: FILES-020 keeps a closed program's home
   // changes in the store (tested below), which this session has none of.
   test('reset closes the host, and a late end or output changes nothing', async () => {
     const { session, shell, program, flush } = await setUp();
@@ -329,8 +329,8 @@ describe('009-terminal-node-FR-034: closing, resetting and leaving end the progr
   });
 });
 
-describe('009-terminal-node-FR-030: what a program changed', () => {
-  // Under /tmp: 010-files-app FR-063 sends home's changes to the store as they
+describe('NODE-030: what a program changed', () => {
+  // Under /tmp: FILES-020 sends home's changes to the store as they
   // come, so only /tmp's still go to the worker with `apply` at the end.
   const CHANGES: FileChanges = [{ path: '/tmp/out.txt', text: 'x' }];
   const FILES: VisitorFiles = { folders: [], files: { 'out.txt': 'x' }, bytes: 1 };
@@ -381,7 +381,7 @@ describe('009-terminal-node-FR-030: what a program changed', () => {
   });
 });
 
-describe('009-terminal-node-FR-040: what is announced', () => {
+describe('NODE-040: what is announced', () => {
   test('output in batches at most once a second, and the end once', async () => {
     const { session, program, flush } = await setUp();
     const heard: string[] = [];
@@ -408,7 +408,7 @@ describe('009-terminal-node-FR-040: what is announced', () => {
   });
 });
 
-describe('009-terminal-node-FR-040: what the live region says of a program', () => {
+describe('NODE-040: what the live region says of a program', () => {
   const start = async () => {
     const parts = await setUp();
     parts.session.run('node a.js', 'desktop');
@@ -441,7 +441,7 @@ describe('009-terminal-node-FR-040: what the live region says of a program', () 
   });
 });
 
-describe('010-files-app-FR-024 and 010-files-app-FR-040: a program on the page’s files', () => {
+describe('FILES-024 and FILES-040: a program on the page’s files', () => {
   const HOME = '/home/guest';
   const run = async (store: FilesStore) => {
     const parts = await setUp({ store });

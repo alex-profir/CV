@@ -1,7 +1,6 @@
-// The cv-app part (005 contracts/cli.md Parts): the CV app in each shell
+// The cv-app part (os-shell contracts/cli.md Parts): the CV app in each shell
 // holds every shown field of the CV document, in order. Broken cases are
-// copies of the repository with one change to the CV app, built (see 005
-// tasks.md Notes).
+// copies of the repository with one change to the CV app, built.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -26,7 +25,7 @@ const resume = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, RESUME_FILE), 'ut
 const shownTexts = expectedFields(resume).flatMap((field) => ('text' in field ? [field.text] : []));
 const UNIQUE_ROLE = resume.work.findIndex((entry: { position: string }) => shownTexts.filter((text) => text === entry.position).length === 1);
 
-describe('005-os-shell-FR-058: the CV app check opens the CV app in each shell and finds every field, in order', () => {
+describe('SHELL-058: the CV app check opens the CV app in each shell and finds every field, in order', () => {
   test('on the real build the part passes in both shells', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['cv-app'] });
     expect(report.results.map(({ page, variant, status }) => `${page} ${variant} ${status}`)).toEqual(['/ desktop/cv-app/1440px pass', '/ mobile/cv-app/375px pass']);
@@ -57,7 +56,7 @@ describe('005-os-shell-FR-058: the CV app check opens the CV app in each shell a
   });
 });
 
-describe('005-os-shell-FR-006: the CV app shows the same CV as /cv', () => {
+describe('SHELL-006: the CV app shows the same CV as /cv', () => {
   test("the part's expected fields are /cv's, read from the CV document", async () => {
     const fields = expectedFields(resume);
     expect(fields.length).toBeGreaterThan(0);

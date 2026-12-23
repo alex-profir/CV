@@ -1,5 +1,5 @@
 // One edit at the source changes the page after a rebuild, with no edit to
-// the page (spec US6 scenarios 1 and 2, SC-008). Each case changes a copy of
+// the page (PAGE-003). Each case changes a copy of
 // the repository the way the owner would and builds the copy.
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { startServer } from '../../../tools/site-check/src/server.ts';
@@ -21,7 +21,7 @@ async function serveCopy(build: CopyBuild): Promise<string> {
   return server.url;
 }
 
-describe('004-cv-page-FR-003: changing a CV fact takes one edit, in the CV document', () => {
+describe('PAGE-003: changing a CV fact takes one edit, in the CV document', () => {
   test("a new position in the copy's resume.json shows in the work entry's h3 after a build, and only resume.json changed", async () => {
     const root = repoCopy();
     const before = snapshot(root);
@@ -34,7 +34,7 @@ describe('004-cv-page-FR-003: changing a CV fact takes one edit, in the CV docum
     expect(changedFiles(before, snapshot(root))).toEqual([RESUME_FILE]);
   });
 
-  test("a new ink color in the copy's export changes the body's text color after token-output and a build, and only the export and the generated files changed (SC-008)", async () => {
+  test("a new ink color in the copy's export changes the body's text color after token-output and a build, and only the export and the generated files changed (PAGE-003)", async () => {
     const root = repoCopy();
     const before = snapshot(root);
     editJson(root, EXPORT_FILE, (tokens) => (tokens.base.color.base.ink.$value = '#2a2723'));

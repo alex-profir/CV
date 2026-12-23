@@ -1,6 +1,6 @@
 // Where just-bash's standard commands differ from GNU's in an option their
-// own `--help` lists, or in how they word a wrong use (006 FR-017, FR-068,
-// SC-014, T302, T306). Each runs in front of the command, which `next` runs.
+// own `--help` lists, or in how they word a wrong use (TERM-017, TERM-068,
+// TERM-083). Each runs in front of the command, which `next` runs.
 import { MARK } from './fs.ts';
 import type { TerminalFs } from './fs.ts';
 import type { ShellCommand } from './site-commands.ts';
@@ -16,11 +16,11 @@ const tryHelp = (name: string) => `Try '${name} --help' for more information.\n`
 const isOption = (arg: string) => arg.startsWith('-') && arg !== '-';
 const quote = (word: string) => `'${word.replaceAll("'", `'\\''`)}'`;
 const usageError = (name: string, message: string, exitCode = 1) => failed(`${name}: ${message}\n${tryHelp(name)}`, exitCode);
-// A wrong option, in the form each command gives it (T387, T388).
+// A wrong option, in the form each command gives it.
 const WRONG_STATUS: Readonly<Record<string, number>> = { grep: 2, sort: 2, ls: 2, diff: 2, env: 125 };
 const wrongUse = (name: string, message: string) => failed(`${name}: ${message}\n${name === 'grep' ? 'Usage: grep [OPTION]... PATTERNS [FILE]...\n' : ''}${name === 'diff' ? 'diff: ' : ''}${tryHelp(name)}`, WRONG_STATUS[name] ?? 1);
 const wrongOption = (name: string, option: string) => wrongUse(name, option.startsWith('--') ? `unrecognized option '${option}'` : `invalid option -- '${option[1]!}'`);
-// The first option past `letters` and `longs`, what `--help` lists (T388).
+// The first option past `letters` and `longs`, what `--help` lists.
 const unlisted = (args: readonly string[], letters: string, longs: readonly string[], stops = false): string | null => {
   for (const arg of args) {
     if (arg === '--' || (stops && !isOption(arg))) return null;
@@ -62,7 +62,7 @@ const needsValue =
     return letter === null ? fix(args, ctx, next, fs) : noValue(name, letter);
   };
 
-// `-nk2` as `-n -k 2`, as getopt reads a bundle (T350): a `valued` letter takes
+// `-nk2` as `-n -k 2`, as getopt reads a bundle: a `valued` letter takes
 // the rest of its word or the next, an `optional` one only the rest of its word.
 function unbundled(args: readonly string[], valued: string, optional = '', toFirstOperand = false): string[] {
   const list: string[] = [];
@@ -99,7 +99,7 @@ const bundled =
   (args, ctx, next, fs) =>
     fix(unbundled(args, valued, optional), ctx, next, fs);
 
-// What the adapter tells a command of its redirects (T355, T360): the file its
+// What the adapter tells a command of its redirects: the file its
 // output goes to and the file its input comes from, each as typed.
 export const OUTPUT_FILE = `${MARK}o`;
 export const INPUT_FILE = `${MARK}i`;
@@ -138,7 +138,7 @@ const fromByteString = (text: string) => Uint8Array.from(text, (char) => char.ch
 const isBytes = (result: Output) => result.stdoutKind === 'bytes' || (result.stdoutKind === undefined && result.stdoutEncoding === 'binary');
 
 // A result's output as the file it goes to should hold it: a command's bytes as
-// bytes, encoded once (T354).
+// bytes, encoded once.
 const writeOutput = (fs: TerminalFs, path: string, result: Output) => (isBytes(result) ? fs.writeFile(path, fromByteString(result.stdout)) : fs.writeFile(path, result.stdout));
 
 // A file's bytes, or GNU's reason it has none.
@@ -173,7 +173,7 @@ async function eachInput(name: 'head' | 'tail', rest: readonly string[], ctx: Co
     let bytes: Uint8Array;
     if (file === '-') bytes = inputBytes(ctx);
     else if (await isFolder(fs, ctx, file)) {
-      // GNU opens a folder, says so where it reads, and goes on (T365).
+      // GNU opens a folder, says so where it reads, and goes on.
       stderr += `${name}: error reading '${file}': Is a directory\n`;
       exitCode = 1;
       bytes = new Uint8Array();
@@ -195,7 +195,7 @@ async function eachInput(name: 'head' | 'tail', rest: readonly string[], ctx: Co
 
 const isFolder = async (fs: TerminalFs, ctx: Context, path: string) => (await fs.stat(fs.resolvePath(ctx.cwd, path)).catch(() => null))?.isDirectory === true;
 
-// A final slash names a folder (T378): what's wrong with `path` if it has one and
+// A final slash names a folder: what's wrong with `path` if it has one and
 // isn't, or null.
 async function notFolder(fs: TerminalFs, ctx: Context, path: string): Promise<string | null> {
   if (!path.endsWith('/') || path === '/') return null;
@@ -221,7 +221,7 @@ function withoutLastLines(bytes: Uint8Array, count: number): Uint8Array {
 
 const WHOLE = '1000000000';
 
-// GNU's number suffixes, for `head` and `tail` (T384).
+// GNU's number suffixes, for `head` and `tail`.
 const POWERS = 'KMGTPEZYRQ';
 function gnuNumber(typed: string): string | null {
   const match = /^(\d+)(b|[kKmMGTPEZYRQ](?:iB|B)?)?$/.exec(typed);
@@ -260,7 +260,7 @@ const COUNT_WORDS = (name: string, args: readonly string[]) => (result: Output) 
   return stderr === result.stderr ? result : { ...result, stderr };
 };
 
-// Whether a file operand is one only `eachInput` reads: `-` or a folder (T364, T365).
+// Whether a file operand is one only `eachInput` reads: `-` or a folder.
 async function readsApart(args: readonly string[], ctx: Context, fs: TerminalFs) {
   for (const file of operandsOf(args, new Set(['-n', '-c', '--lines', '--bytes']))) if (file === '-' || (await isFolder(fs, ctx, file))) return true;
   return false;
@@ -311,7 +311,7 @@ const uniq: Fix = async (args, ctx, next, fs) => {
   const operands = operandsOf(args, valued);
   if (args.includes('--help')) return next(args);
   if (operands.length > 2) return usageError('uniq', `extra operand ‘${operands[2]!}’`);
-  // Repeated lines and unique lines at once: no line is both (T373).
+  // Repeated lines and unique lines at once: no line is both.
   const has = (long: string, letter: string) => args.some((arg) => arg === long || (!arg.startsWith('--') && arg.startsWith('-') && arg.includes(letter)));
   const missing = operands[0] !== undefined && operands[0] !== '-' && !(await fs.exists(fs.resolvePath(ctx.cwd, operands[0])));
   if (has('--repeated', 'd') && has('--unique', 'u') && !missing && operands.length < 2) return { stdout: '', stderr: '', exitCode: 0 };
@@ -322,7 +322,7 @@ const uniq: Fix = async (args, ctx, next, fs) => {
     await writeOutput(fs, fs.resolvePath(ctx.cwd, operands[1]!), shown);
     return { ...shown, stdout: '' };
   }
-  // `-i` folds only ASCII here: each other character's bytes hidden from it (T396).
+  // `-i` folds only ASCII here: each other character's bytes hidden from it.
   const folds = args.some((arg) => arg === '--ignore-case' || /^-[a-z]*i/.test(arg));
   const typedInput = folds ? (operands.length === 0 || operands[0] === '-' ? new TextDecoder().decode(inputBytes(ctx)) : await fs.readFile(fs.resolvePath(ctx.cwd, operands[0]!)).catch(() => null)) : null;
   if (typedInput !== null && /[^\x00-\x7f]/.test(typedInput)) {
@@ -348,9 +348,9 @@ const SED_VALUED = new Set(['-e', '-f', '-l', '--expression', '--file']);
 const WRITE_FLAG = /^((?:\d+|\$|\/[^/]*\/)?,?(?:\d+|\$|\/[^/]*\/)?s(.)(?:(?!\2).|\\.)*\2(?:(?!\2).|\\.)*\2[gip0-9]*)w +(.+)$/;
 
 // A script's one-line `a\text`, `i\text` and `c\text`, as GNU reads them, and
-// `T`, with no label ending the script (T320).
+// `T`, with no label ending the script.
 function sedScript(script: string): string {
-  // Written where the line is printed, in its place among the others (T332).
+  // Written where the line is printed, in its place among the others.
   let text = script.replace(/^((?:\d+|\$|\/[^/]*\/)?\s*[aic])\\(?=[^\n])/, '$1\\\n').replace(/(?:^|(?<=[;\s]))(\d+),~(\d+)/g, (_, from: string, multiple: string) => `${from},${Number(multiple) === 0 ? from : (Math.floor(Number(from) / Number(multiple)) + 1) * Number(multiple)}`).replace(/(^|[;\s\d$/gi])w\s+\/dev\/(?:stdout|fd\/1)\s*$/, '$1p');
   // just-bash's `T` never sees a substitution end, so `t` past a `b`.
   let count = 0;
@@ -454,8 +454,8 @@ const sed: Fix = async (typed, ctx, next, fs) => {
       await fs.writeFile(`${path.slice(0, at)}${suffix.includes('*') ? suffix.replaceAll('*', name) : `${name}${suffix}`}`, content).catch(() => undefined);
     }
   }
-  // A file it can't read is passed over, and the status says so (T351), as is a
-  // folder (T365).
+  // A file it can't read is passed over, and the status says so, as is a
+  // folder.
   const gone: string[] = [];
   const folders: string[] = [];
   for (const file of operands) {
@@ -474,7 +474,7 @@ const sed: Fix = async (typed, ctx, next, fs) => {
     const result = await next(kept);
     return { ...result, stderr: `${passedWords}${result.stderr}`, exitCode: result.exitCode === 0 ? passedStatus : result.exitCode };
   }
-  // `l N` alone: just-bash's `l` takes no width (T374).
+  // `l N` alone: just-bash's `l` takes no width.
   const wrapped = scriptAt0 < 0 ? null : /^(\d+|\$)?l\s+(\d+)$/.exec(script);
   if (wrapped !== null) return sedList(wrapped[1] ?? '', Number(wrapped[2]), list, scriptAt0, next);
   const scriptAt = list.findIndex((arg) => !isOption(arg));
@@ -489,7 +489,7 @@ const sed: Fix = async (typed, ctx, next, fs) => {
 };
 
 // `date -d` as GNU reads it, always in UTC, as `date` prints UTC here: just-bash
-// reads a date in the browser's zone (T321).
+// reads a date in the browser's zone.
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const UNITS: Readonly<Record<string, number>> = { sec: 1, second: 1, min: 60, minute: 60, hour: 3600, day: 86_400, week: 604_800, fortnight: 1_209_600 };
@@ -515,7 +515,7 @@ function readDate(typed: string, now: Date): number | null {
     seconds = 0;
   };
   const monthOf = (word: string) => MONTHS.indexOf(word.slice(0, 3));
-  // A number of minutes east of UTC, after a time (T395).
+  // A number of minutes east of UTC, after a time.
   take(/(?<=\d\s*)([-+])(\d{2}):?(\d{2})$/, (m) => (shift -= (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 3600 + Number(m[3]) * 60)));
   take(/\b(\d{4})-(\d{1,2})-(\d{1,2})(?=$|[\st])/, (m) => dateAt(m[1]!, Number(m[2]) - 1, m[3]!)) ||
     take(/\b(\d{4})(\d{2})(\d{2})\b/, (m) => dateAt(m[1]!, Number(m[2]) - 1, m[3]!)) ||
@@ -583,7 +583,7 @@ const dateValues = (text: string) =>
 
 const ISO: Readonly<Record<string, string>> = { date: '+%F', hours: '+%FT%H+00:00', minutes: '+%FT%H:%M+00:00', seconds: '+%FT%T+00:00', ns: '+%FT%T,%N+00:00' };
 const ISO_WORDS = 'Valid arguments are:\n  - ‘hours’\n  - ‘minutes’\n  - ‘date’\n  - ‘seconds’\n  - ‘ns’\n';
-// `%q`, the quarter, which just-bash's `date` doesn't have (T373).
+// `%q`, the quarter, which just-bash's `date` doesn't have.
 const ZONES: Readonly<Record<string, string>> = { '%:z': '+00:00', '%::z': '+00:00:00', '%:::z': '+00' };
 const quarterMarks = (format: string) => format.replace(/%%|%q|%:{1,3}z/g, (spec) => (spec === '%q' ? '\u0004%m\u0004' : (ZONES[spec] ?? spec)));
 const quarters = (text: string) => text.replace(/\u0004(\d+)\u0004/g, (_, month: string) => String(Math.ceil(Number(month) / 3)));
@@ -625,7 +625,7 @@ const env: Fix = async (args, ctx, next, fs) => {
   const words = args.filter((arg) => !isOption(arg) && arg !== '-');
   const lists = words.every((word) => word.includes('=')) || words.at(-1) === 'env';
   if (!lists) return result;
-  // `$?` and the positional parameters are no variables (T337).
+  // `$?` and the positional parameters are no variables.
   const named = result.stdout.replace(/^(?:\?|#|@|\*|\d+|BASH|BASH_VERSION)=.*\n/gm, '');
   // just-bash adds the working folder to an emptied environment.
   const emptied = args.includes('-i') || args.includes('--ignore-environment') || args[0] === '-';
@@ -636,7 +636,7 @@ const env: Fix = async (args, ctx, next, fs) => {
 // `xargs`' options that take a value.
 const XARGS_VALUED = /^-([IdnPsLaE])(.+)$/;
 
-// `-d` with an empty item, which just-bash's `-0` drops (T396): run here, each
+// `-d` with an empty item, which just-bash's `-0` drops: run here, each
 // batch by `-n`.
 async function eachBatch(items: readonly string[], list: readonly string[], command: readonly string[], ctx: Context): Promise<Output> {
   const size = list.includes('-n') ? Number(list[list.lastIndexOf('-n') + 1]) : items.length;
@@ -763,7 +763,7 @@ async function withContents(shown: string, operands: readonly string[], intoFold
   return lines;
 }
 
-// What GNU's `cp` and `mv` refuse before they touch anything, in its words (T369).
+// What GNU's `cp` and `mv` refuse before they touch anything, in its words.
 async function refusedMove(name: 'cp' | 'mv', args: readonly string[], operands: readonly string[], ctx: Context, fs: TerminalFs): Promise<Output | null> {
   if (operands.length < 2 || args.some((arg) => arg.startsWith('-t') || arg.startsWith('--target'))) return null;
   const recursive = name === 'mv' || args.some((arg) => arg === '--recursive' || /^-[a-zA-Z]*[rRa]/.test(arg));
@@ -774,7 +774,7 @@ async function refusedMove(name: 'cp' | 'mv', args: readonly string[], operands:
   let stderr = '';
   for (const typed of operands.slice(0, -1)) {
     const source = typed.replace(/(.)\/+$/, '$1');
-    // An empty name is no name at all, and a final slash a folder's (T378, T385).
+    // An empty name is no name at all, and a final slash a folder's.
     if (typed === '' || (await notFolder(fs, ctx, typed)) === 'Not a directory') {
       stderr += `${name}: cannot stat '${typed}': ${typed === '' ? 'No such file or directory' : 'Not a directory'}\n`;
       continue;
@@ -831,7 +831,7 @@ const copy =
     return copied === result.stdout ? result : { ...result, stdout: copied };
   };
 
-// Two folders, one level down: `-r` isn't listed (T366).
+// Two folders, one level down: `-r` isn't listed.
 async function diffFolders(left: string, right: string, options: readonly string[], ctx: Context, next: Next, fs: TerminalFs): Promise<Output> {
   const [a, b] = [left, right].map((path) => path.replace(/(.)\/+$/, '$1')) as [string, string];
   const [inLeft, inRight] = await Promise.all([a, b].map((path) => fs.readdir(fs.resolvePath(ctx.cwd, path))));
@@ -871,7 +871,7 @@ const diff: Fix = async (args, ctx, next, fs) => {
   const operands = args.filter((arg) => !isOption(arg));
   if (operands.length < 2) return failed(`diff: missing operand after ‘${operands[0] ?? 'diff'}’\ndiff: ${tryHelp('diff')}`, 2);
   if (operands.length > 2) return failed(`diff: extra operand ‘${operands[2]!}’\ndiff: ${tryHelp('diff')}`, 2);
-  // A folder beside a file: the file of that name in the folder (T345).
+  // A folder beside a file: the file of that name in the folder.
   const [first, second] = await Promise.all(operands.slice(0, 2).map((operand) => (operand === '-' || operand.startsWith('/dev/fd/') ? null : fs.stat(fs.resolvePath(ctx.cwd, operand)).catch(() => null))));
   const folderOf = (stat: typeof first) => stat?.isDirectory === true;
   if (folderOf(first) && folderOf(second)) return diffFolders(operands[0]!, operands[1]!, args.filter(isOption), ctx, next, fs);
@@ -1079,7 +1079,7 @@ const sort: Fix = async (args, ctx, next, fs) => {
   return { stdout: '', stderr: '', exitCode: 0 };
 };
 
-// `-size -1k` as GNU rounds it, up to a whole unit (T322); a folder here counts
+// `-size -1k` as GNU rounds it, up to a whole unit; a folder here counts
 // as GNU's 4096 bytes.
 function findSize(args: readonly string[]): string[] {
   const list: string[] = [];
@@ -1098,8 +1098,8 @@ function findSize(args: readonly string[]): string[] {
 const FIND_START = /^(?:-|\(|!)/;
 
 // `find`'s expression where it holds `-exec … \;`: the status of each command is
-// a test (T363), which just-bash doesn't read, and `{}` goes anywhere in a word
-// (T335). Each plain test is asked of just-bash once, for every path.
+// a test, which just-bash doesn't read, and `{}` goes anywhere in a word
+//. Each plain test is asked of just-bash once, for every path.
 type FindNode = { kind: 'and' | 'or'; left: FindNode; right: FindNode } | { kind: 'not'; inner: FindNode } | { kind: 'exec'; words: string[] } | { kind: 'print'; end: string } | { kind: 'test'; words: string[] } | { kind: 'always'; value: boolean };
 
 const FIND_GLOBAL = new Set(['-maxdepth', '-mindepth']);
@@ -1258,7 +1258,7 @@ const mkdir: Fix = async (args, ctx, next, fs) => {
   }
   const options = args.filter((arg) => isOption(arg));
   const parents = options.some((arg) => arg === '--parents' || /^-[a-zA-Z]*p/.test(arg));
-  // A name that's taken, or under a file, before anything would change (T396).
+  // A name that's taken, or under a file, before anything would change.
   const taken = (typed: string, why: string) => `mkdir: cannot create directory ‘${typed}’: ${why}\n`;
   let refused = '';
   const kept: string[] = [];
@@ -1296,7 +1296,7 @@ const mkdir: Fix = async (args, ctx, next, fs) => {
 };
 
 // A pattern of `grep`'s basic or extended syntax as the extended syntax just-bash
-// takes (T318), what GNU says of it, and whether it holds a back reference.
+// takes, what GNU says of it, and whether it holds a back reference.
 const GREP_VALUED = new Set(['-e', '-f', '-m', '-A', '-B', '-C', '--regexp', '--file', '--max-count', '--include', '--exclude', '--exclude-dir']);
 const POSIX_CLASS: Readonly<Record<string, string>> = { alpha: 'a-zA-Z', digit: '0-9', alnum: 'a-zA-Z0-9', upper: 'A-Z', lower: 'a-z', space: ' \\t\\n\\r\\f\\v', blank: ' \\t', punct: '!-\\/:-@\\[-`{-~', print: ' -~', graph: '!-~', cntrl: '\\x00-\\x1f\\x7f', xdigit: '0-9A-Fa-f' };
 
@@ -1346,7 +1346,7 @@ function translated(pattern: string, basic: boolean) {
         add(next);
       }
     } else if (!basic && char === '*' && (at === 0 || /(^|[^\\])[(|]$/.test(pattern.slice(0, at)))) {
-      // GNU's reading: nothing to repeat, so nothing there (T373).
+      // GNU's reading: nothing to repeat, so nothing there.
       if (!warnings.includes(STAR_START)) warnings.push(STAR_START);
     } else if (basic && /[+?|(){}]/.test(char)) add(`\\${char}`);
     else if (basic && char === '*' && (at === 0 || /\\[(|]$/.test(pattern.slice(Math.max(0, at - 2), at)))) add('\\*');
@@ -1367,8 +1367,8 @@ function translated(pattern: string, basic: boolean) {
 }
 
 // `grep` where just-bash's can't do it: a back reference, `-P`'s lookaround, and
-// a file name for standard input (T318), over JavaScript's regular expressions.
-// A pattern that never ends meets the worker's guard (research R26).
+// a file name for standard input, over JavaScript's regular expressions.
+// A pattern that never ends meets the worker's guard (terminal research R26).
 async function jsGrep(patterns: readonly string[], flags: string, files: readonly string[], ctx: Context, fs: TerminalFs, most = Infinity): Promise<Output> {
   const has = (letter: string) => flags.includes(letter);
   let source = patterns.map((pattern) => `(?:${pattern})`).join('|');
@@ -1417,7 +1417,7 @@ async function jsGrep(patterns: readonly string[], flags: string, files: readonl
   return { stdout, stderr, exitCode: stderr !== '' && !(has('q') && selected) ? 2 : selected ? 0 : 1 };
 }
 
-// `-nA1` as `-n -A 1`, so an option's value is told from the rest (T333).
+// `-nA1` as `-n -A 1`, so an option's value is told from the rest.
 function grepOptions(args: readonly string[]): string[] {
   const list: string[] = [];
   for (let at = 0; at < args.length; at += 1) {
@@ -1462,7 +1462,7 @@ const grep: Fix = async (typed, ctx, next, fs) => {
   if (typed.includes('--help')) return next(typed);
   const lastTyped = typed.at(-1);
   if (lastTyped !== undefined && GREP_VALUED.has(lastTyped)) return failed(`${lastTyped.startsWith('--') ? `grep: option '${lastTyped}' requires an argument` : `grep: option requires an argument -- '${lastTyped[1]!}'`}\n${GREP_USAGE}`, 2);
-  // Long forms as their letters, which the rest reads (T387).
+  // Long forms as their letters, which the rest reads.
   let args = grepOptions(typed.flatMap((arg) => {
     const long = /^--(regexp|file|max-count)=(.*)$/s.exec(arg);
     return long === null ? [arg] : [`-${{ regexp: 'e', file: 'f', 'max-count': 'm' }[long[1]!]!}`, long[2]!];
@@ -1481,7 +1481,7 @@ const grep: Fix = async (typed, ctx, next, fs) => {
   const patternAt = given.length > 0 ? given : operandStart >= 0 ? [operandStart] : [];
   if (patternAt.length === 0) return failed(`Usage: grep [OPTION]... PATTERNS [FILE]...\n${tryHelp('grep')}`, 2);
   let files = args.filter((arg, at) => !isOption(arg) && !GREP_VALUED.has(args[at - 1] ?? '') && !patternAt.includes(at));
-  // A file that is also where the output goes isn't read (T355), unless what's
+  // A file that is also where the output goes isn't read, unless what's
   // printed can't grow it.
   const output = ctx.env.get(OUTPUT_FILE);
   let selfRead = '';
@@ -1523,7 +1523,7 @@ const grep: Fix = async (typed, ctx, next, fs) => {
   const named = flags.includes('H') || (files.length === 0 && /[lL]/.test(flags) && !flags.includes('r') && !flags.includes('R'));
   const recursive = /[rR]/.test(flags);
   // With `-r` and no file: the working folder, its names with no `./`, where a
-  // typed `.` keeps it (T353).
+  // typed `.` keeps it.
   if (recursive && files.length === 0) list.push('.');
   if (recursive && files[0] === './' && files.length === 1) list[list.lastIndexOf('./')] = '.';
   const dotted = recursive && files.length === 1 && (files[0] === '.' || files[0] === './') && !flags.includes('h');
@@ -1550,13 +1550,13 @@ const grep: Fix = async (typed, ctx, next, fs) => {
 
 // `awk`: what can be done around just-bash's. `-v` and an operand `NAME=value`
 // reach the built-in variables by the program; `length` alone; `RS` by the input;
-// GNU's words and statuses. The rest of its language is in research R25 (T319).
+// GNU's words and statuses. The rest of its language is in terminal research R25.
 const AWK_VALUED = new Set(['-F', '-v', '-f', '--field-separator', '--assign', '--file']);
 const AWK_USAGE = 'Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] \'program\' file ...\n';
 const awkString = (value: string) => `"${value.replace(/["]/g, '\\"')}"`;
 
 // What `system`, `strftime`, `asort` and `length` of an array do in gawk, written
-// in the language just-bash's `awk` has (T358). Its `for (k in x)` finds an array
+// in the language just-bash's `awk` has. Its `for (k in x)` finds an array
 // by the name written there, so a function for each array, not a parameter.
 const AWK_SYSTEM = 'function __cvsystem(c,l,p,n){c="(" c ")\\necho $?";while((c | getline l)>0){if(n)print p;p=l;n=1}close(c);return p+0}';
 const AWK_STRFTIME = `function __cvstrftime(f,t,u,c,l){if(f=="")f="%a %b %e %H:%M:%S %Z %Y";c="date -u";if(t!="")c=c" -d @"(t+0);gsub(/'/,"'\\\\''",f);c=c" '+"f"'";c | getline l;close(c);return l}`;
@@ -1587,7 +1587,7 @@ function awkBuiltins(text: string): string {
 }
 
 // What's left of a program without its `BEGIN` rules and functions: nothing, and
-// `awk` never opens its operands (T364).
+// `awk` never opens its operands.
 function onlyBegin(text: string): boolean {
   let left = '';
   for (let at = 0; at < text.length; at += 1) {
@@ -1625,7 +1625,7 @@ const awkArguments = (text: string) => {
 };
 const awkFormats = (format: string) => (format.replace(/%%/g, '').match(/%[-+ #0-9.]*[a-zA-Z]/g) ?? []).length;
 
-// gawk's words where just-bash's `awk` has none, by the program's text (T374).
+// gawk's words where just-bash's `awk` has none, by the program's text.
 function awkPrintf(text: string): string {
   return text.replace(new RegExp(`\\bprintf\\s+(${AWK_STRING.source})((?:\\s*,[^;}\\n]*)?)`, 'g'), (_, format: string, rest: string) => {
     const typed = format.replace(/%([-+ #0-9.]*)u/g, '%$1d');
@@ -1673,7 +1673,7 @@ const awk: Fix = async (args, ctx, next, fs) => {
     const at = each.indexOf('=');
     return `${each.slice(0, at)}=${awkString(each.slice(at + 1))}`;
   });
-  // A folder is passed over, with a warning (T365).
+  // A folder is passed over, with a warning.
   let warnings = '';
   for (const file of list.slice(program + 1)) {
     if (isOption(file) || !(await isFolder(fs, ctx, file))) continue;
@@ -1684,7 +1684,7 @@ const awk: Fix = async (args, ctx, next, fs) => {
   const withWarnings = (result: Output) => (warnings === '' ? result : { ...result, stderr: `${warnings}${result.stderr}` });
   // `-` alone is standard input, as no operand is.
   if (list.slice(program + 1).filter((arg) => !isOption(arg)).join() === '-') list.splice(list.lastIndexOf('-'), 1);
-  // `-` beside files: it's read in its place, all as one input (T396).
+  // `-` beside files: it's read in its place, all as one input.
   let joined: string | undefined;
   const beside = list.slice(program + 1).filter((arg) => !isOption(arg));
   if (beside.includes('-')) {
@@ -1702,11 +1702,11 @@ const awk: Fix = async (args, ctx, next, fs) => {
       for (const file of beside) list.splice(list.lastIndexOf(file), 1);
     }
   }
-  // Only `BEGIN` rules: its operands are words of `ARGV`, never opened (T364).
+  // Only `BEGIN` rules: its operands are words of `ARGV`, never opened.
   const begins = onlyBegin(text);
   const named = begins ? list.slice(program + 1).filter((arg) => !isOption(arg)) : [];
   if (begins) for (const file of named) list.splice(list.lastIndexOf(file), 1);
-  // gawk stops at the first file it can't open, with no `END` (T351), naming a
+  // gawk stops at the first file it can't open, with no `END`, naming a
   // place in the program only once a rule has seen a record.
   const operandList = list.slice(program + 1).filter((arg) => !isOption(arg) && arg !== '-');
   let unopened: { file: string; located: boolean } | null = null;
@@ -1727,7 +1727,7 @@ const awk: Fix = async (args, ctx, next, fs) => {
   list[program] = `${argv}${unopened === null ? '' : 'END{exit}\n'}${assigned.length > 0 ? `BEGIN{${assigned.join(';')}}\n` : ''}${asArgv ? made.replace(/("(?:[^"\\]|\\.)*")|\bARGC\b|\bARGV\b/g, (word, quoted?: string) => quoted ?? `__cv${word.toLowerCase()}`) : made}${/__cvint\(/.test(made) ? '\nfunction __cvint(x){x=x+0;return x<0?-__cvfl(-x):__cvfl(x)}\nfunction __cvfl(x){return x-(x%1)}' : ''}`;
   let input: string | undefined = joined;
   const operands = list.slice(program + 1).filter((arg) => !isOption(arg));
-  // gawk's name for standard input, once it has a record (T345).
+  // gawk's name for standard input, once it has a record.
   if (operands.length === 0 && /\bFILENAME\b/.test(text)) list[program] = `NR==1{FILENAME="-"}\n${list[program]!}`;
   if (records !== null && operands.length <= 1) {
     const separator = records[1]!;
@@ -1754,7 +1754,7 @@ const awk: Fix = async (args, ctx, next, fs) => {
   return result;
 };
 
-// `wc` over bytes, in GNU's widths (T365, T373).
+// `wc` over bytes, in GNU's widths.
 const WC_LONG: Readonly<Record<string, string>> = { '--lines': 'l', '--words': 'w', '--chars': 'm', '--bytes': 'c' };
 const WC_ORDER = 'lwmc';
 
@@ -1770,7 +1770,7 @@ const wc: Fix = async (args, ctx, next, fs) => {
     else if (/^-[lwmc]+$/.test(arg)) chosen += arg.slice(1);
     else return addTry('wc')(args, ctx, next, fs);
   }
-  // GNU refuses it before it counts anything (T385).
+  // GNU refuses it before it counts anything.
   if (files.includes('')) return failed('wc: invalid zero-length file name\n', 1);
   const shown = [...(chosen === '' ? 'lwc' : WC_ORDER)].filter((letter) => chosen === '' || chosen.includes(letter));
   const fromFile = ctx.env.get(INPUT_FILE) !== undefined;
@@ -1808,7 +1808,7 @@ const wc: Fix = async (args, ctx, next, fs) => {
   return { stdout, stderr, exitCode };
 };
 
-// `cut`, over bytes (T351, T352): `-b` counts bytes, `-c` UTF-8 characters.
+// `cut`, over bytes: `-b` counts bytes, `-c` UTF-8 characters.
 const CUT_LONG: Readonly<Record<string, string>> = { '--bytes': '-b', '--characters': '-c', '--fields': '-f', '--delimiter': '-d' };
 const UTF8_CHAR = /[\x00-\x7f\xc0-\xff][\x80-\xbf]*|[\x80-\xbf]/g;
 
@@ -1907,7 +1907,7 @@ const SEQ_VALUED = new Set(['-s', '--separator']);
 const seq: Fix = async (args, ctx, next, fs) => {
   if (args.includes('--help')) return next(args);
   const typed = unbundled(args.flatMap((arg) => (arg.startsWith('--separator=') ? ['-s', arg.slice(12)] : arg === '--equal-width' ? ['-w'] : [arg])), 's', '', true);
-  // Options end at the first number or `--`; what follows is all operands (T386).
+  // Options end at the first number or `--`; what follows is all operands.
   const list: string[] = [];
   const operands: string[] = [];
   for (let at = 0; at < typed.length; at += 1) {
@@ -1930,7 +1930,7 @@ const seq: Fix = async (args, ctx, next, fs) => {
   return addTry('seq')([...list, ...operands], ctx, next, fs);
 };
 
-// `tr`, over bytes as GNU's (T356).
+// `tr`, over bytes as GNU's.
 type TrItem = { byte: number } | { from: number; to: number; text: string } | { className: string } | { fill: number; count: number | null };
 
 const TR_ESCAPES: Readonly<Record<string, number>> = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, '\\': 92 };
@@ -2111,7 +2111,7 @@ const tr: Fix = async (args, ctx, next) => {
   return bytesOutput(out.subarray(0, size), warning);
 };
 
-// `basename` and `dirname`, here, as `--` and an operand like `-a` are theirs (T386).
+// `basename` and `dirname`, here, as `--` and an operand like `-a` are theirs.
 const lastPart = (path: string) => (/^\/+$/.test(path) ? '/' : path.replace(/\/+$/, '').split('/').at(-1)!);
 const basename: Fix = async (args, ctx, next) => {
   if (args.includes('--help')) return next(args);
@@ -2135,7 +2135,7 @@ const basename: Fix = async (args, ctx, next) => {
   if (!multiple && operands.length === 2) suffix = operands.pop()!;
   const shown = operands.map((operand) => {
     const name = lastPart(operand);
-    // A suffix that is the whole name stays (T373).
+    // A suffix that is the whole name stays.
     return `${suffix !== '' && name !== suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name}\n`;
   });
   return { stdout: shown.join(''), stderr: '', exitCode: 0 };
@@ -2160,18 +2160,18 @@ const dirname: Fix = async (args, ctx, next) => {
 const pwd: Fix = async (args, ctx, next) => {
   const bad = args.find((arg) => isOption(arg) && arg !== '--' && !/^-[LP]+$/.test(arg));
   if (bad !== undefined && !args.includes('--help')) return failed(`bash: pwd: ${bad.slice(0, 2)}: invalid option\npwd: usage: pwd [-LP]\n`, 2);
-  // A folder reached by exactly two slashes keeps them (T375).
+  // A folder reached by exactly two slashes keeps them.
   const shown = ctx.env.get('PWD') ?? '';
   return /^\/\/(?!\/)/.test(shown) && !args.some((arg) => /^-L*P/.test(arg) || arg === '--help') ? { stdout: `${shown}\n`, stderr: '', exitCode: 0 } : next(args);
 };
 
 const TREE_USAGE = 'usage: tree [-acdfghilnpqrstuvxACDFJQNSUX] [-L level [-R]] [-H [-]baseHREF]\n\t[-T title] [-o filename] [-P pattern] [-I pattern] [--gitignore]\n\t[--gitfile[=]file] [--matchdirs] [--metafirst] [--ignore-case]\n\t[--nolinks] [--hintro[=]file] [--houtro[=]file] [--inodes] [--device]\n\t[--sort[=]name] [--dirsfirst] [--filesfirst] [--filelimit[=]#] [--si]\n\t[--du] [--prune] [--charset[=]X] [--timefmt[=]format] [--fromfile]\n\t[--fromtabfile] [--fflinks] [--info] [--infofile[=]file] [--noreport]\n\t[--hyperlink] [--scheme[=]schema] [--authority[=]host] [--opt-toggle]\n\t[--compress[=]#] [--condense] [--version] [--help]\n\t[--] [directory ...]\n';
 
-// `tree -f` names a path as given, and `-L` takes a positive number (T340).
+// `tree -f` names a path as given, and `-L` takes a positive number.
 const tree: Fix = async (args, ctx, next, fs) => {
   if (args.includes('--help')) return next(args);
   if (args.at(-1) === '-L') return failed('tree: Missing argument to -L option.\n', 1);
-  // What `--help` doesn't list, as `tree` refuses what it doesn't know (T388).
+  // What `--help` doesn't list, as `tree` refuses what it doesn't know.
   const wrong = unlisted(args.filter((_, at) => args[at - 1] !== '-L').map((arg) => arg.replace(/^(-[adf]*L).+$/, '$1')), 'adLf', []);
   if (wrong !== null) return failed(`tree: Invalid argument ${wrong.startsWith('--') ? `\`${wrong}'` : `-\`${wrong[1]!}'`}.\n${TREE_USAGE}`, 1);
   for (const [at, arg] of args.entries()) {
@@ -2181,7 +2181,7 @@ const tree: Fix = async (args, ctx, next, fs) => {
   const roots = args.filter((arg, at) => !isOption(arg) && args[at - 1] !== '-L');
   const options = args.filter((arg) => !roots.includes(arg));
   // Each root in its place: one that isn't a folder is a line of its own, and only
-  // a missing one fails (T360).
+  // a missing one fails.
   let body = '';
   let folders = 0;
   let files = 0;
@@ -2208,7 +2208,7 @@ const tree: Fix = async (args, ctx, next, fs) => {
 };
 
 // `-f`'s paths as given, and the lines `tree` draws, where just-bash's are ASCII
-// (T370).
+//.
 function treeNames(listing: string, root: string, args: readonly string[], ctx: Context): string {
   let text = listing;
   if (args.some((arg) => /^-[a-zA-Z]*f/.test(arg))) {
@@ -2224,7 +2224,7 @@ const COLORS = new Set(['always', 'yes', 'force', 'never', 'no', 'none', 'auto',
 const ls: Fix = async (args, ctx, next, fs) => {
   const color = args.find((arg) => arg.startsWith('--color='))?.slice(8);
   if (color !== undefined && !COLORS.has(color)) return failed(`ls: invalid argument ‘${color}’ for ‘--color’\nValid arguments are:\n  - ‘always’, ‘yes’, ‘force’\n  - ‘never’, ‘no’, ‘none’\n  - ‘auto’, ‘tty’, ‘if-tty’\n${tryHelp('ls')}`, 1);
-  // No name, or a final slash on a file: each said, and the rest listed (T378, T385).
+  // No name, or a final slash on a file: each said, and the rest listed.
   let said = '';
   const kept: string[] = [];
   for (const arg of args) {
@@ -2256,9 +2256,9 @@ const touch: Fix = async (args, ctx, next, fs) => {
   return { ...result, stderr: `${said}${stderr}`, exitCode: said === '' ? result.exitCode : 1 };
 };
 
-// `cat`: a file that's also where its output is being added isn't read (T355).
+// `cat`: a file that's also where its output is being added isn't read.
 const cat: Fix = async (typed, ctx, next, fs) => {
-  // No name, or a final slash on a file: said in their place (T378, T385).
+  // No name, or a final slash on a file: said in their place.
   let said = '';
   const args: string[] = [];
   for (const arg of typed) {
@@ -2285,7 +2285,7 @@ const cat: Fix = async (typed, ctx, next, fs) => {
   return { ...result, stderr: `${refused}${result.stderr}`, exitCode: 1 };
 };
 
-// `tee` to a folder says so, and writes the rest (T365).
+// `tee` to a folder says so, and writes the rest.
 const tee: Fix = async (args, ctx, next, fs) => {
   if (args.includes('--help')) return next(args);
   const folders: string[] = [];
@@ -2295,7 +2295,7 @@ const tee: Fix = async (args, ctx, next, fs) => {
   return { ...result, stderr: `${folders.map((file) => `tee: ${file}: Is a directory\n`).join('')}${result.stderr}`, exitCode: 1 };
 };
 
-// An empty name isn't looked for (T373).
+// An empty name isn't looked for.
 const which: Fix = async (args, ctx, next, fs) => {
   if (args.includes('--help') || !args.includes('')) return addTry('which')(args, ctx, next, fs);
   const rest = args.filter((arg) => arg !== '');
@@ -2304,7 +2304,7 @@ const which: Fix = async (args, ctx, next, fs) => {
   return { ...result, exitCode: 1 };
 };
 
-// `rm`: what GNU refuses by the name alone (T377, T385), each said and the rest
+// `rm`: what GNU refuses by the name alone, each said and the rest
 // gone on with.
 const rm: Fix = async (args, ctx, next, fs) => {
   if (args.includes('--help')) return next(args);
@@ -2340,7 +2340,7 @@ const rm: Fix = async (args, ctx, next, fs) => {
   return { ...result, stderr: `${said}${result.stderr}`, exitCode: result.exitCode || status };
 };
 
-// `--` ends the options (T386): it goes, and what looks like an option past it is
+// `--` ends the options: it goes, and what looks like an option past it is
 // read as a path.
 const pastDashes =
   (fix: Fix): Fix =>
@@ -2352,7 +2352,7 @@ const pastDashes =
     return rest.some(isOption) ? { ...result, stderr: result.stderr.replace(/(^|[ '‘])\.\/(-)/gm, '$1$2') } : result;
   };
 
-// GNU's long options (T387), `=` after one that takes a value and `?` after one that
+// GNU's long options, `=` after one that takes a value and `?` after one that
 // may: a shortened name
 // that's still unique is that name, a value may be the next word, and a name that
 // could be two says so. `short` are the letters that take a value, and `stops`

@@ -1,10 +1,10 @@
 // The location line: city, region and the country's common English name
-// (research R7).
+// (cv-page research R7).
 import { describe, expect, test } from 'vitest';
 import { COUNTRY_CODES } from '../../../tools/content-check/src/countries.ts';
 import { countryName, locationLine } from '../src/format/location.ts';
 
-describe("004-cv-page-FR-008: the location shows the city, the region and the country's English name", () => {
+describe("PAGE-008: the location shows the city, the region and the country's English name", () => {
   test('a city and a country code', () => {
     expect(locationLine({ city: 'Timișoara', countryCode: 'RO' })).toBe('Timișoara, Romania');
   });

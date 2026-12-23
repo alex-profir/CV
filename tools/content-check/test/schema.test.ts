@@ -23,7 +23,7 @@ function position(text: string, needle: string, n = 1): { line: number; column: 
   return { line: before.split('\n').length, column: index - before.lastIndexOf('\n') };
 }
 
-describe('002-cv-content-FR-001: the check uses the official JSON Resume 1.3.1 schema', () => {
+describe('CONTENT-001: the check uses the official JSON Resume 1.3.1 schema', () => {
   test('reads schema.json from the installed @jsonresume/schema 1.3.1', () => {
     const { schema, version } = loadOfficialSchema();
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'node_modules/@jsonresume/schema/package.json'), 'utf8'));
@@ -49,7 +49,7 @@ describe('002-cv-content-FR-001: the check uses the official JSON Resume 1.3.1 s
   });
 });
 
-describe('002-cv-content-FR-007: the CV is validated against the official schema, made strict', () => {
+describe('CONTENT-007: the CV is validated against the official schema, made strict', () => {
   test('the derived schema differs only by additionalProperties false and removed formats', () => {
     const { schema: official } = loadOfficialSchema();
     const before = structuredClone(official);
@@ -88,7 +88,7 @@ describe('002-cv-content-FR-007: the CV is validated against the official schema
   });
 });
 
-describe('002-cv-content-FR-008: fields outside the standard are rejected at every depth', () => {
+describe('CONTENT-008: fields outside the standard are rejected at every depth', () => {
   const cases: { name: string; change: (resume: Json) => void; subject: string; key: string }[] = [
     { name: 'basics.picture', change: (r) => (r.basics.picture = 'https://cdn.test/me.jpg'), subject: 'basics.picture', key: '"picture"' },
     { name: 'work[0].featured', change: (r) => (r.work[0].featured = true), subject: 'work[0].featured', key: '"featured"' },

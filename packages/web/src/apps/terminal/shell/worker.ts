@@ -1,4 +1,4 @@
-// The shell worker's entry (006 contracts/shell-worker.md, research R26,
+// The shell worker's entry (terminal contracts/shell-worker.md, terminal research R26,
 // R34, R39): no-network.ts first, so nothing in the worker can make a
 // request; then the adapter on the site's CV, warmed with one `true`, and
 // the messages of the protocol, one at a time.

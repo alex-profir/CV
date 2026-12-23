@@ -1,4 +1,4 @@
-// The pdf part (011 research R12): each defect of the built PDF is reported
+// The pdf part (cv-pdf research R12): each defect of the built PDF is reported
 // by name. The fixture sites are `minimal/` with a `cv.pdf` printed from its
 // own /cv as the build prints it, with one defect each.
 import fs from 'node:fs';
@@ -42,7 +42,7 @@ async function pdfLines(pdf: Buffer): Promise<string[]> {
   return report.problems.map(renderProblem);
 }
 
-describe('011-cv-pdf-FR-040: the pdf part reports each defect by name', () => {
+describe('PDF-040: the pdf part reports each defect by name', () => {
   test("minimal/'s /cv printed as the build prints it passes", async () => {
     expect(await pdfLines(await printMinimal())).toEqual([]);
   });

@@ -1,12 +1,12 @@
-// A desktop window (005 contracts/shell.md Desktop shell, research R3, R8):
+// A desktop window (os-shell contracts/shell.md Desktop shell, os-shell research R3, R8):
 // a section named by its title, its title bar, its content, which scrolls
 // on its own, the resize handles, and the pad during a keyboard move or
 // resize. A pointer down or focus reaching it brings it to the front
-// (FR-017, FR-030), and focus that doesn't follow a pointer, on an element
-// behind the dock or past the screen's edge, brings it into view (FR-067).
+// (SHELL-017, SHELL-030), and focus that doesn't follow a pointer, on an element
+// behind the dock or past the screen's edge, brings it into view (SHELL-067).
 // A minimized window stays mounted, hidden, so its content and scroll
-// position survive (FR-063); it stays drawn, inert, while it shrinks into
-// the dock (FR-069).
+// position survive (SHELL-063); it stays drawn, inert, while it shrinks into
+// the dock (SHELL-069).
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { idOf, viewOf } from '@cv/os-core';
@@ -27,14 +27,14 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
   const view = idOf(window);
   const section = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  // The spec view starts at the top; the app comes back where it was (007 research R3).
+  // The spec view starts at the top; the app comes back where it was (inspector research R3).
   useSpecScroll(content, state.specs[view]);
 
   // Opening grows the window in; minimizing shrinks it into its dock item,
   // or the site menu's title for About this site, and restoring grows it
-  // back out; maximizing and restoring the size move its box (research
+  // back out; maximizing and restoring the size move its box (os-shell research
   // R13, R20). A window mounted with the shell, or restored, doesn't animate. The reducer
-  // has already run, so focus doesn't wait (FR-071).
+  // has already run, so focus doesn't wait (SHELL-071).
   const isMaximized = maximized !== null;
   const mounted = useRef(false);
   const before = useRef({ minimized, isMaximized, geometry });
@@ -43,7 +43,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
     const opening = !mounted.current;
     const was = before.current;
     mounted.current = true;
-    // Nothing animates while a reload brings the windows back (012-settings FR-076).
+    // Nothing animates while a reload brings the windows back (SETTINGS-076).
     if (element === null || !canAnimate()) return;
     if (opening) {
       if (!minimized) animateIn(element);
@@ -65,7 +65,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
   });
 
   const onPointerDown = () => {
-    // Acting on the window ends its animation at once (FR-071).
+    // Acting on the window ends its animation at once (SHELL-071).
     finishMotion(section.current);
     dispatch({ type: 'focus', view });
   };
@@ -74,7 +74,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
   const session = state.session !== null && state.session.view === view ? state.session : null;
   // A keyboard move or resize puts the window where the visitor chose: the
   // focus it gives, to its pad and, when it ends, back into the window,
-  // leaves the window there (FR-021, FR-067).
+  // leaves the window there (SHELL-021, SHELL-067).
   const placed = useRef(false);
   const hadSession = useRef(false);
   useLayoutEffect(() => {
@@ -107,7 +107,7 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
     });
   };
 
-  // Geometry from state is state, not a design value (research R3). Until
+  // Geometry from state is state, not a design value (os-shell research R3). Until
   // measured, the style sheet places the pre-rendered window.
   const style: CSSProperties = placement === 'set' ? { left: geometry.x, top: geometry.y, width: geometry.width, height: geometry.height, zIndex: depth } : { zIndex: depth };
   return (
@@ -127,10 +127,10 @@ export function Window(props: ShellProps & { window: WindowState; depth: number;
         if (!focused) dispatch({ type: 'focus', view });
         reveal(event.target);
       }}
-      data-req="005-os-shell-FR-017 005-os-shell-FR-018 005-os-shell-FR-021 005-os-shell-FR-030 005-os-shell-FR-039 005-os-shell-FR-067 005-os-shell-FR-069 005-os-shell-FR-070 005-os-shell-FR-071"
+      data-req="SHELL-017 SHELL-018 SHELL-021 SHELL-030 SHELL-039 SHELL-067 SHELL-069 SHELL-070 SHELL-071"
     >
       <TitleBar {...props} session={session} />
-      <div ref={content} className="window-content" data-req="005-os-shell-FR-022">
+      <div ref={content} className="window-content" data-req="SHELL-022">
         <View view={view} apps={apps} resume={resume} siteData={siteData} shell="desktop" mac={mac} dispatch={dispatch} showingSpecs={state.specs[view] !== undefined} name={props.viewName(view)} />
       </div>
       {maximized === null && session === null && <ResizeHandles window={window} dispatch={dispatch} />}

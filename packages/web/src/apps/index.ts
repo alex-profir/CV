@@ -1,5 +1,5 @@
-// The apps, in dock and home screen order (005 FR-003, data-model.md App
-// declaration). Each declares its shells beside its code (Constitution V);
+// The apps, in dock and home screen order (SHELL-003, os-shell data-model.md App
+// declaration). Each declares its shells beside its code;
 // both shells read this one list through `appsFor`.
 import type { ReactNode } from 'react';
 import type { AppDeclaration, ShellName, WindowId } from '@cv/os-core';
@@ -11,10 +11,10 @@ import { playgroundApp } from './playground/app.tsx';
 import { settingsApp } from './settings/app.tsx';
 import { terminalApp } from './terminal/app.tsx';
 
-// What an app's content may ask of the shell (006 contracts/shell.md): the
+// What an app's content may ask of the shell (terminal contracts/shell.md): the
 // shell it is rendered in, to open the CV, the Playground, Files or About this
 // site as the dock or home screen does, with a target where it opens
-// (010-files-app research R11), and to leave as its window's close control or
+// (files research R11), and to leave as its window's close control or
 // Home does.
 export type OpenView = 'cv' | 'playground' | 'about' | 'files' | 'settings';
 export type AppOs = { shell: ShellName; open: (view: OpenView, target?: OpenTarget) => void; exit: () => void };
@@ -27,7 +27,7 @@ export type AppProps = { resume: Resume; siteData: SiteData; os: AppOs; window: 
 // the key shown beside it, as `aria-keyshortcuts` writes it (such as `F1`);
 // `disabled`, and `shortcut` when a function, are asked each time the menu
 // shows; `separatorBefore` and
-// `separatorAfter` draw a separator above or below it (008 contracts/shell.md).
+// `separatorAfter` draw a separator above or below it (playground contracts/shell.md).
 export type AppMenuItem = {
   key: string;
   label: string;
@@ -40,16 +40,16 @@ export type AppMenuItem = {
 };
 
 // os-core's declaration, with React components for the icon and content,
-// and the optional fields any app may give (006 contracts/shell.md):
+// and the optional fields any app may give (terminal contracts/shell.md):
 // `focusOnOpen`, a selector inside its content that takes focus in place of
 // its title; `WindowTitle`, its title bar's text in place of its name;
 // `menuItems`; `beforeClose`, asked before its window closes, which may hold
 // the close by answering 'wait' and calling `close` once the visitor has
-// answered (010-files-app contracts/files-app.md); `onClose`, called once its
+// answered (files contracts/files-app.md); `onClose`, called once its
 // window has closed; and, for an app
 // an address can open, `opensFromAddress`, which says whether this address is
 // one of its own, and `onOpenFromAddress`, called just before it opens so
-// (008 contracts/shell.md Opening from a link).
+// (playground contracts/shell.md Opening from a link).
 export type App = Omit<AppDeclaration<AppProps>, 'Icon' | 'Content'> & {
   Icon: () => ReactNode;
   Content: (props: AppProps) => ReactNode;

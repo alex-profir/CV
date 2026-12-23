@@ -1,4 +1,4 @@
-// The status bar (FR-012, FR-016, FR-062): the cursor's place, the indent,
+// The status bar (PLAY-012, PLAY-016, PLAY-062): the cursor's place, the indent,
 // the error count or `Checking…`, the `Tab moves focus` chip when it's on,
 // and the TypeScript version the engine runs.
 import { counted, fill, siteText } from '../../site-text.ts';
@@ -18,7 +18,7 @@ export function StatusBar() {
   const tabMovesFocus = useSession((state) => state.tabMovesFocus);
   const version = usePlayground().e()?.typescript ?? '';
   return (
-    <div className="playground-status" role="group" aria-label={words.label} data-req="008-typescript-playground-FR-016 008-typescript-playground-FR-062">
+    <div className="playground-status" role="group" aria-label={words.label} data-req="PLAY-016 PLAY-062">
       <span>{fill(words.position, cursor)}</span>
       <span>{fill(words.spaces, { n: INDENT })}</span>
       {checking ? (
@@ -36,7 +36,7 @@ export function StatusBar() {
       )}
       {tabMovesFocus && <span className="chip">{words.tabMovesFocus}</span>}
       <span className="status-gap" />
-      <span className="ts-version" data-req="008-typescript-playground-FR-012">
+      <span className="ts-version" data-req="PLAY-012">
         {fill(words.version, { version })}
       </span>
     </div>

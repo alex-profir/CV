@@ -1,4 +1,4 @@
-// Motion and transparency twins (012-settings research R8): a Lightning CSS
+// Motion and transparency twins (settings research R8): a Lightning CSS
 // visitor that makes the visitor's own request in Settings do what the
 // system's does, so no rule is written twice by hand.
 //

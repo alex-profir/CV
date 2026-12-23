@@ -1,5 +1,5 @@
 // A block's text as a site command prints it and a protected file holds it
-// (research R29, data-model.md Site command run): the visible text in
+// (terminal research R29, terminal data-model.md Site command run): the visible text in
 // reading order, list items marked `- `, links, times and controls by their
 // text, with no markup.
 import { describe, expect, test } from 'vitest';
@@ -28,7 +28,7 @@ const shown = (node: Node): string => {
   }
 };
 
-describe('006-terminal-FR-047 and 006-terminal-FR-057: blockText gives a block’s visible lines, as a command prints them', () => {
+describe('TERM-047 and TERM-057: blockText gives a block’s visible lines, as a command prints them', () => {
   for (const name of ['every-field', 'empty-sections'] as const) {
     test(`on the ${name} fixture, every printing command’s block`, async () => {
       const context = contextFor(name);

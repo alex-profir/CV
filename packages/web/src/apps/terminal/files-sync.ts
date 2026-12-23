@@ -1,4 +1,4 @@
-// The Terminal on the page's files (010-files-app research R6): the store's
+// The Terminal on the page's files (files research R6): the store's
 // home as the shell worker takes it, and what a worker's answer changed under
 // home, compared with what it had before the request (its base), as one change
 // for the store. Pure, so the session and its tests share it.
@@ -108,7 +108,7 @@ export function changeBetween(base: VisitorFiles, answer: VisitorFiles, now: () 
 export const isEmptyChange = (change: Omit<Change, 'source'>) => change.set.length === 0 && change.removed.length === 0;
 
 // The site's names under home from the worker's protected paths, as Files'
-// own: a part matches without regard to capitals (FR-045).
+// own: a part matches without regard to capitals (TERM-045).
 export function siteNamesFrom(paths: readonly string[]): SiteNames {
   const byFolder = new Map<string, string[]>();
   const all = new Set<string>();

@@ -1,4 +1,4 @@
-// The shell's own words (FR-043, FR-066): site text in English with no CV
+// The shell's own words (SHELL-043, SHELL-066): site text in English with no CV
 // fact, and the site name from the CV document, or CV without one.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -16,8 +16,8 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-// The inspector's words too (007 FR-009, FR-021), with the chain's ›, and
-// the Playground's (008 FR-031), with its marks for no errors and errors.
+// The inspector's words too (INSPECT-009, INSPECT-021), with the chain's ›, and
+// the Playground's (PLAY-031), with its marks for no errors and errors.
 const SHELL_TEXT = strings([siteText.os, siteText.desktop, siteText.mobile, siteText.about, siteText.noScript, siteText.inspector, siteText.playground]);
 
 const ENGLISH = /^[\x20-\x7E–—·’↗…›✓⊗]*$/u;
@@ -43,7 +43,7 @@ const shellLabels = (page: Page) =>
     return labels;
   });
 
-describe('005-os-shell-FR-043: every shell label is site text or CV text', () => {
+describe('SHELL-043: every shell label is site text or CV text', () => {
   test('every value under os, desktop, mobile, about, noScript, inspector and playground is English and holds no key fact of the real CV', () => {
     expect(SHELL_TEXT.length).toBeGreaterThan(60);
     const facts = [resume.basics?.name, resume.basics?.email, resume.basics?.location?.city, ...(resume.work ?? []).map((work) => work.name), ...(resume.projects ?? []).map((project) => project.name)].filter(
@@ -76,7 +76,7 @@ describe('005-os-shell-FR-043: every shell label is site text or CV text', () =>
   });
 });
 
-describe('005-os-shell-FR-066: the shell names the site after the CV document', () => {
+describe('SHELL-066: the shell names the site after the CV document', () => {
   async function names(url?: string): Promise<{ menuBar: string; title: string; home: string; about: string }> {
     const desktop = await openShell({ width: 1440, height: 900, ...(url === undefined ? {} : { url }) });
     await desktop.getByRole('button', { name: 'Close CV' }).click();

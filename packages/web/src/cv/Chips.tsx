@@ -1,4 +1,4 @@
-// Keywords and courses as bordered chips (contracts/page.md), or nothing for
+// Keywords and courses as bordered chips (cv-page contracts/page.md), or nothing for
 // an empty list.
 
 export function Chips({ items }: { items: readonly string[] | undefined }) {

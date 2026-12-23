@@ -1,5 +1,5 @@
-// Files' content in the `os` script (010-files-app research R1,
-// contracts/files-app.md The bundle): on first render it adds the bundle's
+// Files' content in the `os` script (files research R1,
+// files contracts/files-app.md The bundle): on first render it adds the bundle's
 // style sheet named in `#os`'s `data-files-style`, imports the bundle named in
 // `data-files`, mounts it once per page with the os script's React and what
 // the shell lends it, and renders its `Files`. Nothing of Files loads before.
@@ -47,8 +47,8 @@ export const setOs = (os: AppOs): AppOs => (currentOs = os);
 let mounted: Mounted | null = null;
 const loads: Partial<Record<'files' | 'picker' | 'settings', Promise<unknown>>> = {};
 
-// A bundle by its name on `#os` (`files` or `picker`, research R1, R2, and
-// Settings', 012-settings research R13),
+// A bundle by its name on `#os` (`files` or `picker`, files research R1, R2, and
+// Settings', settings research R13),
 // imported, styled and mounted once a page with what the shell lends it and
 // `more`; one `import()` serves both. A failed load is tried again at the
 // next use.
@@ -59,7 +59,7 @@ export function loadBundle<T>(name: 'files' | 'picker' | 'settings', props: Pick
     if (script === undefined || style === undefined) throw new Error(`#os doesn't name the ${name} bundle`);
     const [bundle] = await Promise.all([import(/* @vite-ignore */ script) as Promise<{ mount(host: FilesHost, more?: unknown): unknown }>, addStyle(style)]);
     const store = pageFiles();
-    // The Terminal's /tmp counts toward the visitor's space (FR-023).
+    // The Terminal's /tmp counts toward the visitor's space (FILES-023).
     store.configure({ tmpBytes: session.tmpBytes });
     return bundle.mount(
       {
@@ -90,7 +90,7 @@ const FILES: ViewId = 'files';
 
 export function FilesLoader(props: AppProps) {
   const [ready, setReady] = useState<Mounted | null>(mounted);
-  // A failed load shows D22 until Try again starts another (contracts/files-app.md).
+  // A failed load says so until Try again starts another (files contracts/files-app.md).
   const [failed, setFailed] = useState(false);
   const target = useSyncExternalStore(subscribeTargets, () => targetFor(FILES), () => null);
   useEffect(() => {

@@ -1,5 +1,5 @@
-// What a program's parts say to each other (009 contracts/program.md,
-// data-model.md). The worker runs the visitor's code, so the page checks every
+// What a program's parts say to each other (terminal-node contracts/program.md,
+// terminal-node data-model.md). The worker runs the visitor's code, so the page checks every
 // field of what it sends: nothing it says reaches the session unchecked.
 
 export type ProgramCommand = 'node' | 'ts-node';
@@ -22,15 +22,15 @@ export type ProgramRequest = {
   files: FileSnapshot;
 };
 
-// `time`: when the program wrote it (010-files-app research R7).
+// `time`: when the program wrote it (files research R7).
 export type FileChange = { path: string; text: string; binary?: true; time?: number } | { path: string; removed: true } | { path: string; made: boolean };
 
 // The latest of a path's file and of its folder, in the order they happened, so
 // applying them in turn ends where the program did. Sent with each output batch,
-// and at the end what no batch carried (010-files-app research R7).
+// and at the end what no batch carried (files research R7).
 export type FileChanges = readonly FileChange[];
 
-// The most a program prints: 1 MB (FR-026, 006 FR-069).
+// The most a program prints: 1 MB (NODE-026, TERM-069).
 export const OUTPUT_LIMIT = 1_048_576;
 
 export const NO_CHANGES: FileChanges = [];
@@ -50,7 +50,7 @@ export type ProgramEvents = {
   onEnded(end: ProgramEnd): void;
 };
 
-// `files`: the store's changes made while it runs (010-files-app research R7).
+// `files`: the store's changes made while it runs (files research R7).
 export type ProgramHandle = { interrupt(): void; close(): void; files(changes: FileChanges): void };
 
 export type Compiled = Readonly<Record<string, { js: string; map: string; syntax?: { line: number; column: number; message: string } }>>;
@@ -64,7 +64,7 @@ export type WorkerMessage =
   | { exit: number; uncaught?: true }
   | { limit: 'output' };
 
-// The file a program's script names, as Node looks for it (FR-001, FR-014): itself,
+// The file a program's script names, as Node looks for it (NODE-001, NODE-014): itself,
 // with an extension, or a folder's `index`. A TypeScript program also finds `./b.js`
 // for its `b.ts`, as TypeScript has it. Null if there is none.
 export function resolveModuleFile(path: string, typed: boolean, kindOf: (path: string) => 'file' | 'folder' | undefined): string | null {

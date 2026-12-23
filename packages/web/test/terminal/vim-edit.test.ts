@@ -1,5 +1,5 @@
-// The vim view as an editor on the real build (006 FR-065, FR-079 to FR-081,
-// SC-016): insert mode through a real text area, writing the visitor's files
+// The vim view as an editor on the real build (TERM-065, TERM-079 to TERM-081,
+// TERM-039): insert mode through a real text area, writing the visitor's files
 // through the worker, protected files refused, and the way out.
 import type { Page } from 'playwright';
 import { describe, expect, test, vi } from 'vitest';
@@ -39,7 +39,7 @@ const color = (page: Page, token: string) =>
   }, token);
 const colorOf = (page: Page, selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).color);
 
-describe('006-terminal-FR-079: typing in insert mode', () => {
+describe('TERM-079: typing in insert mode', () => {
   test('i focuses the text area with its caret at the cursor; keys edit the buffer; Escape returns', async () => {
     const page = await openTerminalPage('desktop');
     await open(page, 'vim todo');
@@ -107,7 +107,7 @@ describe('006-terminal-FR-079: typing in insert mode', () => {
   });
 });
 
-describe('006-terminal-FR-080: writing the visitor’s files', () => {
+describe('TERM-080: writing the visitor’s files', () => {
   test(':wq closes with focus in the command line; cat prints the line and ls lists it; a restarted worker keeps it', async () => {
     const page = await openTerminalPage('desktop');
     await open(page, 'vim notes.txt');
@@ -147,7 +147,7 @@ describe('006-terminal-FR-080: writing the visitor’s files', () => {
   });
 });
 
-describe('006-terminal-FR-081: a protected file', () => {
+describe('TERM-081: a protected file', () => {
   test('dd shows W10 in amber and [RO] [+]; :w shows E45; after :q! cat about is unchanged', async () => {
     const page = await openTerminalPage('desktop');
     const about = await lastRun(page, 'cat about');
@@ -180,7 +180,7 @@ describe('006-terminal-FR-081: a protected file', () => {
   });
 });
 
-describe('006-terminal-FR-065 and SC-016: focus is never trapped', () => {
+describe('TERM-065 and TERM-039: focus is never trapped', () => {
   test('in insert mode Tab inserts a tab; Shift+Tab leaves backwards; Escape then Tab goes to the :help chip; no later Tab is taken', async () => {
     const page = await openTerminalPage('desktop');
     await open(page, 'vim todo');
@@ -213,7 +213,7 @@ describe('006-terminal-FR-065 and SC-016: focus is never trapped', () => {
   });
 });
 
-describe('006-terminal-FR-079 and 006-terminal-FR-080: a character, and one blank line, on the build', () => {
+describe('TERM-079 and TERM-080: a character, and one blank line, on the build', () => {
   test('the vim cursor on an emoji holds the whole character, and the line is unchanged', async () => {
     const page = await openTerminalPage('desktop');
     await typeLine(page, 'echo "😀x" > e');

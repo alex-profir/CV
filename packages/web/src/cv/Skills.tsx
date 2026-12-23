@@ -1,4 +1,4 @@
-// Skills, languages and interests (contracts/page.md): lists in the CV
+// Skills, languages and interests (cv-page contracts/page.md): lists in the CV
 // document's order. A skill's level is written as in the CV; the style sheet
 // shows it in capitals.
 import type { ResumeSkill } from '@cv/content';

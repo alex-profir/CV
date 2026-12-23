@@ -1,4 +1,4 @@
-// The limits that stop a line (006 research R33, G13, G15): 10,000 of the
+// The limits that stop a line (terminal research R33, G13, G15): 10,000 of the
 // line's own commands, 5 seconds, or 1 MB printed, whichever comes first,
 // each with the state as it was before the line.
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -16,7 +16,7 @@ async function withState(options?: Parameters<typeof shellFor>[1]): Promise<Test
   return shell;
 }
 
-describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands, run 5 seconds or printed 1 MB', () => {
+describe('TERM-069: a line is stopped once it has run 10,000 commands, run 5 seconds or printed 1 MB', () => {
   test('while true; do :; done stops at the command count', async () => {
     const shell = await withState();
     const before = shell.state;
@@ -44,21 +44,21 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     expect(await runLine(shell, 'seq 300000; echo b')).toMatchObject({ end: 'limit', limit: 'output', stdout: '', recorded: [] });
   });
 
-  test('a stopped line shows what the statements before it printed, when under the limit (T325)', async () => {
+  test('a stopped line shows what the statements before it printed, when under the limit', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'echo before; yes')).toMatchObject({ end: 'limit', limit: 'output', stdout: 'before\n' });
     expect(await runLine(shell, 'echo a; seq 1000000')).toMatchObject({ end: 'limit', limit: 'output', stdout: 'a\n' });
     expect(await runLine(shell, 'ls nope; yes')).toMatchObject({ end: 'limit', limit: 'output', stderr: expect.stringContaining('nope') });
   });
 
-  test('what passes through a pipe isn’t printed, whatever stands beside it (T325)', async () => {
+  test('what passes through a pipe isn’t printed, whatever stands beside it', async () => {
     const shell = shellFor('every-field');
     for (const [line, stdout] of [['echo a; yes | head -1; echo b', 'a\ny\nb\n'], ['yes | head -1; yes | head -1', 'y\ny\n'], ['seq 1000000 | head -1', '1\n'], ['seq 1000000 | wc -l', '1000000\n']] as const) {
       expect(await runLine(shell, line), line).toMatchObject({ end: 'done', stdout, status: 0 });
     }
   }, 60_000);
 
-  test('only exit and set -e close the Terminal: any other stop keeps the files and the shell (T314)', async () => {
+  test('only exit and set -e close the Terminal: any other stop keeps the files and the shell', async () => {
     for (const [line, end] of [
       ['yes | grep -m1 y', 'done'],
       ['printf "%99999999d" 1', 'limit'],
@@ -79,7 +79,7 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     expect(await runLine(shellFor('every-field'), 'a[1+]=1')).toMatchObject({ status: 1, stderr: 'bash: 1+: arithmetic syntax error: operand expected (error token is "+")\n' });
   }, 60_000);
 
-  test('exit however it is reached still closes it, and a subshell’s doesn’t (T314)', async () => {
+  test('exit however it is reached still closes it, and a subshell’s doesn’t', async () => {
     for (const line of ['exit 3', 'eval exit 3', 'x=exit; $x 3', 'f() { exit 3; }; f', 'builtin exit 3', 'set -e; (exit 3)', 'set -e && false', 'set -e; eval false']) {
       expect((await runLine(shellFor('every-field'), line)).end, line).toBe('exited');
     }
@@ -88,7 +88,7 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     }
   });
 
-  test('the three limits are the only ones a line meets (T315)', async () => {
+  test('the three limits are the only ones a line meets', async () => {
     for (const [line, stdout] of [
       ['echo {1..10001} | wc -w', '10001\n'],
       ['x=({1..20000}); echo ${#x[@]}', '20000\n'],
@@ -102,7 +102,7 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     expect(await runLine(shellFor('every-field'), 'x=({a..c}{1..20000}); echo ${x[60000-1]}')).toMatchObject({ end: 'done', stdout: 'c20000\n' });
   }, 60_000);
 
-  test('a list too long to hold, and a jq that never ends, stop with the site’s text and none of just-bash’s (T315)', async () => {
+  test('a list too long to hold, and a jq that never ends, stop with the site’s text and none of just-bash’s', async () => {
     expect(await runLine(shellFor('every-field'), 'echo {1..2000000} | wc -w')).toMatchObject({ end: 'limit', limit: 'output', stderr: '' });
     for (const filter of ['def f: f; f', 'repeat(empty)']) {
       expect(await runLine(shellFor('every-field'), `jq -n '${filter}'`), filter).toMatchObject({ end: 'limit', limit: 'time', stderr: '' });
@@ -113,7 +113,7 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     expect(await runLine(shellFor('every-field'), `jq -n 'repeat(1)'`)).toMatchObject({ end: 'limit', limit: 'output', stdout: '' });
   }, 30_000);
 
-  test('checks keep to their own output: exec neither gets their text nor hears their failure (T326)', async () => {
+  test('checks keep to their own output: exec neither gets their text nor hears their failure', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'exec > f; echo a; exec 1>&-; echo b; x=1')).toMatchObject({ stdout: '', stderr: 'bash: echo: write error: Bad file descriptor\n' });
     expect((await runLine(shell, 'cat f; echo "[$x]"')).stdout).toBe('a\n[1]\n');
@@ -124,7 +124,7 @@ describe('006-terminal-FR-069: a line is stopped once it has run 10,000 commands
     expect(result).toMatchObject({ end: 'done', stdout: '200000\n', status: 0 });
   });
 
-  test('a stopped line keeps what it did before the statement it stopped in (T310)', async () => {
+  test('a stopped line keeps what it did before the statement it stopped in', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'x=1; touch f; cd work; while :; do :; done')).toMatchObject({ end: 'limit', limit: 'commands' });
     expect((await runLine(shell, 'echo "[$x]"; pwd; ls ~/f')).stdout).toBe('[1]\n/home/guest/work\n/home/guest/f\n');

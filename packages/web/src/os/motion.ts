@@ -1,4 +1,4 @@
-// The shell's motion (005 research R13, R20, FR-046, FR-069 to FR-071).
+// The shell's motion (os-shell research R13, R20, SHELL-046, SHELL-069 to SHELL-071).
 // Windows, full-screen apps and menus fade in and grow from
 // `scale.open-start` (96%), and windows fade out and shrink the same way,
 // over `motion.duration.fast` with `motion.easing.standard`. A window
@@ -10,13 +10,13 @@
 // the visitor does animates: never the first load, hydration, a shell
 // switch, a drag or a keyboard move. An element has one animation at a
 // time: a new one, or `finishMotion`, ends the running one at once at its
-// end state (FR-071).
+// end state (SHELL-071).
 import { flushSync } from 'react-dom';
 import type { Geometry } from '@cv/os-core';
 import { METRICS, MOTION_BASE_MS, MOTION_EASING, MOTION_START_SCALE } from './metrics.ts';
 
 // Whether motion is reduced: the system asks, or the visitor chose Always
-// reduce in Settings (012-settings research R8, FR-050). Every script that
+// reduce in Settings (settings research R8, SETTINGS-050). Every script that
 // animates reads this, so both requests are the same to it.
 export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset['motion'] === 'reduce';
 const reduced = reducedMotion;
@@ -29,7 +29,7 @@ function frames(): Keyframe[] {
 // end state.
 const running = new WeakMap<Element, { animation: Animation; end: () => void }>();
 
-// Ends the element's running animation at once, at its end state (FR-071).
+// Ends the element's running animation at once, at its end state (SHELL-071).
 export function finishMotion(element: Element | null): void {
   const current = element === null ? undefined : running.get(element);
   if (current === undefined) return;
@@ -87,7 +87,7 @@ export function animateOut(element: Element | null, done: () => void): () => voi
 }
 
 // A window minimizing into `target`, its dock item's icon or the site
-// menu's title, or restoring out of it (FR-069): its box moves and scales
+// menu's title, or restoring out of it (SHELL-069): its box moves and scales
 // to the target's, fading out over the last third, and restoring plays it
 // backwards. With reduced motion, a fade in place. `end` runs when the
 // window is gone.
@@ -112,7 +112,7 @@ export function animateInto(element: Element, target: Element | null, direction:
   play(element, keyframes, MOTION_BASE_MS, end, leaving);
 }
 
-// A window's box changing as it is maximized or restored (FR-070), from
+// A window's box changing as it is maximized or restored (SHELL-070), from
 // `from` to where it is now, as a transform, so its content doesn't reflow
 // on every frame. With reduced motion, nothing.
 export function animateBox(element: Element, from: Geometry, to: Geometry): void {

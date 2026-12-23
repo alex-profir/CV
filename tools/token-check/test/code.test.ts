@@ -66,19 +66,19 @@ function expectMisspelled(errors: TscError[], file: string, name: string) {
   expect(found[0]!.message).toContain(JSON.stringify(name));
 }
 
-describe('003-design-tokens-FR-026: a misspelled token name in code fails the typecheck', () => {
+describe('TOKENS-026: a misspelled token name in code fails the typecheck', () => {
   test('cssVar with a misspelled color is one TS2345 at the name', TIMEOUT, () => {
     expectMisspelled(compileAgainst(tokenProject()), 'misspelled-color.tsx', 'color.text.primray');
   });
 });
 
-describe('003-design-tokens-FR-058: code may read any token for any property', () => {
+describe('TOKENS-058: code may read any token for any property', () => {
   test('reading tokens, a color token as a padding included, compiles', TIMEOUT, () => {
     expect(errorsIn(compileAgainst(tokenProject()), 'reads-tokens.tsx')).toEqual([]);
   });
 });
 
-describe('003-design-tokens-FR-024: the same code works with another theme', () => {
+describe('TOKENS-024: the same code works with another theme', () => {
   test('the unchanged fixture compiles against the two-themes output as against one theme', TIMEOUT, () => {
     const errors = compileAgainst(twoThemes());
     expect(errorsIn(errors, 'reads-tokens.tsx')).toEqual([]);
@@ -86,7 +86,7 @@ describe('003-design-tokens-FR-024: the same code works with another theme', () 
   });
 });
 
-describe('003-design-tokens-FR-049: code reads motion tokens like any other token', () => {
+describe('TOKENS-049: code reads motion tokens like any other token', () => {
   test('reading motion tokens compiles', TIMEOUT, () => {
     expect(errorsIn(compileAgainst(tokenProject()), 'reads-motion.tsx')).toEqual([]);
   });

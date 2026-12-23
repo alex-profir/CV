@@ -9,7 +9,7 @@ import type { Problem } from './report.ts';
 import { valuesAt } from './schema.ts';
 import type { Pattern } from './schema.ts';
 
-// The sample CV's `meta` values (research R6).
+// The sample CV's `meta` values (content research R6).
 const SAMPLE_META: Record<string, (value: string) => boolean> = {
   canonical: (value) => value.startsWith('https://raw.githubusercontent.com/jsonresume/resume-schema/'),
   version: (value) => value === 'v1.0.0',
@@ -36,7 +36,7 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 }
 
-// The CV rules the schema can't express (research R6). Values of the wrong
+// The CV rules the schema can't express (content research R6). Values of the wrong
 // type were reported by the schema and are skipped here, and so are dates
 // already found invalid.
 export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern[]; formats: { pattern: Pattern; format: string }[] }): Problem[] {
@@ -47,7 +47,7 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
   const atEntry = (fieldPath: FieldPath, type: Problem['type'], detail: string) =>
     problems.push({ type, subject: formatPath(fieldPath), location: locate(read, fieldPath, 'entry'), detail });
 
-  // Dates (FR-009). A bad form is the schema's pattern error, so only dates
+  // Dates (CONTENT-009). A bad form is the schema's pattern error, so only dates
   // that don't exist are reported here.
   for (const pattern of options.datePatterns) {
     for (const { path: fieldPath, value } of valuesAt(resume, pattern)) {
@@ -69,7 +69,7 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
       return fields === undefined ? [] : [{ path: entryPath, fields }];
     });
 
-    // End before start (FR-010), at shared precision.
+    // End before start (CONTENT-010), at shared precision.
     if (kind.dating?.range) {
       for (const { path: entryPath, fields } of entries) {
         const start = dateOf(fields, 'startDate');
@@ -80,8 +80,8 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
       }
     }
 
-    // Order, newest first with ongoing entries before the rest (FR-011,
-    // FR-036). Equal at shared precision isn't transitive, so every pair is
+    // Order, newest first with ongoing entries before the rest (CONTENT-011,
+    // CONTENT-036). Equal at shared precision isn't transitive, so every pair is
     // compared.
     const dating = kind.dating;
     if (dating !== null) {
@@ -98,7 +98,7 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
       });
     }
 
-    // Duplicates (FR-014, FR-021).
+    // Duplicates (CONTENT-014, CONTENT-021).
     const groups = new Map<string, FieldPath[]>();
     for (const { path: entryPath, fields } of entries) {
       const key = identityKey(fields, kind);
@@ -111,7 +111,7 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
     }
   }
 
-  // Untrimmed text (FR-015) and placeholders (FR-016), in every string.
+  // Untrimmed text (CONTENT-015) and placeholders (CONTENT-016), in every string.
   for (const { path: fieldPath, value } of strings(resume)) {
     if (value !== value.trim()) atValue(fieldPath, 'untrimmed-text', `${JSON.stringify(value)} has leading or trailing whitespace`);
     if (isExampleDomain(value)) atValue(fieldPath, 'placeholder', `${JSON.stringify(value)} is on a reserved example domain`);
@@ -124,7 +124,7 @@ export function resumeRules(read: DocumentRead, options: { datePatterns: Pattern
     }
   }
 
-  // Formats (FR-012): the schema's formats, plus the image URL and the country
+  // Formats (CONTENT-012): the schema's formats, plus the image URL and the country
   // code, which have none.
   const rules: { pattern: Pattern; rule: FormatRule | undefined }[] = [
     ...options.formats.map(({ pattern, format }) => ({ pattern, rule: FORMAT_RULES[format] })),

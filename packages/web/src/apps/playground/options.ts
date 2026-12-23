@@ -1,5 +1,5 @@
-// The compiler options the Playground offers (FR-024 to FR-026, data-model.md
-// Compiler options, research R9): one table, read by the options panel, the
+// The compiler options the Playground offers (PLAY-024 to PLAY-026, playground data-model.md
+// Compiler options, playground research R9): one table, read by the options panel, the
 // engine, kept code, shared links and the tests. The table and its rules are
 // in `compiler-options.ts`, which holds no words; here each option gets its
 // description from site text.

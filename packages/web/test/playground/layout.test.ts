@@ -1,4 +1,4 @@
-// The Playground at every window size (FR-072, wireframes A narrow window),
+// The Playground at every window size (PLAY-072, wireframes A narrow window),
 // in its 1040 px window, at the breakpoint and in a 600 px one:
 // nothing scrolls sideways but lines of code, in the editor and the
 // JavaScript and Declarations panes; below 720 px the panes go under the
@@ -72,7 +72,7 @@ const tools = (page: Page) =>
     }),
   );
 
-describe('008-typescript-playground-FR-072: the Playground reads without horizontal scrolling at every size', () => {
+describe('PLAY-072: the Playground reads without horizontal scrolling at every size', () => {
   test('in its 1040 px window the panes are beside the editor, 400 px wide, and the tools show their names', async () => {
     const page = await openPlaygroundPage();
     expect(Math.round((await box(page, WINDOW))!.width)).toBe(1040);

@@ -1,4 +1,4 @@
-/* The editor's look inside the Playground (research R22): Monaco's widgets
+/* The editor's look inside the Playground (playground research R22): Monaco's widgets
    restyled to the design's raised panels. Every value is a token. */
 .playground-editor .monaco-editor,
 .playground-output .monaco-editor {
@@ -6,8 +6,8 @@
 }
 
 /* Monaco's own chrome in the body font, not the system's UI font; the
-   code sets its own. The theme's colours a preset swaps (012-settings
-   FR-015, FR-026) are the page's tokens, not the values the theme was
+   code sets its own. The theme's colours a preset swaps (
+   SETTINGS-015, SETTINGS-026) are the page's tokens, not the values the theme was
    defined with, so the editor follows a preset and its 600 ms change with
    the rest of the page, with no new theme in script. */
 .playground :is(.monaco-editor, .monaco-component) {
@@ -19,7 +19,7 @@
   font-family: var(--token-font-family-body);
 }
 
-/* The message of the cursor's line's first mark, after the line (FR-016). */
+/* The message of the cursor's line's first mark, after the line (PLAY-016). */
 .playground-editor .playground-inline-message {
   margin-inline-start: var(--token-space-4);
   color: var(--token-color-code-error);
@@ -49,7 +49,7 @@
 }
 
 /* While a check is out, the marks and the message stay as they were,
-   dimmed under the popups' scrim color, as the panes are (FR-016). */
+   dimmed under the popups' scrim color, as the panes are (PLAY-016). */
 .playground-editor.is-checking :is(.squiggly-error, .squiggly-warning)::after {
   content: "";
   position: absolute;
@@ -61,7 +61,7 @@
   background: var(--token-color-playground-scrim);
 }
 
-/* Monaco's widgets as the design's raised panels (research R22, wireframes
+/* Monaco's widgets as the design's raised panels (playground research R22, wireframes
    Hover, Suggestions, Peek, Rename, Quick fixes, Command palette): the
    hairline border, the menu radius and shadow, the raised surface, and the
    body font, with the selected row in the code's selection color and the
@@ -177,7 +177,7 @@
   color: var(--token-color-code-warning);
 }
 
-/* The design's glyphs in place of Monaco's icon font (research R22): the
+/* The design's glyphs in place of Monaco's icon font (playground research R22): the
    lightbulb, close, and the error, warning and info marks, each drawn in
    `glyphs/` and shown as a mask over the icon's own color, so each keeps
    the color its widget gives it. */
@@ -271,7 +271,7 @@
   color: var(--token-color-code-keyword);
 }
 
-/* Reduced motion (FR-069, wireframes Accessibility): Monaco's widgets,
+/* Reduced motion (PLAY-069, wireframes Accessibility): Monaco's widgets,
    hovers and scrollbars, in the editor and the output panes, appear and go
    at once, with no fade or slide. The Playground draws no motion of its own. */
 @media (prefers-reduced-motion: reduce) {
@@ -283,7 +283,7 @@
   }
 }
 
-/* Forced colors (FR-070, wireframes Accessibility): error and warning
+/* Forced colors (PLAY-070, wireframes Accessibility): error and warning
    marks stay wavy lines, in LinkText and CanvasText; the cursor, the
    scrollbars and the selected row of a list show by their own lines, not
    by a background forced colors remove. */

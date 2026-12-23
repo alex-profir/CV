@@ -1,9 +1,9 @@
-// The service worker (004 research R4, contracts/site.md Service worker). It
+// The service worker (cv-page research R4, cv-page contracts/site.md Service worker). It
 // keeps one complete version of the site in the cache `cv-<version>` and
 // answers from it when the network fails or is too slow. A page still open
 // from an older version keeps that version's cache until it closes, so it
-// can still load what it asks for later, such as the Terminal's shell (006
-// research R35). It shows, asks and logs nothing (FR-041).
+// can still load what it asks for later, such as the Terminal's shell (terminal
+// research R35). It shows, asks and logs nothing (PAGE-041).
 //
 // The build (scripts/build-site.ts) strips the types of this file and
 // prepends the three constants declared below, so the served `/sw.js` is a
@@ -13,7 +13,7 @@ import type { Routes } from '../routes.ts';
 declare const self: ServiceWorkerGlobalScope;
 
 // Every served file but `/sw.js` and the Playground's engine, by path, as the
-// site manifest lists them (008 FR-009).
+// site manifest lists them (PLAY-009).
 declare const PRECACHE: readonly string[];
 
 // A hash over those files and this worker's code: a new version of either
@@ -25,7 +25,7 @@ declare const ROUTES: Routes;
 
 const CACHE_PREFIX = 'cv-';
 
-// The Playground's engine (008 research R4): never precached, stored by the
+// The Playground's engine (playground research R4): never precached, stored by the
 // page in its own `playground-<hash>` caches, and answered from whichever
 // cache holds it, so a stored copy works offline and outlives a site update.
 const ENGINE_PATH = '/playground/';
@@ -37,7 +37,7 @@ const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const NETWORK_LIMIT_MS = 3_000;
 
 // Where a file is fetched and stored, and the status it must answer with.
-// Pages are served only at their routes, never by file name (research R3),
+// Pages are served only at their routes, never by file name (cv-page research R3),
 // so a page is fetched and stored at its route. The not-found page is
 // fetched at its own file path, which the server answers with that page and
 // the not-found status.
@@ -57,7 +57,7 @@ function precacheEntry(path: string): PrecacheEntry {
 
 // Downloads every file, bypassing the HTTP cache, before storing any: one
 // that fails, redirects or answers another status fails the install, and the
-// previous version stays in charge (FR-039). A cache left half written is
+// previous version stays in charge (PAGE-039). A cache left half written is
 // removed.
 async function install(): Promise<void> {
   const entries = PRECACHE.map(precacheEntry);
@@ -79,7 +79,7 @@ async function install(): Promise<void> {
 }
 
 // The older caches kept for open pages, each with the ids of the windows
-// open when it was kept, stored in this version's cache (006 research R35).
+// open when it was kept, stored in this version's cache (terminal research R35).
 const KEPT = '/__cv/kept';
 
 type Kept = Record<string, string[]>;
@@ -125,7 +125,7 @@ async function activate(): Promise<void> {
 }
 
 // Precached files at fixed addresses outside `/assets/`, which aren't pages
-// or the not-found page: today `/cv.pdf` (011 research R7). Their content
+// or the not-found page: today `/cv.pdf` (cv-pdf research R7). Their content
 // changes under the same name, so they're fetched network first, and a
 // navigation to one offline gets its stored copy.
 const FIXED_FILES = new Set(PRECACHE.filter((path) => !path.startsWith('/assets/') && !path.startsWith(ENGINE_PATH) && path !== notFoundKey() && precacheEntry(path).key === path));

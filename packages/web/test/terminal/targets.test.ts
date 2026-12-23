@@ -1,4 +1,4 @@
-// Target sizes (FR-034): every control the Terminal shows, in every FR-035
+// Target sizes (TERM-034): every control the Terminal shows, in every TERM-035
 // state of both shells, is at least 24 × 24 px; pocket keys at least 44 × 44.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -26,7 +26,7 @@ function expectAtLeast(list: Target[], size: number, label: string): void {
   expect(small, label).toEqual([]);
 }
 
-describe('006-terminal-FR-034: every control is big enough to hit', () => {
+describe('TERM-034: every control is big enough to hit', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     for (const state of TERMINAL_STATES[shell]) {
       test(`${shell}, ${state.name}: every control is at least 24 × 24, fold lines too, and pocket keys at least 44 × 44`, async () => {

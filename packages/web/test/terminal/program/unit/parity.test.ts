@@ -1,4 +1,4 @@
-// SC-006: scripts print the same text here as under the real Node, and end with
+// NODE-008: scripts print the same text here as under the real Node, and end with
 // the same code, leaving out stack lines and the version line.
 import { describe, expect, test } from 'vitest';
 import { comparable, HOME, runProgram, script, underNode, evaluate, printing } from './helpers/harness.ts';
@@ -30,11 +30,11 @@ const VALUES: readonly (readonly [string, string])[] = [
   ['format strings', "console.log('%s %d %i %f %j %o %O %% %c', 'a', 1.5, 1.5, '1.5', { a: 1 }, [1], { b: 2 }, 'css'); console.log('%s', { a: 1 }, 'extra');"],
 ];
 
-describe('009-terminal-node-FR-011: values print as Node prints them, without color', () => {
+describe('NODE-011: values print as Node prints them, without color', () => {
   test.each(VALUES)('%s', async (_, source) => same(source));
 });
 
-describe('009-terminal-node-FR-012: console and process', () => {
+describe('NODE-012: console and process', () => {
   test.each([
     ['console streams', "console.log('o'); console.error('e'); console.info('i'); console.warn('w'); console.debug('d');"],
     ['groups', "console.group('a'); console.log('b\\nc'); console.group(); console.log('d'); console.groupEnd(); console.groupEnd(); console.log('e');"],
@@ -49,7 +49,7 @@ describe('009-terminal-node-FR-012: console and process', () => {
   ])('%s', async (_, source) => same(source, source.includes('argv') ? ['x', 'y'] : []));
 });
 
-describe('009-terminal-node-FR-003: -e and -p', () => {
+describe('NODE-003: -e and -p', () => {
   test.each([
     ['-e', "console.log(1 + 1, typeof require, __filename, typeof module)", (code: string) => evaluate(code)],
     ['-p', '({ a: [1, 2] })', (code: string) => printing(code)],
@@ -63,7 +63,7 @@ describe('009-terminal-node-FR-003: -e and -p', () => {
   });
 });
 
-describe('009-terminal-node-FR-011 and 009-terminal-node-FR-013: the runtime\'s own coded errors', () => {
+describe('NODE-011 and NODE-013: the runtime\'s own coded errors', () => {
   test.each([
     ['assert.strictEqual, caught', "try { require('assert').strictEqual(1, 2); } catch (e) { console.log(e); console.log(e.stack.split('\\n')[0], String(e)); }"],
     ['generatedMessage', "const a = require('assert'); for (const f of [() => a(false), () => a.ok(null), () => a.match('a', /b/), () => a.ok(false, 'mine'), () => a.strictEqual(1, 2)]) { try { f(); } catch (e) { console.log(e.generatedMessage, e.code); } }"],
@@ -75,7 +75,7 @@ describe('009-terminal-node-FR-011 and 009-terminal-node-FR-013: the runtime\'s 
   ])('%s', async (_, source) => same(source));
 });
 
-describe('009-terminal-node-FR-017: an assertion left uncaught', () => {
+describe('NODE-017: an assertion left uncaught', () => {
   test("its own form, from the visitor's line, where Node points into its own code", async () => {
     const source = "require('assert').strictEqual(1, 2);";
     const here = await runProgram(script(source));
@@ -87,7 +87,7 @@ describe('009-terminal-node-FR-017: an assertion left uncaught', () => {
   });
 });
 
-describe('009-terminal-node-FR-010: the ending codes', () => {
+describe('NODE-010: the ending codes', () => {
   test.each([
     ['an error thrown in an uncaughtException handler', "process.on('uncaughtException', () => { throw new Error('again'); }); throw new Error('first');"],
     ['an error thrown in an exit handler', "process.on('exit', () => { throw new Error('in exit'); });"],
@@ -99,7 +99,7 @@ describe('009-terminal-node-FR-010: the ending codes', () => {
   ])('%s', async (_, source) => same(source));
 });
 
-describe('009-terminal-node-FR-013: Buffer', () => {
+describe('NODE-013: Buffer', () => {
   test.each([
     ['base64url', "const b = Buffer.from([251, 255, 254]); console.log(b.toString('base64url'), Buffer.from('-__-', 'base64url'), Buffer.byteLength('-__-', 'base64url'), Buffer.isEncoding('base64url'), Buffer.from('hi').toString('base64url'));  const w = Buffer.alloc(3); w.write('-__-', 0, 3, 'base64url'); console.log(w);"],
     ['codes', "const c = (f) => { try { console.log(f()); } catch (e) { console.log(e.name, e.code); } }; c(() => Buffer.alloc(1).readUInt8(5)); c(() => Buffer.from(5)); c(() => Buffer.alloc(1).toString('nope')); c(() => Buffer.from('a', 'nope')); c(() => Buffer.alloc(-1)); c(() => Buffer.alloc(1).writeUInt8(300, 0));"],
@@ -120,6 +120,6 @@ const MODULES: readonly (readonly [string, string])[] = [
   ['url', "const u = require('url'); console.log(u.fileURLToPath('file:///a/b%20c.js'), u.pathToFileURL('/a/b c#d.js').href, new u.URL('http://a.b/c?d=1#e').pathname, new u.URLSearchParams({ x: '1' }).toString(), u.URL === URL); try { u.fileURLToPath('http://x') } catch (e) { console.log(e.code) }"],
 ];
 
-describe('009-terminal-node-FR-013: For the functions that exist, behavior matches Node', () => {
+describe('NODE-013: For the functions that exist, behavior matches Node', () => {
   test.each(MODULES)('%s', async (_, source) => same(source));
 });

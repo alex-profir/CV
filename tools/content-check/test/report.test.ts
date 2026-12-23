@@ -60,7 +60,7 @@ const PASSING = `Summary
 PASS: both documents are valid and no key facts are hardcoded.
 `;
 
-describe('002-cv-content-FR-029: every problem names its file, line, column, type and field', () => {
+describe('CONTENT-029: every problem names its file, line, column, type and field', () => {
   test('every problem line carries the location, type, subject and detail', () => {
     const root = makeProject(
       contentFiles({
@@ -74,7 +74,7 @@ describe('002-cv-content-FR-029: every problem names its file, line, column, typ
   });
 });
 
-describe('002-cv-content-FR-030: the summary lists documents, facts, files, parts not run and counts', () => {
+describe('CONTENT-030: the summary lists documents, facts, files, parts not run and counts', () => {
   test('a passing run is exactly the contract summary', () => {
     expect(renderReport(report())).toBe(PASSING);
   });
@@ -159,7 +159,7 @@ describe('002-cv-content-FR-030: the summary lists documents, facts, files, part
   });
 });
 
-describe('002-cv-content-FR-031: the report is the same on every run', () => {
+describe('CONTENT-031: the report is the same on every run', () => {
   test('problems are sorted by file in code-unit order, then line, column, type and subject', () => {
     const sorted = [
       problem('Z.json', 1, 1, 'placeholder', 'a'),

@@ -1,4 +1,4 @@
-// The dock (FR-011, FR-012): each app's name always shown, its state in a
+// The dock (SHELL-011, SHELL-012): each app's name always shown, its state in a
 // mark that doesn't rely on color, and one window per app however it's
 // clicked.
 import { describe, expect, test, vi } from 'vitest';
@@ -22,7 +22,7 @@ async function mark(page: Page): Promise<string> {
   return JSON.stringify({ ...style, shot: shot === null ? null : shot.length > 0 });
 }
 
-describe('005-os-shell-FR-011: each dock item shows its name and its state', () => {
+describe('SHELL-011: each dock item shows its name and its state', () => {
   test('its name is the app plus open or minimized, its label shows without hover, and the three states look different', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const item = page.locator(ITEM);
@@ -50,7 +50,7 @@ describe('005-os-shell-FR-011: each dock item shows its name and its state', () 
   });
 });
 
-describe('005-os-shell-FR-012: an app has one window, however its dock item is clicked', () => {
+describe('SHELL-012: an app has one window, however its dock item is clicked', () => {
   test('a click and a fast triple click give one CV window, in front and focused', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await page.getByRole('button', { name: 'Close CV' }).click();
@@ -114,7 +114,7 @@ const NO_BEND = {
   },
 };
 
-describe('005-os-shell-FR-068: the dock is liquid glass, bending what is behind it where the browser can', () => {
+describe('SHELL-068: the dock is liquid glass, bending what is behind it where the browser can', () => {
   test('a light tint, what is behind lightly blurred, dimmed and its colour lifted, a soft rim, with no SVG filter in the dock’s own list', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     const style = await dockStyle(page);

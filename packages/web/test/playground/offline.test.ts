@@ -1,4 +1,4 @@
-// The Playground offline (spec US8, SC-011): the first open with no network
+// The Playground offline (PLAY-073): the first open with no network
 // says why it waits and starts by itself when the network is back; a cut
 // download is never used; after one open everything works offline; and a
 // shared link opened before TypeScript is stored waits for it.
@@ -30,7 +30,7 @@ async function reloadOffline(page: Page): Promise<void> {
   await settle(page);
 }
 
-describe('008-typescript-playground-FR-011: offline before the download, the Playground says why and starts by itself (SC-011)', () => {
+describe('PLAY-011: offline before the download, the Playground says why and starts by itself', () => {
   test('a fresh profile offline shows "TypeScript needs one download" with the size and Retry; online, the download starts by itself', async () => {
     const page = await freshProfile();
     await page.context().setOffline(true);
@@ -81,7 +81,7 @@ describe('008-typescript-playground-FR-011: offline before the download, the Pla
   });
 });
 
-describe('008-typescript-playground-FR-073: after one open, everything works offline (SC-011)', () => {
+describe('PLAY-073: after one open, everything works offline', () => {
   test('offline: open, edit, a type, an error, each pane, an option, every example, a run, the popup and Share, in the site fonts', async () => {
     const page = await freshProfile();
     await openPlayground(page);

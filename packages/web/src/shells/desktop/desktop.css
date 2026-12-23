@@ -1,10 +1,10 @@
-/* The desktop shell (005 design/wireframes.md Desktop shell, research R3,
+/* The desktop shell (design/os-shell/wireframes.md Desktop shell, os-shell research R3,
    R6): the menu bar, the desktop area with its windows, and the dock. Every
    value is a token. The shell is fixed to the viewport and never scrolls;
-   each window's content does (FR-022). It clips rather than hides what
+   each window's content does (SHELL-022). It clips rather than hides what
    passes its edges: a hidden overflow can still be scrolled, and focus on
-   an element past the screen's edge would scroll the whole desktop. FR-067
-   moves the window instead (research R20). */
+   an element past the screen's edge would scroll the whole desktop. SHELL-067
+   moves the window instead (os-shell research R20). */
 
 html[data-shell="desktop"],
 html[data-shell="desktop"] body {
@@ -16,11 +16,11 @@ html[data-shell="desktop"] body {
   inset: 0;
   overflow: clip;
   background-color: var(--token-color-wallpaper);
-  /* The two glows in the chosen preset's colours (012-settings FR-017), in
+  /* The two glows in the chosen preset's colours (SETTINGS-017), in
      one property, so the moving wallpaper can hide them without restating
-     the background (research R9). They sit where the balls last stopped,
+     the background (settings research R9). They sit where the balls last stopped,
      which the starter writes to --wallpaper-glow-x and -y, the second at
-     the mirror (FR-032). */
+     the mirror (SETTINGS-032). */
   --shell-glows:
     radial-gradient(var(--token-size-wallpaper-glow) at var(--wallpaper-glow-x, 18%) var(--wallpaper-glow-y, 12%), var(--token-color-wallpaper-glow), transparent 62%),
     radial-gradient(var(--token-size-wallpaper-glow) at calc(100% - var(--wallpaper-glow-x, 18%)) calc(100% - var(--wallpaper-glow-y, 12%)), var(--token-color-wallpaper-glow-second), transparent 60%);
@@ -31,8 +31,8 @@ html[data-shell="desktop"] body {
   background-size: auto, auto, var(--token-size-wallpaper-dots) var(--token-size-wallpaper-dots), auto;
 }
 
-/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042,
-   FR-046): over the background, under everything else, taking no pointer.
+/* The moving wallpaper's host (settings research R9, SETTINGS-030, SETTINGS-042,
+   SETTINGS-046): over the background, under everything else, taking no pointer.
    Its canvas draws its first frame, the same picture as the still glows,
    unseen; then it shows and the glows go in one style change, and turned
    off the glows come back and it goes in one style change. No fade. */
@@ -55,7 +55,7 @@ html[data-shell="desktop"] body {
 
 /* Glass: the menu bar and the dock blur what is behind them. Without
    backdrop-filter, the translucent color alone keeps the contrast. The
-   dock's own glass is in its section (FR-068). */
+   dock's own glass is in its section (SHELL-068). */
 .menu-bar,
 .dock {
   background: var(--token-color-chrome);
@@ -209,10 +209,10 @@ span.menu-title {
 
 /* ---- The desktop area and its windows -------------------------------- */
 
-/* Between the menu bar and the dock's space (FR-010). Its own stacking
+/* Between the menu bar and the dock's space (SHELL-010). Its own stacking
    context, below the menu bar's and the dock's, and not clipped: a window
    moved low or past a side draws on behind the dock and to the screen's
-   edge, where the desktop clips it (FR-021). Its title bar never goes
+   edge, where the desktop clips it (SHELL-021). Its title bar never goes
    above the area, so nothing draws over the menu bar. */
 .desktop-area {
   position: absolute;
@@ -221,7 +221,7 @@ span.menu-title {
   z-index: 0;
 }
 
-/* Not clipped, so the resize handles can reach past its edge (FR-037):
+/* Not clipped, so the resize handles can reach past its edge (SHELL-037):
    the title bar and the content round their own corners instead. */
 .window {
   position: absolute;
@@ -234,7 +234,7 @@ span.menu-title {
   color: var(--token-color-shell-text);
 }
 
-/* A minimizing window stays drawn until it has gone into the dock (FR-069). */
+/* A minimizing window stays drawn until it has gone into the dock (SHELL-069). */
 .window[hidden]:not([data-leaving]) {
   display: none;
 }
@@ -245,7 +245,7 @@ span.menu-title {
 }
 
 /* The pre-rendered CV window, placed by the same rule as os-core's
-   placeWindow until the client measures the area (research R3). */
+   placeWindow until the client measures the area (os-shell research R3). */
 .window[data-placement="initial"] {
   inset-block-start: var(--token-space-6);
   inset-inline-start: 50%;
@@ -254,7 +254,7 @@ span.menu-title {
   block-size: calc(100% - var(--token-space-12));
 }
 
-/* A maximized window fills the area edge to edge (FR-065). */
+/* A maximized window fills the area edge to edge (SHELL-065). */
 .window[data-maximized] {
   border-radius: 0;
   box-shadow: none;
@@ -294,7 +294,7 @@ span.menu-title {
 /* The window's name, centered over the whole title bar, clear of the
    controls on both sides. Centered by its margins, not a transform: a
    transform by half a pixel draws the focus outline between pixels, too
-   faint to see (FR-024). */
+   faint to see (SHELL-024). */
 .window-title {
   position: absolute;
   inset-inline: calc(3 * var(--token-size-control) + var(--token-space-2));
@@ -306,7 +306,7 @@ span.menu-title {
 }
 
 /* Close, minimize and maximize: small circles in one neutral color, never
-   three colors (FR-044), each in a 24 px button (FR-037). The focused
+   three colors (SHELL-044), each in a 24 px button (SHELL-037). The focused
    window's circles are light and show their glyphs; another window's are
    slate and show them under the pointer or keyboard focus. */
 .controls {
@@ -376,12 +376,12 @@ span.menu-title {
 }
 
 /* The window's content scrolls on its own and is the CV's layout
-   container (research R5). */
+   container (os-shell research R5). */
 .window-content {
   flex: 1;
   min-block-size: 0;
   overflow: auto;
-  /* A focused element scrolled into view keeps its whole outline (FR-024). */
+  /* A focused element scrolled into view keeps its whole outline (SHELL-024). */
   scroll-padding: calc(var(--token-border-thick) + var(--token-space-0-5));
   overscroll-behavior: contain;
   container-type: inline-size;
@@ -395,7 +395,7 @@ span.menu-title {
 /* Browsers that let Tab reach a scrolling area focus the content itself.
    Its indicator would sit under the title bar and over the window's edge,
    so the whole window shows it instead, around its rounded corners
-   (FR-024). A maximized window, whose edges meet the menu bar and the
+   (SHELL-024). A maximized window, whose edges meet the menu bar and the
    dock, shows it inside. */
 #os .window-content:focus-visible {
   outline: none;
@@ -410,11 +410,11 @@ span.menu-title {
   outline-offset: calc(-1 * var(--token-border-thick));
 }
 
-/* ---- Resize handles (FR-061)----------------------------------------- */
+/* ---- Resize handles (SHELL-061)----------------------------------------- */
 
 /* Each edge reaches 8 px into the window and each corner 16 × 16 px, as the
    design draws them, and each reaches on past the window's edge, 16 px for
-   an edge and 8 px for a corner, so the pointer has 24 px (FR-037). */
+   an edge and 8 px for a corner, so the pointer has 24 px (SHELL-037). */
 .resize-handle {
   position: absolute;
   z-index: 2;
@@ -496,7 +496,7 @@ span.menu-title {
   pointer-events: none;
 }
 
-/* ---- The move and resize pad (FR-020, FR-062) ------------------------ */
+/* ---- The move and resize pad (SHELL-020, SHELL-062) ------------------------ */
 
 .pad {
   position: absolute;
@@ -582,8 +582,8 @@ span.menu-title {
   padding: var(--token-space-2) var(--token-space-2-5) var(--token-space-1-5);
   border: var(--token-border-thin) solid var(--token-color-chrome-border);
   border-radius: var(--token-radius-dock);
-  /* The dock's liquid glass (FR-068 as amended by 012-settings FR-083,
-     design/dock-glass/): a light tint, what is behind lightly blurred,
+  /* The dock's liquid glass (SHELL-068, SETTINGS-083,
+     design/settings/dock-glass/): a light tint, what is behind lightly blurred,
      dimmed and its colour lifted, a faint glow inside and the soft rim
      below. The bend is the lens's, a separate element, so a browser that
      can't take an SVG filter here keeps the rest: a list holding one would
@@ -654,7 +654,7 @@ span.menu-title {
   block-size: 0;
 }
 
-/* Reduced transparency: a solid dock, with no lens or rim (FR-068). */
+/* Reduced transparency: a solid dock, with no lens or rim (SHELL-068). */
 @media (prefers-reduced-transparency: reduce) {
   .dock {
     border-color: var(--token-color-chrome-border);
@@ -668,7 +668,7 @@ span.menu-title {
   }
 }
 
-/* Each item shows its name below its icon at all times (FR-011), and its
+/* Each item shows its name below its icon at all times (SHELL-011), and its
    open mark: filled when open, hollow when minimized, none when closed. */
 .dock-item {
   display: flex;
@@ -694,8 +694,8 @@ span.menu-title {
 
 .dock-name {
   /* One line at every text size: the item grows with its name, so no name
-     breaks or wraps and the dock stays one row high (FR-010; 012-settings
-     FR-073). */
+     breaks or wraps and the dock stays one row high (SHELL-010; 
+     SETTINGS-073). */
   white-space: nowrap;
   text-align: center;
 }
@@ -726,7 +726,7 @@ span.menu-title {
   pointer-events: none;
 }
 
-/* Forced colors (design/wireframes.md Forced colors and zoom, FR-047):
+/* Forced colors (design/os-shell/wireframes.md Forced colors and zoom, SHELL-047):
    shadows, glass and dark fills drop out, so every window, menu, the pad,
    the dock and the menu bar keep their borders, which take the system's
    colors. The focused window's border is thicker and in the highlight

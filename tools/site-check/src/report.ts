@@ -1,9 +1,9 @@
-// The site check's shared types and its report (data-model.md Site check,
-// contracts/cli.md Report format). Sorting uses 001's `compare`, code-unit
+// The site check's shared types and its report (cv-page data-model.md Site check,
+// cv-page contracts/cli.md Report format). Sorting uses traceability's `compare`, code-unit
 // order, and nothing here depends on the locale.
 import { compare } from '../../traceability/src/report.ts';
 
-// The check's parts, in the summary's order (research R11; 005 to 008
+// The check's parts, in the summary's order (cv-page research R11; the shell to playground
 // contracts/cli.md Parts). `cv-app`, `terminal`, `inspector` and `playground`
 // run only when the site root is a page.
 export const PARTS = [
@@ -33,27 +33,27 @@ export type Part = (typeof PARTS)[number];
 // part. `variant` is `375px`, `mobile`, `400%-zoom`, `text-spacing`, `A4`,
 // `Letter`, `forced-colors`, `reduced-motion` or `-`; on the site root it is
 // `<shell>/<state>/<width>px`, such as `desktop/two-windows/1440px`, except
-// for Lighthouse's profiles and the no-script part's plain widths (005
+// for Lighthouse's profiles and the no-script part's plain widths (os-shell
 // contracts/cli.md Variants on the root). `type` is a part's own, such as
 // `missing-field`, `axe:<rule>`, or, on the root, `focus-target`,
 // `shortcut`, `trapped` and `moved`, each rendered like any other. The
-// Terminal (006 data-model.md Site check results) adds variants
+// Terminal (terminal data-model.md Site check results) adds variants
 // `<shell>/terminal/<command>/<width>px`, `<shell>/terminal/files/<width>px`,
 // `<shell>/terminal/json/<width>px` and `desktop/terminal-keyboard/1440px`,
 // and types `missing-field`, `out-of-order`, `json-mismatch`,
 // `missing-file`, `extra-file`, `file-mismatch` and `offline-mismatch`. The
-// amendment (2026-10-29) adds the variants `<shell>/terminal/shell/<width>px`
+// shell adds the variants `<shell>/terminal/shell/<width>px`
 // for the shell's lines and `<shell>/cursor-blink/<width>px` for `modes`,
 // and types `line-mismatch`, `not-stopped` and `unresponsive` (`terminal`,
 // naming the line), `cursor`, `outline`, `line-key`, `select-all` and
 // `cancel` (`keyboard`, naming the step), and `no-blink` (`modes`). The
-// amendment of 2026-10-30 adds `not-written` (`keyboard`, naming the step); a
-// way out that fails is `trapped`, naming the step. The inspector (007 data-model.md Check results) adds variants
+// editor adds `not-written` (`keyboard`, naming the step); a
+// way out that fails is `trapped`, naming the step. The inspector (inspector data-model.md Check results) adds variants
 // `<shell>/<view>-specs/<width>px`, `<shell>/elements/<width>px` and
 // `desktop/inspector-keyboard/1440px`, and types `missing-requirement`,
 // `extra-requirement`, `out-of-order`, `wrong-count`, `text-mismatch`,
 // `tests-mismatch`, `link-mismatch`, `uncarried-element`, `state-lost` and
-// `focus-target`. The Playground (008 contracts/cli.md Variants) adds variants
+// `focus-target`. The Playground (playground contracts/cli.md Variants) adds variants
 // `desktop/playground-<check>/1440px` and `mobile/playground-<check>/375px`,
 // `examples/<id>` being a check, and a type per thing it compares.
 export type Problem = {
@@ -160,7 +160,7 @@ function pageLine(pages: Report['pages']): string {
   return pages.map(({ path, status, notFound }) => (notFound ? `${path} (${status}, the not-found page)` : `${path} (${status})`)).join(', ');
 }
 
-// The report text of contracts/cli.md: the problem lines, sorted, an empty
+// The report text of cv-page contracts/cli.md: the problem lines, sorted, an empty
 // line, then the summary. With no problems it starts at the summary. It ends
 // with exactly one newline.
 export function renderReport(report: Report): string {

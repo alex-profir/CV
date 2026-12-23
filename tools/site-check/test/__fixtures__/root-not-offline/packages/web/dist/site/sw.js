@@ -1,4 +1,4 @@
-// A hand-written worker for the fixture site, after contracts/site.md.
+// A hand-written worker for the fixture site, after cv-page contracts/site.md.
 const CACHE = 'cv-fixture';
 const ASSETS = [
   '/assets/site.css',

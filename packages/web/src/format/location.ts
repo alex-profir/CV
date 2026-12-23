@@ -1,4 +1,4 @@
-// The location line (FR-008, research R7): city, region and the country's
+// The location line (PAGE-008, cv-page research R7): city, region and the country's
 // common English name, each only when present.
 import type { ResumeLocation } from '@cv/content';
 import { siteText } from '../site-text.ts';
@@ -11,7 +11,7 @@ export function countryName(code: string): string {
   return REGIONS.of(code) ?? code;
 }
 
-// Only the city, region and country code are shown (data-model.md Supported
+// Only the city, region and country code are shown (cv-page data-model.md Supported
 // content).
 export function locationLine({ city, region, countryCode }: ResumeLocation): string | null {
   const parts = [city, region, countryCode === undefined ? undefined : countryName(countryCode)].filter(

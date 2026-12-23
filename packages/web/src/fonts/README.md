@@ -1,6 +1,6 @@
 # The Site's Fonts
 
-The three font families of the approved /cv design (`specs/004-cv-page/design/review.md`), served by the site itself (004 FR-045, research R5, `specs/004-cv-page/contracts/fonts.md`).
+The three font families of the approved /cv design ([review](../../../../design/cv-page/review.md)), served by the site itself (PAGE-045, [research](../../../../docs/notes/cv-page/research.md) R5, [contract](../../../../docs/notes/cv-page/contracts/fonts.md)).
 
 - Every file is committed exactly as downloaded and is never edited.
 - `fonts.json` describes the files. The build generates `@font-face` from it (`packages/web/scripts/fonts-plugin.ts`), so no style sheet in the repository names a family.
@@ -51,4 +51,4 @@ Downloaded on 2026-10-23. The WOFF2 files are the variable subsets Google Fonts 
 
 ## Changing a font
 
-Follow `specs/004-cv-page/contracts/fonts.md`, "Changing a font": add the new family's files, license and `fonts.json` entry, record them here, and remove the old family's directory and entry.
+Follow [the fonts contract](../../../../docs/notes/cv-page/contracts/fonts.md), "Changing a font": add the new family's files, license and `fonts.json` entry, record them here, and remove the old family's directory and entry.

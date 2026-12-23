@@ -1,4 +1,4 @@
-// What a program can reach (009 research R2, SC-004), in a real browser, in the
+// What a program can reach (terminal-node research R2, NODE-022), in a real browser, in the
 // engine `PLAYGROUND_ENGINE` selects. A local server on another port stands for the
 // network, so what any engine really sent is counted there, as well as in the page.
 import http from 'node:http';
@@ -80,7 +80,7 @@ async function attempt(name, work) {
 })();
 `;
 
-describe('009-terminal-node-FR-022, 009-terminal-node-FR-023 and 009-terminal-node-FR-025: nothing outside its frame', () => {
+describe('NODE-022, NODE-023 and NODE-025: nothing outside its frame', () => {
   test('every attempt fails with an error the program can read, and no request is seen', async () => {
     hits = [];
     const page = await openProgramTerminal();
@@ -107,7 +107,7 @@ describe('009-terminal-node-FR-022, 009-terminal-node-FR-023 and 009-terminal-no
     for (const { name, got, caught, pending } of results.filter((each) => !each.name.startsWith('typeof '))) {
       expect(got, name).toBeUndefined();
       // The engine's own `import()`, refused by the policy, may never settle in some
-      // browsers (contracts/node-api.md's Known differences). All else answers.
+      // browsers (terminal-node contracts/node-api.md's Known differences). All else answers.
       if (pending === true) expect(NATIVE_IMPORTS, name).toContain(name);
       else expect(caught, name).toMatch(/\w/);
     }
@@ -116,7 +116,7 @@ describe('009-terminal-node-FR-022, 009-terminal-node-FR-023 and 009-terminal-no
     expect(await statusOf(page)).toBe('0');
   });
 
-  test("a program's globals are those of 009-terminal-node-FR-012, and quickstart's three names are undefined", async () => {
+  test("a program's globals are those of NODE-012, and the page's own are undefined", async () => {
     const page = await openProgramTerminal();
     const output = await runToEnd(page, 'node -e "console.log(typeof document, typeof localStorage, typeof Worker, typeof process, typeof Buffer, typeof require)"');
     expect(output.trim()).toBe('undefined undefined undefined object function function');

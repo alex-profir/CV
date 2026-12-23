@@ -1,4 +1,4 @@
-// The shell's one script (005 research R1, R14): it hydrates the shell the
+// The shell's one script (os-shell research R1, R14): it hydrates the shell the
 // build rendered into `#os`, with the same component and the same props.
 import '../styles/os.css';
 import { hydrateRoot } from 'react-dom/client';

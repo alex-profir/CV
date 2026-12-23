@@ -1,4 +1,4 @@
-// How code reads design tokens (contracts/token-output.md). The names, types
+// How code reads design tokens (tokens contracts/token-output.md). The names, types
 // and values come from the generated file; this file holds none of them.
 import { activeThemes, themeGroups, themeValues, tokenTypes } from './tokens.generated.ts';
 

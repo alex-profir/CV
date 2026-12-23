@@ -1,5 +1,5 @@
 // Every module but `fs` (fs.test.ts), by `require` and `import`, with and without
-// `node:`, and every name contracts/node-api.md lists.
+// `node:`, and every name terminal-node contracts/node-api.md lists.
 import { describe, expect, test } from 'vitest';
 import { request, runProgram } from './helpers/harness.ts';
 
@@ -20,7 +20,7 @@ const EMITTER = ['on', 'once', 'off', 'addListener', 'removeListener', 'removeAl
 
 const missing = (names: readonly string[], holder: string) => `${JSON.stringify(names)}.filter((name) => ${holder}[name] === undefined)`;
 
-describe('009-terminal-node-FR-013: Programs load the modules, and each offers its names', () => {
+describe('NODE-013: Programs load the modules, and each offers its names', () => {
   describe.each(Object.keys(NAMES))('%s', (name) => {
     test.each([name, `node:${name}`])('require(%s)', async (specifier) => {
       const run = await runProgram(request({}, { code: `console.log(JSON.stringify(${missing(NAMES[name]!, `require(${JSON.stringify(specifier)})`)}))` }));

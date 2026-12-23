@@ -1,4 +1,4 @@
-// Stop (spec US2, SC-003): an endless loop ends within a second, an
+// Stop (PLAY-038): an endless loop ends within a second, an
 // interval is cancelled, and the code and logs stay with the stop noted.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -16,8 +16,8 @@ async function start(page: Page, code: string): Promise<void> {
 
 const stopped = new RegExp(`^${fill(siteText.playground.runState.stopped, { s: '[\\d.]+' })}$`);
 
-describe('008-typescript-playground-FR-038: Stop ends the run at once and keeps the code and logs', () => {
-  test('Stop during an endless loop ends it within 1 s (SC-003)', async () => {
+describe('PLAY-038: Stop ends the run at once and keeps the code and logs', () => {
+  test('Stop during an endless loop ends it within 1 s (PLAY-038)', async () => {
     const page = await openPlaygroundPage();
     const code = 'console.log("before");\nwhile (true) {}';
     await start(page, code);
@@ -45,7 +45,7 @@ describe('008-typescript-playground-FR-038: Stop ends the run at once and keeps 
   });
 });
 
-describe('008-typescript-playground-FR-038: Stop keeps what was logged before the code blocked', () => {
+describe('PLAY-038: Stop keeps what was logged before the code blocked', () => {
   test('lines logged just before an endless loop stay after Stop', async () => {
     const page = await openPlaygroundPage();
     await start(page, 'console.log("one");\nconsole.log("two");\nconsole.log("three");\nwhile (true) {}');
@@ -56,7 +56,7 @@ describe('008-typescript-playground-FR-038: Stop keeps what was logged before th
   });
 });
 
-describe('008-typescript-playground-FR-038: Stop answers while the code starts requests without end (SC-003)', () => {
+describe('PLAY-038: Stop answers while the code starts requests without end', () => {
   for (const [name, code] of [
     ['fetch of data:', 'while (true) fetch("data:text/plain,hi");'],
     ['fetch of a closed port', 'while (true) fetch("http://127.0.0.1:1/x");'],

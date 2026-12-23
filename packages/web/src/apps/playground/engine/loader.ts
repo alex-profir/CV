@@ -1,11 +1,11 @@
-// The engine's loader (contracts/engine.md The loader, research R4,
-// data-model.md Download state), in the `os` script: the one module there
+// The engine's loader (playground contracts/engine.md The loader, playground research R4,
+// playground data-model.md Download state), in the `os` script: the one module there
 // that reaches the engine, by URL at run time. It downloads every file with
 // progress into `playground-<engine-hash>`, writes the marker last, and
 // imports only a complete copy. With only an older complete copy of the same
 // contract, it opens that at once and stores the new one behind it, for the
-// next open; with none, it waits for the network or Retry (FR-007, FR-008,
-// FR-011, FR-013, FR-014). A copy that won't open counts as incomplete.
+// next open; with none, it waits for the network or Retry (PLAY-007, PLAY-008,
+// PLAY-011, PLAY-013, PLAY-014). A copy that won't open counts as incomplete.
 import type { DownloadState, EngineManifest } from '../types.ts';
 import type { EngineModule } from './contract.ts';
 
@@ -28,7 +28,7 @@ export type LoaderEnv = {
 };
 
 // The offline state tries again by itself: the `online` event can come before
-// anything listens, or just before a fetch that still fails, or never (FR-011).
+// anything listens, or just before a fetch that still fails, or never (PLAY-011).
 // The wait grows, since a download that keeps failing part way costs megabytes.
 const RETRY_FIRST_MS = 5_000;
 const RETRY_MOST_MS = 60_000;
@@ -46,7 +46,7 @@ function folderOf(manifestPath: string): { folder: string; hash: string } {
   return { folder: match[1]!, hash: match[2]! };
 }
 
-// The 25% steps told so far, for screen readers (FR-065).
+// The 25% steps told so far, for screen readers (PLAY-065).
 export const stepOf = (received: number, total: number): 0 | 1 | 2 | 3 | 4 => (total <= 0 ? 4 : (Math.min(4, Math.floor((received * 4) / total)) as 0 | 1 | 2 | 3 | 4));
 
 function aborted(signal: AbortSignal): never {
@@ -55,7 +55,7 @@ function aborted(signal: AbortSignal): never {
 
 let retryWaiters = new Set<() => void>();
 
-// The offline state's Retry (FR-011).
+// The offline state's Retry (PLAY-011).
 export function requestRetry(): void {
   const waiters = retryWaiters;
   retryWaiters = new Set();
@@ -87,7 +87,7 @@ export function waitForNetwork(signal: AbortSignal, delayMs: number | null, targ
 }
 
 // How many times each entry has failed: the browser remembers a module that
-// failed for its URL, so opening it again needs another (T184).
+// failed for its URL, so opening it again needs another.
 const failedImports = new Map<string, number>();
 
 const importable = (url: string): string => {
@@ -177,7 +177,7 @@ async function olderCopy(env: LoaderEnv, hash: string): Promise<Copy | null> {
   return null;
 }
 
-// Once the current copy is complete, every other copy goes (FR-013).
+// Once the current copy is complete, every other copy goes (PLAY-013).
 async function removeOthers(env: LoaderEnv, hash: string): Promise<void> {
   if (env.caches === undefined) return;
   try {
@@ -229,7 +229,7 @@ async function download(env: LoaderEnv, manifest: EngineManifest, cache: Cache |
   let received = 0;
   const total = manifest.total;
   let step = stepOf(0, total);
-  // The first try shows at once, so its start and failure are told (FR-065).
+  // The first try shows at once, so its start and failure are told (PLAY-065).
   // Later tries show only once a file answers, so they don't flicker or
   // announce a download that isn't happening.
   let shown = !quiet;
@@ -262,14 +262,14 @@ async function download(env: LoaderEnv, manifest: EngineManifest, cache: Cache |
       if (signal.aborted) aborted(signal);
       throw new DownloadFailed(String(error));
     }
-    // A file cut short is a stopped download, however it was answered (FR-011).
+    // A file cut short is a stopped download, however it was answered (PLAY-011).
     if (body.size !== file.bytes) throw new DownloadFailed(`${file.path} is ${body.size} bytes of ${file.bytes}`);
     if (cache !== null) await cache.put(file.path, new Response(body, { status: 200, headers: response.headers }));
   }
 }
 
 // The new copy, downloaded with nothing shown while an older one runs, and
-// used from the next open, which also removes the older one (FR-013). A failure
+// used from the next open, which also removes the older one (PLAY-013). A failure
 // changes nothing: the next open tries again.
 async function storeBehind(env: LoaderEnv, manifestPath: string, cache: Cache | null, folder: string, signal: AbortSignal): Promise<void> {
   if (cache === null || !env.onLine()) return;
@@ -342,7 +342,7 @@ export async function loadEngine(manifestPath: string, totalBytes: number, event
         } catch (error) {
           if (!(error instanceof DownloadFailed) && cache !== null && !signal.aborted) {
             // Storage refused part way (a full quota): the files come from the
-            // network instead, and nothing is kept (FR-014).
+            // network instead, and nothing is kept (PLAY-014).
             cache = null;
             kept = false;
             await download(env, manifest, null, events, signal, attempts > 0);
@@ -389,7 +389,7 @@ export async function loadEngine(manifestPath: string, totalBytes: number, event
 }
 
 // How long an engine may take to start before it counts as one that won't
-// (FR-011): a worker that never starts would otherwise leave the window waiting.
+// (PLAY-011): a worker that never starts would otherwise leave the window waiting.
 export const ENGINE_START_LIMIT_MS = 60_000;
 
 // The engine, or a failure once the limit has passed; one that starts after

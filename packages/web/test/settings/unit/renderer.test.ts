@@ -1,4 +1,4 @@
-// The moving wallpaper's drawing loop (012-settings contracts/wallpaper.md The
+// The moving wallpaper's drawing loop (settings contracts/wallpaper.md The
 // renderer) on vgpu's mock adapter, the GPU being the only thing faked: each
 // frame writes the mirrored balls the physics gives; a paused loop writes
 // nothing and goes on without a jump; stop releases the GPU; a refused init
@@ -61,7 +61,7 @@ async function mockGpu(): Promise<Started & { init: () => Promise<Gpu> }> {
 
 Object.assign(globalThis, { GPUTextureUsage: globalThis.GPUTextureUsage ?? { RENDER_ATTACHMENT: 16 } });
 
-describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored pair; a paused loop draws nothing and resumes without a jump', () => {
+describe('SETTINGS-031 SETTINGS-041: each frame draws the mirrored pair; a paused loop draws nothing and resumes without a jump', () => {
   test('three frames write three sets of uniforms whose balls mirror each other about the canvas’s centre', async () => {
     const mock = await mockGpu();
     const body = create({ width: 1440, height: 900 });
@@ -132,7 +132,7 @@ describe('012-settings-FR-031 012-settings-FR-041: each frame draws the mirrored
   });
 });
 
-describe('012-settings-FR-040: a browser that can’t draw it, or loses the device, ends as unavailable with no error', () => {
+describe('SETTINGS-040: a browser that can’t draw it, or loses the device, ends as unavailable with no error', () => {
   test('an init that rejects gives no renderer, and no error', async () => {
     const mock = await mockGpu();
     expect(await startRenderer(mock.canvas, { init: () => Promise.reject(new Error('no adapter')), tick: () => true })).toBe(null);

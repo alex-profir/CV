@@ -1,5 +1,5 @@
 // A click on the Terminal's output puts focus back in the command line
-// (FR-071, research R36): on empty space, on a line of text and beside the
+// (TERM-071, terminal research R36): on empty space, on a line of text and beside the
 // starter chips, with the scroll position and the typed text kept. Links,
 // controls and the vim view keep their own clicks, and a drag that selects
 // text keeps its selection.
@@ -63,7 +63,7 @@ async function scrolledTerminal(): Promise<Page> {
   return page;
 }
 
-describe('006-terminal-FR-071: a click on the output focuses the command line', () => {
+describe('TERM-071: a click on the output focuses the command line', () => {
   test('on empty space and on a line of text, keeping the scroll position and the typed text', async () => {
     const page = await scrolledTerminal();
     const points = await textPoints(page);

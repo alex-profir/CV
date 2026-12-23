@@ -1,4 +1,4 @@
-// Live errors (spec US1): every error TypeScript reports is marked within a
+// Live errors: every error TypeScript reports is marked within a
 // second of a pause, with its message on hover and after the cursor's line,
 // and a slow check shows it is still checking rather than old results.
 import { describe, expect, test, vi } from 'vitest';
@@ -17,7 +17,7 @@ async function emptyEditor(page: Page): Promise<void> {
   await waitChecked(page);
 }
 
-describe('008-typescript-playground-FR-016: errors are marked within a second of a pause, with their messages (SC-002)', () => {
+describe('PLAY-016: errors are marked within a second of a pause, with their messages', () => {
   test('const n: number = "one" is marked within 1 s of the last key, with its message on hover and after the line', async () => {
     const page = await openPlaygroundPage();
     await emptyEditor(page);

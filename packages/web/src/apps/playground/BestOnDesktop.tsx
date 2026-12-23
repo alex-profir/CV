@@ -1,4 +1,4 @@
-// The Playground on a phone (FR-058 to FR-060, contracts/playground.md
+// The Playground on a phone (PLAY-058 to PLAY-060, playground contracts/playground.md
 // Mobile): it needs a keyboard and room, so the phone shows what it is and
 // passes on a link that opens it on a desktop. Opened from a shared link,
 // it says so and passes that link on unchanged; the code is never decoded,
@@ -29,7 +29,7 @@ export function BestOnDesktop() {
   const linked = useSyncExternalStore(onAddress, fromLink, () => false);
   const text = linked ? words.link : words.app;
   const [note, setNote] = useState<string>(text.note);
-  // The link to copy by hand, when the clipboard refuses it (FR-052).
+  // The link to copy by hand, when the clipboard refuses it (PLAY-052).
   const [field, setField] = useState<string | null>(null);
   const fieldInput = useRef<HTMLInputElement>(null);
   const frame = useRef(0);
@@ -52,7 +52,7 @@ export function BestOnDesktop() {
     frame.current = requestAnimationFrame(() => setNote(sentence));
   };
 
-  // Copies the link, or the code when its link would be too long (FR-055).
+  // Copies the link, or the code when its link would be too long (PLAY-055).
   async function copy(): Promise<void> {
     const made = await phoneLink();
     const text = 'link' in made ? made.link : made.code;
@@ -68,7 +68,7 @@ export function BestOnDesktop() {
   async function share(): Promise<void> {
     const made = await phoneLink();
     if ('link' in made && canShare(made.link)) {
-      // A cancel says nothing; any other failure copies instead (FR-058).
+      // A cancel says nothing; any other failure copies instead (PLAY-058).
       const failed = await navigator.share({ url: made.link }).then(
         () => false,
         (error: unknown) => !(error instanceof DOMException && error.name === 'AbortError'),
@@ -79,17 +79,17 @@ export function BestOnDesktop() {
   }
 
   return (
-    <section className="playground-mobile" aria-labelledby="playground-mobile-heading" data-req="008-typescript-playground-FR-058 008-typescript-playground-FR-059 008-typescript-playground-FR-060">
+    <section className="playground-mobile" aria-labelledby="playground-mobile-heading" data-req="PLAY-058 PLAY-059 PLAY-060">
       <div className="playground-mobile-card">
         <PlaygroundIcon />
         <h2 id="playground-mobile-heading">{text.heading}</h2>
         <p>{text.text}</p>
         <div className="playground-mobile-actions">
-          <button type="button" className="button primary share-link" onClick={() => void share()} data-req="008-typescript-playground-FR-058 008-typescript-playground-FR-059 008-typescript-playground-FR-060">
+          <button type="button" className="button primary share-link" onClick={() => void share()} data-req="PLAY-058 PLAY-059 PLAY-060">
             <ShareGlyph />
             <span>{words.shareLink}</span>
           </button>
-          <button type="button" className="button copy-link" onClick={() => void copy()} data-req="008-typescript-playground-FR-058 008-typescript-playground-FR-059 008-typescript-playground-FR-060">
+          <button type="button" className="button copy-link" onClick={() => void copy()} data-req="PLAY-058 PLAY-059 PLAY-060">
             <CopyGlyph />
             <span>{words.copyLink}</span>
           </button>

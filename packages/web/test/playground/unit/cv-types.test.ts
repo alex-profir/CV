@@ -1,5 +1,5 @@
-// The CV's declaration file for the Playground (research R10), generated from
-// 002's shape.
+// The CV's declaration file for the Playground (playground research R10), generated from
+// content's shape.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { SHAPE_FILE, cvTypes, cvTypesPlugin, readCvTypes } from '../../../script
 
 const shape = fs.readFileSync(SHAPE_FILE, 'utf8');
 
-describe('008-typescript-playground-FR-029: the CV\'s type is generated from its shape, never typed by hand', () => {
+describe('PLAY-029: the CV\'s type is generated from its shape, never typed by hand', () => {
   test('every exported interface is a global interface with its JSDoc, and cv is declared as a Resume', () => {
     const text = readCvTypes();
     const exported = [...shape.matchAll(/^export interface (\w+)/gm)].map((match) => match[1]);

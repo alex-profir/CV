@@ -1,5 +1,5 @@
-// The smooth theme change (012-settings US1, FR-020, FR-022 to FR-024,
-// SC-004, research R4, R5) on the real build: every swapped colour moves
+// The smooth theme change (SETTINGS-020, SETTINGS-022 to SETTINGS-024,
+// SETTINGS-020, settings research R4, R5) on the real build: every swapped colour moves
 // from the old preset's to the new one's over 600 ms, all together; a new
 // choice halfway turns from what shows; nothing animates on loading, on
 // hydration, on a shell switch or for the kept choice; Reset settings
@@ -77,7 +77,7 @@ const between = (value: Rgba, from: Rgba, to: Rgba) => value.every((channel, at)
 
 const distance = (a: Rgba, b: Rgba) => Math.max(...a.slice(0, 3).map((channel, at) => Math.abs(channel - b[at]!)));
 
-describe('012-settings-FR-020: the swapped colours move together from the old preset to the new over 600 ms', () => {
+describe('SETTINGS-020: the swapped colours move together from the old preset to the new over 600 ms', () => {
   test('choosing Ocean: every frame is between Graphite and Ocean, halfway is neither, all seven end together at 600 ms ± 100, exactly Ocean', async () => {
     const page = await openSettingsPage(DESKTOP);
     const graphite = presetColours('graphite');
@@ -99,7 +99,7 @@ describe('012-settings-FR-020: the swapped colours move together from the old pr
   });
 });
 
-describe('012-settings-FR-023: a new choice while a change runs turns from the colours showing, with no jump', () => {
+describe('SETTINGS-023: a new choice while a change runs turns from the colours showing, with no jump', () => {
   test('Ember chosen 300 ms into Graphite to Ocean: the next frame is near the last, and it ends exactly Ember', async () => {
     const page = await openSettingsPage(DESKTOP);
     const { samples, retargeted } = await sample(page, () => choosePreset(page, 'ocean'), { ms: 1_300, retarget: 'ember', retargetAt: 300 });
@@ -122,7 +122,7 @@ const RECORD_RUNS = () => {
 };
 const runs = (page: Page) => page.evaluate(() => (window as unknown as { runs: string[] }).runs.slice());
 
-describe('012-settings-FR-022: the change is animated when the visitor makes it, and only then', () => {
+describe('SETTINGS-022: the change is animated when the visitor makes it, and only then', () => {
   test('nothing animates on loading the kept Ocean, on hydration or on a shell switch; Reset settings animates back to Graphite', async () => {
     const seeded = seededSettings(DESKTOP, record({ palette: 'ocean' }));
     const page = await openShell({ ...DESKTOP, beforeGoto: async (target) => {
@@ -147,7 +147,7 @@ describe('012-settings-FR-022: the change is animated when the visitor makes it,
   });
 });
 
-describe('012-settings-FR-024: with motion reduced, the change is instant', () => {
+describe('SETTINGS-024: with motion reduced, the change is instant', () => {
   test.each([
     ['the system asks for reduced motion', { ...DESKTOP, reducedMotion: 'reduce' as const }],
     ['the visitor chose Always reduce', seededSettings(DESKTOP, record({ motion: 'reduce' }))],

@@ -1,4 +1,4 @@
-// The vim view's reducer (006 research R47 to R49, data-model.md Vim view
+// The vim view's reducer (terminal research R47 to R49, terminal data-model.md Vim view
 // transitions), on buffers opened from text: no DOM, no worker.
 import { describe, expect, test } from 'vitest';
 import { lineText, openVim, shownLines, vimReducer } from '../../../src/apps/terminal/engine/vim.ts';
@@ -22,7 +22,7 @@ const text = (at: VimState) => at.lines.join('\n');
 const at = (s: VimState) => [s.cursor.line, s.cursor.column];
 const Esc: VimInput = { key: 'Escape' };
 
-describe('006-terminal-FR-060: moves, and what cancels them', () => {
+describe('TERM-060: moves, and what cancels them', () => {
   test('every move, each after a count', () => {
     const s = open('one two three\nfour\nfive\nsix\nseven\nend');
     expect(at(keys(s, 'l'))).toEqual([0, 1]);
@@ -104,7 +104,7 @@ describe('006-terminal-FR-060: moves, and what cancels them', () => {
   });
 });
 
-describe('006-terminal-FR-079: editing', () => {
+describe('TERM-079: editing', () => {
   test('a character outside the BMP is one character to moves, x and r', () => {
     const s = open('a😀b');
     expect(at(keys(s, 'l'))).toEqual([0, 1]);
@@ -231,7 +231,7 @@ describe('006-terminal-FR-079: editing', () => {
     expect(fresh.redo).toEqual([]);
   });
 
-  // T375, each from a real vim on a terminal, where each key is its own change.
+  // Each from a real vim on a terminal, where each key is its own change.
   test.each([
     ['dd', 'j', 'dd', 'u', 'redo', 1, 0],
     ['dd', 'G', 'dd', 'u', 'redo', 4, 0],
@@ -297,7 +297,7 @@ describe('006-terminal-FR-079: editing', () => {
   });
 });
 
-describe('006-terminal-FR-080: writing', () => {
+describe('TERM-080: writing', () => {
   const written = (name: string, created = false) => ({ wrote: { id: 1, ok: true as const, path: `/home/guest/${name}`, created, lines: 1, bytes: 2, files: { folders: [], files: {}, bytes: 0 } } });
   const changed = keys(open('a'), 'x');
   const writeOf = (out: VimOutput) => {
@@ -376,7 +376,7 @@ describe('006-terminal-FR-080: writing', () => {
   });
 });
 
-describe('006-terminal-FR-081: a read-only buffer', () => {
+describe('TERM-081: a read-only buffer', () => {
   const ro = open('a\nb', { ...FILE, name: 'about', readonly: true });
 
   test('it changes on screen, with W10 once at the first change', () => {
@@ -401,7 +401,7 @@ describe('006-terminal-FR-081: a read-only buffer', () => {
   });
 });
 
-describe('006-terminal-FR-064 and 006-terminal-FR-061: the help split, and leaving', () => {
+describe('TERM-064 and TERM-061: the help split, and leaving', () => {
   test(':help opens the split; the first :q closes it, the second quits, or gives E37 when modified; :q! always quits', () => {
     const s = open('a');
     const help = state(command(s, 'help'));
@@ -421,7 +421,7 @@ describe('006-terminal-FR-064 and 006-terminal-FR-061: the help split, and leavi
 });
 
 // Each expected text and cursor was taken from `vim -u NONE -N -s` (9.1).
-describe('006-terminal-FR-079 and 006-terminal-FR-060: as real vim does', () => {
+describe('TERM-079 and TERM-060: as real vim does', () => {
   const TEXT = 'one two three\n  four five\n\nsix seven\neight nine\n\n\n  ten\neleven twelve';
   const after = (from: VimState) => [from.lines.join('\n'), ...at(from)];
   const typed = (from: VimState, text: string) => inputs(from, ...[...text].map((value) => ({ text: value })));
@@ -508,8 +508,8 @@ describe('006-terminal-FR-079 and 006-terminal-FR-060: as real vim does', () => 
   });
 });
 
-// Each expected text and cursor from `vim -u NONE -N -s` 9.1 (T300, T309).
-describe('006-terminal-FR-060 and 006-terminal-FR-079: the column kept, and word and paragraph moves as vim’s', () => {
+// Each expected text and cursor from `vim -u NONE -N -s` 9.1.
+describe('TERM-060 and TERM-079: the column kept, and word and paragraph moves as vim’s', () => {
   const WORDS = 'a\n\n\nb c\n d(e) f.g';
   const LONG = 'one two three\n  four five\n\nsix seven';
   const SEVEN = 'one two three\nfour five six\n\n  seven eight\nnine ten\neleven\ntwelve thirteen';
@@ -534,7 +534,7 @@ describe('006-terminal-FR-060 and 006-terminal-FR-079: the column kept, and word
     [LONG, 'd4w', 'five\n\nsix seven', [0, 0]],
     [LONG, 'y4wP', 'one two three\n  four one two three\n  four five\n\nsix seven', [0, 0]],
     [LONG, 'c4wX<Esc>', 'X five\n\nsix seven', [0, 0]],
-    // T398: a count past the words, as vim 9.1.
+    // A count past the words, as vim 9.1.
     [SEVEN, 'c20wq<Esc>', 'q', [0, 0]],
     [SEVEN, '20cwq<Esc>', 'q', [0, 0]],
     [SEVEN, 'jc20wq<Esc>', 'one two three\nq', [1, 0]],
@@ -557,7 +557,7 @@ describe('006-terminal-FR-060 and 006-terminal-FR-079: the column kept, and word
   });
 });
 
-describe('006-terminal-FR-080: a file of one blank line isn’t an empty file', () => {
+describe('TERM-080: a file of one blank line isn’t an empty file', () => {
   const BLANK: VimFile = { ...FILE, blank: true };
   const written = (out: VimOutput) => (out !== 'quit' && 'write' in out ? out.write.text : null);
   test('as vim, it writes its one line; x doesn’t delete it; dd empties it', () => {
@@ -573,7 +573,7 @@ describe('006-terminal-FR-080: a file of one blank line isn’t an empty file', 
   });
 });
 
-describe('006-terminal-FR-060: a count of `w` past the last word (T360)', () => {
+describe('TERM-060: a count of `w` past the last word', () => {
   test.each([['20w', [1, 2]], ['5w', [1, 2]], ['w', [0, 4]]])('%s stops as vim does', (typed, cursor) => {
     expect(at(keys(open('one two\nabc'), typed))).toEqual(cursor);
   });

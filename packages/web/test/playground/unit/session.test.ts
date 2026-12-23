@@ -1,11 +1,11 @@
-// The Playground's session store (data-model.md Session).
+// The Playground's session store (playground data-model.md Session).
 import { describe, expect, test } from 'vitest';
 import { createStore, initialSession } from '../../../src/apps/playground/session.ts';
 import { addLogs } from '../../../src/apps/playground/logbook.ts';
 import { HOME, pickerAt } from '../../helpers/picker.ts';
 import { refusalText } from '../../../src/apps/files/words.ts';
 
-describe('008-typescript-playground-FR-005 008-typescript-playground-FR-061: the session outlives every view of it', () => {
+describe('PLAY-005 PLAY-061: the session outlives every view of it', () => {
   test("the initial state: download idle, the JavaScript pane, no panel, no popup, keeping, no pending link", () => {
     const state = createStore().get();
     expect(state).toMatchObject({ download: { kind: 'idle' }, pane: 'javascript', panel: 'none', popup: 'none', keeping: 'yes', pendingLink: { kind: 'none' }, run: null, message: null, viewState: null });
@@ -60,7 +60,7 @@ function holding(text = 'one') {
   return at;
 }
 
-describe('010-files-app-FR-052: Save writes the open file; with no file or a read-only one it is Save As', () => {
+describe('FILES-052: Save writes the open file; with no file or a read-only one it is Save As', () => {
   test('Save writes the editor\'s text to the open file and clears unsaved', () => {
     const at = holding();
     at.type('two');
@@ -111,7 +111,7 @@ describe('010-files-app-FR-052: Save writes the open file; with no file or a rea
   });
 });
 
-describe('010-files-app-FR-054: the open file\'s changes elsewhere are followed', () => {
+describe('FILES-054: the open file\'s changes elsewhere are followed', () => {
   test('a change with nothing unsaved replaces the text; with unsaved text the text stays and the change is said', () => {
     const at = holding();
     at.store.write(`${HOME}/fizzbuzz.ts`, 'theirs');
@@ -148,7 +148,7 @@ describe('010-files-app-FR-054: the open file\'s changes elsewhere are followed'
   });
 });
 
-describe('010-files-app-FR-055: anything that replaces unsaved text asks first', () => {
+describe('FILES-055: anything that replaces unsaved text asks first', () => {
   test('nothing unsaved: nothing asked, and the action runs', () => {
     const at = holding();
     let ran = 0;

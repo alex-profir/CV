@@ -1,4 +1,4 @@
-// The Terminal offline (FR-036, FR-070, SC-006): after one visit to `/`, or
+// The Terminal offline (TERM-036, TERM-070): after one visit to `/`, or
 // to `/cv` only, `/` offline opens the Terminal in both shells, in the
 // site's fonts, its shell starts from the stored copy, and every command
 // `help` lists, and a pipe, gives what it gave online.
@@ -34,7 +34,7 @@ async function helpCommands(page: Page): Promise<string[]> {
 
 // `/` in a new page of the context, at a size, with the Terminal open, as a
 // first visit opens it: with no windows the pages before it kept
-// (012-settings FR-075).
+// (SETTINGS-075).
 async function openTerminalIn(context: BrowserContext, url: string, size: { shell: 'mobile' | 'desktop'; width: number; height: number }): Promise<Page> {
   const page = await firstVisitTab(context);
   await page.setViewportSize({ width: size.width, height: size.height });
@@ -50,7 +50,7 @@ async function openTerminalIn(context: BrowserContext, url: string, size: { shel
 const WORD = (resume.work?.[0]?.summary ?? '').split(/\W+/).find((part) => part.length > 4)!;
 
 // Each command's output text, in order, and a pipe and filter's; the shell
-// started, not failed (FR-070).
+// started, not failed (TERM-070).
 async function outputs(page: Page): Promise<Map<string, string>> {
   const shown = new Map<string, string>();
   for (const line of [...(await helpCommands(page)), `work | grep -i ${WORD}`]) shown.set(line, await groupText(page, await runGroup(page, line)));
@@ -58,7 +58,7 @@ async function outputs(page: Page): Promise<Map<string, string>> {
   return shown;
 }
 
-describe('006-terminal-FR-036: the Terminal works offline after one visit', () => {
+describe('TERM-036: the Terminal works offline after one visit', () => {
   test('the Terminal declares it needs nothing from the network, and the stored copy holds the shell and its licenses', () => {
     expect(terminalApp.needsNetwork).toBe(false);
     const files = builtSite().manifest.files.map((file) => file.path);
@@ -107,10 +107,10 @@ describe('006-terminal-FR-036: the Terminal works offline after one visit', () =
 
 // What the page itself asked for of a program's code or the engine, from its own
 // resource timing: the service worker's install fetches the precached bundle on the
-// same load (T009), which the server's own record would count.
+// same load, which the server's own record would count.
 const programRequests = (page: Page) => page.evaluate(() => performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((pathname) => /^\/assets\/program-/.test(pathname) || pathname.startsWith('/playground/')));
 
-describe('009-terminal-node-FR-036 and 009-terminal-node-FR-037: programs offline, and nothing of them before a first program', () => {
+describe('NODE-036 and NODE-037: programs offline, and nothing of them before a first program', () => {
   test('on a fresh load, the page requests no program script and no engine file at /, at /cv and at the Terminal\'s first open', async () => {
     const server = await switchableServer();
     await server.serve(builtSite());

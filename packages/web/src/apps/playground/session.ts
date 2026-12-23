@@ -1,8 +1,8 @@
-// The Playground's session (data-model.md Session, research R2): one store
-// per window (010-files-app plan.md "Playground instances"), outside React, so unmounting for Show specs, minimizing and a
-// shell switch lose nothing (FR-005, FR-061). Closing the window ends the
+// The Playground's session (playground data-model.md Session, playground research R2): one store
+// per window (FILES-050), outside React, so unmounting for Show specs,
+// minimizing and a shell switch lose nothing (PLAY-005, PLAY-061). Closing the window ends the
 // run and empties what the window showed; the code and options stay kept
-// (FR-019, FR-046). Components read it with useSyncExternalStore.
+// (PLAY-019, PLAY-046). Components read it with useSyncExternalStore.
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import { emptyLogBook } from './logbook.ts';
 import type { ChangedOptions } from './compiler-options.ts';
@@ -29,7 +29,7 @@ export type PlaygroundSession = {
   // The editor's cursor, for the status bar.
   cursor: { line: number; column: number };
   // The open file, the window's title for it, and the picker's dialog, all
-  // set by the picker bundle (010-files-app research R14); none before it loads.
+  // set by the picker bundle (files research R14); none before it loads.
   file?: PlaygroundFile | null;
   title?: string | null;
   fileDialog?: ReactNode;

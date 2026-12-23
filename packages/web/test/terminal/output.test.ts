@@ -1,4 +1,4 @@
-// The starter controls and the output (FR-005, FR-019): the chips before
+// The starter controls and the output (TERM-005, TERM-019): the chips before
 // the prompt and no greeting text, and output that stays, scrolls inside
 // the Terminal and shows each new run.
 import { describe, expect, test, vi } from 'vitest';
@@ -27,9 +27,9 @@ vi.setConfig({ testTimeout: 240_000 });
 
 const SCREEN = '.terminal .terminal-screen';
 
-// T370: `tree`'s line art, which the Terminal's font files don't hold, takes a
-// cell each, at the zooms FR-035 sets, and copies as it printed.
-describe('006-terminal-FR-068: line art at the cell’s width', () => {
+// `tree`'s line art, which the Terminal's font files don't hold, takes a
+// cell each, at the zooms TERM-035 sets, and copies as it printed.
+describe('TERM-068: line art at the cell’s width', () => {
   test('each of tree’s characters is as wide as a letter', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'tree work');
@@ -70,7 +70,7 @@ const textBeforePrompt = (page: Page) =>
 
 const STARTER = ['help', 'about', 'work', 'projects', 'cv'];
 
-describe('006-terminal-FR-005: the Terminal opens on its starter controls and the prompt, with no greeting text', () => {
+describe('TERM-005: the Terminal opens on its starter controls and the prompt, with no greeting text', () => {
   test('5 chips that run help, about, work, projects and cv, and no other text before the prompt', async () => {
     const { url } = await fixtureBuild('every-field');
     const page = await openShell({ ...SHELL_PAGE.desktop, url });
@@ -96,7 +96,7 @@ describe('006-terminal-FR-005: the Terminal opens on its starter controls and th
   });
 
   for (const name of ['three-projects', 'no-name'] as const) {
-    test(`006-terminal-FR-030: with the ${name} fixture, only the chips come before the prompt, and no name or label is shown`, async () => {
+    test(`TERM-030: with the ${name} fixture, only the chips come before the prompt, and no name or label is shown`, async () => {
       const { url } = await fixtureBuild(name);
       const { basics } = fixture(name);
       const page = await openShell({ ...SHELL_PAGE.desktop, url });
@@ -127,7 +127,7 @@ const inside = (inner: Box, outer: Box) => inner.y >= outer.y - 1 && inner.y + i
 const scrollTop = (page: Page) => page.locator(SCREEN).evaluate((element) => element.scrollTop);
 const documentScroll = (page: Page) => page.evaluate(() => ({ x: window.scrollX, y: window.scrollY, root: document.scrollingElement?.scrollTop ?? 0 }));
 
-describe('006-terminal-FR-005: while the shell loads, its line sits under the starter chips', () => {
+describe('TERM-005: while the shell loads, its line sits under the starter chips', () => {
   test('p.shell-loading follows the starter chips and comes before the prompt, then goes', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const release = await openTerminalLoading(page, 'desktop');
@@ -140,7 +140,7 @@ describe('006-terminal-FR-005: while the shell loads, its line sits under the st
   });
 });
 
-describe('006-terminal-FR-019: output stays, scrolls inside the Terminal, and each run shows', () => {
+describe('TERM-019: output stays, scrolls inside the Terminal, and each run shows', () => {
   test('output stays until clear, Clear output or closing', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'about');

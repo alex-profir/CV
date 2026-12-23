@@ -1,11 +1,11 @@
-// A program's output for screen readers (009 FR-040).
+// A program's output for screen readers (NODE-040).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { batched } from '../../../../src/apps/terminal/engine/announce.ts';
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
-describe('009-terminal-node-FR-040: output is announced in batches, at most once a second', () => {
+describe('NODE-040: output is announced in batches, at most once a second', () => {
   test('fast output joins one batch, and the next waits its second', () => {
     const heard: string[] = [];
     const speech = batched((text) => heard.push(text));

@@ -79,7 +79,7 @@ export function instancePatterns(schema: object, test: (node: SchemaNode) => boo
   return result;
 }
 
-// The schema the check validates with (research R4): every object schema with
+// The schema the check validates with (content research R4): every object schema with
 // `properties` accepts no other field, and every `format` is removed and
 // recorded, for the check's own format rules. The input isn't changed.
 export function deriveSchema(schema: object): { schema: object; formats: { pattern: Pattern; format: string }[] } {
@@ -173,7 +173,7 @@ const RULE_KEYWORDS = ['minLength', 'maxLength', 'minimum', 'maximum', 'minItems
 
 export const DATE_FORM_DETAIL = 'is not a date of the form YYYY, YYYY-MM or YYYY-MM-DD';
 
-// Schema errors as problems (data-model.md, Problem rules). One field gets at
+// Schema errors as problems (content data-model.md, Problem rules). One field gets at
 // most one problem of each type.
 export function schemaProblems(
   read: DocumentRead,

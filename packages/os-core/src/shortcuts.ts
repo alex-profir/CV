@@ -1,5 +1,5 @@
-// The desktop's keyboard shortcuts (FR-025 to FR-029, data-model.md
-// Shortcuts, research R9). One table: the menus, About this site and the
+// The desktop's keyboard shortcuts (SHELL-025 to SHELL-029, os-shell data-model.md
+// Shortcuts, os-shell research R9). One table: the menus, About this site and the
 // key listener all read it.
 import type { Shortcut } from './types.ts';
 

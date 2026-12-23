@@ -1,8 +1,8 @@
-// The presets' and text sizes' CSS (012-settings research R4, R5, R6,
-// contracts/palettes.md The derived CSS), derived from the token output's
+// The presets' and text sizes' CSS (settings research R4, R5, R6,
+// settings contracts/palettes.md The derived CSS), derived from the token output's
 // every-combination values and never written by hand. `node
 // packages/web/scripts/palette-css.ts` writes it to PALETTE_CSS_FILE, which
-// only the shells' style sheet imports (`/cv`'s doesn't, FR-018); the site's
+// only the shells' style sheet imports (`/cv`'s doesn't, SETTINGS-018); the site's
 // build fails when the file and the token output disagree.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { activeThemes, themeGroups, themeValues, tokenTypes } from '@cv/tokens';
 
 export const PALETTE_CSS_FILE = path.join(import.meta.dirname, '../src/styles/palettes.generated.css');
 
-// The text sizes and their scale (FR-052).
+// The text sizes and their scale (SETTINGS-052).
 export const TEXT_SCALES = { larger: 1.15, largest: 1.3 } as const;
 
 type Values = Record<string, unknown>;
@@ -64,13 +64,13 @@ export function paletteCss(): string {
   // every use at once (R5).
   for (const name of swapped) lines.push(`@property ${cssName(name)} {`, `  syntax: "<color>";`, '  inherits: true;', `  initial-value: ${String(active[name])};`, '}', '');
   // Only after the first paint: the kept choice, applied before it, never
-  // animates (FR-022).
+  // animates (SETTINGS-022).
   lines.push(':root[data-ready] {', `  transition: ${swapped.map((name) => `${cssName(name)} var(--token-motion-duration-theme) var(--token-motion-easing-standard)`).join(',\n    ')};`, '}', '');
-  // Reduced motion: the change in one frame (FR-024). Its twin for Always
+  // Reduced motion: the change in one frame (SETTINGS-024). Its twin for Always
   // reduce is made by the build's motion twins (R8).
   lines.push('@media (prefers-reduced-motion: reduce) {', '  :root[data-ready] {', '    transition-duration: 0s;', '  }', '}', '');
   // Each preset on any element that names it: the root, and the picker's
-  // thumbnails, which show a preset inside another (FR-014). The active
+  // thumbnails, which show a preset inside another (SETTINGS-014). The active
   // preset's rule is there for a thumbnail inside another preset.
   for (const preset of [ACTIVE_PRESET, ...PRESETS.filter((name) => name !== ACTIVE_PRESET)]) {
     const values = presetValues(preset);

@@ -1,4 +1,4 @@
-// Page test helpers (004 research R21). The default export is Vitest's
+// Page test helpers (cv-page research R21). The default export is Vitest's
 // global setup: it builds the real site once per run into a temporary
 // directory, outside the repository, and provides its path. The other
 // exports run in test files.
@@ -96,7 +96,7 @@ export function renderFixtureHtml(resume: Resume, siteData: SiteData = realSiteD
 }
 
 // Test-only markup placed before a section of the rendered page: an empty
-// block of a given height in CSS pixels (research R18). Site source never
+// block of a given height in CSS pixels (cv-page research R18). Site source never
 // holds it.
 export type SpacerOptions = { spacerBefore: SupportedSection; height: number };
 

@@ -1,4 +1,4 @@
-// The engine's entry (contracts/engine.md, research R2, R3): built apart from
+// The engine's entry (playground contracts/engine.md, playground research R2, R3): built apart from
 // the `os` script into /playground/<engine-hash>/ and imported by the loader
 // at run time. Nothing in the `os` script imports this module.
 import './editor.css';
@@ -6,7 +6,7 @@ import type { Engine, EngineInit, RunEvents, RunHandle, RunInput } from './contr
 import { createEditing } from './editor.ts';
 import { startFrame } from './runner/host.ts';
 
-// 3: a window's own model, by `uri` (010-files-app FR-050, FR-057).
+// 3: a window's own model, by `uri` (FILES-050, FILES-057).
 export const api = 3;
 
 export async function createEngine(init: EngineInit): Promise<Engine> {
@@ -16,10 +16,10 @@ export async function createEngine(init: EngineInit): Promise<Engine> {
   editing.check();
   let current: RunHandle | null = null;
 
-  // One run at a time in each window (contracts/runner.md The call): a new
+  // One run at a time in each window (playground contracts/runner.md The call): a new
   // run stops the one going in its window and leaves other windows' alone.
   // With imports, or no JavaScript, nothing runs and no frame is made
-  // (FR-033, FR-042).
+  // (PLAY-033, PLAY-042).
   function run(input: RunInput, events: RunEvents): RunHandle {
     current?.stop();
     const startedAt = performance.now();

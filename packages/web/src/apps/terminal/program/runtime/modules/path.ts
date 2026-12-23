@@ -1,4 +1,4 @@
-// `path`: all of `path.posix` (009 contracts/node-api.md), as Node's behaves.
+// `path`: all of `path.posix` (terminal-node contracts/node-api.md), as Node's behaves.
 import { invalidArgument } from '../coded.ts';
 
 const assertString = (value: unknown, name: string) => {

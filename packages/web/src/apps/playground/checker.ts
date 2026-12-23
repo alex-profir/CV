@@ -1,8 +1,8 @@
-// When the code is checked (research R7): 250 ms after the last change; a
+// When the code is checked (playground research R7): 250 ms after the last change; a
 // change while a check is out queues one more; a result for an older model
 // version is dropped; and if no result for the current version has come 300
 // ms after the change stopped, the Playground shows it is still checking
-// (FR-016). A check that brings no result, as when a change of the options
+// (PLAY-016). A check that brings no result, as when a change of the options
 // restarts the worker under it, is asked again, a few times in a row at most.
 export const CHECK_PAUSE_MS = 250;
 export const CHECKING_AFTER_MS = 300;

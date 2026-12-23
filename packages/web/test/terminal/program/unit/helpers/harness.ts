@@ -1,4 +1,4 @@
-// The runtime in a test (009 research R15, T012). `runProgram` bundles
+// The runtime in a test (terminal-node research R15). `runProgram` bundles
 // `runtime/main.ts` with Rolldown for the browser, so `buffer` is the npm package
 // and not Node's built-in, and runs that text in a Node worker thread, inside a
 // `vm` context holding only what a browser's worker offers. Node's own `process`,
@@ -112,7 +112,7 @@ const SHIM = String.raw`(() => {
   };
 })()`;
 
-// `message`: sent from the page in place of SIGINT (010-files-app research R7).
+// `message`: sent from the page in place of SIGINT (files research R7).
 export type Signal = { afterMs?: number; afterOutput?: string; message?: Record<string, unknown> };
 
 export type ProgramRun = {
@@ -222,7 +222,7 @@ export function underNode(files: Readonly<Record<string, string>>, argv: readonl
   }
 }
 
-// Text as SC-006 compares it: no stack lines and no version line.
+// Text as NODE-008 compares it: no stack lines and no version line.
 export const comparable = (text: string): string =>
   text
     .split('\n')

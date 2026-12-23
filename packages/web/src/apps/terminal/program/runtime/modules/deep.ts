@@ -1,4 +1,4 @@
-// Deep equality, for `util.isDeepStrictEqual` and `assert` (009 research R11).
+// Deep equality, for `util.isDeepStrictEqual` and `assert` (terminal-node research R11).
 const tagOf = (value: object) => Object.prototype.toString.call(value);
 
 const ownKeys = (value: object) => Reflect.ownKeys(value).filter((key) => Object.prototype.propertyIsEnumerable.call(value, key));

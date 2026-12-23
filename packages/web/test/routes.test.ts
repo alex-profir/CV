@@ -1,5 +1,5 @@
 // The site's addresses, against the built site served by the local server
-// (contracts/site.md HTTP behavior, research R3).
+// (cv-page contracts/site.md HTTP behavior, cv-page research R3).
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -33,7 +33,7 @@ const builtFile = (file: string) => fs.readFileSync(path.join(builtSite().dir, f
 // Whether a Cache-Control value lets a cache store the response.
 const allowsStoring = (value: string | undefined) => value !== undefined && !/no-store/i.test(value);
 
-describe('004-cv-page-FR-017: the CV page answers at /cv, with or without a trailing slash, a query or a fragment', () => {
+describe('PAGE-017: the CV page answers at /cv, with or without a trailing slash, a query or a fragment', () => {
   test('/cv, /cv/, /cv?x=1 and /cv#a answer 200 with the same page', async () => {
     const { url } = await serveBuilt();
     const page = builtFile('cv.html');
@@ -51,7 +51,7 @@ describe('004-cv-page-FR-017: the CV page answers at /cv, with or without a trai
   });
 });
 
-describe('005-os-shell-FR-001 005-os-shell-FR-050: the site root is a page', () => {
+describe('SHELL-001 SHELL-050: the site root is a page', () => {
   test('/ and / with a query answer 200 with the shell, revalidated on every visit', async () => {
     const { url } = await serveBuilt();
     const page = builtFile('index.html');
@@ -79,7 +79,7 @@ describe('005-os-shell-FR-001 005-os-shell-FR-050: the site root is a page', () 
   });
 });
 
-describe('004-cv-page-FR-019: any other address answers 404 with the not-found page', () => {
+describe('PAGE-019: any other address answers 404 with the not-found page', () => {
   test('/nope, /cv.html and /cv/x answer 404 with 404.html, which links to /cv', async () => {
     const { url } = await serveBuilt();
     const notFound = builtFile('404.html');
@@ -92,7 +92,7 @@ describe('004-cv-page-FR-019: any other address answers 404 with the not-found p
   });
 });
 
-describe('HTTP behavior (contracts/site.md)', () => {
+describe('HTTP behavior (cv-page contracts/site.md)', () => {
   test('HEAD /cv answers as GET, with no body', async () => {
     const { url } = await serveBuilt();
     const get = await request(url, '/cv');
@@ -135,7 +135,7 @@ describe('HTTP behavior (contracts/site.md)', () => {
 
 type VercelRoute = { src?: string; handle?: string; status?: number; headers?: Record<string, string>; continue?: boolean; dest?: string };
 
-describe('011-cv-pdf-FR-010, 011-cv-pdf-FR-030: /cv.pdf on the host', () => {
+describe('PDF-010, PDF-030: /cv.pdf on the host', () => {
   test('vercel.json serves /cv.pdf revalidated, before the filesystem handler and the not-found catch-all, and builds with the host script', () => {
     const config = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'vercel.json'), 'utf8')) as { buildCommand: string; routes: VercelRoute[] };
     expect(config.buildCommand).toBe('bash packages/web/scripts/vercel-build.sh');
@@ -149,7 +149,7 @@ describe('011-cv-pdf-FR-010, 011-cv-pdf-FR-030: /cv.pdf on the host', () => {
   });
 });
 
-describe('004-cv-page-FR-060: robots.txt and the sitemap', () => {
+describe('PAGE-060: robots.txt and the sitemap', () => {
   test('/robots.txt lets every crawler in and names the sitemap; /sitemap.xml lists the two pages and not the PDF', async () => {
     const { url } = await serveBuilt();
     const robots = await request(url, '/robots.txt');

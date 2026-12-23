@@ -1,4 +1,4 @@
-// The Terminal's session store (006 research R5, data-model.md Terminal
+// The Terminal's session store (terminal research R5, terminal data-model.md Terminal
 // session and Session additions): one per visit, kept outside the shells,
 // emptied only on close. Driven with a fake shell client that runs each
 // line through the real adapter in Node, and turns ready when told.
@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe('006-terminal-FR-020: Up and Down step through the history', () => {
+describe('TERM-020: Up and Down step through the history', () => {
   test('newest first, and Down past the newest gives back the draft', async () => {
     const session = createSession(fakeClient());
     session.run('work', 'desktop');
@@ -113,7 +113,7 @@ describe('006-terminal-FR-020: Up and Down step through the history', () => {
   });
 });
 
-describe('006-terminal-FR-070: lines entered while the shell loads wait, and run in order once it is ready', () => {
+describe('TERM-070: lines entered while the shell loads wait, and run in order once it is ready', () => {
   test('they show after their prompts with no output, then run in order', async () => {
     const client = fakeClient('idle');
     const session = createSession(client);
@@ -137,7 +137,7 @@ describe('006-terminal-FR-070: lines entered while the shell loads wait, and run
   });
 });
 
-describe('006-terminal-FR-021: closing empties the session; nothing else does', () => {
+describe('TERM-021: closing empties the session; nothing else does', () => {
   test('reset empties entries, history, the working folder, draft, scroll, the vim view, the shell state and the files', async () => {
     const client = fakeClient();
     const session = createSession(client);
@@ -196,7 +196,7 @@ describe('006-terminal-FR-021: closing empties the session; nothing else does', 
     expect(heard).toHaveBeenCalledTimes(1);
   });
 
-  test('a line that fails inside the shell doesn’t close the Terminal, and keeps its state (006-terminal-FR-021)', async () => {
+  test('a line that fails inside the shell doesn’t close the Terminal, and keeps its state (TERM-021)', async () => {
     const client = fakeClient();
     const session = createSession(client);
     client.ready();
@@ -237,7 +237,7 @@ function fakeWorker() {
   return worker;
 }
 
-describe('006-terminal-FR-080 and 006-terminal-FR-021: a write from the vim view', () => {
+describe('TERM-080 and TERM-021: a write from the vim view', () => {
   const request = { id: 5, path: 'todo', text: 'a\n', force: false, cwd: '/home/guest' };
   const started = () => {
     const workers: ReturnType<typeof fakeWorker>[] = [];
@@ -296,7 +296,7 @@ describe('006-terminal-FR-080 and 006-terminal-FR-021: a write from the vim view
   });
 });
 
-describe('006-terminal-FR-076: Tab through the client', () => {
+describe('TERM-076: Tab through the client', () => {
   const started = () => {
     const workers: ReturnType<typeof fakeWorker>[] = [];
     const client = createShellClient(() => {
@@ -351,7 +351,7 @@ describe('006-terminal-FR-076: Tab through the client', () => {
   });
 });
 
-describe('T298, T309, T311: what a line leaves on the screen', () => {
+describe('what a line leaves on the screen', () => {
   const settled = async (session: ReturnType<typeof createSession>) => vi.waitFor(() => expect(session.get().running).toBeNull());
   const quit = (session: ReturnType<typeof createSession>) => {
     session.vim({ key: ':' });
@@ -427,7 +427,7 @@ describe('T298, T309, T311: what a line leaves on the screen', () => {
   });
 });
 
-describe('006-terminal-FR-075: Ctrl+C drops the waiting lines', () => {
+describe('TERM-075: Ctrl+C drops the waiting lines', () => {
   test('before the shell is ready: each shows ^C, stays in the history and never runs', async () => {
     const client = fakeClient('loading');
     const session = createSession(client);
@@ -463,7 +463,7 @@ describe('006-terminal-FR-075: Ctrl+C drops the waiting lines', () => {
   });
 });
 
-describe('006-terminal-FR-070: the worker failing while a line runs', () => {
+describe('TERM-070: the worker failing while a line runs', () => {
   test('ends the line at once, its state as before it, and the failure shows and is announced', async () => {
     vi.useFakeTimers();
     const workers: ReturnType<typeof fakeWorker>[] = [];
@@ -492,7 +492,7 @@ describe('006-terminal-FR-070: the worker failing while a line runs', () => {
   });
 });
 
-describe('006-terminal-FR-075: Ctrl+C on a typed line while earlier lines wait', () => {
+describe('TERM-075: Ctrl+C on a typed line while earlier lines wait', () => {
   test('drops them, and its ^C line follows them, as typed', async () => {
     const client = fakeClient('idle');
     const session = createSession(client);
@@ -513,7 +513,7 @@ describe('006-terminal-FR-075: Ctrl+C on a typed line while earlier lines wait',
   });
 });
 
-describe('006-terminal-FR-020: Up after history -c emptied the history mid-step', () => {
+describe('TERM-020: Up after history -c emptied the history mid-step', () => {
   test('steps from the history as it is now', async () => {
     const session = createSession(fakeClient());
     session.run('echo a', 'desktop');

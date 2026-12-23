@@ -1,4 +1,4 @@
-// Where focus goes when the Playground opens (spec US1): the window's title
+// Where focus goes when the Playground opens: the window's title
 // while TypeScript downloads, the editor once it is ready, unless the
 // visitor has moved on to another window meanwhile.
 import { describe, expect, test, vi } from 'vitest';
@@ -15,7 +15,7 @@ const CV = '#os .window[data-view="cv"]';
 
 const editorFocused = (page: Page) => page.evaluate((selector) => document.activeElement?.closest(selector) !== null && document.activeElement?.tagName === 'TEXTAREA', EDITOR);
 
-describe('008-typescript-playground-FR-004: focus goes to the editor once it is ready, and is never taken back', () => {
+describe('PLAY-004: focus goes to the editor once it is ready, and is never taken back', () => {
   test("while TypeScript downloads, focus is on the window's title; when ready, on the editor", async () => {
     const page = await freshProfile();
     const held = await holdEngine(page);

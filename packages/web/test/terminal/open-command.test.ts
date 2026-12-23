@@ -1,5 +1,4 @@
-// `open` and `exit` act on the shell (FR-014; US1 scenarios 10 and 11, US5
-// scenario 7): `open cv` and `open about` as the dock and the site menu do,
+// `open` and `exit` act on the shell (TERM-014): `open cv` and `open about` as the dock and the site menu do,
 // and `exit` as the close control does.
 import { describe, expect, test, vi } from 'vitest';
 import { box, focusedElement, frontWindow, openShell, settle } from '../helpers/shell.ts';
@@ -11,7 +10,7 @@ const CV = '#os .window[data-view="cv"]';
 const ABOUT = '#os .window[data-view="about"]';
 const TERMINAL = '#os .window[data-view="terminal"]';
 
-describe('006-terminal-FR-014: open cv and open about open them as the shell does', () => {
+describe('TERM-014: open cv and open about open them as the shell does', () => {
   test('with the CV closed, open cv opens it in front and focused', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await page.getByRole('button', { name: 'Close CV' }).click();
@@ -61,7 +60,7 @@ describe('006-terminal-FR-014: open cv and open about open them as the shell doe
   });
 });
 
-describe('006-terminal-FR-014: open runs inside a command line', () => {
+describe('TERM-014: open runs inside a command line', () => {
   test('echo before && open cv shows the line’s output, then opens the CV in front', async () => {
     const page = await openTerminalPage('desktop');
     expect(await frontWindow(page)).toBe('terminal');
@@ -75,7 +74,7 @@ describe('006-terminal-FR-014: open runs inside a command line', () => {
 
 const PLAYGROUND = '#os .window[data-view="playground"]';
 
-describe('008-typescript-playground-FR-087: open playground opens the Playground as the dock does (006-terminal-FR-014)', () => {
+describe('TERM-014: open playground opens the Playground as the dock does (TERM-014)', () => {
   test('at 1440, open playground opens it in front and focused, and again brings it to the front', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'open playground');
@@ -107,7 +106,7 @@ describe('008-typescript-playground-FR-087: open playground opens the Playground
   });
 });
 
-describe('006-terminal-FR-014: exit closes the Terminal as its close control does', () => {
+describe('TERM-014: exit closes the Terminal as its close control does', () => {
   test('as the only window, exit closes it and focus lands on its dock item', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await page.getByRole('button', { name: 'Close CV' }).click();

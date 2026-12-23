@@ -1,4 +1,4 @@
-// `os` (009 contracts/node-api.md): fixed values that say browser where they can.
+// `os` (terminal-node contracts/node-api.md): fixed values that say browser where they can.
 const GIB = 1_073_741_824;
 
 export function createOs(uptime: () => number) {

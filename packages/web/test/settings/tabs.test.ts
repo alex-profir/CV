@@ -1,4 +1,4 @@
-// Other tabs (012-settings US1, FR-064, contracts/keeping.md The store): two
+// Other tabs (SETTINGS-064, settings contracts/keeping.md The store): two
 // pages of one browser; a change in one is applied in the other within 2
 // seconds, whether the other has Settings open (the bundle's store) or never
 // opened it (the os script's listener); the later of two writes wins in both.
@@ -20,7 +20,7 @@ async function secondTab(first: Page, settings: boolean): Promise<Page> {
   return second;
 }
 
-describe('012-settings-FR-064: a change in one tab is seen in every other within 2 seconds, the last write winning', () => {
+describe('SETTINGS-064: a change in one tab is seen in every other within 2 seconds, the last write winning', () => {
   test('a tab that never opened Settings follows Ember and Always reduce', async () => {
     const one = await openSettingsPage(DESKTOP);
     const other = await secondTab(one, false);

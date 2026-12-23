@@ -1,4 +1,4 @@
-// A browser that can't keep TypeScript (spec US1): with Cache Storage
+// A browser that can't keep TypeScript: with Cache Storage
 // refusing, the Playground still opens online and works, and says it will
 // download again on each visit.
 import { describe, expect, test, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { editorText, freshProfile, MESSAGE, openPlayground, setCode, waitChecked
 
 vi.setConfig({ testTimeout: 180_000 });
 
-describe('008-typescript-playground-FR-014: without Cache Storage the Playground opens online and says it can\'t keep TypeScript', () => {
+describe('PLAY-014: without Cache Storage the Playground opens online and says it can\'t keep TypeScript', () => {
   test('with caches.open throwing, the editor works and the cantKeepTypeScript message shows', async () => {
     const page = await freshProfile({
       beforeGoto: async (target) => {

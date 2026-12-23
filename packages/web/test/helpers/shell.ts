@@ -1,6 +1,5 @@
-// Shell test helpers (005 plan, Dependencies: shell test helper, research
-// R17). Every shell test acts as a visitor: it opens the real build's root in
-// Chromium and drives it by clicks, drags, touch, keys and viewport changes,
+// Shell test helpers (os-shell research R17). Every shell test acts as a
+// visitor: it opens the real build's root in Chromium and drives it by clicks, drags, touch, keys and viewport changes,
 // never through a hook in the site.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,7 +36,7 @@ export type ShellOptions = {
   url?: string;
   // The path opened, `/` by default.
   path?: string;
-  // The platform the page reads from `navigator` (research R9's labels),
+  // The platform the page reads from `navigator` (os-shell research R9's labels),
   // such as `Windows` or `macOS`; the test machine's by default.
   platform?: 'Windows' | 'macOS' | 'Linux';
   // Run before the page is opened, such as an init script that records
@@ -45,7 +44,7 @@ export type ShellOptions = {
   beforeGoto?: (page: Page) => Promise<void>;
   // Permissions for the site, such as the clipboard's.
   permissions?: string[];
-  // Chromium by default (008 research R25).
+  // Chromium by default (playground research R25).
   engine?: OpenPageOptions['engine'];
 };
 
@@ -79,7 +78,7 @@ function pageOptions(options: ShellOptions, extra: Partial<OpenPageOptions> = {}
         await page.addInitScript((name) => {
           const legacy = name === 'macOS' ? 'MacIntel' : name === 'Linux' ? 'Linux x86_64' : 'Win32';
           Object.defineProperty(Navigator.prototype, 'platform', { get: () => legacy, configurable: true });
-          // The engine's own brands stay: the dock's lens asks for them (005 FR-068).
+          // The engine's own brands stay: the dock's lens asks for them (SHELL-068).
           const brands = (navigator as { userAgentData?: { brands: unknown[] } }).userAgentData?.brands ?? [];
           Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => ({ platform: name, mobile: false, brands }), configurable: true });
         }, platform);
@@ -186,7 +185,7 @@ export async function drag(page: Page, from: Point, to: Point, { pointerType = '
 }
 
 // Waits for the shell's animations to end, as a visitor sees the result of
-// an action once its motion is over (research R13): every finite animation
+// an action once its motion is over (os-shell research R13): every finite animation
 // running, then two frames for what a finished closing animation changes.
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -214,7 +213,7 @@ export async function box(page: Page, selector: string): Promise<Box | null> {
 }
 
 // The view of the window drawn in front: the highest `z-index` among those
-// shown. DOM order is Tab order and doesn't follow stacking (FR-030).
+// shown. DOM order is Tab order and doesn't follow stacking (SHELL-030).
 export function frontWindow(page: Page): Promise<string | null> {
   return page.evaluate(() => {
     const windows = [...document.querySelectorAll<HTMLElement>('#os .desktop-area > .window:not([hidden])')];
@@ -254,7 +253,7 @@ export function focusedElement(page: Page): Promise<string> {
 
 export type Indicator = { ok: boolean; changed: number; needed: number; coveredBy: string | null; pictures?: string };
 
-// The focused element's indicator, measured as 004's keyboard part does:
+// The focused element's indicator, measured as the CV page's keyboard part does:
 // the pixels that change by 3:1 or more against the same box unfocused,
 // at least the element's perimeter at the outline's width, and nothing
 // else on the element's centre. The perimeter is the element's shape, as

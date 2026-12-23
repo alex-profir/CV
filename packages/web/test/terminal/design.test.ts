@@ -1,7 +1,7 @@
-// The Terminal's measurable design (FR-031, design/README.md The glass,
-// research R16): its font, its window's place, the glass from the tokens,
+// The Terminal's measurable design (TERM-031, design/terminal/README.md The glass,
+// terminal research R16): its font, its window's place, the glass from the tokens,
 // its glyphs drawn rather than typed, and no Apple or system UI font. The
-// visual comparison with design/exports/ is by hand (T108).
+// visual comparison with design/terminal/exports/ is by hand.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -43,8 +43,8 @@ const backgroundOf = (page: Page, value: string) =>
 // Fonts that belong to an operating system's UI rather than the site.
 const SYSTEM_FONTS = /-apple-system|BlinkMacSystemFont|system-ui|ui-monospace|ui-sans-serif|SF Pro|SF Mono|San Francisco|Menlo|Monaco|Segoe UI|Helvetica Neue|Roboto/i;
 
-describe('006-terminal-FR-031: the Terminal matches the approved design', () => {
-  test('the amendment’s colors and widths come from the tokens', async () => {
+describe('TERM-031: the Terminal matches the approved design', () => {
+  test('the output’s colors and widths come from the tokens', async () => {
     const page = await openTerminalPage('desktop');
     const read = (selector: string, property: 'color' | 'borderInlineStartColor' | 'borderInlineStartWidth') => page.locator(selector).first().evaluate((element, name) => getComputedStyle(element)[name], property);
     const asRgb = (value: string) =>
@@ -142,7 +142,7 @@ describe('006-terminal-FR-031: the Terminal matches the approved design', () => 
     expect(await page.locator(COMMAND_LINE).evaluate((element) => getComputedStyle(element).caretColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
-  test('the filled and hollow cursor, the selection and the blink come from the amendment’s tokens', async () => {
+  test('the filled and hollow cursor, the selection and the blink come from the tokens', async () => {
     const page = await openTerminalPage('desktop');
     await page.locator(COMMAND_LINE).focus();
     await page.keyboard.type('abc');

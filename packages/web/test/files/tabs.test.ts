@@ -1,4 +1,4 @@
-// Other tabs (010-files-app FR-025, research R5) on the built site: two pages
+// Other tabs (FILES-025, files research R5) on the built site: two pages
 // in one browser context, at 1440 px. What one makes, renames, deletes and
 // saves shows in the other's open Files within 2 seconds; both saving one file
 // leaves both with the later text; the other's Terminal reads it at its next
@@ -37,7 +37,7 @@ const save = async (page: Page) => {
   await settle(page);
 };
 
-describe('010-files-app-FR-025: a change in one tab shows in another\'s open Files', () => {
+describe('FILES-025: a change in one tab shows in another\'s open Files', () => {
   test('making, saving, renaming and deleting in one tab each show in the other within 2 seconds', async () => {
     const [one, other] = await twoTabs();
     await makeNamed(one, 'file', 'shared.txt');
@@ -70,7 +70,7 @@ describe('010-files-app-FR-025: a change in one tab shows in another\'s open Fil
     await type(one, ' one');
     await type(other, ' other');
     await save(one);
-    // The other keeps its draft and says the file changed (D12).
+    // The other keeps its draft and says the file changed.
     await expect.poll(() => other.locator(`${NOTICE} .files-notice-text`).textContent(), WITHIN).toBe('both.txt changed elsewhere. Your text is kept; saving replaces that change.');
     await save(other);
     await expect.poll(() => one.locator(EDITOR).inputValue(), WITHIN).toBe('start other');

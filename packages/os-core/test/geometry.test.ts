@@ -1,4 +1,4 @@
-// Window geometry (FR-005, FR-018): where windows open, in whole pixels,
+// Window geometry (SHELL-005, SHELL-018): where windows open, in whole pixels,
 // never larger than the desktop area.
 import { describe, expect, test } from 'vitest';
 import { clampMove, clampResize, fitToArea, placeWindow, revealMove } from '../src/index.ts';
@@ -6,7 +6,7 @@ import type { Edge, Geometry, WindowState } from '../src/index.ts';
 import { APPS, AREA, METRICS, THREE_CONTEXT, desktop, run } from './helpers.ts';
 import { FOUR_CONTEXT } from './__fixtures__/four-apps.ts';
 
-describe('005-os-shell-FR-005 005-os-shell-FR-018: the CV window opens where the design puts it', () => {
+describe('SHELL-005 SHELL-018: the CV window opens where the design puts it', () => {
   test('1000 × 716 at 220, 24 in the 1440 × 764 area', () => {
     expect(placeWindow('cv', [], { width: 1440, height: 764 }, METRICS)).toEqual({ x: 220, y: 24, width: 1000, height: 716 });
   });
@@ -38,7 +38,7 @@ const boxMeetsTitleBar = (box: Geometry, other: Geometry) =>
   box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + METRICS.titleBar && other.y < box.y + box.height;
 const shown = (view: 'cv' | 'terminal' | 'playground' | 'about', geometry: Geometry): WindowState => ({ view, geometry, minimized: false, maximized: null, placement: 'set' });
 
-describe("005-os-shell-FR-018: the CV opens off About's title bar", () => {
+describe("SHELL-018: the CV opens off About's title bar", () => {
   test("1000 × 668 at 220, 72 in the 1440 × 764 area, with About centered", () => {
     const about = shown('about', placeWindow('about', [], AREA, METRICS));
     expect(about.geometry).toEqual({ x: 440, y: 24, width: 560, height: 520 });
@@ -76,7 +76,7 @@ describe("005-os-shell-FR-018: the CV opens off About's title bar", () => {
   });
 });
 
-describe('005-os-shell-FR-018: About opens clear of the window in front', () => {
+describe('SHELL-018: About opens clear of the window in front', () => {
   test('560 × 520, 48 px right of and below the front window', () => {
     const cv = desktop().windows;
     expect(placeWindow('about', cv, AREA, METRICS)).toEqual({ x: 268, y: 72, width: 560, height: 520 });
@@ -138,7 +138,7 @@ describe('005-os-shell-FR-018: About opens clear of the window in front', () => 
   });
 });
 
-describe("006-terminal-FR-031: the Terminal opens where the design puts it", () => {
+describe("TERM-031: the Terminal opens where the design puts it", () => {
   const cv = shown('cv', { x: 220, y: 24, width: 1000, height: 716 });
   const whole = (box: Geometry) => Object.values(box).every(Number.isInteger);
 
@@ -204,7 +204,7 @@ describe("006-terminal-FR-031: the Terminal opens where the design puts it", () 
   });
 });
 
-describe('005-os-shell-FR-021: a window moves past the edges with its title bar kept on screen', () => {
+describe('SHELL-021: a window moves past the edges with its title bar kept on screen', () => {
   const start = { x: 220, y: 24, width: 1000, height: 716 };
 
   test('clampMove keeps the title bar between the menu bar and the dock, and 120 px of it on screen', () => {
@@ -232,7 +232,7 @@ describe('005-os-shell-FR-021: a window moves past the edges with its title bar 
   });
 });
 
-describe('005-os-shell-FR-061: resizing stops at 400 × 300, at the size of the area and at the edges of the screen, keeping the opposite edge', () => {
+describe('SHELL-061: resizing stops at 400 × 300, at the size of the area and at the edges of the screen, keeping the opposite edge', () => {
   const start = { x: 220, y: 24, width: 1000, height: 716 };
   const shrink: Record<Edge, Geometry> = {
     n: { ...start, y: 700, height: 40 },
@@ -288,7 +288,7 @@ describe('005-os-shell-FR-061: resizing stops at 400 × 300, at the size of the 
   });
 });
 
-describe('005-os-shell-FR-067: a hidden focused element brings its window into view by the least move', () => {
+describe('SHELL-067: a hidden focused element brings its window into view by the least move', () => {
   const window = { x: 700, y: 500, width: 1000, height: 716 };
 
   test('revealMove moves the least distance that brings the box inside', () => {
@@ -313,7 +313,7 @@ describe('005-os-shell-FR-067: a hidden focused element brings its window into v
   });
 });
 
-describe('005-os-shell-FR-065: a maximized window fills the area, and follows it', () => {
+describe('SHELL-065: a maximized window fills the area, and follows it', () => {
   test('it fills the area, and a new area', () => {
     const state = run(desktop(), [{ type: 'toggleMaximize', view: 'cv' }, { type: 'areaResized', area: { width: 1100, height: 600 } }]);
     expect(state.windows[0]!.geometry).toEqual({ x: 0, y: 0, width: 1100, height: 600 });
@@ -323,7 +323,7 @@ describe('005-os-shell-FR-065: a maximized window fills the area, and follows it
   });
 });
 
-describe('008-typescript-playground-FR-003: the Playground opens where the design puts it', () => {
+describe('PLAY-003: the Playground opens where the design puts it', () => {
   const cv = shown('cv', { x: 220, y: 24, width: 1000, height: 716 });
   const whole = (box: Geometry) => Object.values(box).every(Number.isInteger);
 
@@ -370,7 +370,7 @@ describe('008-typescript-playground-FR-003: the Playground opens where the desig
     expect(box.y + box.height).toBeLessThanOrEqual(AREA.height - METRICS.firstTop);
   });
 
-  test("006's Terminal boxes are unchanged by the shared rule", () => {
+  test("the Terminal's boxes are unchanged by the shared rule", () => {
     expect(placeWindow('terminal', [cv], AREA, METRICS)).toEqual({ x: 640, y: 144, width: 760, height: 536 });
     expect(placeWindow('terminal', [], AREA, METRICS)).toEqual({ x: 340, y: 114, width: 760, height: 536 });
   });

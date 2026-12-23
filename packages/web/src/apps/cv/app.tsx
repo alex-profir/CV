@@ -1,5 +1,5 @@
-// The CV app's declaration (005 data-model.md App declaration): both
-// shells, and nothing it needs from the network (Constitution VI).
+// The CV app's declaration (os-shell data-model.md App declaration): both
+// shells, and nothing it needs from the network.
 import type { App } from '../index.ts';
 import { siteText } from '../../site-text.ts';
 import { CvApp } from './CvApp.tsx';

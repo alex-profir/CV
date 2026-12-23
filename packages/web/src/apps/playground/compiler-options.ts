@@ -1,5 +1,5 @@
-// The compiler options the Playground offers (FR-024 to FR-026, data-model.md
-// Compiler options, research R9): the table without its site text, read by
+// The compiler options the Playground offers (PLAY-024 to PLAY-026, playground data-model.md
+// Compiler options, playground research R9): the table without its site text, read by
 // the engine as well as the interface, so it holds no words. `options.ts`
 // adds each option's description.
 
@@ -139,13 +139,13 @@ const MODULE_DETECTION_FORCE = 3;
 const JSX_NONE = 0;
 
 // The library files for a target: its own, and a worker's in place of the
-// page's (research R14).
+// page's (playground research R14).
 export function libFor(target: Target): string[] {
   return [`lib.${target.toLowerCase()}.d.ts`, 'lib.webworker.d.ts', 'lib.webworker.iterable.d.ts', 'lib.webworker.asynciterable.d.ts'];
 }
 
 // The compiler options the engine sets: the visitor's, over the defaults,
-// with the fixed ones no one changes (FR-024, R9).
+// with the fixed ones no one changes (PLAY-024, R9).
 export function compilerOptions(changed: ChangedOptions): Record<string, unknown> {
   const { target, ...flags } = settle(changed);
   return {

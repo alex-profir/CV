@@ -1,4 +1,4 @@
-// The editor's keys (research R12, three engines, T024): VS Code's for the
+// The editor's keys (playground research R12, three engines): VS Code's for the
 // visitor's system, none a shell shortcut or a key a browser or screen reader
 // keeps, a palette that lists them and a list of keys.
 import { describe, expect, test, vi } from 'vitest';
@@ -54,7 +54,7 @@ async function acted(page: Page, key: string): Promise<boolean> {
 
 // Open, Save and Save As show their dialog once the picker bundle has loaded,
 // which takes a moment the first time: load it first, so the dialog a key
-// opens is there for the Escape that follows (010-files-app FR-050).
+// opens is there for the Escape that follows (FILES-050).
 const FILE_DIALOG = '#os section.playground .files-dialog';
 async function loadPicker(page: Page): Promise<void> {
   await menu(page, words.menu.saveAs);
@@ -88,8 +88,8 @@ async function paletteRows(page: Page): Promise<Map<string, string>> {
 }
 
 // Keys of the table that Monaco's palette has no row for, on any system.
-// Open, Save and Save As are the window's, not the editor's (010-files-app
-// FR-050): the palette lists what the editor offers it (FR-085).
+// Open, Save and Save As are the window's, not the editor's (
+// FILES-050): the palette lists what the editor offers it (PLAY-085).
 const NOT_IN_PALETTE: ReadonlySet<string> = new Set(['undo', 'redo', 'cursorWordPart', 'playground.open', 'playground.save', 'playground.saveAs']);
 const UNLISTED_BY_PALETTE: ReadonlySet<string> = new Set(['editor.action.revealDefinition', 'editor.action.peekDefinition', 'editor.action.goToReferences', 'editor.action.quickFix', 'editor.action.toggleTabFocusMode']);
 // Keys that act only in the find box, which the editor's own focus can't show.
@@ -116,7 +116,7 @@ const spelled = (key: string) =>
     .sort()
     .join('+');
 
-describe('008-typescript-playground-FR-083: the editor uses VS Code\'s keys for the visitor\'s system', () => {
+describe('PLAY-083: the editor uses VS Code\'s keys for the visitor\'s system', () => {
   for (const mac of systems) {
     test(`on ${named(mac)}, each key reaches the editor and acts`, async () => {
       const page = await openPlaygroundPage(fake(mac));
@@ -179,7 +179,7 @@ describe('008-typescript-playground-FR-083: the editor uses VS Code\'s keys for 
 });
 
 // Every CI job runs on Linux, and Monaco has keys of its own there.
-describe('008-typescript-playground-FR-083: on Linux the listed keys are the ones that work', () => {
+describe('PLAY-083: on Linux the listed keys are the ones that work', () => {
   const linux = { platform: 'Linux' as const, userAgent: AGENTS[engine()]('X11; Linux x86_64') };
 
   // As a paste event: a browser only pastes for its own system's key, which a
@@ -273,7 +273,7 @@ describe('008-typescript-playground-FR-083: on Linux the listed keys are the one
   });
 });
 
-describe('008-typescript-playground-FR-084: the editor takes no key of the shell, a browser or a screen reader', () => {
+describe('PLAY-084: the editor takes no key of the shell, a browser or a screen reader', () => {
   for (const mac of systems) {
     test(`on ${named(mac)}, no reserved key is acted on, and the shell's shortcuts reach the shell from the editor`, async () => {
       const page = await openPlaygroundPage(fake(mac));
@@ -316,7 +316,7 @@ describe('008-typescript-playground-FR-084: the editor takes no key of the shell
   });
 });
 
-describe('008-typescript-playground-FR-085: the palette lists the commands, and the menu and the list of keys show the keys', () => {
+describe('PLAY-085: the palette lists the commands, and the menu and the list of keys show the keys', () => {
   test('F1 lists every command with its key and runs the chosen one', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, 'const   a=1');

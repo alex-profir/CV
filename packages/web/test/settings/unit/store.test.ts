@@ -1,4 +1,4 @@
-// Settings' store (012-settings contracts/keeping.md The store), with only
+// Settings' store (settings contracts/keeping.md The store), with only
 // the storage and other tabs' events faked.
 import { describe, expect, test } from 'vitest';
 import { createStore } from '../../../src/apps/settings/store.ts';
@@ -24,7 +24,7 @@ function storage(initial: Record<string, string> = {}) {
 const place = (store = storage()) => ({ storage: store, root: { dataset: {} as DOMStringMap }, events: new EventTarget() });
 const tabEvent = (key: string | null, newValue: string | null) => Object.assign(new Event('storage'), { key, newValue });
 
-describe('012-settings-FR-016 012-settings-FR-063 012-settings-FR-064: the store keeps, applies and follows', () => {
+describe('SETTINGS-016 SETTINGS-063 SETTINGS-064: the store keeps, applies and follows', () => {
   test('set writes the whole record and applies the five attributes', () => {
     const where = place();
     const store = createStore(where);

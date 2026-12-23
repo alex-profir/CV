@@ -1,4 +1,4 @@
-// What screen readers hear after a command (006 research R13, FR-028): the
+// What screen readers hear after a command (terminal research R13, TERM-028): the
 // output in full when it is short, else a counted summary.
 import { describe, expect, test, vi } from 'vitest';
 import { announce, rows } from '../../../src/apps/terminal/engine/announce.ts';
@@ -18,7 +18,7 @@ import type { Shown } from './context.ts';
 
 const announced = (result: Shown) => (result.kind === 'output' || result.kind === 'cd' ? result.announce : null);
 
-describe('006-terminal-FR-028: each output is announced once, in full or summarized', () => {
+describe('TERM-028: each output is announced once, in full or summarized', () => {
   test("rows are counted at the desktop window's column count", () => {
     expect(COLUMNS).toBe(TERMINAL.columns);
     expect(rows([text('x'.repeat(COLUMNS))], COLUMNS)).toBe(1);
@@ -63,7 +63,7 @@ describe('006-terminal-FR-028: each output is announced once, in full or summari
   });
 });
 
-describe('006-terminal-FR-028: text runs, Ctrl+C, stopped lines and loading', () => {
+describe('TERM-028: text runs, Ctrl+C, stopped lines and loading', () => {
   test('a long text run counts its lines, not its rows: grep: 12 lines, and one long line is grep: 1 line', async () => {
     const context = contextFor('every-field');
     const all = (await run('grep -r a ~', context)) as Extract<Shown, { kind: 'output' }>;
@@ -147,7 +147,7 @@ describe('006-terminal-FR-028: text runs, Ctrl+C, stopped lines and loading', ()
   });
 });
 
-describe('006-terminal-FR-028: opening the vim view says what it opened', () => {
+describe('TERM-028: opening the vim view says what it opened', () => {
   const opening = async (first: string, line: string) => {
     const shell = shellFor('every-field');
     const client = {

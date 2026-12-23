@@ -20,7 +20,7 @@ function brief(problems: Problem[]) {
   return problems.map(({ type, subject, detail }) => ({ type, subject, detail }));
 }
 
-describe('002-cv-content-FR-020: any characters are accepted and kept as written', () => {
+describe('CONTENT-020: any characters are accepted and kept as written', () => {
   test('non-ASCII text gives no problems', () => {
     const root = sample((r) => {
       r.basics.location.city = NFC_CITY;
@@ -40,7 +40,7 @@ describe('002-cv-content-FR-020: any characters are accepted and kept as written
   });
 });
 
-describe('002-cv-content-FR-021: text is compared after Unicode normalization', () => {
+describe('CONTENT-021: text is compared after Unicode normalization', () => {
   test('the same name in NFC and NFD is one duplicate-entry', () => {
     const root = sample((r) => {
       r.projects = [

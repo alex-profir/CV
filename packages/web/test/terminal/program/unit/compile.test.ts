@@ -1,4 +1,4 @@
-// The compile mode (009 research R12), with the TypeScript the engine's worker
+// The compile mode (terminal-node research R12), with the TypeScript the engine's worker
 // bundles: Monaco's 5.9, the same one `ts.worker` gives `compile.ts`. It is given by
 // injection, so what is tested is what runs there.
 import { describe, expect, test } from 'vitest';
@@ -16,7 +16,7 @@ const files = (given: Record<string, string>) => ({ [NODE_TYPES]: nodeTypes, ...
 const check = (source: string, name = 'app.ts', more: Record<string, string> = {}) => compile(ts, libFileMap, { root: `${HOME}/${name}`, mode: 'check', files: files({ [name]: source, ...more }) });
 const clean = (source: string) => expect(check(source).diagnostics).toEqual([]);
 
-describe('009-terminal-node-FR-002: ts-node checks a TypeScript or a JavaScript file', () => {
+describe('NODE-002: ts-node checks a TypeScript or a JavaScript file', () => {
   test('the TypeScript in Monaco is 5.9.3, the Playground\'s', () => {
     expect(ts.version).toBe('5.9.3');
   });
@@ -49,7 +49,7 @@ describe('009-terminal-node-FR-002: ts-node checks a TypeScript or a JavaScript 
   });
 });
 
-describe('009-terminal-node-FR-018: node stops on a TypeScript syntax error', () => {
+describe('NODE-018: node stops on a TypeScript syntax error', () => {
   const run = (source: string, name = 'x.ts', more: Record<string, string> = {}) => {
     const { diagnostics, outputs } = compile(ts, libFileMap, { root: `${HOME}/${name}`, mode: 'strip', files: files({ [name]: source, ...more }) });
     expect(diagnostics).toEqual([]);
@@ -80,7 +80,7 @@ describe('009-terminal-node-FR-018: node stops on a TypeScript syntax error', ()
   });
 });
 
-describe('009-terminal-node-FR-038 and 009-terminal-node-FR-012: what ts-node checks is what runs', () => {
+describe('NODE-038 and NODE-012: what ts-node checks is what runs', () => {
   const SOURCE = "import { join } from 'path';\nexport const here: string = join(__dirname, __filename);\nconsole.log(typeof require('path').join, typeof module, typeof exports, require.main === module);\nconsole.log(here);\n";
   const made = (source: string, command: 'node' | 'ts-node') => {
     const { outputs, diagnostics } = compile(ts, libFileMap, { root: `${HOME}/app.ts`, mode: command === 'node' ? 'strip' : 'check', files: files({ 'app.ts': source }) });
@@ -114,20 +114,20 @@ describe('009-terminal-node-FR-038 and 009-terminal-node-FR-012: what ts-node ch
   });
 });
 
-describe('009-terminal-node-FR-021: a type error', () => {
-  test("prints contracts/commands.md's form", () => {
+describe('NODE-021: a type error', () => {
+  test("prints terminal-node contracts/commands.md's form", () => {
     const result = check("const n: number = 'text';\n");
     expect(typeErrorText(result, HOME)).toBe("TSError: Unable to compile TypeScript:\napp.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'.\n");
   });
 });
 
-describe('009-terminal-node-FR-038: strict options, and types for what is offered', () => {
+describe('NODE-038: strict options, and types for what is offered', () => {
   test('strict is on', () => {
     expect(check('function f(a) { return a; }\nf(1);\n').diagnostics.map(({ code }) => code)).toEqual([7006]);
     expect(check('const s: string = null;\nconsole.log(s);\n').diagnostics.map(({ code }) => code)).toEqual([2322]);
   });
 
-  test('every global of 009-terminal-node-FR-012 and every process name of contracts/node-api.md checks clean', () => {
+  test('every global of NODE-012 and every process name of terminal-node contracts/node-api.md checks clean', () => {
     clean(`
       console.log(1); console.info(1); console.debug(1); console.error(1); console.warn(1); console.trace(1); console.dir({}, { depth: 1 }); console.table([]);
       console.group(); console.groupEnd(); console.time(); console.timeEnd(); console.timeLog(); console.count(); console.countReset(); console.assert(true);
@@ -176,7 +176,7 @@ describe('009-terminal-node-FR-038: strict options, and types for what is offere
   });
 });
 
-describe('009-terminal-node-FR-020: TypeScript and places', () => {
+describe('NODE-020: TypeScript and places', () => {
   const run = (source: string, name = 'app.ts', more: Record<string, string> = {}) => {
     const given = { [name]: source, ...more };
     const { outputs } = compile(ts, libFileMap, { root: `${HOME}/${name}`, mode: 'strip', files: files(given) });
@@ -195,7 +195,7 @@ describe('009-terminal-node-FR-020: TypeScript and places', () => {
     expect(result.exit).toBe(0);
   });
 
-  test('a JavaScript program that requires a .ts file gets the error of research R12', async () => {
+  test('a JavaScript program that requires a .ts file gets the error of terminal-node research R12', async () => {
     const result = await runProgram(script("require('./b.ts');\n", 'main.js', [], { 'b.ts': 'export const b: string = "b";\n' }));
     expect(result.exit).toBe(1);
     expect(result.stderr).toContain('A TypeScript program must start from a TypeScript file');

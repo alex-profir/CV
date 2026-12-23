@@ -1,5 +1,5 @@
-// The moving wallpaper's two balls (012-settings contracts/wallpaper.md The
-// shader, FR-032), drawn the way the still wallpaper's CSS draws its glows:
+// The moving wallpaper's two balls (settings contracts/wallpaper.md The
+// shader, SETTINGS-032), drawn the way the still wallpaper's CSS draws its glows:
 //   radial-gradient(<size.wallpaper-glow> at <p>, <glow>, transparent 62%)
 // a circle of the glow's size whose colour reaches transparent at 62% of its
 // radius (60% for the second), in premultiplied alpha, the first over the
@@ -7,8 +7,8 @@
 // own background shows through it.
 //
 // Under the dock, where the browser can't bend what is behind it, the glows
-// are drawn bent as the dock's lens bends them (012-settings FR-083, 005
-// FR-068, src/os/lens.ts): each point inside the dock's rounded rectangle
+// are drawn bent as the dock's lens bends them (SETTINGS-083, 
+// SHELL-068, src/os/lens.ts): each point inside the dock's rounded rectangle
 // takes the glows from further inside the nearer it is to an edge, red pushed
 // furthest and blue least. A push of 0 draws the glows unbent.
 struct Params {

@@ -1,4 +1,4 @@
-// Settings' own glyphs (012-settings design wireframes, Legend): one per
+// Settings' own glyphs (design/settings/wireframes.md Legend): one per
 // section and the picker's check. Files' glyphs serve the rest.
 const PATHS = {
   appearance: ['M8 2.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11', 'M8 2.5v11', 'M8 2.5a5.5 5.5 0 0 0 0 11'],

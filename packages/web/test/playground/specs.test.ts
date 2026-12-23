@@ -1,4 +1,4 @@
-// Show specs and Back (spec US1): the Playground's content unmounts while
+// Show specs and Back: the Playground's content unmounts while
 // the window shows its specs, and comes back as it was: the code, the
 // cursor, the selection, the scroll, the open pane and the options.
 import { describe, expect, test, vi } from 'vitest';
@@ -15,7 +15,7 @@ const status = (page: Page) => page.locator(`${PLAYGROUND} .playground-status sp
 const scrollTop = (page: Page) => page.locator(`${EDITOR} .monaco-scrollable-element`).first().evaluate((element) => element.querySelector('.lines-content')?.getBoundingClientRect().top ?? 0);
 const selected = (page: Page) => page.locator(`${EDITOR} .selected-text`).count();
 
-describe('008-typescript-playground-FR-005: Show specs and Back keep everything the Playground showed', () => {
+describe('PLAY-005: Show specs and Back keep everything the Playground showed', () => {
   test('the code, cursor, selection, scroll, Declarations pane and a changed option come back', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, CODE);
@@ -55,7 +55,7 @@ describe('008-typescript-playground-FR-005: Show specs and Back keep everything 
   });
 });
 
-describe('008-typescript-playground-FR-005: Show specs and Back keep the logs and a run going', () => {
+describe('PLAY-005: Show specs and Back keep the logs and a run going', () => {
   test("the logs stay, the run's time keeps counting, and its runner frame is the same element, outside the window", async () => {
     const page = await openPlaygroundPage();
     await setCode(page, 'let n = 0;\nsetInterval(() => console.log("tick", ++n), 200);');
@@ -78,7 +78,7 @@ describe('008-typescript-playground-FR-005: Show specs and Back keep the logs an
   });
 });
 
-describe('008-typescript-playground-FR-005: Show specs and Back from the phone\'s screen', () => {
+describe('PLAY-005: Show specs and Back from the phone\'s screen', () => {
   test('at 375, Specs shows the specs and Back brings the "best on desktop" screen back', async () => {
     const SCREEN = '#os .full-screen[data-view="playground"] section.playground-mobile';
     const page = await openShell({ width: 375, height: 812, hasTouch: true, userAgent: PHONE_USER_AGENT });
@@ -87,7 +87,7 @@ describe('008-typescript-playground-FR-005: Show specs and Back from the phone\'
     await settle(page);
     await page.locator('#os .full-screen[data-view="playground"] button.show-specs').tap();
     await page.waitForSelector('#os section.spec-view[data-view="playground"]');
-    // The cross-fade's picture of the screen goes when the fade ends (007 research R11).
+    // The cross-fade's picture of the screen goes when the fade ends (inspector research R11).
     await page.waitForSelector(SCREEN, { state: 'detached' });
     await page.locator('#os section.spec-view[data-view="playground"] button.spec-back').tap();
     await page.waitForSelector(SCREEN);
@@ -96,7 +96,7 @@ describe('008-typescript-playground-FR-005: Show specs and Back from the phone\'
   });
 });
 
-describe('008-typescript-playground-FR-005: a link opened during the specs leaves the rest as it was', () => {
+describe('PLAY-005: a link opened during the specs leaves the rest as it was', () => {
   test('the Playground shows again, with the pane, logs and run that were going', async () => {
     const page = await openPlaygroundPage();
     const code = 'console.log("kept");\nsetInterval(() => {}, 1000);';
@@ -117,7 +117,7 @@ describe('008-typescript-playground-FR-005: a link opened during the specs leave
   });
 });
 
-describe('008-typescript-playground-FR-085: the menu offers only what can show while the specs show', () => {
+describe('PLAY-085: the menu offers only what can show while the specs show', () => {
   test('what opens inside the Playground is off while its specs show, and on again after Back', async () => {
     const page = await openPlaygroundPage();
     const words = siteText.playground.menu;

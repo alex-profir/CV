@@ -1,4 +1,4 @@
-// The stored copy (research R4, R21, contracts/site.md Service worker). One
+// The stored copy (cv-page research R4, R21, cv-page contracts/site.md Service worker). One
 // server, at one address, serves each version of the site in turn: the real
 // build (A), a copy with one text changed (B), and a copy with another text
 // changed whose first font file answers 500 (C). It can also drop every
@@ -55,7 +55,7 @@ async function builtNotFoundText(site: BuiltSite): Promise<string> {
 }
 
 // Every page but the root, opened offline, shows what it shows online. The
-// root is the shell, and 005's shell/offline.test.ts covers it.
+// root is the shell, and the shell's shell/offline.test.ts covers it.
 async function expectOfflineCopy(context: BrowserContext, url: string, fields: readonly ExpectedField[], notFoundText: string): Promise<void> {
   for (const target of ['/cv', '/cv/', '/cv?utm_source=x']) {
     const page = await visit(context, `${url}${target}`);
@@ -65,7 +65,7 @@ async function expectOfflineCopy(context: BrowserContext, url: string, fields: r
   expect(await notFoundProblems(page, notFoundText), '/nope').toEqual([]);
 }
 
-describe('004-cv-page-FR-059: after one visit, /cv and unknown paths open with no network', () => {
+describe('PAGE-059: after one visit, /cv and unknown paths open with no network', () => {
   const fields = expectedFields(resume);
 
   test('after one visit to /cv, with the server stopped, /cv, /cv/, /cv with a query and an unknown path show their full pages', async () => {
@@ -93,7 +93,7 @@ describe('004-cv-page-FR-059: after one visit, /cv and unknown paths open with n
   });
 });
 
-describe('004-cv-page-FR-039: a new version shows on the next visit and replaces the stored copy whole', () => {
+describe('PAGE-039: a new version shows on the next visit and replaces the stored copy whole', () => {
   test('B replaces A on the next online visit; C, whose font fails to download, leaves B stored whole', async () => {
     const original = resume.basics?.name ?? '';
     expect(original).not.toBe('');
@@ -110,7 +110,7 @@ describe('004-cv-page-FR-039: a new version shows on the next visit and replaces
     expect(othersA).toEqual([]);
 
     // B, published: the next visit shows it, and its worker replaces A's
-    // stored copy once the pages open at its activation have closed (006
+    // stored copy once the pages open at its activation have closed (terminal
     // research R35).
     await server.serve(b.site);
     const second = await visit(context, `${server.url}/cv`);
@@ -152,7 +152,7 @@ describe('004-cv-page-FR-039: a new version shows on the next visit and replaces
   });
 });
 
-describe('004-cv-page-FR-040: with a stored copy, a failing or silent network shows the stored copy', () => {
+describe('PAGE-040: with a stored copy, a failing or silent network shows the stored copy', () => {
   test('a server that drops the connection, and one that does not answer for 5 s, both give the stored /cv', async () => {
     const fields = expectedFields(resume);
     const server = await switchableServer();
@@ -177,7 +177,7 @@ describe('004-cv-page-FR-040: with a stored copy, a failing or silent network sh
   });
 });
 
-describe('004-cv-page-FR-041: offline support adds no step, prompt or error', () => {
+describe('PAGE-041: offline support adds no step, prompt or error', () => {
   // Dialogs, console errors and uncaught errors from the pages and the
   // worker of a context.
   function watch(context: BrowserContext): string[] {
@@ -221,7 +221,7 @@ describe('004-cv-page-FR-041: offline support adds no step, prompt or error', ()
     expect(await until(async () => (await cacheNames(second)).some((name) => name !== storedA))).toBe(true);
     expect(await bodyHtml(second)).toBe(loaded);
     expect(await bodyHtml(first)).toBe(before);
-    // A's copy goes once the pages open at B's activation close (006
+    // A's copy goes once the pages open at B's activation close (terminal
     // research R35).
     expect(await until(async () => (await keptRecord(second)) !== null)).toBe(true);
     await first.close();
@@ -249,7 +249,7 @@ describe('004-cv-page-FR-041: offline support adds no step, prompt or error', ()
   });
 });
 
-describe('006-terminal-FR-070: a page from an older version still loads its shell (research R35)', () => {
+describe('TERM-070: a page from an older version still loads its shell (terminal research R35)', () => {
   async function openTerminalIn(page: Page): Promise<string> {
     await page.locator('#os .dock-item[data-app="terminal"]').click();
     await page.waitForSelector('.terminal:is([data-shell-state="ready"], [data-shell-state="failed"])');
@@ -287,7 +287,7 @@ describe('006-terminal-FR-070: a page from an older version still loads its shel
     expect(await openTerminalIn(second)).toBe('ready');
 
     // Every cache is one complete version: A's holds A's files, B's B's and
-    // its record. The Playground's engine is never precached (008 FR-009).
+    // its record. The Playground's engine is never precached (PLAY-009).
     const files = (site: BuiltSite) => site.manifest.files.filter((file) => file.path !== '/sw.js' && !file.path.startsWith('/playground/')).length;
     const sizes = await first.evaluate(async () => Object.fromEntries(await Promise.all((await caches.keys()).map(async (name) => [name, (await (await caches.open(name)).keys()).length] as const))));
     expect(sizes[storedA!]).toBe(files(builtSite()));
@@ -343,7 +343,7 @@ async function download(page: Page): Promise<{ name: string; bytes: Buffer } | n
   return { name: saved.suggestedFilename(), bytes: fs.readFileSync((await saved.path())!) };
 }
 
-describe('011-cv-pdf-FR-002, 011-cv-pdf-FR-030, 011-cv-pdf-FR-031: the download through the worker', () => {
+describe('PDF-002, PDF-030, PDF-031: the download through the worker', () => {
   test("online and then offline it saves the built PDF under its name; online after a new version, the new PDF", async () => {
     const site = builtSite();
     const built = fs.readFileSync(path.join(site.dir, 'cv.pdf'));
@@ -375,7 +375,7 @@ describe('011-cv-pdf-FR-002, 011-cv-pdf-FR-030, 011-cv-pdf-FR-031: the download 
   });
 });
 
-describe('011-cv-pdf-FR-032: no stored PDF', () => {
+describe('PDF-032: no stored PDF', () => {
   test('offline with no worker, activating the link leaves /cv as it was', async () => {
     const server = await switchableServer();
     await server.serve(builtSite());

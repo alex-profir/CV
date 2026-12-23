@@ -1,7 +1,7 @@
-// The basics block (contracts/page.md /cv structure): the role, the name as
+// The basics block (cv-page contracts/page.md /cv structure): the role, the name as
 // the page's one h1, the summary, and the contact rows and profiles, then
-// on /cv the download row (011). A row, label or list is left out when its
-// field is (FR-004).
+// on /cv the download row (the PDF). A row, label or list is left out when its
+// field is (PAGE-004).
 import type { ResumeBasics, ResumeProfile } from '@cv/content';
 import { locationLine } from '../format/location.ts';
 import { siteText } from '../site-text.ts';
@@ -45,11 +45,11 @@ function Profile({ profile }: { profile: ResumeProfile }) {
   );
 }
 
-// The CV as a file (011 contracts/page.md): a site element, so hidden in
-// print, and given only by /cv, never by the OS shell's CV app (011 FR-005).
+// The CV as a file (cv-pdf contracts/page.md): a site element, so hidden in
+// print, and given only by /cv, never by the OS shell's CV app (PDF-005).
 export type DownloadLink = { href: string; name: string };
 
-// `openTo`, from the site data, follows the location (FR-008).
+// `openTo`, from the site data, follows the location (PAGE-008).
 export function Intro({ basics, openTo, download }: { basics: ResumeBasics; openTo?: string; download?: DownloadLink }) {
   const { label, name, summary, email, url } = basics;
   const location = basics.location === undefined ? null : locationLine(basics.location);
@@ -57,9 +57,9 @@ export function Intro({ basics, openTo, download }: { basics: ResumeBasics; open
   const rows = location !== null || present(email) || present(url);
   const contact = rows || profiles.length > 0 || download !== undefined;
   return (
-    <div className="intro" data-req="004-cv-page-FR-003 004-cv-page-FR-007 004-cv-page-FR-022">
+    <div className="intro" data-req="PAGE-003 PAGE-007 PAGE-022">
       {present(label) && <p className="role">{label}</p>}
-      <h1 data-req="004-cv-page-FR-023">{present(name) ? name : siteText.siteHeading}</h1>
+      <h1 data-req="PAGE-023">{present(name) ? name : siteText.siteHeading}</h1>
       {(present(summary) || contact) && (
         <div className="intro-body">
           {present(summary) && <p className="summary">{summary}</p>}
@@ -70,7 +70,7 @@ export function Intro({ basics, openTo, download }: { basics: ResumeBasics; open
                   {location !== null && (
                     <div className="contact-row">
                       <dt className="contact-label">{siteText.basedIn}</dt>
-                      <dd className="contact-value location" data-req="004-cv-page-FR-008">
+                      <dd className="contact-value location" data-req="PAGE-008">
                         {location}
                         {present(openTo) && (
                           <>
@@ -112,7 +112,7 @@ export function Intro({ basics, openTo, download }: { basics: ResumeBasics; open
                 </ul>
               )}
               {download !== undefined && (
-                <div className="contact-row download" data-site-element="" data-req="011-cv-pdf-FR-001 011-cv-pdf-FR-002 011-cv-pdf-FR-003 011-cv-pdf-FR-004 011-cv-pdf-FR-006">
+                <div className="contact-row download" data-site-element="" data-req="PDF-001 PDF-002 PDF-003 PDF-004 PDF-006">
                   <span className="contact-label" aria-hidden="true">
                     {siteText.download.rowLabel}
                   </span>

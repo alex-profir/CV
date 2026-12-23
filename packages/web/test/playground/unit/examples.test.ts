@@ -1,8 +1,8 @@
-// The examples (research R20, the design's Examples table).
+// The examples (playground research R20, the design's Examples table).
 import { describe, expect, test } from 'vitest';
 import { examples } from '../../../src/apps/playground/examples/index.ts';
 
-describe("008-typescript-playground-FR-028: the examples are the design's eleven, grouped by topic", () => {
+describe("PLAY-028: the examples are the design's eleven, grouped by topic", () => {
   test('Welcome, then the Types, Running and CV groups, in order, each with how its run ends', () => {
     for (const mac of [true, false]) {
       expect(examples(mac).map((example) => [example.group, example.title, example.runs])).toEqual([

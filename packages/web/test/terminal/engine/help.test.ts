@@ -1,4 +1,4 @@
-// `help` and the one command table (006 research R7, contracts/commands.md).
+// `help` and the one command table (terminal research R7, terminal contracts/commands.md).
 import { describe, expect, test } from 'vitest';
 import { commandNamed, COMMANDS } from '../../../src/apps/terminal/engine/commands.ts';
 import { fullText } from '../../../src/shell-text.ts';
@@ -18,8 +18,8 @@ function generator(seed: number): () => number {
   };
 }
 
-describe("006-terminal-FR-008: help lists every command and alias, and there is no command it doesn't list", () => {
-  test('COMMANDS names exactly the 22 commands the requirement lists, in that order, then the two of 009-terminal-node-FR-007, with the aliases', () => {
+describe("TERM-008: help lists every command and alias, and there is no command it doesn't list", () => {
+  test('COMMANDS names exactly the 22 commands the requirement lists, in that order, then the two of NODE-007, with the aliases', () => {
     expect(COMMANDS.map((command) => command.name)).toEqual(FR_008.toSpliced(FR_008.indexOf('pwd'), 0, 'node', 'ts-node'));
     const aliases = Object.fromEntries(COMMANDS.filter((command) => command.aliases.length > 0).map((command) => [command.name, command.aliases]));
     expect(aliases).toEqual({ help: ['?'], about: ['whoami'], work: ['experience'], 'ts-node': ['tsnode'] });
@@ -51,7 +51,7 @@ describe("006-terminal-FR-008: help lists every command and alias, and there is 
     expect((await textOf('help', contextFor('every-field', { shell: 'mobile' }))).split('\n')[0]).toBe(fullText.terminal.helpLead.phone);
   });
 
-  test("006-terminal-FR-008: help's block leads with the Tab sentence for its shell, before the table", async () => {
+  test("TERM-008: help's block leads with the Tab sentence for its shell, before the table", async () => {
     const lead = (await textOf('help', contextFor('every-field'))).split('\n');
     expect(lead[1]).toBe(fullText.terminal.helpTab.desktop);
     expect(lead[2]).toContain('help');

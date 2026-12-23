@@ -1,4 +1,4 @@
-// Forced colors (spec US7, FR-070, wireframes Accessibility): with forced
+// Forced colors (PLAY-070, wireframes Accessibility): with forced
 // colors active, the Playground's error marks, log levels, cursor,
 // selection, focus, controls and popups show by their borders, underlines,
 // text or system colors, and none by a background alone.
@@ -72,7 +72,7 @@ async function expectFocusRing(page: Page, selector: string, label: string, ring
   expect(outline.width, `${label}: ${outline.what}`).toBeGreaterThan(0);
 }
 
-// 004's forced-colors check over the page. It tabs through the links, which
+// the CV page's forced-colors check over the page. It tabs through the links, which
 // brings the CV's window to the front, so the Playground's is brought back
 // from the dock.
 async function problems(page: Page): Promise<unknown[]> {
@@ -90,7 +90,7 @@ async function showCode(page: Page, code: string): Promise<void> {
   await waitChecked(page);
 }
 
-describe('008-typescript-playground-FR-070: with forced colors every mark, level, cursor, selection, focus, control and popup shows', () => {
+describe('PLAY-070: with forced colors every mark, level, cursor, selection, focus, control and popup shows', () => {
   test("the editor: the error's wavy line in LinkText, the cursor line's message with its cross, the cursor, the selection and find matches by their lines", async () => {
     const page = await forcedPage();
     await showCode(page, "const n: number = 'one';\nconsole.log(n);");

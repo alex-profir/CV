@@ -1,5 +1,5 @@
-// Checks the committed workflow and ruleset against contracts/ci.md, reading
-// ci.yml as plain text with the same layout rules as 001's to 003's
+// Checks the committed workflow and ruleset against cv-page contracts/ci.md, reading
+// ci.yml as plain text with the same layout rules as the first three checks'
 // repo-settings tests (no YAML parser).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,7 +50,7 @@ const PLAYWRIGHT_VERSION: string = LOCK.packages['node_modules/playwright'].vers
 
 const CHECK_STEP = /^set -o pipefail; .*\bnpm run --silent site-check \| tee -a "\$GITHUB_STEP_SUMMARY".*$/;
 
-describe('004-cv-page-FR-048: every pull request checks the built site, and merging needs it to pass', () => {
+describe('PAGE-048: every pull request checks the built site, and merging needs it to pass', () => {
   test('the site job is named site, and its steps are checkout, setup-node, npm ci, the browser cache, the browser install and the check', () => {
     expect(JOB_IDS).toContain('site');
     const site = job('site');

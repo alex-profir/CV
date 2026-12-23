@@ -1,4 +1,4 @@
-// Helpers for the site check's tests (004 research R21). Fixture sites are
+// Helpers for the site check's tests (cv-page research R21). Fixture sites are
 // laid out as a repository: `packages/web/dist/site-manifest.json`,
 // `packages/web/dist/site/…` and `packages/content/resume.json`.
 import { spawnSync } from 'node:child_process';
@@ -57,7 +57,7 @@ export function siteProject(files: Record<string, string | Buffer>, from = 'mini
 
 const SCORE_LINE = /^(.*?\/\S* (?:mobile|desktop):\s+)(.*)$/;
 
-// The report with every Lighthouse score replaced by `<n>` (contracts/cli.md
+// The report with every Lighthouse score replaced by `<n>` (cv-page contracts/cli.md
 // Determinism): a report object's scores, or a rendered report's summary
 // lines and `low-score` problem lines.
 export function maskScores(report: Report): Report;

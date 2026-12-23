@@ -1,23 +1,21 @@
-// Every element contracts/shell.md's structure names carries exactly its
-// IDs in the rendered root, nothing else carries a 005 ID, and every ID
-// names a requirement of the spec (FR-055).
-import fs from 'node:fs';
-import path from 'node:path';
+// Every element os-shell contracts/shell.md's structure names carries exactly its
+// IDs in the rendered root, nothing else carries a SHELL ID, and every ID
+// names a requirement of the spec (SHELL-055).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
-import { REPO_ROOT } from '../helpers/copy.ts';
+import { carriedIn, requirementIds } from '../helpers/requirements.ts';
 import { openShell, press, settle } from '../helpers/shell.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
 const ids = (...numbers: number[]) =>
   numbers
-    .map((number) => `005-os-shell-FR-${String(number).padStart(3, '0')}`)
+    .map((number) => `SHELL-${String(number).padStart(3, '0')}`)
     .sort()
     .join(' ');
 
 // The contract's rows, as selectors. The icons are one row: every shell
-// icon is an `svg` carrying FR-044.
+// icon is an `svg` carrying SHELL-044.
 const SHARED: [string, string][] = [
   ['div.no-script', ids(49)],
   ['#os', ids(1, 2, 4)],
@@ -63,25 +61,25 @@ const MOBILE: [string, string][] = [
 
 type Marked = { html: string; value: string };
 
-// Each element with a 005 ID, and which of them the targets match. The
+// Each element with a SHELL ID, and which of them the targets match. The
 // open menu is read on its own, as only one shows at a time.
 async function expectTargets(page: Page, targets: [string, string][], seen: Map<string, Marked>): Promise<void> {
   const found: Marked[] = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-req*="005-os-shell-"]')].map((element) => ({
+    [...document.querySelectorAll('[data-req*="SHELL-"]')].map((element) => ({
       html: `${element.outerHTML.slice(0, 90)}`,
-      value: (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('005-')).sort().join(' '),
+      value: (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('SHELL-')).sort().join(' '),
     })),
   );
   const matched = new Set<number>();
   for (const [selector, expected] of targets) {
     const indexes: number[] = await page.evaluate((query) => {
-      const all = [...document.querySelectorAll('[data-req*="005-os-shell-"]')];
+      const all = [...document.querySelectorAll('[data-req*="SHELL-"]')];
       return [...document.querySelectorAll(query)].map((element) => all.indexOf(element));
     }, selector);
     if (indexes.length === 0) continue;
     seen.set(selector, { html: '', value: expected });
     for (const index of indexes) {
-      expect(index, `${selector} has no 005 data-req`).toBeGreaterThanOrEqual(0);
+      expect(index, `${selector} has no SHELL data-req`).toBeGreaterThanOrEqual(0);
       expect(found[index]!.value, selector).toBe(expected);
       matched.add(index);
     }
@@ -89,10 +87,9 @@ async function expectTargets(page: Page, targets: [string, string][], seen: Map<
   expect(found.filter((_, index) => !matched.has(index)).map((entry) => entry.html)).toEqual([]);
 }
 
-const spec = fs.readFileSync(path.join(REPO_ROOT, 'specs/005-os-shell/spec.md'), 'utf8');
-const REQUIREMENTS = new Set([...spec.matchAll(/^- \*\*(FR-\d{3})\*\*/gm)].map((match) => `005-os-shell-${match[1]}`));
+const REQUIREMENTS = requirementIds('os-shell');
 
-describe('005-os-shell-FR-055: every target in the shell carries its requirement IDs', () => {
+describe('SHELL-055: every target in the shell carries its requirement IDs', () => {
   test('desktop with two windows, each menu and the pad, and mobile with an app open', async () => {
     const seen = new Map<string, Marked>();
     const desktop = await openShell({ width: 1440, height: 900, platform: 'Windows' });
@@ -120,21 +117,13 @@ describe('005-os-shell-FR-055: every target in the shell carries its requirement
     expect([...SHARED, ...DESKTOP, ...MOBILE].map(([selector]) => selector).filter((selector) => !seen.has(selector))).toEqual([]);
   });
 
-  test('every 005 ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
+  test('every SHELL ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
     expect(REQUIREMENTS.size).toBe(71);
-    const source: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const file = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(file);
-        else if (/\.tsx?$/.test(entry.name)) source.push(...[...fs.readFileSync(file, 'utf8').matchAll(/005-os-shell-FR-\d{3}/g)].map((match) => match[0]));
-      }
-    };
-    walk(path.join(REPO_ROOT, 'packages/web/src'));
+    const source = carriedIn('packages/web/src', 'SHELL');
     expect(source.length).toBeGreaterThan(0);
     expect([...new Set(source)].filter((id) => !REQUIREMENTS.has(id))).toEqual([]);
     const page = await openShell({ width: 1440, height: 900 });
-    const rendered: string[] = await page.evaluate(() => [...document.querySelectorAll('[data-req]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/)).filter((id) => id.startsWith('005-')));
+    const rendered: string[] = await page.evaluate(() => [...document.querySelectorAll('[data-req]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/)).filter((id) => id.startsWith('SHELL-')));
     expect(rendered.filter((id) => !REQUIREMENTS.has(id))).toEqual([]);
   });
 });

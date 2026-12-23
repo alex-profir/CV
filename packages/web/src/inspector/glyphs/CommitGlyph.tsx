@@ -1,5 +1,5 @@
 // The uncommitted-changes note's glyph: a commit dot and an open ring on a
-// line (007 design). Original.
+// line (the inspector design). Original.
 export function CommitGlyph() {
   return (
     <svg className="commit-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

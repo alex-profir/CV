@@ -1,10 +1,10 @@
-// The download link through the service worker (011 research R6,
-// contracts/page.md). Chromium sends a plain `a[download]` straight to the
+// The download link through the service worker (cv-pdf research R6,
+// cv-pdf contracts/page.md). Chromium sends a plain `a[download]` straight to the
 // network, past the worker, so offline it fails. When a worker controls the
 // page, a primary click on a same-origin download link fetches the file
 // instead, through the worker, and saves it under the link's name. When the
 // fetch fails, the plain download runs, so the browser shows its own
-// failure (FR-032). With no worker, or scripting off, the link is plain
+// failure (PDF-032). With no worker, or scripting off, the link is plain
 // HTML.
 
 // How long the saved file's `blob:` address lives: long enough for the

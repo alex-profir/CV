@@ -1,5 +1,5 @@
-// The CV commands show what /cv shows, by /cv's rules (006 research R4,
-// data-model.md CV fields per section).
+// The CV commands show what /cv shows, by /cv's rules (terminal research R4,
+// terminal data-model.md CV fields per section).
 import { describe, expect, test } from 'vitest';
 import type { Resume } from '@cv/content';
 import { CV_FIELDS } from '../../../src/apps/terminal/engine/cv.ts';
@@ -114,7 +114,7 @@ async function checkSection(resume: Resume, section: keyof typeof SECTION_COMMAN
   return { text, block };
 }
 
-describe("006-terminal-FR-009: each CV command shows /cv's fields for its section, in order, by /cv's rules", () => {
+describe("TERM-009: each CV command shows /cv's fields for its section, in order, by /cv's rules", () => {
   for (const name of FIXTURES) {
     test(`${name}: about, contact, work, projects, education, skills, languages and interests`, async () => {
       const resume = fixture(name);
@@ -147,7 +147,7 @@ describe("006-terminal-FR-009: each CV command shows /cv's fields for its sectio
     for (const node of nodes(block)) if (node.kind === 'link') expect(node.external, node.href).toBe(!node.href.startsWith('mailto:'));
   });
 
-  test("CV_FIELDS names the fields 004's expectedFields does, section by section, on every-field", () => {
+  test("CV_FIELDS names the fields the CV page's expectedFields does, section by section, on every-field", () => {
     const resume = fixture('every-field');
     const fromCv = new Set<string>();
     for (const [section, rules] of Object.entries(CV_FIELDS)) {
@@ -164,7 +164,7 @@ describe("006-terminal-FR-009: each CV command shows /cv's fields for its sectio
   });
 });
 
-describe('006-terminal-FR-010: a CV fact changes in the Terminal with one edit, in the CV document', () => {
+describe('TERM-010: a CV fact changes in the Terminal with one edit, in the CV document', () => {
   test('changing one fact in a fixture CV changes the output, with no other edit', async () => {
     const before = fixture('every-field');
     const after = fixture('every-field');
@@ -180,7 +180,7 @@ describe('006-terminal-FR-010: a CV fact changes in the Terminal with one edit, 
   });
 });
 
-describe('006-terminal-FR-011: an empty or absent section says the CV lists none, with no heading or list', () => {
+describe('TERM-011: an empty or absent section says the CV lists none, with no heading or list', () => {
   const SECTIONS = { work: 'work', projects: 'projects', education: 'education', skills: 'skills', languages: 'languages', interests: 'interests' } as const;
 
   test('empty-sections: each empty command gives The CV lists no {section}., and help still lists it', async () => {

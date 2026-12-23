@@ -1,4 +1,4 @@
-// The no-script part (research R14): the expected fields come from the CV
+// The no-script part (cv-page research R14): the expected fields come from the CV
 // document, and /cv shows them all, in order, with scripting off.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ const read = (file: string) => fs.readFileSync(path.join(MINIMAL, file), 'utf8')
 
 const CV = 'packages/web/dist/site/cv.html';
 
-describe('004-cv-page-FR-052: with scripting off, /cv holds every shown field of the CV document, in order', () => {
+describe('PAGE-052: with scripting off, /cv holds every shown field of the CV document, in order', () => {
   test('the expected fields are read from the CV document: a highlight added to it is expected, and fails when the page lacks it', async () => {
     const resume = JSON.parse(read('packages/content/resume.json'));
     const before = expectedFields(resume).length;
@@ -58,7 +58,7 @@ describe('004-cv-page-FR-052: with scripting off, /cv holds every shown field of
   });
 });
 
-describe('004-cv-page-FR-014: the full content of /cv is in the page the server sends', () => {
+describe('PAGE-014: the full content of /cv is in the page the server sends', () => {
   test('script-only-projects/ fails with the project fields a script inserts', async () => {
     const report = await runCheck(fixture('script-only-projects'), { parts: ['no-script'] });
     for (const variant of ['320px', '1440px']) {
@@ -71,14 +71,14 @@ describe('004-cv-page-FR-014: the full content of /cv is in the page the server 
   });
 });
 
-describe('004-cv-page-FR-015: no page shows a control that needs a script', () => {
+describe('PAGE-015: no page shows a control that needs a script', () => {
   test('has-button/ fails, naming the button', async () => {
     const report = await runCheck(fixture('has-button'), { parts: ['no-script'] });
     expect(report.problems.map((problem) => `${problem.variant} ${problem.type} ${problem.subject}`)).toEqual(['320px script-only-control button', '1440px script-only-control button']);
   });
 });
 
-describe('005-os-shell-FR-049: with scripting off, the root leads to the CV and shows no control', () => {
+describe('SHELL-049: with scripting off, the root leads to the CV and shows no control', () => {
   test("on the real build the root passes at 320 and 1440 px: the site's name, the link to /cv, styled, no control", async () => {
     const report = await runCheck(realSiteProject(), { parts: ['no-script'] });
     expect(report.problems).toEqual([]);

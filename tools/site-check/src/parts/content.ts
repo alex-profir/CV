@@ -1,6 +1,6 @@
-// The content part (FR-005, data-model.md Supported content Validation): the
+// The content part (PAGE-005, cv-page data-model.md Supported content Validation): the
 // CV document may hold only what /cv shows. An unsupported section with
-// entries, or a field outside the Key Entities table, is reported by name.
+// entries, or a field outside the supported content table, is reported by name.
 // `$schema` and `meta` describe the document and are ignored, and an empty
 // or absent unsupported section has nothing to show.
 import { IGNORED, SHOWN_FIELDS, SUPPORTED_SECTIONS, UNSUPPORTED_SECTIONS } from '../../../../packages/web/src/supported.ts';

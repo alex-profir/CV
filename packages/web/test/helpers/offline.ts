@@ -1,4 +1,4 @@
-// Offline test helpers (004 research R21, 005 US6): a server whose files
+// Offline test helpers (cv-page research R21): a server whose files
 // can be switched at one address, versions of the site, and the browser
 // steps around the service worker. Servers and copies are closed and
 // removed when the current test finishes.
@@ -150,7 +150,7 @@ export async function goOffline(context: BrowserContext): Promise<void> {
 export const cacheNames = (page: Page) => page.evaluate(() => caches.keys());
 
 // The cache holding a newer worker's record of the caches it kept for open
-// pages (006 research R35), or null: once it's there, that worker has
+// pages (terminal research R35), or null: once it's there, that worker has
 // activated with those pages open.
 export const keptRecord = (page: Page) =>
   page.evaluate(async () => {

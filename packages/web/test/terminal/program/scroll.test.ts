@@ -1,4 +1,4 @@
-// A program's output and the view (009 FR-041).
+// A program's output and the view (NODE-041).
 import { describe, expect, test, vi } from 'vitest';
 import { lastOutput, openProgramTerminal, startLine, writeFile } from '../../helpers/program.ts';
 import { linesRun } from '../../helpers/terminal.ts';
@@ -9,7 +9,7 @@ const SCREEN = '.terminal-screen';
 const fromEnd = (page: Awaited<ReturnType<typeof openProgramTerminal>>) => page.locator(SCREEN).evaluate((view) => view.scrollHeight - view.clientHeight - view.scrollTop);
 const PRINTS = "let n = 0;\nconst t = setInterval(() => {\n  for (let i = 0; i < 5; i += 1) console.log('line', ++n);\n  if (n >= 400) clearInterval(t);\n}, 30);\n";
 
-describe('009-terminal-node-FR-041: output keeps the end in view, unless the visitor scrolled back', () => {
+describe('NODE-041: output keeps the end in view, unless the visitor scrolled back', () => {
   test('it follows while printing, and the line is in view when it ends', async () => {
     const page = await openProgramTerminal();
     await writeFile(page, 'p.js', PRINTS);

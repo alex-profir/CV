@@ -1,7 +1,7 @@
-// Monaco, set up as the Playground's editor (research R1, R6, R9, R10, R12,
-// R14, R23): only the features FR-015 and FR-081 to FR-085 need, Monaco's
+// Monaco, set up as the Playground's editor (playground research R1, R6, R9, R10, R12,
+// R14, R23): only the features PLAY-015 and PLAY-081 to PLAY-085 need, Monaco's
 // TypeScript language features over our worker, one model for each window's
-// code (010-files-app FR-050, FR-057), all sharing Monaco and the worker.
+// code (FILES-050, FILES-057), all sharing Monaco and the worker.
 // Monaco's TypeScript features first: through their worker manager they
 // register every editor contribution and its services, which must happen
 // before `monaco-editor/editor` starts the editor's services, or a
@@ -82,13 +82,13 @@ let set = false;
 // one already using the model, so the last to go disposes it.
 const modelUsers = new Map<string, number>();
 
-// The windows' code models (010-files-app FR-050): the only models typed in
+// The windows' code models (FILES-050): the only models typed in
 // and checked. Anything else an editor shows, as Peek shows `cv`'s types,
 // is read only.
 const codeModels = new Set<editor.ITextModel>();
 const isCode = (model: editor.ITextModel | null) => model !== null && codeModels.has(model);
 
-// The compiler options set in the worker, shared by every window (FR-057),
+// The compiler options set in the worker, shared by every window (FILES-057),
 // and each engine's way to start its check over when they change.
 let optionsSet = '';
 const restarts = new Set<() => void>();
@@ -98,7 +98,7 @@ const worker = async (uri: Uri): Promise<WorkerProxy> => {
   return (await get(uri)) as unknown as WorkerProxy;
 };
 
-// Monaco's workers, from the engine's own folder (research R3, R6), and what
+// Monaco's workers, from the engine's own folder (playground research R3, R6), and what
 // serves every window's model alike, registered once.
 function setUp(init: EngineInit): void {
   if (set) return;
@@ -132,7 +132,7 @@ function setUp(init: EngineInit): void {
     inlayHints: false,
   });
 
-  // Names colored by what TypeScript knows they are (FR-068): the theme's
+  // Names colored by what TypeScript knows they are (PLAY-068): the theme's
   // `function`, `property` and `type` rules, for what the tokenizer can't
   // tell from the text alone. TypeScript's 2020 kinds, by their number.
   const NAME_KINDS = ['type', 'type', 'type', 'type', 'type', 'type', 'parameter', 'variable', 'property', 'property', 'function', 'function'];
@@ -163,7 +163,7 @@ function setUp(init: EngineInit): void {
   });
 
   // A definition in another file, as `cv`'s or `console`'s, can't open in an
-  // editor of its own: it shows in place, as Peek shows it (FR-081).
+  // editor of its own: it shows in place, as Peek shows it (PLAY-081).
   editor.registerEditorOpener({
     openCodeEditor: (source, resource) => {
       if ([...codeModels].some((model) => model.uri.toString() === resource.toString())) return false;
@@ -173,7 +173,7 @@ function setUp(init: EngineInit): void {
   });
 
   // What Peek shows of another file can't be typed in: only the code has a
-  // check, and a change there would show nowhere (FR-015, FR-029).
+  // check, and a change there would show nowhere (PLAY-015, PLAY-029).
   editor.onDidCreateEditor((created) => {
     created.onDidChangeModel(() => {
       const shown = created.getModel() as editor.ITextModel | null;
@@ -182,7 +182,7 @@ function setUp(init: EngineInit): void {
   });
 
   // TypeScript's refactorings, at the selection, from the keyboard and the
-  // lightbulb (FR-082): Monaco's own features ask only for fixes to marked errors.
+  // lightbulb (PLAY-082): Monaco's own features ask only for fixes to marked errors.
   languages.registerCodeActionProvider(
     'typescript',
     {
@@ -212,7 +212,7 @@ function setUp(init: EngineInit): void {
   );
 }
 
-// Sets the compiler options every window shares (FR-057). Setting them
+// Sets the compiler options every window shares (FILES-057). Setting them
 // restarts the worker, so only when they differ, and a check out on the old
 // worker gives way, in every window, to one with the new options: true then.
 function shareOptions(options: ChangedOptions): boolean {
@@ -322,7 +322,7 @@ export function createEditing(init: EngineInit) {
       lineDecorationsWidth: 0,
       lineNumbersMinChars: 3,
       padding: { top: init.theme.inset },
-      // The gutter holds the lightbulb, before the line numbers (FR-082).
+      // The gutter holds the lightbulb, before the line numbers (PLAY-082).
       glyphMargin: true,
       // Folding by its keys and the palette: the design's gutter draws no
       // folding controls.
@@ -353,7 +353,7 @@ export function createEditing(init: EngineInit) {
     created.onDidLayoutChange(fitGutter);
     const input = created.getDomNode()?.querySelector('textarea');
     input?.setAttribute('aria-describedby', describedBy);
-    // Keys a browser keeps (R12, FR-084): Ctrl+Shift+P opens Firefox's private
+    // Keys a browser keeps (R12, PLAY-084): Ctrl+Shift+P opens Firefox's private
     // window, Ctrl+L the address bar in every browser. And VoiceOver keeps
     // Ctrl+Option with the arrows on a Mac.
     editor.addKeybindingRules([
@@ -361,9 +361,9 @@ export function createEditing(init: EngineInit) {
       { keybinding: KeyMod.CtrlCmd | KeyCode.KeyL, command: '-expandLineSelection' },
       { keybinding: KeyMod.WinCtrl | KeyMod.Alt | KeyCode.LeftArrow, command: '-cursorWordPartLeft' },
       { keybinding: KeyMod.WinCtrl | KeyMod.Alt | KeyCode.RightArrow, command: '-cursorWordPartRight' },
-      // Each has another key, free of all of those (FR-084).
+      // Each has another key, free of all of those (PLAY-084).
       { keybinding: KeyMod.chord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyL), command: 'expandLineSelection', when: 'textInputFocus' },
-      // Run has Monaco's key for this one (FR-083).
+      // Run has Monaco's key for this one (PLAY-083).
       { keybinding: KeyMod.CtrlCmd | KeyCode.Enter, command: '-editor.action.insertLineAfter' },
       { keybinding: KeyMod.chord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.Enter), command: 'editor.action.insertLineAfter', when: 'editorTextFocus && !editorReadonly' },
       ...(init.mac
@@ -373,7 +373,7 @@ export function createEditing(init: EngineInit) {
           ]
         : []),
     ]);
-    // On Linux, the list's keys in place of Monaco's own (FR-083): its format
+    // On Linux, the list's keys in place of Monaco's own (PLAY-083): its format
     // key is Ctrl+Shift+I, the developer tools', and it gives Shift+Alt with the
     // arrows to adding cursors, which keep Ctrl+Shift with the arrows.
     if (LINUX) {
@@ -396,7 +396,7 @@ export function createEditing(init: EngineInit) {
     if (viewState !== null) created.restoreViewState(viewState as editor.ICodeEditorViewState);
     created.onDidChangeCursorPosition((event) => init.onCursor?.({ line: event.position.lineNumber, column: event.position.column }));
     // The message of the first mark on the cursor's line, after the line,
-    // as the design shows it (FR-016).
+    // as the design shows it (PLAY-016).
     const inline = created.createDecorationsCollection();
     const showInline = () => {
       const line = created.getPosition()?.lineNumber;

@@ -1,5 +1,5 @@
 // The local full run on sample repositories, with fake `npm` checks
-// (research R20). No real check, test or build runs here.
+// (traceability research R20). No real check, test or build runs here.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,7 +21,7 @@ const MAIN = path.join(REPO_ROOT, 'tools/local-verify/src/main.js');
 // fake commands, a few hundred milliseconds each and more when the machine is
 // busy (the full set runs browsers beside them), so the 5 s default is too
 // tight. The options are written inline, because the traceability check
-// reads only an object literal there (FR-012).
+// reads only an object literal there (TRACE-012).
 
 const LOCK = {
   name: 'sample',
@@ -72,7 +72,7 @@ const porcelain = (repo: Repo) => repo.git(['status', '--porcelain=v1', '--untra
 const npmScripts = (fake: ReturnType<typeof fakeBin>) => fake.log().filter((entry) => entry.command === 'npm').map((entry) => (entry.args[0] === 'test' ? 'test' : entry.args.at(-1)));
 const testedFiles = (fake: ReturnType<typeof fakeBin>) => fake.log().find((entry) => entry.command === 'npm' && entry.args[0] === 'test')?.args.filter((arg) => arg.endsWith('.test.ts'));
 
-describe('001-requirement-traceability-FR-032: the local full run starts only on a clean commit with its prerequisites', { timeout: 30_000 }, () => {
+describe('TRACE-032: the local full run starts only on a clean commit with its prerequisites', { timeout: 30_000 }, () => {
   const dirty: [string, (repo: Repo) => void, string][] = [
     ['a modified file', (repo) => fs.writeFileSync(path.join(repo.root, 'src/a.test.ts'), '// changed\n'), ' M src/a.test.ts'],
     ['a staged file', (repo) => (fs.writeFileSync(path.join(repo.root, 'staged.txt'), 'x\n'), repo.git(['add', 'staged.txt'])), 'A  staged.txt'],
@@ -147,7 +147,7 @@ describe('001-requirement-traceability-FR-032: the local full run starts only on
     expect(fake.log()).toEqual([]);
   });
 
-  test('Firefox or WebKit missing refuses, naming the command that installs them (008 research R25)', async () => {
+  test('Firefox or WebKit missing refuses, naming the command that installs them (playground research R25)', async () => {
     const repo = sample();
     const fake = fakes(repo);
     expect(await run(repo, fake, { hasChromium: () => true, hasOtherEngines: () => false })).toEqual({ code: 2, stdout: '', stderr: 'browser tests in other engines need Firefox and WebKit: run npx playwright install firefox webkit\n' });
@@ -179,7 +179,7 @@ describe('001-requirement-traceability-FR-032: the local full run starts only on
     expect(local.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test']);
     expect(local.find((check) => check.name === 'design')).toEqual({ name: 'design', command: 'npm', args: ['run', 'design-check'] });
     expect(local.find((check) => check.name === 'test')).toEqual({ name: 'test', command: 'npm', args: ['test', '--', '--bail=1', '--reporter=default', '--reporter=json', '--outputFile.json=/results/sha.vitest.json', 'a.test.ts'] });
-    // `engines` is verify:feature's own (008 research R25): pull requests run those tests in Chromium only.
+    // `engines` is verify:feature's own (playground research R25): pull requests run those tests in Chromium only.
     const feature = checks('/results/sha.vitest.json', ['a.test.ts'], true);
     expect(feature.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test', 'engines']);
     expect(feature.find((check) => check.name === 'engines')).toEqual({ name: 'engines', command: 'npm', args: ['run', 'test:engines'] });
@@ -211,13 +211,13 @@ describe('001-requirement-traceability-FR-032: the local full run starts only on
   });
 });
 
-describe('001-requirement-traceability-FR-033: a passing run can be signed off and a failing one names its failure', { timeout: 30_000 }, () => {
+describe('TRACE-033: a passing run can be signed off and a failing one names its failure', { timeout: 30_000 }, () => {
   test('with every check passing it exits 0 and records a passing result', async () => {
     const repo = sample();
     const fake = fakes(repo);
     const { code, stdout } = await run(repo, fake);
     expect(code).toBe(0);
-    const summary = stdout.slice(stdout.indexOf(`Local full run on ${repo.sha} (001-local-verify)\n`));
+    const summary = stdout.slice(stdout.indexOf(`Local full run on ${repo.sha} (chore/sample)\n`));
     const lines = summary.trimEnd().split('\n');
     expect(lines.slice(1, 8).map((line) => /^ {2}(\w+) +(pass|fail) +\d+ s/.exec(line)?.slice(1))).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test', 'engines'].map((name) => [name, 'pass']));
     expect(lines[6]).toMatch(/^ {2}test +pass +\d+ s {3}4 tests in 2 files passed$/);
@@ -226,7 +226,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(result).toMatchObject({
       version: 1,
       sha: repo.sha,
-      branch: '001-local-verify',
+      branch: 'chore/sample',
       clean: { atStart: true, atEnd: true, changed: [] },
       tests: { files: 2, expectedFiles: 2, passed: 4, failed: 0, skipped: 0 },
       node: process.versions.node,
@@ -237,7 +237,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(Date.parse(result.finishedAt)).toBeGreaterThanOrEqual(Date.parse(result.startedAt));
   });
 
-  test('001-requirement-traceability-FR-040: the first failing check stops the run, and it is named', async () => {
+  test('TRACE-040: the first failing check stops the run, and it is named', async () => {
     const repo = sample();
     const fake = fakes(repo, { npm: { traceability: { exitCode: 1 } } });
     const { code, stdout } = await run(repo, fake);
@@ -249,14 +249,14 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(readResult(repo).checks.map((check) => [check.name, check.status])).toEqual([['typecheck', 'pass'], ['traceability', 'fail']]);
   });
 
-  test('001-requirement-traceability-FR-040: the test check stops at its first failing test', async () => {
+  test('TRACE-040: the test check stops at its first failing test', async () => {
     const repo = sample();
     const fake = fakes(repo);
     await run(repo, fake);
     expect(fake.log().find((entry) => entry.args[0] === 'test')?.args).toContain('--bail=1');
   });
 
-  test("SC-010: the test check lists every test file but the site check's own, with no project filter", async () => {
+  test("TRACE-032: the test check lists every test file but the site check's own, with no project filter", async () => {
     const repo = sample({ 'tools/site-check/test/slow.test.ts': '', 'tools/other/test/c.test.ts': '' });
     const fake = fakes(repo, { npm: { test: { report: { files: ['src/a.test.ts', 'src/b.test.ts', 'tools/other/test/c.test.ts'] } } } });
     const { code } = await run(repo, fake);
@@ -265,7 +265,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(fake.log().find((entry) => entry.args[0] === 'test')?.args.some((arg) => arg.startsWith('--project'))).toBe(false);
   });
 
-  test('SC-010: a report that ran fewer test files than the check lists fails the test check', async () => {
+  test('TRACE-032: a report that ran fewer test files than the check lists fails the test check', async () => {
     const repo = sample();
     const fake = fakes(repo, { npm: { test: { report: { files: ['src/a.test.ts'] } } } });
     const { code, stdout } = await run(repo, fake);
@@ -275,7 +275,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(readResult(repo).tests).toMatchObject({ files: 1, expectedFiles: 2 });
   });
 
-  test('SC-010: a report that says the run failed fails the test check', async () => {
+  test('TRACE-032: a report that says the run failed fails the test check', async () => {
     const repo = sample();
     const fake = fakes(repo, { npm: { test: { report: { success: false } } } });
     const { code } = await run(repo, fake);
@@ -306,7 +306,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
   });
 });
 
-describe('001-requirement-traceability-FR-037: the result stays outside the working copy', { timeout: 30_000 }, () => {
+describe('TRACE-037: the result stays outside the working copy', { timeout: 30_000 }, () => {
   test('the result, the log and the report are under the git common directory, and nothing is tracked or left', async () => {
     const repo = sample();
     const tracked = repo.git(['ls-files']);
@@ -348,7 +348,7 @@ describe('001-requirement-traceability-FR-037: the result stays outside the work
   });
 });
 
-describe('001-requirement-traceability-FR-032: npm run verify through its entry point', { timeout: 30_000 }, () => {
+describe('TRACE-032: npm run verify through its entry point', { timeout: 30_000 }, () => {
   const main = (repo: Repo, args: string[]) => spawnSync(process.execPath, [MAIN, ...args], { cwd: repo.root, env: fakes(repo).env, encoding: 'utf8' });
 
   test('an argument after the subcommand is a usage error', () => {

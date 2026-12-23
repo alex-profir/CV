@@ -1,4 +1,4 @@
-// The restore action (012-settings FR-075, FR-076, contracts/keeping.md The
+// The restore action (SETTINGS-075, SETTINGS-076, settings contracts/keeping.md The
 // session): the layout kept from the last visit, applied after hydration
 // with no focus move or announcement.
 import { describe, expect, test } from 'vitest';
@@ -20,7 +20,7 @@ const TERMINAL = kept('terminal', { x: 120, y: 40, width: 760, height: 536 });
 const DOCUMENT = kept('playground:~%2Fa.ts', { x: 300, y: 100, width: 1040, height: 648 }, { minimized: true });
 const CV = kept('cv', { x: 0, y: 0, width: 1440, height: 764 }, { maximized: { x: 220, y: 24, width: 1000, height: 716 }, specs: true });
 
-describe('012-settings-FR-075: the kept windows come back with their order, focus, states and specs', () => {
+describe('SETTINGS-075: the kept windows come back with their order, focus, states and specs', () => {
   test('front first, the focused one in front, minimized and maximized as kept, the specs shown, and no effect', () => {
     const state = run(desktop(AREA, CONTEXT), [{ type: 'restore', layout: layout([TERMINAL, DOCUMENT, CV], 'terminal') }], CONTEXT);
     expect(state.windows).toEqual([
@@ -45,7 +45,7 @@ describe('012-settings-FR-075: the kept windows come back with their order, focu
   });
 });
 
-describe('012-settings-FR-076: an empty layout, unknown windows, a smaller screen and the other shell', () => {
+describe('SETTINGS-076: an empty layout, unknown windows, a smaller screen and the other shell', () => {
   test('every window closed last time gives an empty desktop', () => {
     const state = run(desktop(AREA, CONTEXT), [{ type: 'restore', layout: layout([], null) }], CONTEXT);
     expect(state.windows).toEqual([]);

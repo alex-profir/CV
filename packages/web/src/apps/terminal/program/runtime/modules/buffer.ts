@@ -1,4 +1,4 @@
-// `buffer` (009 FR-012, research R11), on the `buffer` package: the trailing
+// `buffer` (NODE-012, terminal-node research R11), on the `buffer` package: the trailing
 // slash names the package, not a built-in of that name. It has no `base64url`, and its
 // errors have no codes, so they are added here: its words stay (Known differences).
 import { Buffer, kMaxLength, SlowBuffer, INSPECT_MAX_BYTES } from 'buffer/';

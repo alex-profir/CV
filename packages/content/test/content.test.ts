@@ -18,7 +18,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-describe('002-cv-content-FR-001: the CV is one JSON Resume 1.3.1 document', () => {
+describe('CONTENT-001: the CV is one JSON Resume 1.3.1 document', () => {
   test('lives at packages/content/resume.json, declares 1.3.1 and passes the check', () => {
     expect(RAW.$schema).toBe('https://cdn.jsdelivr.net/npm/@jsonresume/schema@1.3.1/schema.json');
     const report = runCheck(REPO_ROOT);
@@ -27,7 +27,7 @@ describe('002-cv-content-FR-001: the CV is one JSON Resume 1.3.1 document', () =
   });
 });
 
-describe('002-cv-content-FR-002: the CV holds the owner\'s published sections', () => {
+describe('CONTENT-002: the CV holds the owner\'s published sections', () => {
   test('basics and every required section are present and non-empty', () => {
     for (const key of ['name', 'label', 'summary'] as const) {
       expect(typeof RAW.basics[key]).toBe('string');
@@ -42,7 +42,7 @@ describe('002-cv-content-FR-002: the CV holds the owner\'s published sections', 
   });
 });
 
-describe('002-cv-content-FR-003: the CV holds only what the owner publishes', () => {
+describe('CONTENT-003: the CV holds only what the owner publishes', () => {
   test('has an email and no phone, photo or street address', () => {
     expect(typeof RAW.basics.email).toBe('string');
     expect(RAW.basics.email.length).toBeGreaterThan(0);
@@ -56,7 +56,7 @@ describe('002-cv-content-FR-003: the CV holds only what the owner publishes', ()
   });
 });
 
-describe('002-cv-content-FR-020: text reads back exactly as written', () => {
+describe('CONTENT-020: text reads back exactly as written', () => {
   test('non-ASCII values through @cv/content equal the file bytes', () => {
     const city = resume.basics?.location?.city;
     expect(city).toBe('Timișoara');

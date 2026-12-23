@@ -27,7 +27,7 @@ function position(text: string, needle: string): { line: number; column: number 
 
 const URL_DETAIL = 'is not an absolute web address (http or https)';
 
-describe('002-cv-content-FR-012: country codes, emails and web addresses are well formed', () => {
+describe('CONTENT-012: country codes, emails and web addresses are well formed', () => {
   for (const code of ['Romania', 'ro', 'XK']) {
     test(`country code ${code} is invalid-format at the value`, () => {
       const { text, problems } = check((r) => (r.basics.location.countryCode = code));
@@ -98,7 +98,7 @@ describe('002-cv-content-FR-012: country codes, emails and web addresses are wel
   });
 });
 
-describe('002-cv-content-FR-013: sections may be empty or left out', () => {
+describe('CONTENT-013: sections may be empty or left out', () => {
   test('an empty section passes', () => {
     expect(check((r) => (r.projects = [])).problems).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe('002-cv-content-FR-013: sections may be empty or left out', () => {
   });
 });
 
-describe('002-cv-content-FR-014: an entry is not listed twice', () => {
+describe('CONTENT-014: an entry is not listed twice', () => {
   test('the same project twice is one duplicate-entry at the first', () => {
     const { text, problems } = check((r) => {
       r.projects = [
@@ -174,7 +174,7 @@ describe('002-cv-content-FR-014: an entry is not listed twice', () => {
   });
 });
 
-describe('002-cv-content-FR-015: text has no leading or trailing whitespace', () => {
+describe('CONTENT-015: text has no leading or trailing whitespace', () => {
   test('each untrimmed value is untrimmed-text', () => {
     const { problems } = check((r) => {
       r.education = [{ institution: 'Politehnica University of Timișoara ' }];
@@ -202,7 +202,7 @@ describe('002-cv-content-FR-015: text has no leading or trailing whitespace', ()
   });
 });
 
-describe('002-cv-content-FR-016: placeholder values are rejected', () => {
+describe('CONTENT-016: placeholder values are rejected', () => {
   for (const url of ['https://example.com/me', 'https://www.example.org/', 'http://example.net']) {
     test(`${url} is a placeholder`, () => {
       const { problems } = check((r) => (r.basics.url = url));

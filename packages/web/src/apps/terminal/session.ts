@@ -1,10 +1,10 @@
-// The Terminal's session (006 research R5, data-model.md Terminal session
+// The Terminal's session (terminal research R5, terminal data-model.md Terminal session
 // and Session additions): one store per visit, outside the shells, so
 // minimizing, going home and a shell switch keep it, and only closing the
-// Terminal empties it (FR-021). Every line runs in the shell worker, one at
+// Terminal empties it (TERM-021). Every line runs in the shell worker, one at
 // a time; lines entered before it is ready wait after their prompts, in
-// order (FR-070). It lives in memory only; nothing is written to storage
-// (FR-022). Components read it with useSyncExternalStore.
+// order (TERM-070). It lives in memory only; nothing is written to storage
+// (TERM-022). Components read it with useSyncExternalStore.
 import type { OpenTarget } from '../../files/kinds.ts';
 import { HOME } from '../../files/kinds.ts';
 import { pageFiles } from '../../files/page.ts';
@@ -29,22 +29,22 @@ export type Shell = 'desktop' | 'mobile';
 
 export type Entry = {
   id: number;
-  // As typed, for the run's heading and the history (FR-006).
+  // As typed, for the run's heading and the history (TERM-006).
   line: string;
   // Where it ran, for its prompt.
   cwd: string;
-  // `hh:mm` when entered (research R17).
+  // `hh:mm` when entered (terminal research R17).
   time: string;
   // Null for an empty line, and for a line not run yet.
   block: Block | null;
-  // Ended with Ctrl+C: shown with `^C` after the line (FR-075).
+  // Ended with Ctrl+C: shown with `^C` after the line (TERM-075).
   cancelled?: true;
 };
 
 export type ShellStatus = 'idle' | 'loading' | 'ready' | 'running' | 'failed';
 
 // What a line asks of the desktop or phone shell around the Terminal
-// (FR-008, FR-014).
+// (TERM-008, TERM-014).
 export type OsActions = { open(view: 'cv' | 'playground' | 'about' | 'files', target?: OpenTarget): void; exit(): void };
 
 // A line waiting for the shell, with what it runs with.
@@ -56,33 +56,33 @@ export type Session = {
   draft: string;
   stepping: { index: number; saved: string } | null;
   // The output's scroll position, the last one saved and each shell's: a
-  // position only fits the width it was taken at (FR-021).
+  // position only fits the width it was taken at (TERM-021).
   scrollTop: number;
   shellScroll: Partial<Record<Shell, number>>;
   vim: VimState | null;
   // The entry the vim view adds when it quits, so its output follows its
-  // prompt (FR-064).
+  // prompt (TERM-064).
   vimEntry: Entry | null;
-  // The views waiting for this one to close (T311, research R47): each `vim`
+  // The views waiting for this one to close (terminal research R47): each `vim`
   // of a line, or of a line that waited behind the view.
   vimQueue: readonly { source: VimSource; entry: Entry | null }[];
   // What the status region says, with a counter so the same words are
-  // spoken again (FR-028).
+  // spoken again (TERM-028).
   announcement: { text: string; id: number } | null;
-  // The starter chips show until the output is first cleared (FR-019).
+  // The starter chips show until the output is first cleared (TERM-019).
   starter: boolean;
-  // The shell worker (FR-070).
+  // The shell worker (TERM-070).
   shell: ShellStatus;
   // Lines entered while another runs or the shell loads, in order.
   waiting: readonly Entry[];
   // The line the worker is running.
   running: Entry | null;
-  // What the shell keeps between lines (research R27), the visitor's files
-  // (R26), and the working folder for the prompt (FR-046).
+  // What the shell keeps between lines (terminal research R27), the visitor's files
+  // (R26), and the working folder for the prompt (TERM-046).
   state: ShellState;
   files: VisitorFiles;
   cwd: string;
-  // Whether a program runs, in `running` (009 data-model.md Session additions).
+  // Whether a program runs, in `running` (terminal-node data-model.md Session additions).
   program: { interrupts: number; stillShown: boolean } | null;
 };
 
@@ -107,8 +107,8 @@ const EMPTY: Session = {
   program: null,
 };
 
-// The program bundle (009 research R13): opened by the address on `#os`, at a first
-// program, so no code for programs loads before then (FR-036).
+// The program bundle (terminal-node research R13): opened by the address on `#os`, at a first
+// program, so no code for programs loads before then (NODE-036).
 export type ProgramHost = { start(request: ProgramRequest, events: ProgramEvents): ProgramHandle };
 
 const STILL_MS = 5000;
@@ -128,7 +128,7 @@ export function announcementText(announce: Announcement): string {
 // A buffer's lines as vim counts them: none in an empty file.
 const lineCount = (source: VimSource) => (source.text === '' && source.file.blank !== true ? 0 : source.text.split('\n').length);
 
-// What opening the vim view says (FR-065).
+// What opening the vim view says (TERM-065).
 function openedText(source: VimSource): string {
   const forms = siteText.terminal.announce.vimOpened;
   const form = source.file.new ? forms.new : source.file.readonly ? forms.readonly : forms.plain;
@@ -141,7 +141,7 @@ export function messageTone(message: Message): 'info' | 'warning' | 'error' {
   return message.code === 'W10' ? 'warning' : 'error';
 }
 
-// The vim view's message line in words (contracts/commands.md The vim
+// The vim view's message line in words (terminal contracts/commands.md The vim
 // view's keys), on its shell.
 export function messageText(message: Message, state: VimState, shell: Shell = 'desktop'): string {
   const words = siteText.terminal.vim;
@@ -168,7 +168,7 @@ export function messageText(message: Message, state: VimState, shell: Shell = 'd
   }
 }
 
-// `files`: the page's store, made when first needed (010-files-app research R6).
+// `files`: the page's store, made when first needed (files research R6).
 export function createSession(client: ShellClient = createShellClient(), openHost: () => Promise<ProgramHost> = openProgramHost, bytes: () => number = () => Number(document.getElementById('os')?.dataset['playgroundBytes'] ?? 0), files: () => FilesStore = pageFiles) {
   let state: Session = EMPTY;
   let ids = 0;
@@ -180,7 +180,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
 
   const statusOf = (running: Entry | null): ShellStatus => (running !== null ? 'running' : client.status());
 
-  // ---- The page's files (010-files-app research R6) ----------------------------
+  // ---- The page's files (files research R6) ----------------------------
   // The store's version the worker has, -1 when it may have anything else, and
   // the home files it had before the request now answered: an answer's
   // differences from them are what the Terminal changed.
@@ -191,8 +191,8 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   const tmpBytes = () => tmpOf(state.files).bytes;
 
   // The store, linked when a ready worker first needs it: no storage is read
-  // before the Terminal asks (FR-006), and the site's names, from the worker,
-  // are known before it is read (FR-027).
+  // before the Terminal asks (FILES-006), and the site's names, from the worker,
+  // are known before it is read (FILES-027).
   function linked(site: readonly string[]): FilesStore {
     if (store !== null) return store;
     const made = files();
@@ -203,7 +203,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       const { last } = made.get();
       if (last === null || last === seen) return;
       seen = last;
-      // A running program sees the store's changes at once (research R7).
+      // A running program sees the store's changes at once (files research R7).
       if (handle !== null && last.source !== 'program') handle.files([...last.removed.map((path) => ({ path, removed: true as const })), ...last.set.map((entry): FileChange => (entry.kind === 'folder' ? { path: entry.path, made: true } : { path: entry.path, text: entry.text ?? '', time: entry.time, ...(entry.binary === true ? { binary: true as const } : {}) }))]);
       if (last.source === 'reset') afterReset(last.removed);
     });
@@ -238,7 +238,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     synced = outside ? -1 : store.get().version;
   }
 
-  // Reset my files (FR-026): the worker's home and /tmp emptied; the output,
+  // Reset my files (FILES-026): the worker's home and /tmp emptied; the output,
   // history and variables stay; a working folder that is gone becomes home.
   function afterReset(removed: readonly string[]): void {
     client.sync(NO_HOME, true);
@@ -267,8 +267,8 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   // Session additions).
   function finish(waiting: Waiting, result: RunResult) {
     tookFiles(result.files);
-    // A code file with 5 Playground windows open: D27's text is `open`'s
-    // reply (010-files-app FR-050).
+    // A code file with 5 Playground windows open: the dialog's text is `open`'s
+    // reply (FILES-050).
     const refused = waiting.actions && (result.effects as Effect[]).map((effect) => effect.kind === 'open' && effect.target?.app === 'playground' && tooMany(effect.target.path)).find(Boolean);
     if (refused) result = { ...result, stderr: `${result.stderr}${refused}\n` };
     const { block, announce } = mapOutput(result, waiting.entry.line, { text: siteText, columns: TERMINAL.columns, cwd: waiting.entry.cwd });
@@ -285,7 +285,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       announcement: 'full' in announce && announce.full === '' ? state.announcement : say(announcementText(announce)),
     };
     const acts: (() => void)[] = [];
-    // What the line printed after its last `clear` stays (T298).
+    // What the line printed after its last `clear` stays.
     const shown = block.length > 0 ? [done] : [];
     const views = (result.effects as Effect[]).filter((effect) => effect.kind === 'vim');
     const asked = (result.effects as Effect[]).find((effect) => effect.kind === 'program');
@@ -315,24 +315,24 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     }
     if (result.end === 'exited' && waiting.actions !== null) acts.push(waiting.actions.exit);
     // The worker failed while the line ran: the failure is announced now,
-    // as it would have been with no line running (FR-070).
+    // as it would have been with no line running (TERM-070).
     const shell = statusOf(null);
     if (shell === 'failed' && state.shell !== 'failed') next = { ...next, announcement: say(siteText.terminal.shellFailed) };
     set({ ...next, shell });
     for (const act of acts) act();
   }
 
-  // ---- A program (009 research R6) --------------------------------------------
+  // ---- A program (terminal-node research R6) --------------------------------------------
   // The line is over in the shell, but it stays the running entry, growing, until
   // the program ends, so later lines wait for it.
   let handle: ProgramHandle | null = null;
   let stopPressed = false;
   // A program's changes under /tmp, for the worker at its end; and whether the
-  // page is going, when nothing more is kept (009 FR-034).
+  // page is going, when nothing more is kept (NODE-034).
   let programTmp: FileChange[] = [];
   let leaving = false;
 
-  // A program's changes as they come (010-files-app research R7): those under
+  // A program's changes as they come (files research R7): those under
   // home reach the store at once, even as it closes; /tmp's wait for its end.
   function tookProgram(changes: FileChanges = NO_CHANGES, at = generation): void {
     if (leaving) return;
@@ -348,7 +348,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   }
   let stillTimer: ReturnType<typeof setTimeout> | null = null;
   // Leaving the page ends the program. The page may come back from the browser's
-  // cache, so the line ends here too, or it would run for ever (009 FR-034).
+  // cache, so the line ends here too, or it would run for ever (NODE-034).
   const closeOnLeave = () => {
     const { running } = state;
     leaving = true;
@@ -476,7 +476,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     });
   }
 
-  // The shell loading, then failing, is announced once each (FR-070).
+  // The shell loading, then failing, is announced once each (TERM-070).
   client.subscribe(() => {
     // A new worker has only what `restore` gave it, if anything.
     if (client.status() === 'loading' || client.status() === 'failed') synced = -1;
@@ -489,7 +489,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
 
   // Runs a typed line in `shell`: at once when the shell is ready, else
   // after the lines before it. `actions` does what the line asks of the
-  // desktop or phone shell (FR-014).
+  // desktop or phone shell (TERM-014).
   function run(line: string, shell: Shell, actions: OsActions | null = null) {
     const reset = { draft: '', stepping: null };
     const typed = entry(line);
@@ -500,7 +500,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   }
 
   // Up and Down through the history, newest first; Down past the newest
-  // gives back the draft (FR-020).
+  // gives back the draft (TERM-020).
   function step(direction: 'up' | 'down') {
     const { history, stepping, draft } = state;
     if (direction === 'up') {
@@ -516,16 +516,16 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     else set({ ...state, draft: history[index]!, stepping: { ...stepping, index } });
   }
 
-  // Ctrl+C with nothing selected (FR-075, research R33): stops the running
+  // Ctrl+C with nothing selected (TERM-075, terminal research R33): stops the running
   // line, which ends with the "stopped" Ctrl+C line, and drops the lines
-  // waiting, as a terminal's interrupt discards what's waiting (T308); else
+  // waiting, as a terminal's interrupt discards what's waiting; else
   // ends the typed line with `^C`, not added to the history, and empties the
   // draft.
   function cancel() {
     if (state.vim !== null) return;
     if (state.program !== null) {
       // The handler decides, or the program ends; lines wait until it does
-      // (009 FR-031, FR-032).
+      // (NODE-031, NODE-032).
       set({ ...state, program: { ...state.program, interrupts: state.program.interrupts + 1 } });
       if (handle === null) stopPressed = true;
       else handle.interrupt();
@@ -553,7 +553,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
   }
 
   // A second Tab's list: an entry like Ctrl+C's, the line as typed and not in
-  // the history, then the live prompt with the line as it was (FR-076).
+  // the history, then the live prompt with the line as it was (TERM-076).
   function showList(line: string, matches: readonly CompletionMatch[]) {
     const shown: Entry = { ...entry(line), block: [{ kind: 'completion', matches }] };
     set({ ...state, entries: [...state.entries, shown], announcement: say(fill(siteText.terminal.announce.possibilities, { n: matches.length })) });
@@ -573,7 +573,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     set({ ...state, entries: [...state.entries.slice(0, -1), shown], announcement: say(fill(siteText.terminal.announce.possibilities, { n: matches.length })) });
   }
 
-  // A write from the vim view, from the working folder (research R49). The
+  // A write from the vim view, from the working folder (terminal research R49). The
   // files it answers with are the session's, for a restarted worker.
   async function write(path: string, text: string, force: boolean, own?: string): Promise<WriteOutcome> {
     const at = generation;
@@ -607,14 +607,14 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     if (next === state.vim) return;
     const { modes } = siteText.terminal.vim;
     // A new message, or the mode changing, is announced once, even when its
-    // words repeat (FR-065).
+    // words repeat (TERM-065).
     const spokenText = next.message !== state.vim.message && next.message.kind !== 'none' ? messageText(next.message, next) : next.mode !== state.vim.mode ? modes[next.mode] : '';
     set({ ...state, vim: next, ...(spokenText === '' ? {} : { announcement: say(spokenText) }) });
   }
 
   const session = {
     get: () => state,
-    // The Terminal opened: the shell starts loading, once a visit (FR-070).
+    // The Terminal opened: the shell starts loading, once a visit (TERM-070).
     start: () => client.start(),
     retry: () => client.retry(),
     subscribe(listener: () => void) {
@@ -627,7 +627,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     setDraft: (draft: string) => {
       if (draft !== state.draft) set({ ...state, draft });
     },
-    // The menu's `Clear output` (FR-019): the history stays.
+    // The menu's `Clear output` (TERM-019): the history stays.
     clear: () => set({ ...state, entries: [], starter: false, scrollTop: 0, shellScroll: {}, announcement: say(siteText.terminal.announce.cleared) }),
     vim,
     write,
@@ -637,7 +637,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       syncFiles();
       return client.complete(line, cursor);
     },
-    // The session's /tmp, for the space Files shows (FR-023).
+    // The session's /tmp, for the space Files shows (FILES-023).
     tmpBytes,
     showList,
     askList,
@@ -648,7 +648,7 @@ export function createSession(client: ShellClient = createShellClient(), openHos
     },
     // Where a shell's output was scrolled to, or the last place in the other.
     scrollFor: (shell: Shell) => state.shellScroll[shell] ?? state.scrollTop,
-    // Leaving the page, or a close: the program ends with `closed` (009 FR-034).
+    // Leaving the page, or a close: the program ends with `closed` (NODE-034).
     closeProgram() {
       generation += 1;
       if (stillTimer !== null) clearTimeout(stillTimer);
@@ -657,8 +657,8 @@ export function createSession(client: ShellClient = createShellClient(), openHos
       if (state.program !== null) removeEventListener('pagehide', closeOnLeave);
     },
     // On close: as on first open, and the shell's state and /tmp emptied; the
-    // visitor's files under home stay in the store (FR-021 as 010-files-app
-    // FR-061 amends it), and the next request gives them to the worker.
+    // visitor's files under home stay in the store (TERM-021,
+    // FILES-020), and the next request gives them to the worker.
     reset: () => {
       session.closeProgram();
       queue = [];

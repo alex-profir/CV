@@ -1,6 +1,6 @@
-// The keyboard flows on the root (005 contracts/cli.md Parts), and the parts
+// The keyboard flows on the root (os-shell contracts/cli.md Parts), and the parts
 // that fail when one thing in the shell breaks. Broken cases are copies of
-// the repository with one change, built (see 005 tasks.md Notes).
+// the repository with one change, built.
 import { describe, expect, test, vi } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { renderProblem, renderReport } from '../src/report.ts';
@@ -20,7 +20,7 @@ const DESKTOP_STYLES = 'packages/web/src/shells/desktop/desktop.css';
 
 const rootLines = (lines: string[]) => lines.filter((line) => line.split(' ')[1] === '/');
 
-describe('005-os-shell-FR-057: the keyboard check runs the desktop and mobile flows with keys alone', () => {
+describe('SHELL-057: the keyboard check runs the desktop and mobile flows with keys alone', () => {
   test('on the real build the keyboard part passes both flows on the root', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['keyboard'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -49,8 +49,8 @@ describe('005-os-shell-FR-057: the keyboard check runs the desktop and mobile fl
   test("a copy with the close shortcut's handler removed fails keyboard with shortcut Alt+Shift+W", async () => {
     const root = seededCopy((copy) => replaceIn(copy, DESKTOP, "        case 'close':\n          return dispatch({ type: 'close', view: focused! });\n", ''));
     const report = await runCheck(root, { parts: ['keyboard'] });
-    // The Terminal's flow (006) closes the CV window the same way first, and
-    // the Playground's flow (008) ends with its own window.
+    // The Terminal's flow closes the CV window the same way first, and
+    // the Playground's flow ends with its own window.
     expect(report.problems.map(renderProblem)).toEqual(['keyboard / desktop/keyboard/1440px shortcut Alt+Shift+W: the CV window did not close', 'keyboard / desktop/terminal-keyboard/1440px shortcut Alt+Shift+W: the CV window did not close', 'keyboard / desktop/playground-keyboard/1440px shortcut Alt+Shift+W: the window did not close']);
   });
 
@@ -80,7 +80,7 @@ const COMMAND_LINE = 'packages/web/src/apps/terminal/CommandLine.tsx';
 
 const TERMINAL_STYLES = 'packages/web/src/apps/terminal/terminal.css';
 
-describe("006-terminal-FR-035: accessibility measures every Terminal state, and fails on a nameless command line", () => {
+describe("TERM-035: accessibility measures every Terminal state, and fails on a nameless command line", () => {
   test("a copy with the command line's name removed fails accessibility with axe:label in desktop/terminal-open/1440px", async () => {
     const root = seededCopy((copy) =>
       replaceIn(copy, COMMAND_LINE, '      <label className="visually-hidden" htmlFor="terminal-command-line">\n        {siteText.terminal.commandLine}\n      </label>\n', ''),
@@ -92,7 +92,7 @@ describe("006-terminal-FR-035: accessibility measures every Terminal state, and 
   });
 });
 
-describe("006-terminal-FR-038: layout and modes measure the Terminal's states", () => {
+describe("TERM-038: layout and modes measure the Terminal's states", () => {
   test('on the real build layout and modes pass with the Terminal in them, the cursor stopping its blink within 5 s', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['layout', 'modes'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -131,7 +131,7 @@ describe("006-terminal-FR-038: layout and modes measure the Terminal's states", 
 
 const COMMAND_LINE_FILE = 'packages/web/src/apps/terminal/CommandLine.tsx';
 
-describe("006-terminal-FR-035: modes checks the cursor's blink stops, and never runs under reduced motion", () => {
+describe("TERM-035: modes checks the cursor's blink stops, and never runs under reduced motion", () => {
   test('a copy whose cursor never stops blinking fails modes in both shells', async () => {
     const root = seededCopy((copy) => replaceIn(copy, COMMAND_LINE_FILE, '    idle.current = setTimeout(() => setBlinking(false), TERMINAL.cursorIdle);', '    idle.current = undefined;'));
     const report = await runCheck(root, { parts: ['modes'] });
@@ -150,8 +150,8 @@ describe("006-terminal-FR-035: modes checks the cursor's blink stops, and never 
   });
 });
 
-describe("006-terminal-FR-042: the Terminal's new problem lines name the shell, the line or step and the width, and two runs agree", () => {
-  // The types the amendment adds (data-model.md Site check results).
+describe("TERM-042: the Terminal's new problem lines name the shell, the line or step and the width, and two runs agree", () => {
+  // The shell's own types (os-shell data-model.md Site check results).
   const NEW_TYPES = /^(?:line-mismatch|not-stopped|unresponsive|cursor|outline|line-key|select-all|cancel|no-blink)$/;
 
   test('two runs of terminal and keyboard on a copy with two faults give the same report, each new line naming the shell, the line or step, and the width', async () => {

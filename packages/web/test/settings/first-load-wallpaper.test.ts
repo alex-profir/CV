@@ -1,8 +1,8 @@
-// The wallpaper never slows the first load (012-settings US2, FR-042,
-// SC-008) on the real build: its bundle is asked for only after the shell is
+// The wallpaper never slows the first load (SETTINGS-042,
+// PAGE-051) on the real build: its bundle is asked for only after the shell is
 // ready, and only when forced colors are off and the browser offers a WebGPU
 // adapter, with the switch on or off and motion reduced or not, as it also
-// draws the still wallpaper (contracts/wallpaper.md Held still). A stand-in
+// draws the still wallpaper (settings contracts/wallpaper.md Held still). A stand-in
 // adapter makes the browser look able, so the request is seen when allowed.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -38,7 +38,7 @@ async function open(options: Partial<ShellOptions>, able = true): Promise<Page> 
   return page;
 }
 
-describe('012-settings-FR-042: the wallpaper loads only after the shell is ready, and only where it can be drawn', () => {
+describe('SETTINGS-042: the wallpaper loads only after the shell is ready, and only where it can be drawn', () => {
   test.each([
     ['the switch is on', {}],
     ['the switch is off', seededSettings(DESKTOP, record({ wallpaper: 'still' }))],

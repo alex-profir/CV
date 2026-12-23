@@ -1,9 +1,9 @@
 // The entry point of `npm run site-check`, after the build. It's plain
 // JavaScript, and it loads the check only after the Node version is known to
 // be recent enough, so an older Node gets a clear message and exit code 2
-// (contracts/cli.md) instead of a crash. 001's message mentions blocking
-// network access, which this check does in the browser instead (research
-// R17), so it has its own.
+// (cv-page contracts/cli.md) instead of a crash. traceability's message mentions blocking
+// network access, which this check does in the browser instead (cv-page
+// research R17), so it has its own.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REQUIRED_NODE_MAJOR } from '../../traceability/src/node-version.js';

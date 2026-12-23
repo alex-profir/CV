@@ -1,4 +1,4 @@
-// Files (010-files-app design D01 to D15, P02 to P12; contracts/files-app.md):
+// Files (design/files/wireframes.md; files contracts/files-app.md):
 // the toolbar with Up, the place, New Folder, New File and Actions, any
 // notice under it, the list, the preview beside it when a file is open, and
 // the status bar. Below 640 px wide, and on a phone, one view at a time: the
@@ -31,7 +31,7 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   const active = state.selected ?? rows[0]?.path ?? null;
   const touch = shell === 'mobile';
 
-  // Opened at a folder or a file (`open` in the Terminal, research R11).
+  // Opened at a folder or a file (`open` in the Terminal, files research R11).
   useEffect(() => {
     if (target === null || target.target.app !== 'files') return;
     openAt(target.target.folder, target.target.file);
@@ -39,14 +39,14 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   }, [target, takeTarget]);
 
   // Focus in the list once Files has loaded, when the shell left it in Files'
-  // window or view (FR-001); a window behind, after a reload, leaves focus
-  // alone (012-settings FR-075).
+  // window or view (FILES-001); a window behind, after a reload, leaves focus
+  // alone (SETTINGS-075).
   useEffect(() => {
     if (mayTakeFocus(root.current)) root.current?.querySelector<HTMLElement>('[data-focus-home]')?.focus();
   }, []);
 
   // Focus stays in Files when the preview takes the list's place on a phone,
-  // or closes with focus in it (FR-035): into the opened file's text, or back
+  // or closes with focus in it (FILES-035): into the opened file's text, or back
   // to the list.
   const previewPath = state.preview?.path ?? null;
   const firstPreview = useRef(true);
@@ -63,7 +63,7 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   }, [previewPath]);
 
   // A new site version's renames are said once, the first time Files shows
-  // them (FR-027, D14).
+  // them (FILES-027).
   const renamed = files.renamed[0];
   useEffect(() => {
     if (renamed === undefined) return;
@@ -72,7 +72,7 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   }, [renamed, store]);
 
   // The notice shown: the one an action gave, or else what the keeping says
-  // (D13, D15), unless the visitor dismissed it.
+  //, unless the visitor dismissed it.
   const kept: NoticeState | null = files.keeping === 'memory' ? { kind: 'notKept' } : files.keeping === 'unreadable' ? { kind: 'unreadable' } : null;
   const notice = state.notice ?? (kept !== null && !state.dismissed.includes(kept.kind) ? kept : null);
   const makeable = canMakeIn(state.folder);
@@ -80,7 +80,7 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
   const asking = state.dialog !== null;
 
   return (
-    <div ref={root} className="files" data-shell={shell} data-preview={preview === null ? undefined : ''} data-naming={state.naming === null ? undefined : ''} data-req="010-files-app-FR-001 010-files-app-FR-003">
+    <div ref={root} className="files" data-shell={shell} data-preview={preview === null ? undefined : ''} data-naming={state.naming === null ? undefined : ''} data-req="FILES-001 FILES-003">
       <div className="files-toolbar" inert={asking}>
         <button type="button" className="files-button files-up" aria-disabled={state.folder === HOME} onClick={goUp}>
           <Glyph name="up" />
@@ -90,11 +90,11 @@ export function Files({ shell, target, takeTarget }: FilesProps) {
         <div className="files-tools">
           {!touch && (
             <>
-              <button type="button" className="files-tool files-new-folder" aria-disabled={!makeable} data-req="010-files-app-FR-030" onClick={() => make('folder')}>
+              <button type="button" className="files-tool files-new-folder" aria-disabled={!makeable} data-req="FILES-030" onClick={() => make('folder')}>
                 <Glyph name="newFolder" />
                 <span className="files-tool-name">{filesText.newFolder}</span>
               </button>
-              <button type="button" className="files-tool files-new-file" aria-disabled={!makeable} data-req="010-files-app-FR-030" onClick={() => make('file')}>
+              <button type="button" className="files-tool files-new-file" aria-disabled={!makeable} data-req="FILES-030" onClick={() => make('file')}>
                 <Glyph name="newFile" />
                 <span className="files-tool-name">{filesText.newFile}</span>
               </button>

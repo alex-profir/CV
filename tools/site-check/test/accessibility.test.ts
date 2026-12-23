@@ -1,9 +1,9 @@
-// The accessibility part on fixture sites (research R12).
+// The accessibility part on fixture sites (cv-page research R12).
 import { describe, expect, test } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { fixture } from './helpers/sites.ts';
 
-describe('004-cv-page-FR-050: no automated WCAG 2.2 AA violation on either page at a phone and a desktop width', () => {
+describe('PAGE-050: no automated WCAG 2.2 AA violation on either page at a phone and a desktop width', () => {
   test('no-link-name/ fails with axe:link-name, naming the page, the width and the element', async () => {
     const report = await runCheck(fixture('no-link-name'), { parts: ['accessibility'] });
     for (const page of ['/cv', '/missing-page']) {

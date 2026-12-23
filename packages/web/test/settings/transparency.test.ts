@@ -1,4 +1,4 @@
-// Transparency (012-settings US3, FR-051, 005 FR-068) on the real build:
+// Transparency (SETTINGS-051, SHELL-068) on the real build:
 // Solid makes the dock and the Terminal's glass solid, as the system's
 // reduced transparency does, and Follow system follows the system.
 import { describe, expect, test, vi } from 'vitest';
@@ -28,7 +28,7 @@ async function systemReduces(page: Page, reduce: boolean): Promise<void> {
   await settle(page);
 }
 
-describe('012-settings-FR-051: Solid makes the glass solid, as the system’s reduced transparency does; Follow system follows it', () => {
+describe('SETTINGS-051: Solid makes the glass solid, as the system’s reduced transparency does; Follow system follows it', () => {
   test('Solid and the system’s reduction give the same solid dock and Terminal; Follow system without it gives the glass back', async () => {
     const page = await openSettingsPage(DESKTOP);
     await openTerminal(page, 'desktop');

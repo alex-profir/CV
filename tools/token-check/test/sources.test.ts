@@ -27,7 +27,7 @@ function problemsOf(penpot: object | string, type: string) {
     .map(({ subject, location, detail }) => ({ subject, location, detail }));
 }
 
-describe('003-design-tokens-FR-013: content Penpot does not write in an export is reported', () => {
+describe('TOKENS-013: content Penpot does not write in an export is reported', () => {
   const cases: [string, (penpot: Record<string, any>) => void, string, (text: string) => ReturnType<typeof at>, string][] = [
     [
       'a duration token',
@@ -118,7 +118,7 @@ describe('003-design-tokens-FR-013: content Penpot does not write in an export i
   });
 });
 
-describe('003-design-tokens-FR-016: a name defined twice in one set is reported with every occurrence', () => {
+describe('TOKENS-016: a name defined twice in one set is reported with every occurrence', () => {
   test('a repeated key gives one duplicate-token at the first occurrence', () => {
     const text = JSON.stringify(SAMPLE_EXPORT, null, 2).replace(
       '"paper": {',

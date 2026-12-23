@@ -1,4 +1,4 @@
-// The bootstrap (research R17, contracts/runner.md The frame): the one script
+// The bootstrap (playground research R17, playground contracts/runner.md The frame): the one script
 // of the runner's sandboxed frame, bundled at build time into the text whose
 // hash is the frame policy's only script source. It makes a classic worker
 // from a Blob of the runtime and the code, hands it the port, revokes the
@@ -10,7 +10,7 @@ type FromPage = { nonce?: unknown; start?: boolean; stop?: boolean; source?: unk
 let worker: Worker | null = null;
 let nonce: string | null = null;
 // Whether the worker's script has started: until then, an error with a place
-// is the browser refusing the script (FR-033, FR-035).
+// is the browser refusing the script (PLAY-033, PLAY-035).
 let loaded = false;
 
 const tell = (message: Record<string, unknown>) => parent.postMessage({ ...message, nonce }, '*');

@@ -1,4 +1,4 @@
-// Kept code (data-model.md Kept code, research R15).
+// Kept code (playground data-model.md Kept code, playground research R15).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { KEEP_DELAY_MS, KEPT_KEY, createKeeper, readKept, removeKept, worthKeeping, writeKept } from '../../../src/apps/playground/kept.ts';
 import { HOME, pickerAt } from '../../helpers/picker.ts';
@@ -28,8 +28,8 @@ const throwing = () => ({
   },
 });
 
-describe('008-typescript-playground-FR-019: the code and its options are kept in this browser', () => {
-  // Format 2 since 010-files-app (FR-062): 008's record with the files' drafts.
+describe('PLAY-019: the code and its options are kept in this browser', () => {
+  // Format 2 since Files (PLAY-019): the Playground's record with the files' drafts.
   test("localStorage['cv-playground'] holds { format: 2, code, options, drafts }, with only the changed options", () => {
     const storage = memoryStorage();
     expect(writeKept('let a = 1;', { noUnusedLocals: true, target: 'ES2022' }, {}, storage)).toBe('kept');
@@ -49,7 +49,7 @@ describe('008-typescript-playground-FR-019: the code and its options are kept in
   });
 
   test.each([
-    // Format 2 is this version's own (010-files-app FR-062); 3 is a later one.
+    // Format 2 is this version's own (PLAY-019); 3 is a later one.
     ['a format this version does not know', JSON.stringify({ format: 3, code: 'x', options: {} })],
     ['no code', JSON.stringify({ format: 1, options: {} })],
     ["JSON that doesn't parse", '{format: 1'],
@@ -106,7 +106,7 @@ describe('008-typescript-playground-FR-019: the code and its options are kept in
   });
 });
 
-describe('008-typescript-playground-FR-026: a kept option this version does not know is left out and named', () => {
+describe('PLAY-026: a kept option this version does not know is left out and named', () => {
   test('unknown names and values of the wrong kind are dropped and listed', () => {
     const storage = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'x', options: { strict: false, madeUp: true } }) });
     const read = readKept(noFiles, storage);
@@ -115,7 +115,7 @@ describe('008-typescript-playground-FR-026: a kept option this version does not 
   });
 });
 
-describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each file\'s unsaved text are kept; opening a file shows its draft', () => {
+describe('FILES-053 and FILES-056: the plain code and each file\'s unsaved text are kept; opening a file shows its draft', () => {
   const FIZZ = `${HOME}/fizzbuzz.ts`;
   const SORT = `${HOME}/sort.ts`;
   const files = (texts: Record<string, string>) => (path: string) => texts[path];
@@ -140,7 +140,7 @@ describe('010-files-app-FR-053 and 010-files-app-FR-056: the plain code and each
     expect(readKept(files({ [FIZZ]: 'changed' }), storage)).toEqual({ kind: 'code', options: {}, unknown: [], drafts: {} });
   });
 
-  test('format 1 whose file is gone keeps its code as the plain code, so nothing is lost; with no file it reads as 008 wrote it', () => {
+  test('format 1 whose file is gone keeps its code as the plain code, so nothing is lost; with no file it reads as the Playground wrote it', () => {
     const gone = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'kept code', options: {}, file: FIZZ }) });
     expect(readKept(noFiles, gone)).toEqual({ kind: 'code', code: 'kept code', options: {}, unknown: [], drafts: {} });
     const plain = memoryStorage({ [KEPT_KEY]: JSON.stringify({ format: 1, code: 'let a = 1;', options: {} }) });

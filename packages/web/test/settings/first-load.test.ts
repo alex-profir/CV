@@ -1,4 +1,4 @@
-// Nothing of Settings at first load (012-settings US1, FR-001, research R1):
+// Nothing of Settings at first load (SETTINGS-001, settings research R1):
 // in both shells the root requests no `settings-` file until Settings is
 // opened, then its bundle and style sheet once; a bundle that fails to load
 // says so with Try again, and the applied settings stay.
@@ -16,7 +16,7 @@ const settingsFiles = async (page: Page) => (await requested(page)).filter((name
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
 
-  describe('012-settings-FR-001: nothing of Settings loads before it is opened', () => {
+  describe('SETTINGS-001: nothing of Settings loads before it is opened', () => {
     test('no settings- request at first load; opening loads its script and style sheet once', async () => {
       const page = await openShell(shell);
       await settle(page);

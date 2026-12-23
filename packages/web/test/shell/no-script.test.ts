@@ -1,4 +1,4 @@
-// The root without scripts (FR-049): a plain page in /cv's look that leads
+// The root without scripts (SHELL-049): a plain page in /cv's look that leads
 // to /cv, with nothing that needs a script.
 import { describe, expect, test, vi } from 'vitest';
 import { resume, siteData } from '@cv/content';
@@ -6,7 +6,7 @@ import { openShell } from '../helpers/shell.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe('005-os-shell-FR-049: without scripts, the root shows a page that leads to /cv', () => {
+describe('SHELL-049: without scripts, the root shows a page that leads to /cv', () => {
   for (const [width, height] of [
     [1440, 900],
     [375, 812],

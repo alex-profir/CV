@@ -61,7 +61,7 @@ export function makeRepo(files: Record<string, string>, options: { branch?: stri
   const env = options.env ?? testEnv();
   const root = makeProject({ '.gitignore': 'node_modules/\n', '.nvmrc': '26\n', ...files });
   const git = (args: string[]) => runGit(root, env, args);
-  git(['init', '-q', '-b', options.branch ?? '001-local-verify']);
+  git(['init', '-q', '-b', options.branch ?? 'chore/sample']);
   git(['add', '-A']);
   git(['commit', '-q', '-m', 'sample']);
   return { root, sha: git(['rev-parse', 'HEAD']), env, git };

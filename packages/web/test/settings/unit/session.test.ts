@@ -1,4 +1,4 @@
-// The one reading of the kept session (012-settings contracts/keeping.md The
+// The one reading of the kept session (settings contracts/keeping.md The
 // session): the balls' place, velocity and clock, and the layout, each part
 // read alone, never throwing.
 import { describe, expect, test } from 'vitest';
@@ -11,7 +11,7 @@ const CV = { id: 'cv', geometry: { x: 0, y: 0, width: 1440, height: 800 }, minim
 const LAYOUT = { shell: 'desktop', windows: [TERMINAL, CV], focused: 'terminal', open: null };
 const record = (parts: Record<string, unknown>) => JSON.stringify({ format: 1, ...parts });
 
-describe('012-settings-FR-078: a damaged or foreign session gives the first load, part by part', () => {
+describe('SETTINGS-078: a damaged or foreign session gives the first load, part by part', () => {
   test('nothing kept, damaged text, a non-object and another format give nothing', () => {
     expect(readSession(null)).toEqual(NONE);
     expect(readSession('{"format":1,"balls":{"x":0.2')).toEqual(NONE);

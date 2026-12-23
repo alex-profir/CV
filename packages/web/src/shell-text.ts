@@ -1,6 +1,6 @@
-// The rest of the site's words (006 data-model.md Site text): those only the
+// The rest of the site's words (terminal data-model.md Site text): those only the
 // shell's worker prints, in a module of their own so the os script doesn't carry
-// them (SC-013). Changing a word is one edit here, as in `site-text.ts`.
+// them (TERM-070). Changing a word is one edit here, as in `site-text.ts`.
 import { deepFreeze } from './freeze.ts';
 import { siteText } from './site-text.ts';
 
@@ -26,7 +26,7 @@ const shellText = deepFreeze({
     contact: { args: '', description: 'Email, website and profiles', help: 'Shows the email address, the website and every profile, as links.' },
     cv: { args: '', description: "The CV's JSON in vim: cat cv.json | jq | vim -", help: 'Opens the whole CV as JSON in a vim view, by running cat cv.json | jq | vim -. Type :q to come back.' },
     site: { args: '', description: 'What this site is and how it was built', help: 'Says what this site is and how it was built, with a link to its source code.' },
-    specs: { args: '', description: "The site's feature specs", help: 'Lists every feature spec the site was built from, with its status and its number of requirements.' },
+    specs: { args: '', description: "The site's specs", help: 'Lists every spec the site was built from, with its number of requirements.' },
     ls: { args: '[path]', description: 'List a folder', help: 'Lists the folder you are in, or the folder or file a path names. Click a name to open it.' },
     cd: { args: '[path]', description: 'Change folder. cd alone goes home', help: 'Changes the folder you are in. cd .. goes up, and cd alone goes back to the home folder, ~.' },
     cat: { args: '<path>', description: 'Show a file', help: 'Shows a file. cat cv.json shows the whole CV as JSON.' },
@@ -40,7 +40,7 @@ const shellText = deepFreeze({
     node: { args: '<file> [args]', description: 'Run a JavaScript or TypeScript file', help: 'Runs a file on a line of its own, in a sandbox, with no connection. node -e runs code, and node -p prints its result. A TypeScript file runs without its types being checked. Ctrl+C stops it.' },
     'ts-node': { args: '<file> [args]', description: 'Check a TypeScript file, then run it', help: 'Checks the types of a file, and runs it if they hold no error, on a line of its own, in a sandbox, with no connection. Ctrl+C stops it.' },
   },
-  // `node` and `ts-node` (009 contracts/commands.md).
+  // `node` and `ts-node` (terminal-node contracts/commands.md).
   nodeCommand: {
     noScript: 'node: there is no interactive mode here. Run a file: node hello.js',
     ownLine: 'node: runs only on a line of its own here.',
@@ -54,7 +54,7 @@ const shellText = deepFreeze({
       '',
       'A browser runtime that behaves like Node.js, in a sandbox, with no connection.',
       'Modules: fs, fs/promises, path, events, util, assert, os, timers, timers/promises, buffer, url.',
-      'What each offers: specs/009-terminal-node/contracts/node-api.md',
+      'What each offers: docs/notes/terminal-node/contracts/node-api.md',
     ],
   },
   // `help`'s lead, before the table.
@@ -70,29 +70,29 @@ const shellText = deepFreeze({
     'path-or-input': 'one path, or - with piped input',
     'optional-path-or-input': 'at most one path, or piped input',
   },
-  // `help`'s group of the shell's own commands (FR-008, FR-068).
+  // `help`'s group of the shell's own commands (TERM-008, TERM-068).
   standard: { heading: 'Standard commands', note: 'as in bash. help <command> shows its options.' },
-  // Who `ls -l` says owns an entry (FR-049).
+  // Who `ls -l` says owns an entry (TERM-049).
   owners: { protected: 'root', visitor: 'guest' },
-  // The section names in the empty-section reply where 004's section
+  // The section names in the empty-section reply where the CV page's section
   // headings don't name them.
   emptyNames: { about: 'basics', contact: 'contact details' },
-  // A file's name when its entry's name gives none (FR-044).
+  // A file's name when its entry's name gives none (TERM-044).
   singular: { work: 'role', projects: 'project', education: 'school' },
   site: {
     paragraphs: [
       'This site is a CV presented as a small operating system that runs in the browser. The CV app opens first, and this Terminal reads the same CV by typing.',
-      'It was built spec first: every feature has a public spec, a reviewed design, a plan and tasks, and every requirement is traced from its spec to the interface and to a test that checks it on every pull request.',
+      'It was built spec first: every part of it has a public spec, every new screen a reviewed design, and every requirement is traced from its spec to the interface and to a test that checks it on every pull request.',
     ],
     source: 'Source code, specs and history:',
   },
   specs: {
     // Each counted phrase has its form for 1 and for any other count.
     lead: { one: 'Every feature is specified before it is built. {n} spec:', other: 'Every feature is specified before it is built. {n} specs:' },
-    tail: 'All specs, plans and history:',
-    link: '{repository}/blob/main/specs/{folder}/spec.md',
+    tail: 'All specs and history:',
+    link: '{repository}/blob/main/specs/{file}',
     requirements: { one: '{n} requirement', other: '{n} requirements' },
-    statuses: { Approved: 'Approved', Draft: 'Draft', Invalid: 'Invalid' },
+    planned: '{n} planned',
   },
 });
 

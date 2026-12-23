@@ -1,4 +1,4 @@
-// The CV's PDF (011 contracts/pdf.md): the real build's passes the site
+// The CV's PDF (cv-pdf contracts/pdf.md): the real build's passes the site
 // check's pdf part, it follows the CV it was printed from, and the build's
 // PDF step fails naming the cause.
 import { spawnSync } from 'node:child_process';
@@ -39,7 +39,7 @@ try { await writeCvPdf(${JSON.stringify(siteDir)}, undefined); } catch (error) {
   return result.status === 3 ? result.stdout : null;
 }
 
-describe('011-cv-pdf-FR-004, 011-cv-pdf-FR-010, 011-cv-pdf-FR-011, 011-cv-pdf-FR-012, 011-cv-pdf-FR-013, 011-cv-pdf-FR-014, 011-cv-pdf-FR-015, 011-cv-pdf-FR-016: the real PDF', () => {
+describe('PDF-004, PDF-010, PDF-011, PDF-012, PDF-013, PDF-014, PDF-015, PDF-016: the real PDF', () => {
   test("the site check's pdf part finds no problem in the real build's PDF", async () => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440 });
@@ -49,7 +49,7 @@ describe('011-cv-pdf-FR-004, 011-cv-pdf-FR-010, 011-cv-pdf-FR-011, 011-cv-pdf-FR
   });
 });
 
-describe('011-cv-pdf-FR-011: the PDF follows the CV', () => {
+describe('PDF-011: the PDF follows the CV', () => {
   test("a CV with a changed highlight gives a PDF holding the new highlight and not the old", async () => {
     const changed: Resume = structuredClone(resume);
     // The first work entry with highlights: the real CV's first has none.
@@ -68,7 +68,7 @@ describe('011-cv-pdf-FR-011: the PDF follows the CV', () => {
   });
 });
 
-describe('011-cv-pdf-FR-020: the build fails naming the cause', () => {
+describe('PDF-020: the build fails naming the cause', () => {
   test("without Chromium, the PDF step rejects naming it and how to install it, and writes no PDF", () => {
     const dir = siteCopy();
     const browsers = fs.mkdtempSync(path.join(os.tmpdir(), 'no-browsers-'));

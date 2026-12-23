@@ -1,6 +1,6 @@
-// The site's own fonts (research R5, contracts/fonts.md): every character on
+// The site's own fonts (cv-page research R5, cv-page contracts/fonts.md): every character on
 // the page is drawn by one of them, using the site check's fonts part
-// (research R16); they are licensed and declared only in the build output;
+// (cv-page research R16); they are licensed and declared only in the build output;
 // and the build refuses fonts that don't match the font tokens.
 import monoAdvance from '../src/fonts/mono-advance.json' with { type: 'json' };
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const FAMILIES = fonts.families.map((entry) => entry.family);
 const FONTS_DIR = path.join(REPO_ROOT, 'packages/web/src/fonts');
 
 // The built style sheets, as one text.
-// Each built style sheet: /cv's and, since 005, the shell's. Each declares
+// Each built style sheet: /cv's and, since the shell, the shell's. Each declares
 // the fonts it uses.
 function builtSheets(): { file: string; css: string }[] {
   const { dir, manifest } = builtSite();
@@ -39,7 +39,7 @@ function builtCss(): string {
 const fontFaces = (css: string) => [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map((match) => match[0]);
 
 // The one line a failed build writes, `site build failed: <message>`, and
-// its exit code, as contracts/cli.md gives them.
+// its exit code, as cv-page contracts/cli.md gives them.
 function failure(build: { status: number | null; stderr: string }): string {
   expect(build.status).toBe(2);
   expect(build.stderr.endsWith('\n')).toBe(true);
@@ -48,7 +48,7 @@ function failure(build: { status: number | null; stderr: string }): string {
   return lines[0]!;
 }
 
-describe("004-cv-page-FR-007: the site's fonts draw every character of the CV document", () => {
+describe("PAGE-007: the site's fonts draw every character of the CV document", () => {
   test('on the real CV and the not-found page at 375 and 1440 px, every character is drawn by a served face', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {
@@ -82,7 +82,7 @@ describe("004-cv-page-FR-007: the site's fonts draw every character of the CV do
   });
 });
 
-describe('004-cv-page-FR-045: the fonts are licensed, served by the site, and keep text visible while they load', () => {
+describe('PAGE-045: the fonts are licensed, served by the site, and keep text visible while they load', () => {
   test("every file and license fonts.json lists exists, and each family's directory holds OFL.txt", () => {
     for (const entry of fonts.families) {
       expect(fs.existsSync(path.join(FONTS_DIR, entry.license)), entry.license).toBe(true);
@@ -129,8 +129,8 @@ describe('004-cv-page-FR-045: the fonts are licensed, served by the site, and ke
   });
 });
 
-describe('008-typescript-playground-FR-068: the editor\'s icon font is the engine\'s own, not a text face', () => {
-  // Monaco's icon font (008 research R22) is loaded only with the engine, from
+describe('PLAY-068: the editor\'s icon font is the engine\'s own, not a text face', () => {
+  // Monaco's icon font (playground research R22) is loaded only with the engine, from
   // its own folder: the engine's one style sheet declares it and nothing else.
   test("the engine's style sheet holds one @font-face, Monaco's icon font, from the engine's folder", () => {
     const sheets = builtSheets().filter((sheet) => sheet.file.startsWith('/playground/'));
@@ -144,7 +144,7 @@ describe('008-typescript-playground-FR-068: the editor\'s icon font is the engin
   });
 });
 
-describe('004-cv-page-FR-046: the fonts are declared without a literal the token check reports', () => {
+describe('PAGE-046: the fonts are declared without a literal the token check reports', () => {
   test('no style sheet in the repository holds an @font-face rule, and no style sheet or component names a family', () => {
     const { files } = siteFiles(REPO_ROOT);
     expect(files.some((file) => file.file.startsWith('packages/web/src/'))).toBe(true);
@@ -156,7 +156,7 @@ describe('004-cv-page-FR-046: the fonts are declared without a literal the token
 
   // A page's own sheet, linked from its HTML (/cv's and the shell's), declares
   // every face. The sheets the shell's apps load with their bundles (Files'
-  // and the Playground's file picker, 010-files-app) only ever join the
+  // and the Playground's file picker, Files) only ever join the
   // shell's page, whose sheet already declares every face their
   // `--token-font-family-*` names, so they declare none.
   test('each page style sheet holds one @font-face per fonts.json file, and an app bundle sheet none', () => {
@@ -195,7 +195,7 @@ describe('004-cv-page-FR-046: the fonts are declared without a literal the token
   });
 });
 
-describe('006-terminal-FR-028: the Terminal’s column count rests on the served mono font’s advance', () => {
+describe('TERM-028: the Terminal’s column count rests on the served mono font’s advance', () => {
   test("in Chromium, the served JetBrains Mono's advance width equals mono-advance.json's advance within 0.001 em", async () => {
     const mono = fonts.families.find((entry) => entry.token === 'font.family.mono')!;
     const { advance } = monoAdvance;

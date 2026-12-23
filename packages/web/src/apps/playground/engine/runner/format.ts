@@ -1,6 +1,6 @@
-// The runner's formatter (data-model.md Log book, research R18): what the
+// The runner's formatter (playground data-model.md Log book, playground research R18): what the
 // code logs, as `Shown` trees of text the page renders as React text only
-// (FR-034, FR-047), with the limits of FR-044: depth 4, 100 items or entries
+// (PLAY-034, PLAY-047), with the limits of PLAY-044: depth 4, 100 items or entries
 // per array, object, map or set, then `more`, and 10,000 characters per
 // entry, counted over the formatted text. It runs in the worker, so it reads
 // nothing of the page and holds no words: the page names `more`, circular

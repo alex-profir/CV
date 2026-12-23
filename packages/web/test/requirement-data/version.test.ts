@@ -1,5 +1,5 @@
 // The version the site is built from: the commit, and whether the copy has
-// uncommitted changes (007 research R8), read with Git in temporary
+// uncommitted changes (inspector research R8), read with Git in temporary
 // repositories.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ function repository(): string {
   return root;
 }
 
-describe('007-requirement-inspector-FR-010: the build names its commit and says when the copy has uncommitted changes', () => {
+describe('INSPECT-010: the build names its commit and says when the copy has uncommitted changes', () => {
   test("a clean tree gives HEAD's commit and dirty false", () => {
     const root = repository();
     expect(readVersion(root)).toEqual({ commit: git(root, ['rev-parse', 'HEAD']).trim(), dirty: false });

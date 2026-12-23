@@ -1,4 +1,4 @@
-// The fonts plugin (004 research R5, contracts/fonts.md What the build
+// The fonts plugin (cv-page research R5, cv-page contracts/fonts.md What the build
 // generates). `@font-face` rules exist only in the build output: the global
 // style sheet imports `virtual:cv-fonts.css`, and this plugin generates it
 // from `src/fonts/fonts.json`, so no style sheet in the repository names a
@@ -41,7 +41,7 @@ export function firstFamily(value: string): string {
   return quoted === null ? (value.split(',')[0] ?? '').trim() : (JSON.parse(`"${quoted[1]}"`) as string);
 }
 
-// What stops the build (data-model.md Font family entry, contracts/fonts.md),
+// What stops the build (cv-page data-model.md Font family entry, cv-page contracts/fonts.md),
 // naming the token or file: a font token whose first family has no entry, an
 // entry whose token doesn't exist or names another family, and a listed file
 // or license that is missing. Paths are relative to `fontsDir`.
@@ -85,7 +85,7 @@ export function checkFonts(fontsFile: string = FONTS_FILE): void {
 }
 
 // One `@font-face` per file. `font-display: swap` keeps text visible in the
-// token's fallback family while a face loads (FR-045).
+// token's fallback family while a face loads (PAGE-045).
 export function fontFaceCss(fonts: FontsDescription): string {
   return fonts.families
     .flatMap(({ family, files }) =>

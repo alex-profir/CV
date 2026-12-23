@@ -1,4 +1,4 @@
-// The compiler options table (data-model.md Compiler options, research R9),
+// The compiler options table (playground data-model.md Compiler options, playground research R9),
 // checked against the TypeScript Monaco bundles, read in Node.
 import { describe, expect, test } from 'vitest';
 import { typescript as ts } from 'monaco-editor/languages/features/typescript/lib/typescriptServices';
@@ -6,7 +6,7 @@ import { OPTIONS, changedOptions, compilerOptions, differingNames, readOptions, 
 
 const declarations = (ts as unknown as { optionDeclarations: { name: string; type: unknown }[] }).optionDeclarations;
 
-describe('008-typescript-playground-FR-024: the options are the design\'s, each one of the bundled TypeScript', () => {
+describe('PLAY-024: the options are the design\'s, each one of the bundled TypeScript', () => {
   test('every name in the table is an option of the bundled TypeScript, of the right kind', () => {
     for (const spec of OPTIONS) {
       const declared = declarations.find((option) => option.name === spec.name);
@@ -54,7 +54,7 @@ describe('008-typescript-playground-FR-024: the options are the design\'s, each 
   });
 });
 
-describe("008-typescript-playground-FR-025: every default is the design's", () => {
+describe("PLAY-025: every default is the design's", () => {
   test('target ES2022; strict and its eight checks on; the other checks off; declaration and useDefineForClassFields on; the rest off', () => {
     const values = settle({});
     expect(values.target).toBe('ES2022');
@@ -70,7 +70,7 @@ describe("008-typescript-playground-FR-025: every default is the design's", () =
   });
 });
 
-describe('008-typescript-playground-FR-026: only changed options are written, and a written set is read safely', () => {
+describe('PLAY-026: only changed options are written, and a written set is read safely', () => {
   test('changedOptions writes only options that differ, in the table\'s order', () => {
     expect(changedOptions({ noUnusedLocals: true, target: 'ES2022', strict: true, removeComments: false })).toEqual({ noUnusedLocals: true });
     expect(Object.keys(changedOptions({ preserveConstEnums: true, target: 'ESNext', noUnusedLocals: true }))).toEqual(['target', 'noUnusedLocals', 'preserveConstEnums']);
@@ -89,7 +89,7 @@ describe('008-typescript-playground-FR-026: only changed options are written, an
   });
 });
 
-describe('008-typescript-playground-FR-026: a strict check set on its own under strict: false stays set', () => {
+describe('PLAY-026: a strict check set on its own under strict: false stays set', () => {
   const ticked = changedOptions({ ...settle(withStrict({}, false)), noImplicitAny: true });
 
   test('it is written, read back as written, and written the same again', () => {
@@ -113,7 +113,7 @@ describe('008-typescript-playground-FR-026: a strict check set on its own under 
   });
 });
 
-describe('008-typescript-playground-FR-024: compilerOptions adds the fixed options', () => {
+describe('PLAY-024: compilerOptions adds the fixed options', () => {
   test('module ESNext, moduleDetection force, lib from target with WebWorker and no DOM, source maps, emit on, no JSX, no types, no JS', () => {
     const options = compilerOptions({ target: 'ES2020', noUnusedLocals: true });
     expect(options).toMatchObject({

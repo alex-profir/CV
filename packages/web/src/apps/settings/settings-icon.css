@@ -1,4 +1,4 @@
-/* Settings' icon (012-settings design D20), in the os script's style sheet:
+/* Settings' icon (design/settings/wireframes.md), in the os script's style sheet:
    the dock and the home screen show it before Settings' bundle has loaded. */
 .settings-glyph .settings-tile {
   rx: var(--token-radius-icon);

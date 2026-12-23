@@ -1,9 +1,9 @@
-// What the shell keeps of a spec view (FR-004, contracts/shell.md
+// What the shell keeps of a spec view (INSPECT-004, inspector contracts/shell.md
 // `@cv/os-core`): a view keeps showing its specs while it stays open in the
 // visit, whatever happens to its window or the shell, and on its own; it
 // opens afresh showing the app; and the inspector stores nothing. A reload
-// restores a desktop window showing its specs, as 012-settings keeps it
-// (its FR-075, amending FR-004), in the session record and nothing else.
+// restores a desktop window showing its specs, as Settings keeps it
+// (SETTINGS-075), in the session record and nothing else.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { fill, siteText } from '../../src/site-text.ts';
@@ -27,7 +27,7 @@ async function stored(page: Page): Promise<{ local: number; session: number; dat
 }
 
 const NOTHING_STORED = { local: 0, session: 0, databases: [], cookies: 0 };
-// After a reload: the shell's session record (012-settings FR-078) alone.
+// After a reload: the shell's session record (SETTINGS-078) alone.
 const SESSION_ONLY = { ...NOTHING_STORED, local: 1 };
 const storedKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage));
 
@@ -49,7 +49,7 @@ async function front(page: Page): Promise<void> {
   await settle(page);
 }
 
-describe('007-requirement-inspector-FR-004: a view keeps its specs while it stays open, on its own, and stores nothing', () => {
+describe('INSPECT-004: a view keeps its specs while it stays open, on its own, and stores nothing', () => {
   test('desktop: through move, resize, minimize, maximize, a shell switch both ways, Home and open cv, beside the Terminal', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     expect(await stored(page)).toEqual(NOTHING_STORED);
@@ -121,7 +121,7 @@ describe('007-requirement-inspector-FR-004: a view keeps its specs while it stay
     await page.reload();
     await waitForReady(page);
     await settle(page);
-    // The restored window shows its specs (012-settings FR-075).
+    // The restored window shows its specs (SETTINGS-075).
     expect(await page.locator(`${CV} section.spec-view[data-view="cv"]`).count()).toBe(1);
     expect(await stored(page)).toEqual(SESSION_ONLY);
     expect(await storedKeys(page)).toEqual(['cv-session']);
@@ -143,7 +143,7 @@ describe('007-requirement-inspector-FR-004: a view keeps its specs while it stay
 
     await page.reload();
     await waitForReady(page);
-    // The phone's open app comes back showing the app (012-settings FR-075).
+    // The phone's open app comes back showing the app (SETTINGS-075).
     await page.waitForSelector(COMMAND_LINE, { state: 'visible' });
     expect(await page.locator('#os section.spec-view').count()).toBe(0);
     await page.getByRole('button', { name: siteText.mobile.home }).tap();

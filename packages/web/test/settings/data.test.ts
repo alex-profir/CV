@@ -1,4 +1,4 @@
-// Data (012-settings US4, FR-060, research R14) on the real build: what the
+// Data (SETTINGS-060, settings research R14) on the real build: what the
 // site keeps on this device, each with its count and size or "nothing
 // saved", and the line that none of it leaves the device.
 import { describe, expect, test, vi } from 'vitest';
@@ -14,7 +14,7 @@ const words = settingsText.data;
 // Data's rows as shown: what, then its value.
 const rows = (page: Page) => page.locator(`${SETTINGS} .settings-data li`).evaluateAll((items) => items.map((item) => [...item.children].map((part) => part.textContent)));
 
-describe('012-settings-FR-060: Data lists what the site keeps, with sizes, and says none of it leaves the device', () => {
+describe('SETTINGS-060: Data lists what the site keeps, with sizes, and says none of it leaves the device', () => {
   test('a folder and two files of 5,048 bytes, 2,100 characters of Playground code and a chosen preset read as kept', async () => {
     const playground = JSON.stringify({ format: 2, code: 'x'.repeat(2100 - 22) });
     expect(playground.length).toBe(2100);
@@ -47,7 +47,7 @@ describe('012-settings-FR-060: Data lists what the site keeps, with sizes, and s
   });
 });
 
-describe('012-settings-FR-079: Data lists no kept layout', () => {
+describe('SETTINGS-079: Data lists no kept layout', () => {
   test('with windows open and a chosen preset kept, Data shows only the files and the Playground, and Reset settings leaves the session alone', async () => {
     const page = await openSettingsPage(seeded(DESKTOP, [], { 'cv-settings': record({ palette: 'ocean' }) }));
     await showSection(page, 'data');

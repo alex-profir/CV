@@ -1,11 +1,11 @@
 // Registers the service worker that keeps a copy of the site for offline
-// visits (004 research R4, contracts/site.md Service worker). It runs after
+// visits (cv-page research R4, cv-page contracts/site.md Service worker). It runs after
 // the page has loaded, so it never delays the CV. A browser without service
 // workers, or one that refuses the registration (some private modes), gets
 // the site online as before: the failure is ignored, and nothing is shown or
-// logged (FR-041).
+// logged (PAGE-041).
 
-// Downloads through the worker, so the CV's PDF saves offline (011 research
+// Downloads through the worker, so the CV's PDF saves offline (cv-pdf research
 // R6).
 import './download.ts';
 

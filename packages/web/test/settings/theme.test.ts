@@ -1,5 +1,5 @@
-// A preset applied everywhere at once (012-settings US1, FR-015, FR-017,
-// FR-025, FR-026) on the real build: the shell, the open CV, Terminal and
+// A preset applied everywhere at once (SETTINGS-015, SETTINGS-017,
+// SETTINGS-025, SETTINGS-026) on the real build: the shell, the open CV, Terminal and
 // Playground windows, the editor's own colours and the still wallpaper take
 // Ocean without a reload and keep their state; focus stays on the choice and
 // "Theme: Ocean" is said once; on a phone the home screen's wallpaper too.
@@ -20,7 +20,7 @@ const RECORD = () => {
   const heard: string[] = [];
   Object.assign(window, { heard });
   new MutationObserver(() => {
-    const text = document.querySelector('#os [role="status"][data-req="005-os-shell-FR-041"]')?.textContent ?? '';
+    const text = document.querySelector('#os [role="status"][data-req="SHELL-041"]')?.textContent ?? '';
     if (text !== '' && heard.at(-1) !== text) heard.push(text);
   }).observe(document, { subtree: true, childList: true, characterData: true });
 };
@@ -35,7 +35,7 @@ async function gradientColours(page: Page, selector: string): Promise<Rgba[]> {
 
 const glows = (palette: 'graphite' | 'ocean') => [presetRgba(palette, 'color.wallpaper-glow'), presetRgba(palette, 'color.wallpaper-glow-second')];
 
-describe('012-settings-FR-015 012-settings-FR-017 012-settings-FR-025 012-settings-FR-026: a preset applies at once to the shell, every open window and the still wallpaper', () => {
+describe('SETTINGS-015 SETTINGS-017 SETTINGS-025 SETTINGS-026: a preset applies at once to the shell, every open window and the still wallpaper', () => {
   test('desktop: with the CV, the Terminal and the Playground open, Ocean by the keyboard re-colours them all, keeps their state, keeps focus and is said once', async () => {
     const page = await openShell(playgroundOptions({ beforeGoto: async (target) => void (await target.addInitScript(RECORD)) }));
     await page.locator('#os .dock-item[data-app="cv"]').click();

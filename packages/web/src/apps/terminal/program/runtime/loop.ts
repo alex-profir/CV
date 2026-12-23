@@ -1,4 +1,4 @@
-// The event loop (009 FR-008, FR-035): Node's phases on the worker's own tasks.
+// The event loop (NODE-008, NODE-035): Node's phases on the worker's own tasks.
 // Each callback runs in a task of its own, so the engine's microtasks run after
 // it, and `nextTick`'s queue runs at the end of the callback, before them, as
 // Node's does. The loop ends when nothing it counts is left to do.

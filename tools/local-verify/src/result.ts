@@ -1,6 +1,6 @@
 // The result of a local full run, kept under the clone's git directory so it
-// is never tracked or pushed (FR-037, research R17), and the description of
-// the sign-off made from it (research R18).
+// is never tracked or pushed (TRACE-037, traceability research R17), and the description of
+// the sign-off made from it (traceability research R18).
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Exec } from './git.ts';

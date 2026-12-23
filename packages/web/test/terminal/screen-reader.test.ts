@@ -1,4 +1,4 @@
-// What a screen reader gets from the Terminal (FR-027 to FR-029): a named
+// What a screen reader gets from the Terminal (TERM-027 to TERM-029): a named
 // command line with no prompt read, each output announced once through the
 // status region, and a heading outline of runs and entries.
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ async function outline(page: Page): Promise<{ level: number; name: string }[]> {
   return nodes.filter((node) => !node.ignored && node.role === 'heading').map((node) => ({ level: node.level ?? 0, name: node.name }));
 }
 
-describe('006-terminal-FR-027: the command line is named, and the prompt is not read', () => {
+describe('TERM-027: the command line is named, and the prompt is not read', () => {
   test('the command line is named Command; every prompt is aria-hidden; each run’s heading is the command as typed', async () => {
     const page = await openTerminalPage('desktop');
     const [line] = await axNodes(page, COMMAND_LINE);
@@ -44,7 +44,7 @@ describe('006-terminal-FR-027: the command line is named, and the prompt is not 
   });
 });
 
-describe('006-terminal-FR-028: each output is announced once', () => {
+describe('TERM-028: each output is announced once', () => {
   test('after Enter the status region holds the announcement once, focus stays in the command line, and scrolling doesn’t change it', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'pwd');
@@ -78,7 +78,7 @@ describe('006-terminal-FR-028: each output is announced once', () => {
   });
 });
 
-describe('006-terminal-FR-028: the shell’s events are announced once', () => {
+describe('TERM-028: the shell’s events are announced once', () => {
   test('Loading the shell once while loading, a stopped line’s text once, and Cancelled once after Ctrl+C; focus stays in the command line', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const release = await openTerminalLoading(page, 'desktop');
@@ -98,7 +98,7 @@ describe('006-terminal-FR-028: the shell’s events are announced once', () => {
   });
 });
 
-describe('006-terminal-FR-065 and 006-terminal-FR-028: the vim editor to a screen reader', () => {
+describe('TERM-065 and TERM-028: the vim editor to a screen reader', () => {
   const INSERT = '.terminal textarea.vim-insert';
   const VIM_TEXT = '.terminal .vim-text';
   const openVim = async (line: string) => {
@@ -150,7 +150,7 @@ describe('006-terminal-FR-065 and 006-terminal-FR-028: the vim editor to a scree
   });
 });
 
-describe('006-terminal-FR-029: headings, lists, links and controls a screen reader can move by', () => {
+describe('TERM-029: headings, lists, links and controls a screen reader can move by', () => {
   test('a pipe’s output is text with no heading; help’s standard group is one list, a list item per name', async () => {
     const page = await openTerminalPage('desktop');
     const word = (resume.work?.[0]?.summary ?? '').split(/\W+/).find((part) => part.length > 4)!;
@@ -232,7 +232,7 @@ describe('006-terminal-FR-029: headings, lists, links and controls a screen read
       return { role: own?.role, items: children.filter((node) => !node.ignored && node.role === 'listitem').length, children: children.length };
     };
     expect(await items('help', '.out-help')).toEqual({ role: 'list', items: COMMANDS.length, children: COMMANDS.length });
-    const specs = fs.readdirSync(path.join(REPO_ROOT, 'specs')).filter((folder) => /^\d+-/.test(folder) && fs.existsSync(path.join(REPO_ROOT, 'specs', folder, 'spec.md'))).length;
+    const specs = fs.readdirSync(path.join(REPO_ROOT, 'specs')).length;
     expect(await items('specs', '.out-specs')).toEqual({ role: 'list', items: specs, children: specs });
     // help, specs and history itself.
     expect(await items('history', 'ul')).toEqual({ role: 'list', items: 3, children: 3 });

@@ -1,4 +1,4 @@
-// Suggestions for a mistyped command (006 research R8, FR-016): every name or
+// Suggestions for a mistyped command (terminal research R8, TERM-016): every name or
 // alias within 2 edits of the word, or 1 for a word of 3 letters or fewer,
 // and every command whose name starts with a word of 2 letters or more, at
 // its own distance; by distance, then `help` order; an alias and its command

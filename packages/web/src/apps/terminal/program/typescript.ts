@@ -1,5 +1,5 @@
-// TypeScript for a program (009 research R12), in the program bundle. It gets the
-// Playground's copy through 008's loader, reporting progress, without opening the
+// TypeScript for a program (terminal-node research R12), in the program bundle. It gets the
+// Playground's copy through the Playground's loader, reporting progress, without opening the
 // engine: its style and entry do nothing here, so Monaco never loads on the page. The
 // loader waits and retries while offline, as the Playground's window wants; a program
 // can't wait, so its `offline` state ends the run.
@@ -49,7 +49,7 @@ export function compileRequest(request: ProgramRequest, nodeTypes: string): Comp
 
 const relativeTo = (cwd: string, path: string) => (path.startsWith(`${cwd}/`) ? path.slice(cwd.length + 1) : path);
 
-// contracts/commands.md's form of a type error.
+// terminal-node contracts/commands.md's form of a type error.
 export function typeErrorText(result: CompileResult, cwd: string): string {
   const lines = result.diagnostics.map(({ file, line, column, code, message }) => `${relativeTo(cwd, file)}(${line},${column}): error TS${code}: ${message}`);
   return `TSError: Unable to compile TypeScript:\n${lines.join('\n')}\n`;

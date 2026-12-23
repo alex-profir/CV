@@ -1,4 +1,4 @@
-// Showing and leaving a spec view (007 research R11, FR-022): the scroller's
+// Showing and leaving a spec view (inspector research R11, INSPECT-022): the scroller's
 // old and new content cross-fade, over `motion.duration.fast` with
 // `motion.easing.standard`, and nothing moves or scales. With reduced
 // motion the content swaps at once.

@@ -1,5 +1,5 @@
-// Keeping the settings (012-settings US1, FR-016, FR-063, FR-066,
-// contracts/keeping.md) on the real build: a choice outlasts a reload and
+// Keeping the settings (SETTINGS-016, SETTINGS-063, SETTINGS-066,
+// settings contracts/keeping.md) on the real build: a choice outlasts a reload and
 // shows in a new page of the same browser; storage that refuses the write
 // keeps the choice for the visit and says so in Settings' Data only, and
 // only then; an unreadable record gives the defaults with no notice.
@@ -15,7 +15,7 @@ vi.setConfig({ testTimeout: 120_000 });
 const notKeptPlaces = (page: import('playwright').Page) =>
   page.evaluate((words) => [...document.querySelectorAll('#os *')].filter((element) => element.children.length === 0 && element.textContent === words).map((element) => element.closest('.settings') !== null), settingsText.notKept);
 
-describe('012-settings-FR-016: the chosen preset is kept on the device', () => {
+describe('SETTINGS-016: the chosen preset is kept on the device', () => {
   test('Violet is still chosen after a reload and in a new page of the same browser', async () => {
     const page = await openSettingsPage(DESKTOP);
     await choosePreset(page, 'violet');
@@ -32,7 +32,7 @@ describe('012-settings-FR-016: the chosen preset is kept on the device', () => {
   });
 });
 
-describe("012-settings-FR-063: a browser that can't keep the settings still applies them, and Settings says so in Data only, only then", () => {
+describe("SETTINGS-063: a browser that can't keep the settings still applies them, and Settings says so in Data only, only then", () => {
   test('with the write refused, Ocean applies for the visit, the notice shows in Data and nowhere else, and a reload is back in Graphite', async () => {
     const page = await openSettingsPage({
       ...DESKTOP,
@@ -51,7 +51,7 @@ describe("012-settings-FR-063: a browser that can't keep the settings still appl
     expect(await notKeptPlaces(page)).toEqual([]);
     await showSection(page, 'data');
     expect(await page.locator(`${NOTICE} .files-notice-text`).textContent()).toBe(settingsText.notKept);
-    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('012-settings-FR-063');
+    expect(await page.locator(NOTICE).getAttribute('data-req')).toBe('SETTINGS-063');
     expect(await notKeptPlaces(page)).toEqual([true]);
     await page.reload();
     await waitForReady(page);
@@ -67,7 +67,7 @@ describe("012-settings-FR-063: a browser that can't keep the settings still appl
   });
 });
 
-describe('012-settings-FR-066: a kept record the site cannot read is ignored, its defaults used, with nothing said', () => {
+describe('SETTINGS-066: a kept record the site cannot read is ignored, its defaults used, with nothing said', () => {
   test('a damaged record opens Settings on Graphite with no notice in Data', async () => {
     const page = await openSettingsPage(seededSettings(DESKTOP, 'not json at all'));
     expect(await rootSettings(page)).toEqual(DEFAULTS);

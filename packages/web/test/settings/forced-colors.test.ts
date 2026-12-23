@@ -1,4 +1,4 @@
-// Forced colors (012-settings US2, FR-043, 005 FR-047) on the real build: no
+// Forced colors (SETTINGS-043, SHELL-047) on the real build: no
 // wallpaper is drawn or loaded, still or moving, and its host is hidden from
 // the keyboard and from screen readers in both shells.
 import { describe, expect, test, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { DESKTOP, SHELLS } from '../helpers/settings.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe('012-settings-FR-043: with forced colors nothing of the wallpaper is drawn, and it is never reachable or announced', () => {
+describe('SETTINGS-043: with forced colors nothing of the wallpaper is drawn, and it is never reachable or announced', () => {
   test('forced colors: no glow is drawn, no canvas, and no wallpaper- request', async () => {
     const page = await openShell({ ...DESKTOP, forcedColors: 'active' });
     await settle(page);

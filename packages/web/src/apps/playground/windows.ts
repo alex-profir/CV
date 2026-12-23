@@ -1,4 +1,4 @@
-// The Playground's windows (010-files-app FR-050, FR-051): the plain
+// The Playground's windows (FILES-050, FILES-051): the plain
 // Playground's, `playground`, and one per open file, `playground:` and its
 // place, `~/fizzbuzz.ts`, encoded so the id is safe in the DOM's ids and
 // selectors. Nothing here loads the Playground: the Terminal reads it.
@@ -13,7 +13,7 @@ export const fileWindow = (path: string): WindowId => `playground:${encodeURICom
 // The file a file's window holds.
 export const pathOf = (window: WindowId): string => HOME + decodeURIComponent(window.slice(12));
 
-// D27's text when 5 Playground windows are open and none is `path`'s.
+// What is said when 5 Playground windows are open and none is `path`'s.
 export function tooMany(path: string): string | undefined {
   const windows = osState()?.windows ?? [];
   const id = fileWindow(path);

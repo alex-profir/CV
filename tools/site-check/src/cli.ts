@@ -1,4 +1,4 @@
-// Loaded by main.js once the Node version is checked (contracts/cli.md). The
+// Loaded by main.js once the Node version is checked (cv-page contracts/cli.md). The
 // report goes to stdout; stderr carries only the four messages of the
 // contract. Sets process.exitCode instead of calling process.exit(): piped
 // stdout is asynchronous on macOS, and exiting early could cut the report

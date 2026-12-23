@@ -1,9 +1,8 @@
-// The inspector part (007 contracts/cli.md Parts and Tests): on the real
+// The inspector part (inspector contracts/cli.md Parts and Tests): on the real
 // build it passes in both shells; each copy with one fault fails with the
 // line that names the part, the variant, the view and the requirement. A
 // copy whose spec text changed passes, its view showing the new text.
-// Broken cases are copies of the repository with one change, built (005
-// tasks.md Notes).
+// Broken cases are copies of the repository with one change, built.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -22,18 +21,17 @@ vi.setConfig({ testTimeout: 600_000 });
 const SHELLS: readonly Shell[] = ['desktop', 'mobile'];
 const data = buildRequirementData(REPO_ROOT);
 
-// The CV view's first requirement, and one with tests and a line holding
-// a MUST, from the repository.
+// The CV view's first requirement, and one with tests, from the repository.
 const cvIds = data.views.cv!;
 const first = data.requirements[cvIds[0]!]!;
 const tested = cvIds.map((id) => data.requirements[id]!).find((record) => record.tests.length >= 2)!;
-const specFile = (feature: string) => `specs/${feature}/spec.md`;
+const specFile = (area: string) => `specs/${area}.md`;
 
 const variant = (shell: Shell, name: string) => `${shell}/${name}/${SHELL_SIZES[shell].width}px`;
 
 const linesOf = async (root: string, options: Parameters<typeof runCheck>[1] = {}) => (await runCheck(root, { parts: ['inspector'], ...options })).problems.map(renderProblem);
 
-describe('007-requirement-inspector-FR-030: the inspector part compares every view with the repository, in both shells (SC-003, SC-004)', () => {
+describe('INSPECT-030: the inspector part compares every view with the repository, in both shells', () => {
   test('on the real build the part passes, with one result per view and an elements sweep in each shell', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['inspector'], repository: REPO_ROOT });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -44,10 +42,10 @@ describe('007-requirement-inspector-FR-030: the inspector part compares every vi
 
   test('a copy whose CV view leaves a requirement out fails with missing-requirement, naming the view, shell and requirement', async () => {
     const root = seededCopy((copy) =>
-      replaceIn(copy, 'packages/web/src/inspector/derive.ts', 'const ids = data.views[dataView(view)] ?? [];', `const ids = (data.views[dataView(view)] ?? []).filter((id) => id !== '${first.fullId}');`),
+      replaceIn(copy, 'packages/web/src/inspector/derive.ts', 'const ids = data.views[dataView(view)] ?? [];', `const ids = (data.views[dataView(view)] ?? []).filter((id) => id !== '${first.id}');`),
     );
     const lines = await linesOf(root);
-    for (const shell of SHELLS) expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} missing-requirement ${first.fullId}: the CV app carries it, but its spec view doesn't list it`);
+    for (const shell of SHELLS) expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} missing-requirement ${first.id}: the CV app carries it, but its spec view doesn't list it`);
   });
 
   test('a copy whose built data file has a requirement\'s text edited after the build fails with text-mismatch, naming its spec line', async () => {
@@ -55,23 +53,23 @@ describe('007-requirement-inspector-FR-030: the inspector part compares every vi
     const assets = path.join(root, SITE_DIR, 'assets');
     const file = path.join(assets, fs.readdirSync(assets).find((name) => /^requirements-[0-9a-f]{8}\.json$/.test(name))!);
     const built = JSON.parse(fs.readFileSync(file, 'utf8')) as RequirementData;
-    built.requirements[first.fullId]!.text.unshift({ kind: 'text', text: 'Edited after the build. ' });
+    built.requirements[first.id]!.text.unshift({ kind: 'text', text: 'Edited after the build. ' });
     fs.writeFileSync(file, JSON.stringify(built));
     const lines = await linesOf(root);
     for (const shell of SHELLS) {
-      expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} text-mismatch ${first.fullId}: differs from ${specFile(first.feature)} line ${first.line} at "Edited after the"`);
+      expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} text-mismatch ${first.id}: differs from ${specFile(first.area)} line ${first.line} at "Edited after the"`);
     }
   });
 
   test('a copy whose reader drops each requirement\'s last test fails with tests-mismatch, naming the missing test', async () => {
     const root = seededCopy((copy) =>
-      replaceIn(copy, 'packages/web/scripts/requirements/read.ts', 'tests: tests.get(fullId) ?? [] };', 'tests: (tests.get(fullId) ?? []).slice(0, -1) };'),
+      replaceIn(copy, 'packages/web/scripts/requirements/read.ts', 'tests: tests.get(id) ?? [] };', 'tests: (tests.get(id) ?? []).slice(0, -1) };'),
     );
     const lines = await linesOf(root);
     const last = tested.tests.at(-1)!;
     const n = tested.tests.length;
     for (const shell of SHELLS) {
-      expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} tests-mismatch ${tested.fullId}: lists ${n - 1} ${n - 1 === 1 ? 'test' : 'tests'}, 001 counts ${n} (missing ${last.file}:${last.line})`);
+      expect(lines).toContain(`inspector / ${variant(shell, 'cv-specs')} tests-mismatch ${tested.id}: lists ${n - 1} ${n - 1 === 1 ? 'test' : 'tests'}, the check counts ${n} (missing ${last.file}:${last.line})`);
     }
   });
 
@@ -90,17 +88,18 @@ describe('007-requirement-inspector-FR-030: the inspector part compares every vi
     expect(lines.filter((line) => !line.includes(' state-lost terminal: '))).toEqual([]);
   });
 
-  test('a copy whose spec text changed passes, its view showing the new text (US2 scenario 5)', async () => {
-    const record = cvIds.map((id) => data.requirements[id]!).find((candidate) => fs.readFileSync(path.join(REPO_ROOT, specFile(candidate.feature)), 'utf8').split('\n')[candidate.line - 1]!.includes(' MUST '))!;
+  test('a copy whose spec text changed passes, its view showing the new text', async () => {
+    const record = cvIds.map((id) => data.requirements[id]!).find((candidate) => fs.readFileSync(path.join(REPO_ROOT, specFile(candidate.area)), 'utf8').split('\n')[candidate.line]!.includes(' MUST '))!;
     const added = 'MUST, as the copy now says,';
     const root = seededCopy((copy) => {
-      const file = path.join(copy, specFile(record.feature));
+      const file = path.join(copy, specFile(record.area));
       const lines = fs.readFileSync(file, 'utf8').split('\n');
-      lines[record.line - 1] = lines[record.line - 1]!.replace(' MUST ', ` ${added} `);
+      // The line under the requirement's heading.
+      lines[record.line] = lines[record.line]!.replace(' MUST ', ` ${added} `);
       fs.writeFileSync(file, lines.join('\n'));
     });
     const copied = buildRequirementData(root);
-    const shown = copied.requirements[record.fullId]!.text.map((node) => ('text' in node ? node.text : '')).join('');
+    const shown = copied.requirements[record.id]!.text.map((node) => ('text' in node ? node.text : '')).join('');
     expect(shown).toContain(added);
     expect(await linesOf(root)).toEqual([]);
   });
@@ -109,8 +108,8 @@ describe('007-requirement-inspector-FR-030: the inspector part compares every vi
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/scripts/requirements/carried.ts', ', `${SRC}/os/NoScript.tsx`]', ']'));
     const lines = await linesOf(root);
     for (const shell of SHELLS) {
-      expect(lines).toContain(`inspector / ${variant(shell, 'about-specs')} missing-requirement 005-os-shell-FR-049: the shell carries it, but About this site's view doesn't list it`);
-      expect(lines.some((line) => line.startsWith(`inspector / ${variant(shell, 'elements')} uncarried-element 005-os-shell-FR-049: carried by div.no-script, but the shell's view doesn't list it (`))).toBe(true);
+      expect(lines).toContain(`inspector / ${variant(shell, 'about-specs')} missing-requirement SHELL-049: the shell carries it, but About this site's view doesn't list it`);
+      expect(lines.some((line) => line.startsWith(`inspector / ${variant(shell, 'elements')} uncarried-element SHELL-049: carried by div.no-script, but the shell's view doesn't list it (`))).toBe(true);
     }
   });
 });

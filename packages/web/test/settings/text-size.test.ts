@@ -1,4 +1,4 @@
-// Text size (012-settings US3, FR-052) on the real build: Larger and Largest
+// Text size (SETTINGS-052) on the real build: Larger and Largest
 // scale the shells' and the apps' text to 115% and 130% of Default's, and at
 // Largest a phone of 320 px still fits: no sideways scroll, no label cut;
 // with the text zoomed to 200% on top, no app in either shell cuts a word.
@@ -18,7 +18,7 @@ const PARTS = ['#os .menu-bar', '#os .dock-name', '#os .window .window-title', '
 // The computed font size of the first match of each part.
 const sizes = (page: Page) => page.evaluate((parts) => parts.map((part) => parseFloat(getComputedStyle(document.querySelector(part)!).fontSize)), PARTS);
 
-describe('012-settings-FR-052: Larger and Largest scale the shells’ and apps’ text to 115% and 130%', () => {
+describe('SETTINGS-052: Larger and Largest scale the shells’ and apps’ text to 115% and 130%', () => {
   test('the menu bar, the dock, a window’s title and the CV app’s headings scale by 1.15 and 1.30', async () => {
     const plain = await sizes(await openShell(DESKTOP));
     for (const [text, factor] of [
@@ -56,7 +56,7 @@ describe('012-settings-FR-052: Larger and Largest scale the shells’ and apps�
   });
 });
 
-// The screens of FR-073's amendment: a small phone, a phone on its side, a
+// SETTINGS-073's screens: a small phone, a phone on its side, a
 // large phone on its side, the narrowest desktop and a laptop.
 const SCREENS: [string, Partial<ShellOptions> & { width: number; height: number }][] = [
   ['320 × 640', { ...PHONE, width: 320, height: 640 }],
@@ -67,7 +67,7 @@ const SCREENS: [string, Partial<ShellOptions> & { width: number; height: number 
 ];
 const APPS = ['terminal', 'files', 'playground', 'settings'] as const;
 
-describe('012-settings-FR-073 012-settings-FR-052: at every text size, on every screen, no word breaks across lines and no text is clipped', () => {
+describe('SETTINGS-073 SETTINGS-052: at every text size, on every screen, no word breaks across lines and no text is clipped', () => {
   test.each(SCREENS)('%s: the dock or home screen, the menu bar, each app and each of Settings\' sections, at Default, Larger and Largest', async (_, screen) => {
     const found: string[] = [];
     const phone = screen.hasTouch === true;

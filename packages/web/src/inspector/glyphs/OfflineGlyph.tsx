@@ -1,4 +1,4 @@
-// The offline note's glyph: signal arcs, crossed out (007 design). Original.
+// The offline note's glyph: signal arcs, crossed out (the inspector design). Original.
 export function OfflineGlyph() {
   return (
     <svg className="offline-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

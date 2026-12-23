@@ -1,8 +1,8 @@
-// From the shell's output to the screen (006 research R30, data-model.md
+// From the shell's output to the screen (terminal research R30, terminal data-model.md
 // Shown run): a run's stdout, split around the blocks the site's commands
 // recorded, and its stderr after it, with the site's replies added to some of
 // the shell's lines. Pure: the result arrives as data, the words as site
-// text. Typed, piped or printed text stays text (FR-018).
+// text. Typed, piped or printed text stays text (TERM-018).
 import { fill } from '../../../site-text.ts';
 import type { SiteText } from '../../../site-text.ts';
 import { announce, counted, rows } from './announce.ts';
@@ -11,7 +11,7 @@ import type { Announcement, Block, Node } from './block.ts';
 import { COMMAND_TABLE, commandNamed, pattern } from './command-table.ts';
 import { suggest } from './suggest.ts';
 
-// What output-map reads of a run's result (contracts/shell-worker.md
+// What output-map reads of a run's result (terminal contracts/shell-worker.md
 // RunResult), as data.
 export type ShownResult = {
   stdout: string;
@@ -24,7 +24,7 @@ export type ShownResult = {
 
 export type MapContext = {
   text: SiteText;
-  // The desktop window's column count, for announcements (FR-028).
+  // The desktop window's column count, for announcements (TERM-028).
   columns: number;
   // The working folder before the line, so a change is announced.
   cwd?: string;
@@ -33,7 +33,7 @@ export type MapContext = {
 const HOME = '/home/guest';
 
 // The prompt's path: `~` for the home folder, `~/work` below it, the path
-// itself outside it (FR-046).
+// itself outside it (TERM-046).
 export const formatPrompt = (cwd: string): string => (cwd === HOME ? '~' : cwd.startsWith(`${HOME}/`) ? `~${cwd.slice(HOME.length)}` : cwd);
 
 const lines = (value: string) => {
@@ -54,11 +54,11 @@ function patternOf(template: string): RegExp {
   return new RegExp(`^${escaped.replace('\\{path\\}', '(.+)').replace('\\{command\\}', '\\S+ .+')}$`);
 }
 
-// `{path} is a file. Try cat {path}.` with its control (FR-048).
+// `{path} is a file. Try cat {path}.` with its control (TERM-048).
 const tryLine = (template: string, path: string, run: string): Node => line(...pattern(fill(template, { path }), { command: command(pathLine(run, path), 'inline', { req: 'path' }) }));
 
 // `{typed}: command not found. Run help to see them all, or try:` and the
-// suggestions as chips, over the site's commands only (FR-016).
+// suggestions as chips, over the site's commands only (TERM-016).
 function unknown(word: string, context: MapContext): Node[] {
   const { replies } = context.text.terminal;
   const suggestions = suggest(word, COMMAND_TABLE);
@@ -73,14 +73,14 @@ function unknown(word: string, context: MapContext): Node[] {
 }
 
 // The line a stopped run ends with: `stopped` in the error tone, the reason
-// after it in the secondary one (design/wireframes.md, FR-069).
+// after it in the secondary one (design/terminal/wireframes.md, TERM-069).
 export function stoppedLine(message: string): Node {
   const at = message.indexOf(':');
   const children = at < 0 ? [text(message, 'error')] : [text(message.slice(0, at), 'error'), text(message.slice(at), 'secondary')];
   return { kind: 'line', children, req: 'stopped' };
 }
 
-// A limit's own message, which FR-069's site text replaces.
+// A limit's own message, which TERM-069's site text replaces.
 const LIMIT_MESSAGE = /^bash: (?:.*: )?(?:execution exceeded execution deadline|too many commands executed|output size limit exceeded|total output size exceeded)/;
 
 function stderrNodes(result: ShownResult, context: MapContext): Node[] {
@@ -110,7 +110,7 @@ function stderrNodes(result: ShownResult, context: MapContext): Node[] {
   return nodes;
 }
 
-// The run's block, and what the status region says (FR-028).
+// The run's block, and what the status region says (TERM-028).
 export function mapOutput(result: ShownResult, typed: string, context: MapContext): { block: Block; announce: Announcement } {
   const block: Node[] = [];
   let recordedOnly = true;
@@ -118,7 +118,7 @@ export function mapOutput(result: ShownResult, typed: string, context: MapContex
   const textOut = (value: string) => {
     const each = lines(value);
     // A long run is one text node, which wraps and selects the same, as two
-    // elements a line hold up the page (FR-069, T313).
+    // elements a line hold up the page (TERM-069).
     for (const entry of each.length > LONG_RUN ? [each.join('\n')] : each) {
       block.push(stdoutLine(entry));
       recordedOnly = false;
@@ -138,7 +138,7 @@ export function mapOutput(result: ShownResult, typed: string, context: MapContex
   if (result.end === 'limit' && result.limit !== undefined) {
     const stopped = context.text.terminal.replies.stopped[result.limit];
     block.push(stoppedLine(stopped));
-    // A stopped line is announced by its "stopped" text alone (FR-028).
+    // A stopped line is announced by its "stopped" text alone (TERM-028).
     return { block, announce: { full: stopped } };
   }
 

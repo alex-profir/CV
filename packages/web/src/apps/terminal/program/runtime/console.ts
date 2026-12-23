@@ -1,4 +1,4 @@
-// `console` and the program's two streams (009 research R7, R9, FR-011): text by
+// `console` and the program's two streams (terminal-node research R7, R9, NODE-011): text by
 // stream name on the port, at once, as it is written. The page's own count is what
 // really stops a program.
 import { format, formatWithOptions, inspect } from 'node-inspect-extracted';

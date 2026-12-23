@@ -1,4 +1,4 @@
-// Open (010-files-app design D19, FR-051): the Playground's dialog for a code
+// Open (design/files/wireframes.md, FILES-051): the Playground's dialog for a code
 // file. The place, then its folders and code files only, the site's folders
 // with a lock and not opened; a file is chosen, then Open or a double click
 // opens it. Escape and Cancel leave it; focus goes back where it was, or to
@@ -45,7 +45,7 @@ export function Open({ start, onOpen, onCancel, home }: OpenProps) {
   };
   return (
     <div className="files-scrim">
-      <div className="files-dialog files-save-as" role="dialog" aria-labelledby={`${id}-heading`} data-req="010-files-app-FR-050 010-files-app-FR-051" onKeyDown={onKeyDown}>
+      <div className="files-dialog files-save-as" role="dialog" aria-labelledby={`${id}-heading`} data-req="FILES-050 FILES-051" onKeyDown={onKeyDown}>
         <h2 id={`${id}-heading`}>{filesText.open}</h2>
         <p className="files-save-as-place">{placeOf(folder)}</p>
         <ul ref={list} className="files-save-as-list" aria-label={placeOf(folder)}>

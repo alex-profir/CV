@@ -1,4 +1,4 @@
-// Going back (FR-003, contracts/inspector.md The spec view and The app's
+// Going back (INSPECT-003, inspector contracts/inspector.md The spec view and The app's
 // menu): "Back to [view]" and the menu's same command bring the app back
 // exactly as it was, and "Show specs" works again afterwards.
 import { describe, expect, test, vi } from 'vitest';
@@ -38,7 +38,7 @@ const vimState = (page: Page) =>
     };
   });
 
-describe('007-requirement-inspector-FR-003: Back brings the CV back at the same scroll position (SC-011)', () => {
+describe('INSPECT-003: Back brings the CV back at the same scroll position', () => {
   for (const shell of SHELLS) {
     test(`${shell}: the CV scrolled to 1,200 px is at 1,200 px after Back`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);
@@ -54,7 +54,7 @@ describe('007-requirement-inspector-FR-003: Back brings the CV back at the same 
   }
 });
 
-describe('007-requirement-inspector-FR-003: Back brings the Terminal back as it was (SC-011)', () => {
+describe('INSPECT-003: Back brings the Terminal back as it was', () => {
   test('after help, ls and a draft, the output, the draft and the history by Up are the same after Back', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await openTerminal(page, 'desktop');
@@ -111,7 +111,7 @@ describe('007-requirement-inspector-FR-003: Back brings the Terminal back as it 
   });
 });
 
-describe('007-requirement-inspector-FR-003: the menu holds Back to CV while the specs show', () => {
+describe('INSPECT-003: the menu holds Back to CV while the specs show', () => {
   test('the CV menu reads Back to CV in place of Show specs, and choosing it goes back', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await showSpecs(page, 'cv', 'desktop');
@@ -129,7 +129,7 @@ describe('007-requirement-inspector-FR-003: the menu holds Back to CV while the 
   });
 });
 
-describe('007-requirement-inspector-FR-003: "Show specs" shows the specs again after Back', () => {
+describe('INSPECT-003: "Show specs" shows the specs again after Back', () => {
   for (const shell of SHELLS) {
     test(`${shell}: Show specs, Back, then Show specs again`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);
@@ -146,7 +146,7 @@ describe('007-requirement-inspector-FR-003: "Show specs" shows the specs again a
   }
 });
 
-describe('007-requirement-inspector-FR-003: the browser\'s Back on a phone goes home from the specs, as from the app', () => {
+describe('INSPECT-003: the browser\'s Back on a phone goes home from the specs, as from the app', () => {
   test('Back while the CV shows its specs goes home, and opening the CV again shows the specs', async () => {
     const page = await openShell(SHELL_PAGE.mobile);
     // Start on an empty page, so a Back that left the site would land there.

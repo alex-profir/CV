@@ -2,7 +2,7 @@ import { definitionSyntax, lexer } from 'css-tree';
 import type { DSNode } from 'css-tree';
 
 // What a property's value can hold, which decides whether a bare keyword or a
-// plain number there is a design value (research R14, R15).
+// plain number there is a design value (tokens research R14, R15).
 export type Capabilities = { color: boolean; easing: boolean; lineWidth: boolean; fontSize: boolean; length: boolean; time: boolean };
 
 const ALL: Capabilities = { color: true, easing: true, lineWidth: true, fontSize: true, length: true, time: true };

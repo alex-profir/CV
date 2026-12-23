@@ -1,11 +1,11 @@
-// Tab's completer (006 research R43, contracts/shell-worker.md): given the
+// Tab's completer (terminal research R43, terminal contracts/shell-worker.md): given the
 // line, the cursor and the shell's state, what bash's readline would insert
 // and the full list of matches. Pure over the small file system it is given,
-// so it is tested in Node and against bash itself (research R45).
+// so it is tested in Node and against bash itself (terminal research R45).
 import { QUOTED } from '../engine/block.ts';
 import type { CompleteRequest, Completion, CompletionMatch } from './protocol.ts';
 
-// `open` as the line's command, and the names it takes (010-files-app FR-041).
+// `open` as the line's command, and the names it takes (FILES-041).
 const OPEN_LEAD = /(?:^|[;&|(]\s*)open\s+$/;
 const OPEN_NAMES = ['cv', 'playground', 'about', 'files'];
 
@@ -102,7 +102,7 @@ function commonPrefix(names: readonly string[]): string {
 
 // Whether the word starting after `before` is a command's first word.
 function inCommandPosition(before: string): boolean {
-  // An assignment's value (T329).
+  // An assignment's value.
   if (before.endsWith('=')) return false;
   const text = before.trimEnd();
   if (text === '') return true;
@@ -112,7 +112,7 @@ function inCommandPosition(before: string): boolean {
   // A word after assignments is a command's first word.
   if (/^[A-Za-z_]\w*\+?=/.test(last)) return inCommandPosition(text.slice(0, -last.length));
   // After `if` or `then` too: readline knows no keywords, only what separates
-  // commands, `{` among them (T393).
+  // commands, `{` among them.
   return false;
 }
 
@@ -167,9 +167,9 @@ export async function complete(request: CompleteRequest, sources: CompleteSource
     return common === typed ? none(matches) : { ...none(matches), insert: `${lead}${common}` };
   }
 
-  // A word with a pattern in it: what it matches, if that's one name (T301).
+  // A word with a pattern in it: what it matches, if that's one name.
   if (GLOB.test(raw) && quote === null) {
-    // A final slash keeps the pattern's folders (T393).
+    // A final slash keeps the pattern's folders.
     const slashed = raw.endsWith('/');
     const typedPattern = slashed ? raw.slice(0, -1) : raw;
     const cut = typedPattern.lastIndexOf('/') + 1;
@@ -214,7 +214,7 @@ export async function complete(request: CompleteRequest, sources: CompleteSource
     // A command's first word with a path in it: only what can run or be
     // entered, and the visitor's and the site's files don't run.
     if (first) matches = matches.filter((match) => match.folder);
-    // `open` takes the apps' names too (010-files-app FR-041).
+    // `open` takes the apps' names too (FILES-041).
     else if (!pathWord && OPEN_LEAD.test(position)) {
       const listed = new Set(matches.map(bare));
       for (const app of OPEN_NAMES) if (app.startsWith(typedBase) && !listed.has(app)) matches.push({ name: app, folder: false });

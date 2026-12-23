@@ -1,5 +1,5 @@
-// An example of the Running group (research R20, FR-028). Its title,
-// description and comments are site text with no CV fact (FR-031).
+// An example of the Running group (playground research R20, PLAY-028). Its title,
+// description and comments are site text with no CV fact (PLAY-031).
 import type { Example } from './types.ts';
 
 export const timersAndPromises: Example = {

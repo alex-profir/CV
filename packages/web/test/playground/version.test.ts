@@ -1,4 +1,4 @@
-// The TypeScript version the Playground runs (spec US1): the status bar
+// The TypeScript version the Playground runs: the status bar
 // shows the bundled TypeScript's own version, read from the engine, never
 // written in the site's source.
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe('008-typescript-playground-FR-012: the status bar names the TypeScript version the engine runs', () => {
+describe('PLAY-012: the status bar names the TypeScript version the engine runs', () => {
   test("the engine manifest's version is the bundled TypeScript's", () => {
     const manifest = engineManifest(builtSite());
     expect(manifest.typescript).toBe(ts.version);

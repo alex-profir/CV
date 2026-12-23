@@ -1,5 +1,5 @@
 // `npm run token-output`: writes the derived output from the two token
-// sources (research R10). The only command in this feature that writes a
+// sources (tokens research R10). The only token command that writes a
 // file, and it writes only the two generated files.
 import fs from 'node:fs';
 import path from 'node:path';

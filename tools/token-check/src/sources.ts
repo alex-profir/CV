@@ -10,7 +10,7 @@ export type SourceKind = 'export' | 'motion';
 // One part of a token's name, with the key it was written in.
 export type NamePart = { text: string; key: Location };
 
-// One token as written in one set (data-model.md, TokenDefinition).
+// One token as written in one set (tokens data-model.md, TokenDefinition).
 export type Definition = {
   source: SourceKind;
   name: string;
@@ -41,7 +41,7 @@ export type ThemeRead = {
   at: Location;
 };
 
-// The result of reading one token source (data-model.md, SourceRead).
+// The result of reading one token source (tokens data-model.md, SourceRead).
 export type SourceRead = {
   source: SourceKind;
   file: string;
@@ -107,7 +107,7 @@ export function withArticle(type: string): string {
 }
 
 // Reads one source and checks its structure against what Penpot writes
-// (FR-013, FR-016, FR-043, research R3, R5).
+// (TOKENS-013, TOKENS-016, TOKENS-043, tokens research R3, R5).
 export function readSource(root: string, source: SourceKind): SourceRead {
   const file = SOURCE_FILES[source];
   const document = readDocument(root, file);
@@ -353,7 +353,7 @@ export function readSource(root: string, source: SourceKind): SourceRead {
   const rank = (set: string) => (order.includes(set) ? order.indexOf(set) : order.length);
   read.sets = [...sets.values()].sort((a, b) => rank(a.name) - rank(b.name));
 
-  // The same name twice in one set (FR-016).
+  // The same name twice in one set (TOKENS-016).
   for (const set of read.sets) {
     const byName = new Map<string, Definition[]>();
     for (const definition of set.definitions) byName.set(definition.name, [...(byName.get(definition.name) ?? []), definition]);

@@ -1,4 +1,4 @@
-/* Files' icon (010-files-app design, FR-001), in the os script's style sheet:
+/* Files' icon (design/files/review.md, FILES-001), in the os script's style sheet:
    the dock and the home screen show it before Files' bundle has loaded. */
 .files-glyph .files-tile {
   rx: var(--token-radius-icon);
@@ -36,7 +36,7 @@
   }
 }
 
-/* Files couldn't load (design D22, P14): D15's notice form, here because
+/* Files couldn't load (design/files/wireframes.md): a notice's form, here because
    Files' own style sheet may not have loaded either. */
 .files-failed {
   display: flex;

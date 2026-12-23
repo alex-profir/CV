@@ -1,4 +1,4 @@
-// Errors in Node's form (009 contracts/commands.md Formats, research R5): the
+// Errors in Node's form (terminal-node contracts/commands.md Formats, terminal-node research R5): the
 // visitor's file, line and code, a marker, the name, message and stack, then the
 // version line, with a status that says it failed.
 import { describe, expect, test } from 'vitest';
@@ -10,7 +10,7 @@ const end = (status: number) => (run: { messages: Record<string, unknown>[] }) =
 // Text from the real Node, with its temporary folder as the home folder.
 const fromNode = (text: string) => text.replace(/\S*\/cv-parity-[^/\s]+/g, HOME).replace(/\S*\/private\/\S*cv-parity-[^/\s]+/g, HOME);
 
-describe('009-terminal-node-FR-017: a thrown error prints as Node prints it', () => {
+describe('NODE-017: a thrown error prints as Node prints it', () => {
   const BAD = "console.log('before');\nfunction foo() {\n  throw new Error('x');\n}\nfoo();\nconsole.log('after');\n";
 
   test('the file and line, the code, ^ under the place, name, message, stack and the version line, with status 1', async () => {
@@ -64,7 +64,7 @@ describe('009-terminal-node-FR-017: a thrown error prints as Node prints it', ()
   });
 });
 
-describe('009-terminal-node-FR-018: a syntax error prints the same form, with none of the program run', () => {
+describe('NODE-018: a syntax error prints the same form, with none of the program run', () => {
   test('at the right line, with the code and a marker', async () => {
     const run = await runProgram(script("console.log('ran');\nlet x = ;\n", 'syn.js'));
     expect(run.exit).toBe(1);
@@ -95,7 +95,7 @@ describe('009-terminal-node-FR-018: a syntax error prints the same form, with no
   });
 });
 
-describe('009-terminal-node-FR-019: what nothing caught', () => {
+describe('NODE-019: what nothing caught', () => {
   test('an unhandled rejection ends the program, with status 1', async () => {
     const here = await runProgram(script("Promise.reject(new Error('no'));\nsetInterval(() => {}, 1000);\n"));
     expect(here.exit).toBe(1);
@@ -141,7 +141,7 @@ describe('009-terminal-node-FR-019: what nothing caught', () => {
   });
 });
 
-describe('009-terminal-node-FR-020: what cannot be found', () => {
+describe('NODE-020: what cannot be found', () => {
   test('`node missing.js` gives `Cannot find module`, status 1', async () => {
     const run = await runProgram(script('', 'there.js'), {});
     expect(run.exit).toBe(0);
@@ -180,7 +180,7 @@ describe('009-terminal-node-FR-020: what cannot be found', () => {
   });
 });
 
-describe('009-terminal-node-FR-017 and 009-terminal-node-FR-020: a file with a space in its path', () => {
+describe('NODE-017 and NODE-020: a file with a space in its path', () => {
   const BAD = "console.log('before');\nthrow new Error('sp');\n";
 
   test.each([['my file.js'], ["it's %20 here.js"]])('%s shows the same form as any other', async (name) => {
@@ -195,7 +195,7 @@ describe('009-terminal-node-FR-017 and 009-terminal-node-FR-020: a file with a s
   });
 });
 
-describe('009-terminal-node-FR-020: the runtime\'s names stay out of stack lines', () => {
+describe('NODE-020: the runtime\'s names stay out of stack lines', () => {
   test("a SIGINT handler's frame is process's, as Node has it", async () => {
     const run = await runProgram(evaluate("process.on('SIGINT', () => { throw new Error('x'); }); console.log('ready'); setInterval(() => {}, 1000);"), { signals: [{ afterOutput: 'ready' }] });
     expect(run.stderr).toMatch(/\n {4}at process\.<anonymous> \(\[eval\]:1:\d+\)/);

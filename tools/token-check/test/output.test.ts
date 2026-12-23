@@ -30,7 +30,7 @@ function declaration(ts: string, name: string): string {
   return ts.slice(start, ts.indexOf(' as const;', start));
 }
 
-describe('003-design-tokens-FR-005: derived output is produced from the sources and reported when stale', () => {
+describe('TOKENS-005: derived output is produced from the sources and reported when stale', () => {
   test('a committed CSS file with one byte changed is stale', () => {
     const root = tokenProject();
     const css = readFile(root, OUTPUT_CSS_FILE).replace('#1f1d1a', '#1f1d1b');
@@ -83,7 +83,7 @@ describe('003-design-tokens-FR-005: derived output is produced from the sources 
   });
 });
 
-describe('003-design-tokens-FR-019: code reads transparency unchanged', () => {
+describe('TOKENS-019: code reads transparency unchanged', () => {
   test('a hex color with alpha is written as it is, and rgba() around a hex becomes rgb()', () => {
     const penpot = sample((value) => {
       value.light.color.overlay = token('#00000080', 'color');
@@ -95,7 +95,7 @@ describe('003-design-tokens-FR-019: code reads transparency unchanged', () => {
   });
 });
 
-describe('003-design-tokens-FR-025: code gets a description of every name and type, from both sources', () => {
+describe('TOKENS-025: code gets a description of every name and type, from both sources', () => {
   test('tokenTypes lists every name with its type, in code-unit order, and nothing about sources', () => {
     const { ts } = outputFor(tokenProject())!;
     const types = declaration(ts, 'tokenTypes');
@@ -181,7 +181,7 @@ describe('003-design-tokens-FR-025: code gets a description of every name and ty
   });
 });
 
-describe('003-design-tokens-FR-052: breakpoints are custom properties and custom media', () => {
+describe('TOKENS-052: breakpoints are custom properties and custom media', () => {
   test('breakpoint.wide gives both', () => {
     const { css } = outputFor(tokenProject())!;
     expect(css).toContain('  --token-breakpoint-wide: 768px;\n');
@@ -189,7 +189,7 @@ describe('003-design-tokens-FR-052: breakpoints are custom properties and custom
   });
 });
 
-describe('003-design-tokens-FR-054: the output holds every theme, with the active one in :root', () => {
+describe('TOKENS-054: the output holds every theme, with the active one in :root', () => {
   test('the two-themes sample', async () => {
     const root = makeProject({});
     fs.cpSync(TWO_THEMES, root, { recursive: true });

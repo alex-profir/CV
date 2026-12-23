@@ -1,4 +1,4 @@
-// The logs' limits (spec US2): the latest 1,000 entries, the dropped ones
+// The logs' limits: the latest 1,000 entries, the dropped ones
 // counted, and long entries cut, with the editor responding meanwhile.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -25,7 +25,7 @@ const watchKeys = (page: Page) =>
     document.addEventListener('keydown', (event) => delays.push(performance.now() - event.timeStamp), true);
   });
 
-describe('008-typescript-playground-FR-044: the logs keep the latest 1,000 entries and cut long ones', () => {
+describe('PLAY-044: the logs keep the latest 1,000 entries and cut long ones', () => {
   test('5,000 lines keep the latest 1,000, and the note says how many were dropped', async () => {
     const page = await openPlaygroundPage();
     await start(page, 'for (let i = 0; i < 5000; i++) console.log(i);');
@@ -56,7 +56,7 @@ describe('008-typescript-playground-FR-044: the logs keep the latest 1,000 entri
 
   // Each loop stamps its entries, so the newest row shows how far behind the
   // page is: a queue that grew would show as an age that grows (it took the
-  // browser down at about 5.7 GB). (SC-005)
+  // browser down at about 5.7 GB). (PLAY-040)
   for (const [size, name] of chromium ? ([[10_000, '10,000'], [1_000, '1,000']] as const) : []) {
     test(`printing ${name} characters as fast as it can: the page keeps up, within its memory, and keys answer`, async () => {
       const page = await openPlaygroundPage();
@@ -107,7 +107,7 @@ describe('008-typescript-playground-FR-044: the logs keep the latest 1,000 entri
   }
 });
 
-describe('008-typescript-playground-FR-044: uncaught errors keep to the same limits', () => {
+describe('PLAY-044: uncaught errors keep to the same limits', () => {
   const lag = (page: Page) =>
     page.evaluate(() => {
       const scope = window as unknown as { lags: number[] };
@@ -121,7 +121,7 @@ describe('008-typescript-playground-FR-044: uncaught errors keep to the same lim
     });
 
   // A flood the page must keep up with, for 6 s: the timers throw a tick's
-  // worth, the rejections too, or both with a long message. (SC-005)
+  // worth, the rejections too, or both with a long message. (PLAY-040)
   const floods: [string, string][] = [
     ['200 throws a tick', 'function f() { for (let i = 0; i < 200; i++) setTimeout(() => { throw new Error("x"); }); setTimeout(f, 0); }\nf();'],
     ['2,000 throws a tick of 9,000 characters', 'const m = "x".repeat(9000);\nfunction f() { for (let i = 0; i < 2000; i++) setTimeout(() => { throw new Error(m); }); setTimeout(f, 0); }\nf();'],
@@ -169,7 +169,7 @@ describe('008-typescript-playground-FR-044: uncaught errors keep to the same lim
   });
 });
 
-describe('008-typescript-playground-FR-040: a flood of the worker\'s own messages reaches nothing', () => {
+describe('PLAY-040: a flood of the worker\'s own messages reaches nothing', () => {
   for (const [name, code] of [
     ['while (true) postMessage(1)', 'while (true) postMessage(1);'],
     ['a long string, as fast as it can', 'const s = "x".repeat(1000);\nwhile (true) postMessage(s);'],
@@ -214,7 +214,7 @@ describe('008-typescript-playground-FR-040: a flood of the worker\'s own message
   });
 });
 
-describe('008-typescript-playground-FR-040: requests start by the clock, so a loop of them leaves the page answering', () => {
+describe('PLAY-040: requests start by the clock, so a loop of them leaves the page answering', () => {
   const loops: [string, string][] = [
     ['fetch of data: without end', 'while (true) fetch("data:text/plain,hi");'],
     ['2,000 fetches of data: a tick', 'function f() { for (let i = 0; i < 2000; i++) fetch("data:text/plain,hi"); setTimeout(f, 0); }\nf();'],
@@ -222,7 +222,7 @@ describe('008-typescript-playground-FR-040: requests start by the clock, so a lo
     ['XMLHttpRequest of a closed port without end', 'while (true) { const x = new XMLHttpRequest(); x.open("GET", "http://127.0.0.1:1/x"); x.send(); }'],
   ];
   for (const [name, code] of loops) {
-    test(`${name}: keys answer within SC-005's 100 ms`, async () => {
+    test(`${name}: keys answer within PLAY-040's 100 ms`, async () => {
       const page = await openPlaygroundPage();
       await start(page, code);
       await watchKeys(page);

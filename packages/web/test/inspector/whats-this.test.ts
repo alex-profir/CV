@@ -1,4 +1,4 @@
-// "What's this?" (FR-009, contracts/inspector.md The spec view): a toggle in
+// "What's this?" (INSPECT-009, inspector contracts/inspector.md The spec view): a toggle in
 // the spec view's bar opens a panel above the heading, with the same site
 // text in every view and a link to the repository; it starts closed.
 import { describe, expect, test, vi } from 'vitest';
@@ -60,7 +60,7 @@ const boxIn = (page: Page, view: InspectorView, shell: InspectorShell, selector:
 
 const meet = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-describe('007-requirement-inspector-FR-009: "What\'s this?" opens and closes a panel above the heading', () => {
+describe('INSPECT-009: "What\'s this?" opens and closes a panel above the heading', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`${shell}: it toggles aria-expanded and the panel, which pushes the heading down by its height and covers nothing`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);
@@ -103,7 +103,7 @@ describe('007-requirement-inspector-FR-009: "What\'s this?" opens and closes a p
   }
 });
 
-describe('007-requirement-inspector-FR-009: the panel holds the same site text in every view, and links to the repository', () => {
+describe('INSPECT-009: the panel holds the same site text in every view, and links to the repository', () => {
   test('in the CV, Terminal and About views its text is siteText.inspector.whatsThis, and its link siteData.repository', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const read: Awaited<ReturnType<typeof readPanel>>[] = [];

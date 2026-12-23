@@ -1,4 +1,4 @@
-// `fs` on the program's own copy (009 research R10): its names in each form, what a
+// `fs` on the program's own copy (terminal-node research R10): its names in each form, what a
 // program sees of its writes, and the Terminal's rules in Node's errors.
 import { describe, expect, test } from 'vitest';
 import type { ProgramRequest, SnapshotEntry } from '../../../../src/apps/terminal/program/messages.ts';
@@ -113,7 +113,7 @@ const PROMISES = `const fs = require('fs/promises');
 })();
 `;
 
-describe('009-terminal-node-FR-013: every name of fs, as Node has it', () => {
+describe('NODE-013: every name of fs, as Node has it', () => {
   test('in the sync form', () => same(SYNC));
   test('in the callback form', () => same(CALLBACKS));
   test('in the promise form', () => same(PROMISES));
@@ -134,7 +134,7 @@ for (const work of [() => fs.readFileSync('gone'), () => fs.mkdirSync('a/b/c'), 
   });
 });
 
-describe('009-terminal-node-FR-029: the Terminal\'s rules', () => {
+describe('NODE-029: the Terminal\'s rules', () => {
   test('a program sees its own writes at once, and the file as it started', async () => {
     const run = await output(`${EACH}console.log(fs.readFileSync('there.txt', 'utf8'));\nfs.writeFileSync('there.txt', 'new');\nconsole.log(fs.readFileSync('there.txt', 'utf8'));\n`, { 'there.txt': 'old' });
     expect(run.stdout).toBe('old\nnew\n');
@@ -175,15 +175,15 @@ describe('009-terminal-node-FR-029: the Terminal\'s rules', () => {
     const entries: SnapshotEntry[] = [{ path: HOME, kind: 'folder', owner: 'guest', protected: false }, { path: `${HOME}/b.bin`, kind: 'file', owner: 'guest', protected: false, text: 'ÿ\u0000þ', binary: true }];
     const run = await runProgram({ ...request({}), script: `${HOME}/main.js`, files: { entries: [...entries, { path: `${HOME}/main.js`, kind: 'file', owner: 'guest', protected: false, text: `${EACH}console.log(fs.readFileSync('b.bin'));\nfs.writeFileSync('c.bin', Buffer.from([0xff, 0x01]));\nconsole.log(fs.readFileSync('c.bin'));\n` }], bytes: 0 } });
     expect(run.stdout).toBe('<Buffer ff 00 fe>\n<Buffer ff 01>\n');
-    // `time` since 010-files-app FR-063 (research R7).
+    // `time` since FILES-020 (files research R7).
     expect(run.messages).toContainEqual({ file: `${HOME}/c.bin`, text: 'ÿ\u0001', binary: true, time: expect.any(Number) });
   });
 });
 
-describe('009-terminal-node-FR-030: each change is sent at once, as a whole', () => {
+describe('NODE-030: each change is sent at once, as a whole', () => {
   test('files as their whole new text or a removal, folders as made or removed', async () => {
     const run = await output(`${EACH}fs.writeFileSync('a', 'one');\nfs.appendFileSync('a', ' two');\nfs.mkdirSync('d');\nfs.unlinkSync('a');\nfs.rmdirSync('d');\n`);
-    // A written file's `time` since 010-files-app FR-063 (research R7).
+    // A written file's `time` since FILES-020 (files research R7).
     expect(run.messages.filter((each) => 'file' in each || 'folder' in each)).toEqual([
       { file: `${HOME}/a`, text: 'one', time: expect.any(Number) },
       { file: `${HOME}/a`, text: 'one two', time: expect.any(Number) },
@@ -194,7 +194,7 @@ describe('009-terminal-node-FR-030: each change is sent at once, as a whole', ()
   });
 });
 
-describe('009-terminal-node-FR-029: a limit reached by honest use', () => {
+describe('NODE-029: a limit reached by honest use', () => {
   test('making and removing many files holds nothing and ends as it should', async () => {
     const run = await runProgram(script("const fs = require('fs');\nfor (let i = 0; i < 20000; i++) { fs.writeFileSync('z' + i, ''); fs.unlinkSync('z' + i); }\nconsole.log('done');\n"), { timeoutMs: 30_000 });
     expect(run.stdout).toBe('done\n');
@@ -213,7 +213,7 @@ describe('009-terminal-node-FR-029: a limit reached by honest use', () => {
   }, 40_000);
 });
 
-describe('009-terminal-node-FR-029 and 009-terminal-node-FR-013: moving a folder', () => {
+describe('NODE-029 and NODE-013: moving a folder', () => {
   const SOURCE = "const fs = require('fs');\nfs.mkdirSync('s');\ntry { fs.renameSync('s', 's/t'); } catch (error) { console.log(error.code, error.syscall, error.path, error.dest, error.message); }\nconsole.log(fs.readdirSync('s'));\n";
 
   test('into itself is refused with EINVAL, as Node refuses it, and changes nothing', async () => {
@@ -225,7 +225,7 @@ describe('009-terminal-node-FR-029 and 009-terminal-node-FR-013: moving a folder
   });
 });
 
-describe('009-terminal-node-FR-029: outside the home and temporary folders', () => {
+describe('NODE-029: outside the home and temporary folders', () => {
   const BIN: SnapshotEntry = { path: '/bin', kind: 'folder', owner: 'root', protected: true };
   const LS: SnapshotEntry = { path: '/bin/ls', kind: 'file', owner: 'root', protected: true, text: 'stub' };
 
@@ -236,7 +236,7 @@ describe('009-terminal-node-FR-029: outside the home and temporary folders', () 
   });
 });
 
-describe('010-files-app-FR-024: the page’s changes reach a running program', () => {
+describe('FILES-024: the page’s changes reach a running program', () => {
   test('a `files` message is applied before its next file call, and nothing of it is sent back', async () => {
     const source = `const fs = require('fs');
 console.log('ready');

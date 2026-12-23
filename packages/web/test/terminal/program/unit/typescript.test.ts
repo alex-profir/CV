@@ -1,4 +1,4 @@
-// TypeScript's copy for a program (009 research R12), with a fake loader's world.
+// TypeScript's copy for a program (terminal-node research R12), with a fake loader's world.
 import { describe, expect, test, vi } from 'vitest';
 import { compileProgram, compileRequest, needsCompiler } from '../../../../src/apps/terminal/program/typescript.ts';
 import type { CompilerWorker } from '../../../../src/apps/terminal/program/typescript.ts';
@@ -70,7 +70,7 @@ function world(options: { stored?: EngineManifest | null; older?: { hash: string
 
 const NEVER = new AbortController().signal;
 
-describe('009-terminal-node-FR-037: TypeScript comes from the Playground\'s copy', () => {
+describe('NODE-037: TypeScript comes from the Playground\'s copy', () => {
   test('an existing current copy downloads nothing, reports nothing and opens nothing', async () => {
     const { env, requests, linkStyle, importModule, workers } = world({ stored: MANIFEST });
     const progress: number[] = [];
@@ -125,7 +125,7 @@ describe('009-terminal-node-FR-037: TypeScript comes from the Playground\'s copy
   });
 });
 
-describe('009-terminal-node-FR-002 and 009-terminal-node-FR-001: the script, whichever way it is named', () => {
+describe('NODE-002 and NODE-001: the script, whichever way it is named', () => {
   const entries = (...names: string[]): ProgramRequest['files'] => ({ bytes: 0, entries: names.map((path) => (path.endsWith('/') ? { path: path.slice(0, -1), kind: 'folder' as const, owner: 'guest' as const, protected: false } : { path, kind: 'file' as const, owner: 'guest' as const, protected: false, text: 'x' })) });
 
   test('ts-node checks the file it runs, named without its extension', () => {
@@ -156,7 +156,7 @@ describe('009-terminal-node-FR-002 and 009-terminal-node-FR-001: the script, whi
   });
 });
 
-describe('009-terminal-node-FR-002: what is sent to be compiled', () => {
+describe('NODE-002: what is sent to be compiled', () => {
   test('text files and the types; ts-node checks, node strips', () => {
     const sent = compileRequest(REQUEST, 'the types');
     expect(sent).toEqual({ root: '/home/guest/a.ts', mode: 'check', files: { [NODE_TYPES]: 'the types', '/home/guest/a.ts': 'x' } });

@@ -1,5 +1,5 @@
-// The inspector part (007 contracts/cli.md Parts, research R15, FR-012,
-// FR-013, FR-030, SC-003, SC-004, SC-011): in each shell, each view's specs
+// The inspector part (inspector contracts/cli.md Parts, inspector research R15, INSPECT-012,
+// INSPECT-013, INSPECT-030, INSPECT-006, INSPECT-007, INSPECT-003): in each shell, each view's specs
 // are shown as a visitor shows them and compared with the requirement data
 // the check reads from the repository itself: the requirements listed and
 // their order, each group's number, title, status and count, each
@@ -60,14 +60,14 @@ const normal = (value: string) => value.replace(/\s+/g, ' ').trim();
 
 // An Inline tree's text, as the page shows it.
 export function inlineText(nodes: readonly Inline[]): string {
-  return normal(nodes.map((node) => ('children' in node ? inlineText(node.children) : node.text)).join(''));
+  return normal(nodes.map((node) => ('children' in node ? inlineText(node.children) : node.kind === 'ref' ? node.id : node.text)).join(''));
 }
 
 // ---- Reading the page -------------------------------------------------------
 
 type ShownTest = { name: string; place: string; href: string | null };
-type ShownRequirement = { fullId: string; text: string; specLine: string | null; textLinks: (string | null)[]; tests: ShownTest[] };
-type ShownGroup = { feature: string; number: string; title: string; status: string; notShown: string | null; openSpec: string | null; requirements: ShownRequirement[] };
+type ShownRequirement = { id: string; text: string; specLine: string | null; textLinks: (string | null)[]; tests: ShownTest[] };
+type ShownGroup = { area: string; title: string; planned: string | null; notShown: string | null; openSpec: string | null; requirements: ShownRequirement[] };
 type ShownView = { build: { text: string; href: string | null } | null; groups: ShownGroup[] };
 
 const readView = (page: Page, view: InspectorView): Promise<ShownView> =>
@@ -79,14 +79,13 @@ const readView = (page: Page, view: InspectorView): Promise<ShownView> =>
     return {
       build: build === null ? null : { text: words(build), href: href(build) },
       groups: [...root.querySelectorAll('section.spec-group')].map((group) => ({
-        feature: group.getAttribute('data-feature') ?? '',
-        number: words(group.querySelector('.spec-number')),
+        area: group.getAttribute('data-area') ?? '',
         title: words(group.querySelector('.spec-title')),
-        status: words(group.querySelector('.status')),
+        planned: group.querySelector('.planned') === null ? null : words(group.querySelector('.planned')),
         notShown: group.querySelector('.not-shown') === null ? null : words(group.querySelector('.not-shown')),
         openSpec: href(group.querySelector('.open-spec')),
         requirements: [...group.querySelectorAll('li.requirement')].map((item) => ({
-          fullId: item.getAttribute('data-id') ?? '',
+          id: item.getAttribute('data-id') ?? '',
           text: words(item.querySelector('.requirement-text')),
           specLine: href(item.querySelector('.spec-line')),
           textLinks: [...item.querySelectorAll('.requirement-text a')].map(href),
@@ -133,7 +132,7 @@ function textHrefs(nodes: readonly Inline[], repository: string | undefined, com
       case 'file':
         return [...(repository === undefined ? [] : [fileUrl(repository, commit, node.path)]), ...textHrefs(node.children, repository, commit)];
       case 'ref':
-        return repository === undefined ? [] : [fileUrl(repository, commit, specFile(node.feature), node.line)];
+        return repository === undefined ? [] : [fileUrl(repository, commit, specFile(node.area), node.line)];
       case 'strong':
       case 'em':
       case 's':
@@ -151,16 +150,16 @@ export function compareView(view: InspectorView, shown: ShownView, { data, repos
   const add = (type: string, subject: string, detail: string) => found.push({ type, subject, detail });
   const model = deriveView(data, view, view === 'about' ? text.shellName : viewName(view));
   const { commit } = data.version;
-  const expectedIds = model.groups.flatMap((group) => group.requirements.map((requirement) => requirement.fullId));
-  const shownIds = shown.groups.flatMap((group) => group.requirements.map((requirement) => requirement.fullId));
+  const expectedIds = model.groups.flatMap((group) => group.requirements.map((requirement) => requirement.id));
+  const shownIds = shown.groups.flatMap((group) => group.requirements.map((requirement) => requirement.id));
 
-  // The requirements listed, and their order (FR-006, FR-030).
+  // The requirements listed, and their order (INSPECT-006, INSPECT-030).
   for (const id of expectedIds) if (!shownIds.includes(id)) add('missing-requirement', id, `${carrier(view)} carries it, but ${view === 'about' ? "About this site's view" : 'its spec view'} doesn't list it`);
   for (const id of shownIds) if (!expectedIds.includes(id)) add('extra-requirement', id, `listed in ${listName(view)}, but ${carrier(view)} doesn't carry it`);
   const common = shownIds.filter((id) => expectedIds.includes(id));
   const wanted = expectedIds.filter((id) => shownIds.includes(id));
   const at = common.findIndex((id, index) => id !== wanted[index]);
-  if (at >= 0) add('out-of-order', common[at]!, `listed where ${listName(view)} should list ${wanted[at]}, by spec number then ID`);
+  if (at >= 0) add('out-of-order', common[at]!, `listed where ${listName(view)} should list ${wanted[at]}, by spec then ID`);
 
   // The build line: the short commit, linked to it.
   const build = shown.build;
@@ -169,49 +168,50 @@ export function compareView(view: InspectorView, shown: ShownView, { data, repos
 
   for (const group of model.groups) {
     const { spec } = group;
-    const shownGroup = shown.groups.find((candidate) => candidate.feature === spec.feature);
+    const shownGroup = shown.groups.find((candidate) => candidate.area === spec.area);
     if (shownGroup === undefined) continue;
-    const status = spec.status === 'Approved' ? text.approved : text.draft;
-    if (shownGroup.number !== spec.number || shownGroup.title !== normal(spec.title) || shownGroup.status.toLowerCase() !== status.toLowerCase()) {
-      add('text-mismatch', spec.feature, `the group reads "${shownGroup.number} ${shownGroup.title}, ${shownGroup.status}", the spec is "${spec.number} ${normal(spec.title)}, ${status}"`);
+    const planned = spec.planned === 0 ? null : fill(text.planned, { n: spec.planned });
+    if (shownGroup.title !== normal(spec.title) || shownGroup.planned?.toLowerCase() !== planned?.toLowerCase()) {
+      const reads = (title: string, count: string | null) => `"${title}${count === null ? '' : `, ${count}`}"`;
+      add('text-mismatch', spec.area, `the group reads ${reads(shownGroup.title, shownGroup.planned)}, the spec is ${reads(normal(spec.title), planned)}`);
     }
-    // The count of the spec's requirements the view leaves out (FR-006).
+    // The count of the spec's requirements the view leaves out (INSPECT-006).
     const count = group.notShown === 0 ? null : fill(counted(text.notShown, group.notShown), { n: group.notShown });
     if (shownGroup.notShown !== count) {
       const said = shownGroup.notShown === null ? 'shows no count' : `says ${/\d+/.exec(shownGroup.notShown)?.[0] ?? shownGroup.notShown} more requirements aren't shown`;
-      add('wrong-count', spec.feature, `${said}, expected ${group.notShown === 0 ? 'none' : group.notShown}`);
+      add('wrong-count', spec.area, `${said}, expected ${group.notShown === 0 ? 'none' : group.notShown}`);
     }
     const open = linkDifference('Open the spec', shownGroup.openSpec, repository === undefined ? null : fileUrl(repository, commit, spec.file));
-    if (open !== null) add('link-mismatch', spec.feature, open);
+    if (open !== null) add('link-mismatch', spec.area, open);
 
     for (const record of group.requirements) {
-      const item = shownGroup.requirements.find((candidate) => candidate.fullId === record.fullId);
+      const item = shownGroup.requirements.find((candidate) => candidate.id === record.id);
       if (item === undefined) continue;
       const where = `${spec.file} line ${record.line}`;
-      // Its text, as the spec writes it (FR-007, FR-013, SC-004).
+      // Its text, as the spec writes it (INSPECT-007, INSPECT-013).
       const expectedText = inlineText(record.text);
-      if (item.text !== expectedText) add('text-mismatch', record.fullId, `differs from ${where} at "${partAt(item.text, expectedText)}"`);
-      // Its tests, as 001 counts them (FR-008).
+      if (item.text !== expectedText) add('text-mismatch', record.id, `differs from ${where} at "${partAt(item.text, expectedText)}"`);
+      // Its tests, as traceability counts them (INSPECT-008).
       const places = item.tests.map((test) => test.place);
       const counting = record.tests.map((test) => `${test.file}:${test.line}`);
       if (places.join('\n') !== counting.join('\n')) {
         const missing = counting.filter((place) => !places.includes(place));
         const extra = places.filter((place) => !counting.includes(place));
         const parts = [...(missing.length === 0 ? [] : [`missing ${missing.join(', ')}`]), ...(extra.length === 0 ? [] : [`not counted ${extra.join(', ')}`])];
-        add('tests-mismatch', record.fullId, `lists ${places.length} ${places.length === 1 ? 'test' : 'tests'}, 001 counts ${counting.length}${parts.length === 0 ? ', in another order' : ` (${parts.join('; ')})`}`);
+        add('tests-mismatch', record.id, `lists ${places.length} ${places.length === 1 ? 'test' : 'tests'}, the check counts ${counting.length}${parts.length === 0 ? ', in another order' : ` (${parts.join('; ')})`}`);
       } else {
         record.tests.forEach((test, index) => {
-          if (item.tests[index]!.name !== testName(test.name)) add('tests-mismatch', record.fullId, `names the test at ${counting[index]} "${item.tests[index]!.name}", 001 reads "${testName(test.name)}"`);
+          if (item.tests[index]!.name !== testName(test.name)) add('tests-mismatch', record.id, `names the test at ${counting[index]} "${item.tests[index]!.name}", the check reads "${testName(test.name)}"`);
         });
       }
-      // Its links: the spec line, each test and each link in its text (FR-010).
+      // Its links: the spec line, each test and each link in its text (INSPECT-010).
       const differences = [
         linkDifference('the spec link', item.specLine, repository === undefined ? null : fileUrl(repository, commit, spec.file, record.line)),
         ...record.tests.map((test, index) => (item.tests[index] === undefined ? null : linkDifference(`the link to ${test.file}:${test.line}`, item.tests[index]!.href, repository === undefined ? null : fileUrl(repository, commit, test.file, test.line)))),
       ];
       const hrefs = textHrefs(record.text, repository, commit);
       if (item.textLinks.join('\n') !== hrefs.join('\n')) differences.push(`the text links to ${item.textLinks.length === 0 ? 'nothing' : item.textLinks.join(', ')}, expected ${hrefs.length === 0 ? 'nothing' : hrefs.join(', ')}`);
-      for (const difference of differences) if (difference !== null) add('link-mismatch', record.fullId, difference);
+      for (const difference of differences) if (difference !== null) add('link-mismatch', record.id, difference);
     }
   }
   return found;
@@ -294,7 +294,7 @@ export async function inspectorViewProblems(page: Page, shell: Shell, view: Insp
   return found.map((problem) => ({ part: 'inspector', page: pageLabel, variant, ...problem }));
 }
 
-// ---- Every element's requirements (FR-012) --------------------------------
+// ---- Every element's requirements (INSPECT-012) --------------------------------
 
 // Every `data-req` in the page, with the element that carries it and the
 // app whose content holds it, if any.

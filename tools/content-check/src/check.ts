@@ -11,7 +11,7 @@ import type { Reference } from './site-data.ts';
 const STATES = { ok: 'checked', missing: 'missing', unreadable: 'unreadable' } as const satisfies Record<string, DocumentState>;
 
 // One field gets at most one problem of each type, whichever part found it
-// first (data-model.md, Problem rules). Separate occurrences, such as a key
+// first (content data-model.md, Problem rules). Separate occurrences, such as a key
 // fact written out twice in one file, stay separate problems.
 function unique(problems: Problem[]): Problem[] {
   const seen = new Set<string>();
@@ -24,7 +24,7 @@ function unique(problems: Problem[]): Problem[] {
   });
 }
 
-// One run of the check over a root directory (data-model.md, Check).
+// One run of the check over a root directory (content data-model.md, Check).
 export function runCheck(root: string): Report {
   const { schema: official } = loadOfficialSchema();
   const { schema: strict, formats } = deriveSchema(official);
@@ -46,7 +46,7 @@ export function runCheck(root: string): Report {
     checksNotRun.push('CV rules');
   }
 
-  // Rules that can't be used count as unreadable (data-model.md, DocumentRead).
+  // Rules that can't be used count as unreadable (content data-model.md, DocumentRead).
   let rulesState: DocumentState = STATES[rules.state];
   let references: Reference[] | undefined;
   const loaded = site.state === 'ok' && rules.state === 'ok' ? loadRules(rules) : undefined;
@@ -65,7 +65,7 @@ export function runCheck(root: string): Report {
   if (resume.state === 'ok' && references !== undefined) problems.push(...resolveReferences(references, site, resume));
   else checksNotRun.push('references');
 
-  // The key facts search (FR-022 to FR-025).
+  // The key facts search (CONTENT-022 to CONTENT-025).
   let factKinds: FactKind[] | null = null;
   let filesSearched = 0;
   let filesSkipped = 0;

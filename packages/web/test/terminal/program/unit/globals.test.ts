@@ -1,5 +1,5 @@
-// The globals (FR-012, contracts/node-api.md), `process.env` and `cwd` (FR-015),
-// standard input (FR-016) and no threads (FR-025).
+// The globals (NODE-012, terminal-node contracts/node-api.md), `process.env` and `cwd` (NODE-015),
+// standard input (NODE-016) and no threads (NODE-025).
 import { describe, expect, test } from 'vitest';
 import { evaluate, printing, request, runProgram } from './helpers/harness.ts';
 
@@ -9,7 +9,7 @@ const value = async (code: string, change: Parameters<typeof request>[1] = {}) =
   return JSON.parse(run.stdout);
 };
 
-describe('009-terminal-node-FR-012: the globals exist', () => {
+describe('NODE-012: the globals exist', () => {
   test.each(['console', 'process', 'Buffer', 'URL', 'URLSearchParams', 'TextEncoder', 'TextDecoder', 'structuredClone', 'performance', 'setTimeout', 'setInterval', 'setImmediate', 'queueMicrotask', 'clearTimeout', 'clearInterval', 'clearImmediate', 'global', 'globalThis'])('%s', async (name) => {
     const run = await runProgram(evaluate(`console.log(typeof ${name})`));
     expect(run.stdout.trim()).not.toBe('undefined');
@@ -47,7 +47,7 @@ describe('009-terminal-node-FR-012: the globals exist', () => {
   });
 });
 
-describe('009-terminal-node-FR-015: env and cwd start from the shell and hold inside', () => {
+describe('NODE-015: env and cwd start from the shell and hold inside', () => {
   test('from the request', async () => {
     expect(await value('[process.env.A, process.cwd()]', { env: { A: '1' }, cwd: '/home/guest/work' })).toEqual(['1', '/home/guest/work']);
   });
@@ -63,7 +63,7 @@ describe('009-terminal-node-FR-015: env and cwd start from the shell and hold in
   });
 });
 
-describe('009-terminal-node-FR-016: standard input reads as already ended', () => {
+describe('NODE-016: standard input reads as already ended', () => {
   test('end comes at once, with no data', async () => {
     const run = await runProgram(evaluate("process.stdin.on('data', () => console.log('data')); process.stdin.on('end', () => console.log('ended')); process.stdin.on('close', () => console.log('closed'));"));
     expect(run.stdout).toBe('ended\nclosed\n');
@@ -76,7 +76,7 @@ describe('009-terminal-node-FR-016: standard input reads as already ended', () =
   });
 });
 
-describe('009-terminal-node-FR-025: no threads', () => {
+describe('NODE-025: no threads', () => {
   test.each(['Worker', 'SharedWorker', 'importScripts'])('typeof %s is undefined', async (name) => {
     expect((await runProgram(evaluate(`console.log(typeof ${name})`))).stdout).toBe('undefined\n');
   });
@@ -88,14 +88,14 @@ describe('009-terminal-node-FR-025: no threads', () => {
   });
 });
 
-describe('009-terminal-node-FR-003: -p prints the value of the code', () => {
+describe('NODE-003: -p prints the value of the code', () => {
   test('of an expression, and undefined too', async () => {
     expect((await runProgram(printing('({ a: 1 })'))).stdout).toBe('{ a: 1 }\n');
     expect((await runProgram(printing('void 0'))).stdout).toBe('undefined\n');
   });
 });
 
-describe('009-terminal-node-FR-023: fetch fails as a request does', () => {
+describe('NODE-023: fetch fails as a request does', () => {
   test("a program's .catch and try around await both get a readable error", async () => {
     const run = await runProgram(evaluate(`
       fetch('https://example.com').catch((error) => console.log(error.name, error.message));

@@ -1,4 +1,4 @@
-// A choice of two or three (012-settings design D09 to D11, wireframes
+// A choice of two or three (design/settings/wireframes.md
 // Accessibility): a radio group named by its label, the chosen one filled,
 // ticked and bold; Arrow keys move and choose, Home and End go to the first
 // and last, and only the chosen one is in the tab order.

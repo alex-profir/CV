@@ -15,7 +15,7 @@ const label = (theme: { group: string; name: string }) => `${theme.group}/${them
 const subject = (theme: ThemeRead) => `theme ${JSON.stringify(label(theme))}`;
 
 // A theme without a group or without sets takes no part in groups,
-// combinations or active themes (data-model.md, Which themes take part).
+// combinations or active themes (tokens data-model.md, Which themes take part).
 export function takesPart(theme: ThemeRead): boolean {
   return theme.group !== '' && theme.sets.length > 0;
 }
@@ -76,7 +76,7 @@ export function enabledSets(read: SourceRead, picks: [string, string][]): string
   return read.sets.map((set) => set.name).filter((set) => enabled.has(set));
 }
 
-// FR-004, FR-011, FR-012 and FR-018 for one source.
+// TOKENS-004, TOKENS-011, TOKENS-012 and TOKENS-018 for one source.
 export function themeRules(read: SourceRead): Problem[] {
   const problems: Problem[] = [];
   if (read.themes.length === 0) {
@@ -114,7 +114,7 @@ export function themeRules(read: SourceRead): Problem[] {
   return problems;
 }
 
-// FR-054: every group has exactly one active theme in each source where it
+// TOKENS-054: every group has exactly one active theme in each source where it
 // takes part, and a group in both sources has the same one in both. Returns
 // the problems, and the active theme of every group when there are none.
 export function activeThemeRules(reads: SourceRead[]): { problems: Problem[]; active: Map<string, string> | null } {

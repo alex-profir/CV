@@ -1,4 +1,4 @@
-// The Stop key (009 FR-039), in the pocket terminal at 375 and 320 px.
+// The Stop key (NODE-039), in the pocket terminal at 375 and 320 px.
 import { describe, expect, test, vi } from 'vitest';
 import { tokenValue } from '@cv/tokens';
 import { siteText } from '../../../src/site-text.ts';
@@ -23,7 +23,7 @@ function contrast(a: string, b: string): number {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
-describe.each([[375, 812], [320, 568]])('009-terminal-node-FR-039, 006-terminal-FR-024 and 006-terminal-FR-078: at %d px', (width, height) => {
+describe.each([[375, 812], [320, 568]])('NODE-039, TERM-024 and TERM-078: at %d px', (width, height) => {
   const open = () => openProgramTerminal('mobile', { width, height });
 
   test('Stop takes the place of `clear`, the grid does not move, and with nothing running the key is `clear`', async () => {
@@ -102,7 +102,7 @@ describe.each([[375, 812], [320, 568]])('009-terminal-node-FR-039, 006-terminal-
   });
 });
 
-describe('009-terminal-node-FR-039: with the keyboard open', () => {
+describe('NODE-039: with the keyboard open', () => {
   test("Stop takes Tab's place in the keyboard's row while a program runs, and Tab comes back", async () => {
     const page = await openProgramTerminal('mobile', { width: 375, height: 812 });
     await startLine(page, 'node -e "while (true) {}"');

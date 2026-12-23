@@ -1,2 +1,2 @@
-// An address as /cv shows it: without its scheme (004 FR-012).
+// An address as /cv shows it: without its scheme (PAGE-012).
 export const withoutScheme = (url: string) => url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');

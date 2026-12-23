@@ -1,5 +1,6 @@
-// The desktop by keyboard alone (spec US4), at 1440 × 900: every action of
-// US2 by keys, with a visible indicator at each step and no trap.
+// The desktop by keyboard alone, at 1440 × 900: every action on
+// its windows, dock and menus by keys, with a visible indicator at each step
+// and no trap.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { tokenValue } from '@cv/tokens';
@@ -33,7 +34,7 @@ const PAD_FIRST = '#os .pad button.pad-up';
 
 const current = (page: Page) => page.locator('#os .window[aria-current="true"]').getAttribute('data-view');
 
-// The focused element has a visible indicator (FR-024). Inside an open
+// The focused element has a visible indicator (SHELL-024). Inside an open
 // menu, blurring would close the menu, so the item is compared with itself
 // while the next item has focus instead.
 async function expectIndicator(page: Page, step: string): Promise<void> {
@@ -78,7 +79,7 @@ async function ownMenu(page: Page, command: string): Promise<void> {
   await press(page, 'Enter');
 }
 
-describe('005-os-shell-FR-024: every desktop action works by keys alone, with a visible indicator', () => {
+describe('SHELL-024: every desktop action works by keys alone, with a visible indicator', () => {
   test('menus, About, switching, moving, resizing, maximizing, minimizing, restoring and closing', async () => {
     const page = await desktop();
     await press(page, 'Tab');
@@ -107,7 +108,7 @@ describe('005-os-shell-FR-024: every desktop action works by keys alone, with a 
     await expectIndicator(page, 'resized');
     await ownMenu(page, 'Maximize');
     await expect.poll(() => page.locator(CV).getAttribute('data-maximized')).toBe('');
-    // A menu that closes gives focus back to its title (FR-015).
+    // A menu that closes gives focus back to its title (SHELL-015).
     await expectFocus(page, '#menu-title-app');
     await expectIndicator(page, 'maximized');
     await ownMenu(page, 'Restore');
@@ -159,7 +160,7 @@ describe('005-os-shell-FR-024: every desktop action works by keys alone, with a 
   });
 });
 
-describe('005-os-shell-FR-025: shortcuts and the Window menu reach the menu bar, the dock and the next window', () => {
+describe('SHELL-025: shortcuts and the Window menu reach the menu bar, the dock and the next window', () => {
   test('from inside the CV content, Alt+Shift+M, D and N, and the Window menu commands', async () => {
     const page = await desktop();
     await openAboutByKeys(page);
@@ -190,7 +191,7 @@ describe('005-os-shell-FR-025: shortcuts and the Window menu reach the menu bar,
   });
 });
 
-describe('005-os-shell-FR-026: Alt+Shift+N goes to the next window and brings it to the front', () => {
+describe('SHELL-026: Alt+Shift+N goes to the next window and brings it to the front', () => {
   test('two windows alternate, each focused and in front in turn', async () => {
     const page = await desktop();
     await openAboutByKeys(page);
@@ -205,7 +206,7 @@ describe('005-os-shell-FR-026: Alt+Shift+N goes to the next window and brings it
   });
 });
 
-describe('005-os-shell-FR-021 005-os-shell-FR-067: a keyboard move past the edge stays where the visitor put it', () => {
+describe('SHELL-021 SHELL-067: a keyboard move past the edge stays where the visitor put it', () => {
   test('confirming leaves the window past the edge, and a new move starts from there', async () => {
     const page = await desktop();
     await page.locator(CV_TITLE).focus();
@@ -225,7 +226,7 @@ describe('005-os-shell-FR-021 005-os-shell-FR-067: a keyboard move past the edge
   });
 });
 
-describe('005-os-shell-FR-027: a keyboard move steps the window, announces it, and Escape puts it back', () => {
+describe('SHELL-027: a keyboard move steps the window, announces it, and Escape puts it back', () => {
   test('Alt+Shift+P, arrows and Enter move and announce; Escape returns to the start', async () => {
     const page = await desktop();
     await page.locator(CV_TITLE).focus();
@@ -263,7 +264,7 @@ describe('005-os-shell-FR-027: a keyboard move steps the window, announces it, a
   });
 });
 
-describe('005-os-shell-FR-028: the focused window closes by Alt+Shift+W or from its close control', () => {
+describe('SHELL-028: the focused window closes by Alt+Shift+W or from its close control', () => {
   test('the shortcut closes it; Tab reaches the close control, and Enter and Space each close', async () => {
     const page = await desktop();
     await page.locator(CV_TITLE).focus();
@@ -280,7 +281,7 @@ describe('005-os-shell-FR-028: the focused window closes by Alt+Shift+W or from 
   });
 });
 
-describe('005-os-shell-FR-030: Tab reaches the menu bar, every window and the dock, in order, without a trap', () => {
+describe('SHELL-030: Tab reaches the menu bar, every window and the dock, in order, without a trap', () => {
   test('Tab and Shift+Tab go round the whole desktop within the page’s element count', async () => {
     const page = await desktop();
     await openAboutByKeys(page);
@@ -330,7 +331,7 @@ describe('005-os-shell-FR-030: Tab reaches the menu bar, every window and the do
   });
 });
 
-describe('005-os-shell-FR-062: a keyboard resize steps the window, announces it, and Escape restores it', () => {
+describe('SHELL-062: a keyboard resize steps the window, announces it, and Escape restores it', () => {
   test('Alt+Shift+S, arrows and Enter resize and announce; Escape restores', async () => {
     const page = await desktop();
     await page.locator(CV_TITLE).focus();
@@ -370,7 +371,7 @@ describe('005-os-shell-FR-062: a keyboard resize steps the window, announces it,
   });
 });
 
-describe('005-os-shell-FR-063 005-os-shell-FR-065 008-typescript-playground-FR-086: minimizing and maximizing have no shortcut, and the others work from a text input', () => {
+describe('SHELL-063 SHELL-065: minimizing and maximizing have no shortcut, and the others work from a text input', () => {
   test('Alt+Shift+H and Alt+Shift+F do nothing with a window focused', async () => {
     const page = await desktop();
     await page.locator(CV_TITLE).focus();
@@ -384,7 +385,7 @@ describe('005-os-shell-FR-063 005-os-shell-FR-065 008-typescript-playground-FR-0
   });
 
   // An input stops the key from bubbling, as the Playground's editor does:
-  // only a listener in the capture phase still hears it (FR-084).
+  // only a listener in the capture phase still hears it (PLAY-084).
   const input = async (page: Page) => {
     await page.evaluate(() => {
       const field = document.createElement('input');
@@ -418,7 +419,7 @@ describe('005-os-shell-FR-063 005-os-shell-FR-065 008-typescript-playground-FR-0
   });
 });
 
-describe('… (SC-002)', () => {
+describe('… (SHELL-024)', () => {
   test('from first load, the open CV window is reached in at most 3 presses', async () => {
     const page = await desktop();
     let presses = 0;

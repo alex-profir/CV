@@ -1,4 +1,4 @@
-// The offline part (research R4, R16): one visit online, then the network
+// The offline part (cv-page research R4, R16): one visit online, then the network
 // off and the server stopped.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,13 +16,13 @@ vi.setConfig({ testTimeout: 300_000 });
 const OS_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/os-[^/]*\\.js$/.test(path)).map(precacheEntry);");
 
-// The shell's worker left out of the precache list (006 FR-041).
+// The shell's worker left out of the precache list (TERM-041).
 const SHELL_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/shell-[^/]*\\.js$/.test(path)).map(precacheEntry);");
 const DATA_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/requirements-[^/]*\\.json$/.test(path)).map(precacheEntry);");
 
-// The specs' text left out of the precache list (010 FR-070).
+// The specs' text left out of the precache list (FILES-070).
 const SPEC_TEXT_NOT_STORED = (copy: string) =>
   replaceIn(copy, 'packages/web/src/sw/service-worker.ts', 'const entries = PRECACHE.map(precacheEntry);', "const entries = PRECACHE.filter((path) => !/^\\/assets\\/specs-[^/]*\\.json$/.test(path)).map(precacheEntry);");
 
@@ -30,7 +30,7 @@ const TERMINAL_VARIANTS = [...terminalOfflineVariants('terminal'), ...terminalOf
 
 const INSPECTOR_VARIANTS = [...inspectorOfflineVariants(''), ...inspectorOfflineVariants('-after-cv')];
 
-describe('004-cv-page-FR-053: offline, /cv, the root and an unknown path show their full content, styled, in the site fonts', () => {
+describe('PAGE-053: offline, /cv, the root and an unknown path show their full content, styled, in the site fonts', () => {
   test('fonts-not-stored/ fails with missing-font, naming each family', async () => {
     const report = await runCheck(fixture('fonts-not-stored'), { parts: ['offline'] });
     const cv = report.problems.filter((problem) => problem.page === '/cv').map(renderProblem);
@@ -51,7 +51,7 @@ describe('004-cv-page-FR-053: offline, /cv, the root and an unknown path show th
   });
 });
 
-describe('005-os-shell-FR-059: offline, the root opens in both shells after one visit, with the CV app complete', () => {
+describe('SHELL-059: offline, the root opens in both shells after one visit, with the CV app complete', () => {
   test('on the real build the root passes at both widths, after a visit to / and after a visit to /cv only', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['offline'] });
     expect(report.results.map((result) => `${result.page} ${result.variant} ${result.status}`)).toEqual([
@@ -106,7 +106,7 @@ describe('005-os-shell-FR-059: offline, the root opens in both shells after one 
   });
 });
 
-describe("006-terminal-FR-041: offline, the Terminal runs every command help lists in both shells, as it does online", () => {
+describe("TERM-041: offline, the Terminal runs every command help lists in both shells, as it does online", () => {
   test('help lists the commands the part runs, exit last', () => {
     expect(TERMINAL_COMMANDS.length).toBeGreaterThan(10);
     expect(TERMINAL_COMMANDS.at(-1)).toBe('exit');
@@ -134,7 +134,7 @@ describe("006-terminal-FR-041: offline, the Terminal runs every command help lis
   });
 });
 
-describe('007-requirement-inspector-FR-033: offline, every spec view shows in both shells after one visit, as it does online, with the offline note', () => {
+describe('INSPECT-033: offline, every spec view shows in both shells after one visit, as it does online, with the offline note', () => {
   test('the part opens the CV, Terminal and About views at 375 and 1440 px, after a visit to / and after a visit to /cv only', () => {
     expect(INSPECTOR_VARIANTS).toEqual(
       ['', '-after-cv'].flatMap((after) => [...['cv', 'terminal', 'about'].map((view) => `mobile/${view}-specs${after}/375px`), ...['cv', 'terminal', 'about'].map((view) => `desktop/${view}-specs${after}/1440px`)]),
@@ -152,7 +152,7 @@ describe('007-requirement-inspector-FR-033: offline, every spec view shows in bo
   });
 });
 
-describe('008-typescript-playground-FR-078: offline, the Playground says why it waits, downloads when it can, then works with no network', () => {
+describe('PLAY-078: offline, the Playground says why it waits, downloads when it can, then works with no network', () => {
   test('on the real build the sequence passes as its own variant', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['offline'] });
     expect(report.results.filter((result) => result.variant === 'desktop/playground-offline/1440px').map(({ status, problems }) => [status, problems.map(renderProblem)])).toEqual([['pass', []]]);
@@ -165,20 +165,20 @@ describe('008-typescript-playground-FR-078: offline, the Playground says why it 
   });
 });
 
-describe("010-files-app-FR-070: offline, Files opens in both shells after one visit, with a folder, a spec's full text and a CV file, and makes, saves, renames and deletes a visitor's file", () => {
-  // The real build passes these steps: 005-os-shell-FR-059's test above
+describe("FILES-070: offline, Files opens in both shells after one visit, with a folder, a spec's full text and a CV file, and makes, saves, renames and deletes a visitor's file", () => {
+  // The real build passes these steps: SHELL-059's test above
   // expects `/ mobile/files/375px pass` and `/ desktop/files/1440px pass`.
   test("a copy whose worker doesn't store the specs' text fails Files' spec step in both shells, naming the spec, and nothing else", async () => {
     const report = await runCheck(seededCopy(SPEC_TEXT_NOT_STORED), { parts: ['offline'] });
     expect(report.problems.map(renderProblem)).toEqual([
-      expect.stringMatching(/^offline \/ mobile\/files\/375px not-available ~\/specs\/[0-9]{3}-[a-z0-9-]+: the spec's full text did not show with the network off$/),
-      expect.stringMatching(/^offline \/ desktop\/files\/1440px not-available ~\/specs\/[0-9]{3}-[a-z0-9-]+: the spec's full text did not show with the network off$/),
+      expect.stringMatching(/^offline \/ mobile\/files\/375px not-available ~\/specs\/[a-z0-9-]+\.md: the spec's full text did not show with the network off$/),
+      expect.stringMatching(/^offline \/ desktop\/files\/1440px not-available ~\/specs\/[a-z0-9-]+\.md: the spec's full text did not show with the network off$/),
     ]);
   });
 });
 
-describe('011-cv-pdf-FR-041: the offline download step', () => {
-  // The real build's /cv passes this step: 005-os-shell-FR-059's test above
+describe('PDF-041: the offline download step', () => {
+  // The real build's /cv passes this step: SHELL-059's test above
   // expects `/cv 375px pass` from the same part.
   test("on a site whose worker doesn't store /cv.pdf, the download link reports offline-pdf", async () => {
     const page = fs.readFileSync(path.join(fixture('minimal'), CV_HTML), 'utf8');

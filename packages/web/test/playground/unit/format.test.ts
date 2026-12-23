@@ -1,11 +1,11 @@
-// The runner's formatter (data-model.md Log book, research R18).
+// The runner's formatter (playground data-model.md Log book, playground research R18).
 import { describe, expect, test } from 'vitest';
 import { LIMITS, formatEntry, measure, substitute } from '../../../src/apps/playground/engine/runner/format.ts';
 import { isShown } from '../../../src/apps/playground/engine/runner/messages.ts';
 
 const one = (value: unknown) => formatEntry([value]).values[0];
 
-describe('008-typescript-playground-FR-034: logged values are shown by their kind', () => {
+describe('PLAY-034: logged values are shown by their kind', () => {
   test('strings, numbers, bigints, booleans, symbols, null and undefined', () => {
     expect(formatEntry(['a', 1, -0, 2n, true, Symbol('s'), null, undefined]).values).toEqual([
       { t: 'str', v: 'a' },
@@ -93,7 +93,7 @@ describe('008-typescript-playground-FR-034: logged values are shown by their kin
   });
 });
 
-describe('008-typescript-playground-FR-044: long and deep values are cut', () => {
+describe('PLAY-044: long and deep values are cut', () => {
   test('depth 4, then the value below is marked', () => {
     expect(one([[[[[1]]]]])).toEqual({ t: 'arr', items: [{ t: 'arr', items: [{ t: 'arr', items: [{ t: 'arr', items: [{ t: 'deep' }], more: 0 }], more: 0 }], more: 0 }], more: 0 });
   });
@@ -122,7 +122,7 @@ describe('008-typescript-playground-FR-044: long and deep values are cut', () =>
   });
 });
 
-describe('008-typescript-playground-FR-034: as a console formats', () => {
+describe('PLAY-034: as a console formats', () => {
   test.each<[string, unknown[], unknown[]]>([
     ['%s and %d', ['%s is %d', 'a', 1], ['a is 1']],
     ['%i and %f', ['%i %f', '4.5', '4.5'], ['4 4.5']],

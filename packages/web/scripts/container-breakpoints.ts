@@ -1,5 +1,5 @@
 // A Lightning CSS visitor that turns `@container (--token-breakpoint-<name>)`
-// into the token's width condition at build time (005 research R5). No
+// into the token's width condition at build time (os-shell research R5). No
 // browser reads a custom name in a container query, and Lightning CSS's
 // `customMedia` replaces names in `@media` only. With it, cv.css can follow
 // its window's width in the shell and the page's width on /cv, from one

@@ -1,4 +1,4 @@
-// Packages can't be imported (spec US2, research R11): every form of import
+// Packages can't be imported (playground research R11): every form of import
 // is marked with the packages message, and Run logs it and runs nothing.
 import { describe, expect, test, vi } from 'vitest';
 import { siteText } from '../../src/site-text.ts';
@@ -8,7 +8,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const CODE = ['import _ from "lodash";', 'const x = require("x");', 'const later = import("https://example.com/m.js");', 'export * from "x";', 'console.log(_, x, later);'].join('\n');
 
-describe('008-typescript-playground-FR-042: imports are marked, and Run runs nothing', () => {
+describe('PLAY-042: imports are marked, and Run runs nothing', () => {
   test('each import form is marked with the packages message, and Run logs it with no frame and no request', async () => {
     const page = await openPlaygroundPage();
     const requests: string[] = [];
@@ -31,7 +31,7 @@ describe('008-typescript-playground-FR-042: imports are marked, and Run runs not
   });
 });
 
-describe('008-typescript-playground-FR-042: every form of import says the same', () => {
+describe('PLAY-042: every form of import says the same', () => {
   test.each([
     ['an import type', 'type T = import("lodash").Foo;', 'lodash'],
     ['a typeof import', 'let x: typeof import("lodash");', 'lodash'],

@@ -1,4 +1,4 @@
-// The Playground part (008 contracts/cli.md Parts, FR-075): each check, from a
+// The Playground part (playground contracts/cli.md Parts, PLAY-075): each check, from a
 // fresh profile, drives the Playground as a visitor does and compares what it
 // shows with the built site's `files.json`, the CV document and the bundled
 // TypeScript. A check names itself in its variants, so a failure names the
@@ -331,7 +331,7 @@ async function editingProblems(page: Page, { add }: PlaygroundContext): Promise<
     if (!(await until(async () => (await editorText(page)) !== fixable))) found.push(problem('quick-fix', 'Ctrl+.', 'choosing the fix left the code as it was'));
   }
 
-  // A refactoring, from the same key, on a selected line (FR-082).
+  // A refactoring, from the same key, on a selected line (PLAY-082).
   const refactorable = 'function total() {\n  const a = 1;\n  console.log(a + 1);\n}';
   await putCode(page, refactorable);
   await cursorAt(page, 3, 3);
@@ -390,7 +390,7 @@ async function paneProblems(page: Page, { add }: PlaygroundContext): Promise<voi
 
 // ---- The examples ----------------------------------------------------------
 
-// What each CV example logs, from the CV document (FR-030).
+// What each CV example logs, from the CV document (PLAY-030).
 export function cvLogs(id: string, resume: Resume): string[] | null {
   const groups = resume.skills ?? [];
   if (id === 'projects-newest-first') {
@@ -791,7 +791,7 @@ async function phoneProblems(page: Page, form: 'app' | 'link', subject: string):
 
 const located = (variant: string, part: Problem['part'], found: readonly Found[]): Problem[] => found.map((each) => ({ part, page: '/', variant, ...each }));
 
-// `other-sites` (FR-076): what each step of the desktop's download, a run with
+// `other-sites` (PLAY-076): what each step of the desktop's download, a run with
 // no request of its own and sharing, and the phone's screen does.
 export const PLAYGROUND_OTHER_SITE_RUNS: readonly { state: string; shell: Shell; act: (page: Page) => Promise<void> }[] = [
   { state: 'playground-downloading', shell: 'desktop', act: readyPage },
@@ -817,7 +817,7 @@ export const PLAYGROUND_OTHER_SITE_RUNS: readonly { state: string; shell: Shell;
   { state: 'playground-best-on-desktop', shell: 'mobile', act: async (page) => void (await page.tap(PLAYGROUND.icon)) },
 ];
 
-// `layout` (FR-071, FR-072): nothing scrolls sideways but lines of code, and
+// `layout` (PLAY-071, PLAY-072): nothing scrolls sideways but lines of code, and
 // no text reaches past the Playground's window.
 export async function playgroundSideways(page: Page, variant: string): Promise<Problem[]> {
   const found = await page.evaluate((selector) => {
@@ -839,7 +839,7 @@ export async function playgroundSideways(page: Page, variant: string): Promise<P
   return located(variant, 'layout', found);
 }
 
-// `modes`, reduced motion (FR-069, SC-013): what moves, scales or fades while
+// `modes`, reduced motion (PLAY-069): what moves, scales or fades while
 // the download, a run and the popup go on. Inside the editor, a transform that
 // changes at once is the code scrolling, so there only animations count.
 function watchMotion(moving: string[]): void {
@@ -880,7 +880,7 @@ export async function playgroundMotionProblems(page: Page, variant: string): Pro
   });
   await openPlayground(page);
   await page.waitForSelector(PLAYGROUND.loading, { timeout: 5_000 });
-  // The window has opened, by the shell's own rules (005 research R13).
+  // The window has opened, by the shell's own rules (os-shell research R13).
   await settle(page);
   await page.evaluate(() => void (window as unknown as { moved: unknown[] }).moved.splice(0));
   await page.waitForTimeout(500);
@@ -906,7 +906,7 @@ export async function playgroundMotionProblems(page: Page, variant: string): Pro
   return located(variant, 'modes', found);
 }
 
-// `modes`, forced colors (FR-070): what each state must still show with no
+// `modes`, forced colors (PLAY-070): what each state must still show with no
 // background to show it by: a border, a wavy line, its word or its outline.
 const edged = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll((list) =>
@@ -959,16 +959,16 @@ export async function playgroundForcedProblems(page: Page, state: (typeof PLAYGR
   return located(variant, 'modes', found);
 }
 
-// `lighthouse` (SC-009): the site root's first load asks for nothing under
+// `lighthouse` (PLAY-009): the site root's first load asks for nothing under
 // `/playground/`.
 export async function firstLoadProblems(page: Page, variant: string): Promise<Problem[]> {
   await page.waitForLoadState('networkidle');
   return (await engineRequests(page)).map((requested) => ({ part: 'lighthouse', page: '/', variant, type: 'engine-on-first-load', subject: requested, detail: 'the first load requested TypeScript; it must wait for the Playground to open' }));
 }
 
-// `offline` (FR-078): with the site's worker in place and the network off, the
+// `offline` (PLAY-078): with the site's worker in place and the network off, the
 // offline state; with the network back, the download and the editor; off
-// again and reloaded, everything FR-073 lists.
+// again and reloaded, everything PLAY-073 lists.
 export async function playgroundOfflineProblems(page: Page, variant: string, waitForWorker: (page: Page) => Promise<boolean>): Promise<Problem[]> {
   const found: Found[] = [];
   const context = page.context();

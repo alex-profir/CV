@@ -1,1 +1,1 @@
-export const Helper = () => <b data-req="002-example-FR-002" />;
+export const Helper = () => <b data-req="EXAMPLE-002" />;

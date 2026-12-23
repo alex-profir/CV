@@ -1,4 +1,4 @@
-// The runner frame's policy (008 contracts/runner.md The frame), apart from
+// The runner frame's policy (playground contracts/runner.md The frame), apart from
 // the bundling so a fast test can check it without Vite: it allows the
 // bootstrap by its hash and nothing else.
 import crypto from 'node:crypto';
@@ -20,9 +20,9 @@ export function checkRunnerScripts(scripts: RunnerScripts): void {
   }
 }
 
-// A program's frame (009 research R2): its one script is the bootstrap, and it
+// A program's frame (terminal-node research R2): its one script is the bootstrap, and it
 // allows `eval` inside this opaque origin, which holds nothing, and no request
-// of any kind (FR-023).
+// of any kind (NODE-023).
 export const programPolicy = (bootstrap: string): string => `default-src 'none'; script-src '${scriptHash(bootstrap)}' 'unsafe-eval'; worker-src blob:; connect-src 'none'`;
 
 // The policy allows exactly this bootstrap and reaches nothing. The runtime

@@ -1,8 +1,8 @@
 // A view's content, in a window or full screen: an app's own content, or
-// About this site (005 data-model.md App declaration). An app's content gets
-// the `os` handle (006 contracts/shell.md): opening a view as the dock or the
+// About this site (os-shell data-model.md App declaration). An app's content gets
+// the `os` handle (terminal contracts/shell.md): opening a view as the dock or the
 // home screen does, and leaving as the close control or Home does. While
-// the view shows its specs, its spec view takes the content's place (007
+// the view shows its specs, its spec view takes the content's place (inspector
 // research R3).
 import { useMemo } from 'react';
 import type { Dispatch } from 'react';
@@ -19,15 +19,15 @@ import { openFile } from '../apps/playground/instances.ts';
 type ViewProps = { view: WindowId; apps: readonly App[]; resume: Resume; siteData: SiteData; shell: ShellName; mac: boolean; dispatch: Dispatch<OsAction>; onHome?: (() => void) | undefined; showingSpecs: boolean; name: string };
 
 export function View({ view, apps, resume, siteData, shell, mac, dispatch, onHome, showingSpecs, name }: ViewProps) {
-  // The bundles open apps through the handle last made (010 contracts/files-app.md).
+  // The bundles open apps through the handle last made (files contracts/files-app.md).
   const os: AppOs = useMemo(
     () =>
       setOs({
         shell,
         open: (opened, target) => {
-          // A code file opens in its own window (010 FR-012, FR-050).
+          // A code file opens in its own window (FILES-012, FILES-050).
           if (target?.app == 'playground') return openFile(target.path, (id) => dispatch({ type: 'open', view: id }));
-          // With a target the app shows itself, not its specs (010 research R11).
+          // With a target the app shows itself, not its specs (files research R11).
           if (target !== undefined) {
             sendTarget(opened, target);
             dispatch({ type: 'showApp', view: opened });

@@ -1,4 +1,4 @@
-// Helpers for 009's browser tests: the Terminal on the built site, in the engine
+// Helpers for terminal-node's browser tests: the Terminal on the built site, in the engine
 // `PLAYGROUND_ENGINE` chooses, with a file written and a program run as a visitor
 // runs them. Every line is typed: nothing reaches into the page.
 import type { Locator, Page } from 'playwright';

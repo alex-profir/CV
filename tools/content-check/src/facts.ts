@@ -9,7 +9,7 @@ export type KeyFact = { kind: FactKind; pattern: RegExp };
 export type SearchedFile = { file: string; state: 'searched'; text: string } | { file: string; state: 'skipped-binary' };
 
 // Root-level tooling files, by name. A new root file is searched until it's
-// added here, so the list fails safe (research R9).
+// added here, so the list fails safe (content research R9).
 const ROOT_TOOLING = ['package.json', 'package-lock.json', 'tsconfig.json', 'vitest.config.ts', 'CLAUDE.md'];
 
 const ROOT_SKIPPED_DIRS = ['specs', 'docs', 'tools', 'work', 'design'];
@@ -30,7 +30,7 @@ function digitsPattern(digits: string): string {
 }
 
 // The owner's key facts and their patterns, read from the CV on every run
-// (FR-023, FR-025, research R9). Each exists only when its field is a
+// (CONTENT-023, CONTENT-025, content research R9). Each exists only when its field is a
 // non-empty string. Patterns run on NFC text.
 export function keyFacts(resume: unknown): KeyFact[] {
   const basics = (resume as { basics?: Record<string, unknown> } | null)?.basics;
@@ -65,9 +65,9 @@ export function keyFacts(resume: unknown): KeyFact[] {
 }
 
 // Every file that makes up the site, in code-unit order, never following
-// symbolic links (FR-022, FR-024). `excluded` holds paths relative to the
+// symbolic links (CONTENT-022, CONTENT-024). `excluded` holds paths relative to the
 // root: a directory listed there isn't visited, and a file isn't read. The
-// token check shares this walk with its own exclusions (003 research R13).
+// token check shares this walk with its own exclusions (tokens research R13).
 export function searchFiles(
   root: string,
   excluded: readonly string[],
@@ -126,7 +126,7 @@ function originalColumn(line: string, index: number): number {
 }
 
 // Every occurrence of a key fact in one file, line by line on NFC text
-// (FR-021, FR-025).
+// (CONTENT-021, CONTENT-025).
 export function findFacts(file: string, text: string, facts: KeyFact[], isSiteData: boolean): Problem[] {
   const problems: Problem[] = [];
   text.split('\n').forEach((line, lineIndex) => {

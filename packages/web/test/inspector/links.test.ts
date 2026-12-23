@@ -1,5 +1,5 @@
-// The spec view's links into the repository (FR-010, contracts/inspector.md
-// The spec view, research R8): each names the commit the site was built
+// The spec view's links into the repository (INSPECT-010, inspector contracts/inspector.md
+// The spec view, inspector research R8): each names the commit the site was built
 // from, the right file and the right line; a build with uncommitted changes
 // says its links lead to the last commit; a site with no repository shows
 // the link texts with no links.
@@ -22,7 +22,7 @@ const text = siteText.inspector;
 const REPOSITORY = siteData.repository!.replace(/\/+$/, '');
 const LINKS = 'a.spec-line, a.open-spec, a.test-name, a.build-commit, .requirement-text a';
 
-type ReadLink = { kind: string; owner: string | null; feature: string | null; text: string; href: string | null; target: string | null };
+type ReadLink = { kind: string; owner: string | null; area: string | null; text: string; href: string | null; target: string | null };
 
 // Every link in a view, with the requirement and group it's in.
 const readLinks = (page: Page, view: InspectorView) =>
@@ -32,7 +32,7 @@ const readLinks = (page: Page, view: InspectorView) =>
         (link): ReadLink => ({
           kind: ['spec-line', 'open-spec', 'test-name', 'build-commit'].find((name) => link.classList.contains(name)) ?? 'text',
           owner: link.closest('li.requirement')?.getAttribute('data-id') ?? null,
-          feature: link.closest('section.spec-group')?.getAttribute('data-feature') ?? null,
+          area: link.closest('section.spec-group')?.getAttribute('data-area') ?? null,
           text: (link.textContent ?? '').replace(/\s+/g, ' ').trim(),
           href: link.getAttribute('href'),
           target: link.getAttribute('target'),
@@ -54,7 +54,7 @@ function textHrefs(data: RequirementData, nodes: readonly Inline[]): string[] {
       case 'file':
         return [blob(commit, node.path), ...textHrefs(data, node.children)];
       case 'ref':
-        return [atLine(commit, `specs/${node.feature}/spec.md`, node.line)];
+        return [atLine(commit, `specs/${node.area}.md`, node.line)];
       case 'strong':
       case 'em':
       case 's':
@@ -75,23 +75,23 @@ function expectLinksAsData(data: RequirementData, view: InspectorView, links: Re
   expect(build[0]!.text, view).toBe(commit.slice(0, 7));
   expect(build[0]!.href, view).toBe(`${REPOSITORY}/commit/${commit}`);
 
-  const specs = new Map(data.specs.map((spec) => [spec.feature, spec]));
+  const specs = new Map(data.specs.map((spec) => [spec.area, spec]));
   for (const link of links.filter((candidate) => candidate.kind === 'open-spec')) {
-    expect(link.href, `${view} ${link.feature}`).toBe(blob(commit, specs.get(link.feature!)!.file));
+    expect(link.href, `${view} ${link.area}`).toBe(blob(commit, specs.get(link.area!)!.file));
   }
 
   const owners = [...new Set(links.map((link) => link.owner).filter((owner) => owner !== null))];
   for (const id of owners) {
     const record = data.requirements[id]!;
     const own = links.filter((link) => link.owner === id);
-    const file = specs.get(record.feature)!.file;
+    const file = specs.get(record.area)!.file;
     expect(own.filter((link) => link.kind === 'spec-line').map((link) => link.href), id).toEqual([atLine(commit, file, record.line)]);
     expect(own.filter((link) => link.kind === 'test-name').map((link) => link.href), id).toEqual(record.tests.map((test) => atLine(commit, test.file, test.line)));
     expect(own.filter((link) => link.kind === 'text').map((link) => link.href), id).toEqual(textHrefs(data, record.text));
   }
 }
 
-describe('007-requirement-inspector-FR-010: every link leads to the built commit, the right file and the right line', () => {
+describe('INSPECT-010: every link leads to the built commit, the right file and the right line', () => {
   test('desktop: the CV, Terminal and About views\' links are the built data\'s, with no target', async () => {
     const data = requirementData();
     const page = await openShell(SHELL_PAGE.desktop);

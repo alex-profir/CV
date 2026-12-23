@@ -1,4 +1,4 @@
-// The declarations the code sees beside a worker's globals (research R14):
+// The declarations the code sees beside a worker's globals (playground research R14):
 // the three dialogs as the runtime gives them. The engine adds them as
 // `file:///playground-globals.d.ts`.
 export const GLOBALS_TYPES = `/** Logs an alert entry; the code goes on. */

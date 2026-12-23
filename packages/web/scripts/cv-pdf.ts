@@ -1,4 +1,4 @@
-// The build's PDF step (011 contracts/pdf.md, research R2 and R3): the built
+// The build's PDF step (cv-pdf contracts/pdf.md, cv-pdf research R2 and R3): the built
 // /cv, served from the site written so far, printed by Playwright's Chromium
 // to `<siteDir>/cv.pdf`, before the service worker is written, so the PDF
 // lands in its precache and version.
@@ -15,11 +15,11 @@ import { siteManifest } from './build-site.ts';
 
 const FAILED = "the CV PDF can't be made";
 
-// Chromium's own print-to-PDF default margin (research R3). Playwright
+// Chromium's own print-to-PDF default margin (cv-pdf research R3). Playwright
 // takes a plain number as CSS pixels, 96 to the inch.
 const MARGIN = CV_PDF_MARGIN_INCHES * 96;
 
-// How /cv is printed (contracts/pdf.md The PDF): A4, the margins, no header,
+// How /cv is printed (cv-pdf contracts/pdf.md The PDF): A4, the margins, no header,
 // footer or backgrounds, tagged with an outline.
 export const PRINT_OPTIONS = {
   format: 'A4',
@@ -33,7 +33,7 @@ export const PRINT_OPTIONS = {
 
 // Prints the built /cv in `siteDir` to `<siteDir>/cv.pdf` and gives its size
 // in bytes. `author` is the CV document's name, or undefined for none.
-// Throws an Error naming the cause when it can't (FR-020), writing nothing.
+// Throws an Error naming the cause when it can't (PDF-020), writing nothing.
 export async function writeCvPdf(siteDir: string, author: string | undefined): Promise<number> {
   let server: RunningServer | undefined;
   let browser: Browser | undefined;
@@ -73,7 +73,7 @@ function utf16Hex(text: string): string {
 }
 
 // The PDF with `/Author` added to its Info dictionary by an incremental
-// update (research R4, FR-014): a new Info object holding the old entries
+// update (cv-pdf research R4, PDF-014): a new Info object holding the old entries
 // and the author, a one-entry cross-reference section for it, and a trailer
 // pointing at both, its `/Prev` the last cross-reference section. Skia
 // writes a classic cross-reference table and no metadata stream, so readers

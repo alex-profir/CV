@@ -1,4 +1,4 @@
-// The CV app (FR-006 to FR-009): /cv's CV, laid out by its window or view,
+// The CV app (SHELL-006 to SHELL-009): /cv's CV, laid out by its window or view,
 // with a link to /cv.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -40,11 +40,11 @@ const twoColumns = (page: Page, cv: string) =>
     return head.right <= body.left && Math.abs(head.top - body.top) < 2;
   }, cv);
 
-describe('005-os-shell-FR-006: the CV app shows the same CV as /cv', () => {
+describe('SHELL-006: the CV app shows the same CV as /cv', () => {
   test("in each shell, the CV app's text is /cv's main text", async () => {
     const { url } = await serveBuilt();
     const cvPage = await openPage(`${url}/cv`, { width: 1440 });
-    // The download link is a site element on /cv alone (011 FR-005).
+    // The download link is a site element on /cv alone (PDF-005).
     await cvPage.locator('main [data-site-element]').evaluate((element) => element.remove());
     const [expected] = await axText(cvPage, 'main');
     expect(expected!.length).toBeGreaterThan(200);
@@ -55,7 +55,7 @@ describe('005-os-shell-FR-006: the CV app shows the same CV as /cv', () => {
   });
 });
 
-describe('005-os-shell-FR-007: the CV app links to /cv to print or share', () => {
+describe('SHELL-007: the CV app links to /cv to print or share', () => {
   test('the link reads as the design sets and goes to /cv, in both shells', async () => {
     const desktop = await openShell({ width: 1440, height: 900 });
     const link = desktop.locator('#os .window[data-view="cv"] .cv-app a.standalone').first();
@@ -80,7 +80,7 @@ describe('005-os-shell-FR-007: the CV app links to /cv to print or share', () =>
   });
 });
 
-describe('005-os-shell-FR-008: the CV fits its window or view at any width', () => {
+describe('SHELL-008: the CV fits its window or view at any width', () => {
   test('full screen at 320 px there is no horizontal scroll', async () => {
     const page = await openPhoneCv({ width: 320, height: 640 });
     const scroll = await page.evaluate(() => {
@@ -117,7 +117,7 @@ function checkOutline(outline: { level: number; name: string }[], name: string):
   for (let index = 1; index < outline.length; index += 1) expect(outline[index]!.level - outline[index - 1]!.level, JSON.stringify(outline[index])).toBeLessThanOrEqual(1);
 }
 
-describe('005-os-shell-FR-009: the CV keeps its heading outline in both shells', () => {
+describe('SHELL-009: the CV keeps its heading outline in both shells', () => {
   test('one h1 with the name, an h2 per section, h3 per entry, no level skipped', async () => {
     const desktop = await openShell({ width: 1440, height: 900 });
     checkOutline(await headingOutline(desktop), resume.basics!.name!);
@@ -134,7 +134,7 @@ describe('005-os-shell-FR-009: the CV keeps its heading outline in both shells',
   });
 });
 
-describe('005-os-shell-FR-006: the CV is quick to reach on a phone (SC-003)', () => {
+describe('SHELL-006: the CV is quick to reach on a phone (SHELL-072)', () => {
   test("at 375 px with the CPU four times slower, the CV's h1 is visible within 1 s of the tap", async () => {
     const page = await openShell({ width: 375, height: 812, hasTouch: true, cpuThrottling: 4 });
     const start = Date.now();
@@ -144,7 +144,7 @@ describe('005-os-shell-FR-006: the CV is quick to reach on a phone (SC-003)', ()
   });
 });
 
-describe('005-os-shell-FR-008: the CV fits a narrowed window', () => {
+describe('SHELL-008: the CV fits a narrowed window', () => {
   async function narrow(url?: string): Promise<Page> {
     const page = await openShell({ width: 1440, height: 900, ...(url === undefined ? {} : { url }) });
     const handle = (await page.locator('#os .window[data-view="cv"] .resize-e').boundingBox())!;

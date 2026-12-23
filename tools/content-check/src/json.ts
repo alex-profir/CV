@@ -6,7 +6,7 @@ import type { Location, Problem } from './report.ts';
 
 export type FieldPath = (string | number)[];
 
-// One JSON document as read for a run (data-model.md, DocumentRead). `value`,
+// One JSON document as read for a run (content data-model.md, DocumentRead). `value`,
 // `tree` and `lineStarts` are set when the state is `ok`, `problem` otherwise.
 export type DocumentRead = {
   file: string;

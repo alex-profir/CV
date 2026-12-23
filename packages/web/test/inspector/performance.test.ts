@@ -1,10 +1,10 @@
-// The inspector's speed (SC-005, research R10 Verify): with the CPU four
+// The inspector's speed (INSPECT-035, inspector research R10 Verify): with the CPU four
 // times slower, as Lighthouse's mobile profile slows it, the time from the
 // click on "Show specs" to the frame after the last spec group is in the
 // document, and from the click on Back to the frame after the app is back.
 // Measured in the page, from the click's event, so the test's own round
 // trips don't count. The data file is in before the click, as it is once
-// the shell has been ready a moment (research R9). A timing says nothing with
+// the shell has been ready a moment (inspector research R9). A timing says nothing with
 // other browsers at work beside it, so `npm test` and CI only log the times,
 // and `npm run test:engines`, in the local full run, holds them to their
 // budgets with this file running alone (INSPECTOR_TIMED=alone).
@@ -83,7 +83,7 @@ const RUNS: { shell: InspectorShell; view: InspectorView }[] = [
   { shell: 'desktop', view: 'cv' },
 ];
 
-describe('performance (SC-005)', () => {
+describe('performance (INSPECT-035)', () => {
   test.each(RUNS)('$shell, $view: with the CPU four times slower, the specs show within 300 ms of the click and the app is back within 100 ms', async ({ shell, view }) => {
     const page = await openShell({ ...SHELL_PAGE[shell], cpuThrottling: 4 });
     await page.waitForLoadState('networkidle');
@@ -93,7 +93,7 @@ describe('performance (SC-005)', () => {
     expect(await page.locator(`${spec} section.spec-group`).count()).toBeGreaterThan(0);
     const back = await timeClick(page, shell, `${spec} button.spec-back`, spec);
     expect(await page.locator(spec).count()).toBe(0);
-    console.log(`SC-005 ${shell} ${view}: show ${show} ms, back ${back} ms`);
+    console.log(`INSPECT-035 ${shell} ${view}: show ${show} ms, back ${back} ms`);
     // The budget is for a machine Lighthouse's slowdown is meant for, with
     // nothing else at work.
     if (ALONE) {

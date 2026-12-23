@@ -1,4 +1,4 @@
-// `node`, `ts-node` and `tsnode` in the shell (contracts/commands.md): every row.
+// `node`, `ts-node` and `tsnode` in the shell (terminal-node contracts/commands.md): every row.
 import { describe, expect, test } from 'vitest';
 import { fullText } from '../../../../src/shell-text.ts';
 import { COMMANDS, SITE_WORDS } from '../../../../src/apps/terminal/engine/commands.ts';
@@ -15,7 +15,7 @@ const programOf = (effects: readonly Effect[]) => {
   return found[0]!.request;
 };
 
-describe('009-terminal-node-FR-001: node runs a file from the working folder', () => {
+describe('NODE-001: node runs a file from the working folder', () => {
   test.each([
     ['node a.js x y', '/home/guest/a.js', ['x', 'y']],
     ['node a.ts', '/home/guest/a.ts', []],
@@ -44,13 +44,13 @@ describe('009-terminal-node-FR-001: node runs a file from the working folder', (
   });
 });
 
-describe('009-terminal-node-FR-002: ts-node and tsnode are one command', () => {
+describe('NODE-002: ts-node and tsnode are one command', () => {
   test.each(['ts-node', 'tsnode'])('%s gives the command ts-node', async (word) => {
     expect(programOf((await runLine(shellFor(), `${word} app.ts a`)).effects)).toMatchObject({ command: 'ts-node', script: '/home/guest/app.ts', args: ['a'] });
   });
 });
 
-describe('009-terminal-node-FR-003: -e and -p run the code given', () => {
+describe('NODE-003: -e and -p run the code given', () => {
   test.each([
     ['-e', false],
     ['--eval', false],
@@ -69,7 +69,7 @@ describe('009-terminal-node-FR-003: -e and -p run the code given', () => {
   });
 });
 
-describe('009-terminal-node-FR-004: no script says there is no interactive mode', () => {
+describe('NODE-004: no script says there is no interactive mode', () => {
   test.each(['node', 'ts-node', 'tsnode'])('%s alone: site text, status 1, no effect', async (line) => {
     const result = await runLine(shellFor(), line);
     expect(result.stderr).toBe(`${words.noScript}\n`);
@@ -78,7 +78,7 @@ describe('009-terminal-node-FR-004: no script says there is no interactive mode'
   });
 });
 
-describe('009-terminal-node-FR-005: version, help and bad options', () => {
+describe('NODE-005: version, help and bad options', () => {
   test.each(['node -v', 'node --version', 'ts-node -v', 'tsnode --version'])('%s says it is a browser runtime', async (line) => {
     const result = await runLine(shellFor(), line);
     expect(result.stdout).toBe('v26.0.0 (browser runtime, not Node.js)\n');
@@ -91,7 +91,7 @@ describe('009-terminal-node-FR-005: version, help and bad options', () => {
     expect(status).toBe(0);
     expect(stdout).toContain('Usage: node <file> [args]');
     for (const name of ['fs', 'fs/promises', 'path', 'events', 'util', 'assert', 'os', 'timers', 'timers/promises', 'buffer', 'url']) expect(stdout).toMatch(new RegExp(`\\b${name}\\b`));
-    expect(stdout).toContain('contracts/node-api.md');
+    expect(stdout).toContain('docs/notes/terminal-node/contracts/node-api.md');
   });
 
   test.each([
@@ -108,7 +108,7 @@ describe('009-terminal-node-FR-005: version, help and bad options', () => {
   });
 });
 
-describe('009-terminal-node-FR-006: on a line of its own only', () => {
+describe('NODE-006: on a line of its own only', () => {
   test.each([
     'node a.js | cat',
     'cat x | node a.js',
@@ -209,7 +209,7 @@ describe('009-terminal-node-FR-006: on a line of its own only', () => {
   });
 });
 
-describe('009-terminal-node-FR-007: help and Tab include them', () => {
+describe('NODE-007: help and Tab include them', () => {
   test('help lists node and ts-node, with tsnode beside it, and each has its own help', async () => {
     const help = await runLine(shellFor(), 'help');
     const shown = blockText(help.recorded[0]!.block);
@@ -230,7 +230,7 @@ describe('009-terminal-node-FR-007: help and Tab include them', () => {
   });
 });
 
-describe('009-terminal-node-FR-042 and 006-terminal-FR-068: the other names stay left out', () => {
+describe('TERM-068 and TERM-068: the other names stay left out', () => {
   test.each(['python', 'python3', 'curl', 'sqlite3', 'js-exec'])('%s is still left out', async (name) => {
     expect(LEFT_OUT).toHaveProperty(name);
     const result = await runLine(shellFor(), name);
@@ -247,7 +247,7 @@ describe('009-terminal-node-FR-042 and 006-terminal-FR-068: the other names stay
   });
 });
 
-describe('009-terminal-node-FR-029: a program reads what the visitor can read', () => {
+describe('NODE-029: a program reads what the visitor can read', () => {
   test('the snapshot holds what `ls /` shows, outside the home and temporary folders too', async () => {
     const shell = shellFor();
     const { files } = programOf((await runLine(shell, 'node a.js')).effects);

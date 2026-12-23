@@ -1,4 +1,4 @@
-// The command line's cursor (FR-072, research R36, US1 scenario 18): the
+// The command line's cursor (TERM-072, terminal research R36): the
 // line has no box, focused or not, and its block cursor is its focus
 // indicator, filled with focus and hollow without.
 import { describe, expect, test, vi } from 'vitest';
@@ -54,7 +54,7 @@ const screenBackground = (page: Page) =>
     return 'rgb(0, 0, 0)';
   });
 
-describe('006-terminal-FR-072: the command line has no box, and its cursor is its focus indicator', () => {
+describe('TERM-072: the command line has no box, and its cursor is its focus indicator', () => {
   test('no outline, border, shadow or background on the command line, focused or not', async () => {
     const page = await openTerminalPage('desktop');
     for (const focused of [true, false]) {

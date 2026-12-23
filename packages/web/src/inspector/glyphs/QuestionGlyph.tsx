@@ -1,4 +1,4 @@
-// "What's this?"'s glyph: a question mark in a circle (007 design). Original.
+// "What's this?"'s glyph: a question mark in a circle (the inspector design). Original.
 export function QuestionGlyph() {
   return (
     <svg className="question-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

@@ -1,4 +1,4 @@
-// Stacks in a real browser (009 research R5), in the engine `PLAYGROUND_ENGINE`
+// Stacks in a real browser (terminal-node research R5), in the engine `PLAYGROUND_ENGINE`
 // selects. Chromium and Firefox place a frame exactly. WebKit's stack lines carry
 // no places at all; it gives only the error's own `line` and `column`, so its top
 // place comes from those, and the file is the entry when it can't tell. A case
@@ -13,7 +13,7 @@ const VERSION = 'node v26.0.0 (browser runtime, not Node.js)';
 const A = "function foo() {\n  throw new Error('x');\n}\nfoo();\n";
 const placed = engine() !== 'webkit';
 
-describe('009-terminal-node-FR-017: a thrown error shows its place in this engine', () => {
+describe('NODE-017: a thrown error shows its place in this engine', () => {
   test('one file: the file, line, code and marker are right, and the status is 1', async () => {
     const page = await openProgramTerminal();
     await writeFile(page, 'a.js', A);
@@ -64,7 +64,7 @@ describe('009-terminal-node-FR-017: a thrown error shows its place in this engin
   });
 });
 
-describe('009-terminal-node-FR-017 and 009-terminal-node-FR-020: the file and the names, on the built site', () => {
+describe('NODE-017 and NODE-020: the file and the names, on the built site', () => {
   test('a file with a space in its path has the same form', async () => {
     const page = await openProgramTerminal();
     await writeFile(page, 'my\\ file.js', "console.log('a');\nthrow new Error('sp');\n");
@@ -82,7 +82,7 @@ describe('009-terminal-node-FR-017 and 009-terminal-node-FR-020: the file and th
   });
 });
 
-describe('009-terminal-node-FR-018: a syntax error shows its place in this engine', () => {
+describe('NODE-018: a syntax error shows its place in this engine', () => {
   test('from the parser, in every engine, with nothing run', async () => {
     const page = await openProgramTerminal();
     await writeFile(page, 'syn.js', "console.log('ran');\nlet x = ;\n");

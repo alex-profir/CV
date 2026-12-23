@@ -1,5 +1,5 @@
-// Files' glyphs (010-files-app design Legend): each entry's kind by its shape
-// as well as its words (FR-002, FR-004), the lock beside "Read only", and the
+// Files' glyphs (design/files/wireframes.md Legend): each entry's kind by its shape
+// as well as its words (FILES-002, FILES-004), the lock beside "Read only", and the
 // toolbar's arrows. Decorative: the words beside them carry the meaning.
 import type { FileKind } from '../../files/kinds.ts';
 

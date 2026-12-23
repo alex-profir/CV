@@ -16,7 +16,7 @@ import type { Capabilities } from './grammar.ts';
 import { inTokenNamespace } from './names.ts';
 import type { LiteralKind, Location, Problem } from './report.ts';
 
-// What reading one site file found (data-model.md, StyleValue).
+// What reading one site file found (tokens data-model.md, StyleValue).
 export type Findings = {
   // Token names read: in `var()` or a string, or in a media query.
   reads: { name: string; location: Location; media: boolean }[];
@@ -39,9 +39,9 @@ export type ValueContext = {
   found: Findings;
   // The property, attribute or option the value sets, in kebab-case, or null.
   property: string | null;
-  // Inside a forced-colors condition (FR-056).
+  // Inside a forced-colors condition (TOKENS-056).
   forced: boolean;
-  // A plain number is a length here, as in `stroke-width` (FR-053, FR-055).
+  // A plain number is a length here, as in `stroke-width` (TOKENS-053, TOKENS-055).
   plainNumberIsLength: boolean;
 };
 
@@ -72,7 +72,7 @@ function literal(context: ValueContext, kind: LiteralKind, offset: number, text:
   });
 }
 
-// A plain number written where it means pixels or milliseconds (FR-053).
+// A plain number written where it means pixels or milliseconds (TOKENS-053).
 export function plainNumber(context: ValueContext, kind: 'length' | 'duration', offset: number, number: string) {
   context.found.literals.push({
     type: 'literal-value',
@@ -91,7 +91,7 @@ function holdsLiteral(context: ValueContext, nodes: CssNode[], caps: Capabilitie
   return probe.found.literals.length > 0;
 }
 
-// Classifies every node of a parsed value (contracts/literal-values.md,
+// Classifies every node of a parsed value (tokens contracts/literal-values.md,
 // Style sheets), and notes token names read in `var()`.
 function scan(context: ValueContext, node: CssNode, caps: Capabilities, fallback: Fallback): void {
   switch (node.type) {
@@ -175,7 +175,7 @@ function fontFamilyPart(nodes: CssNode[]): number {
 }
 
 // Classifies one declaration value: its own rules for font families and
-// shadows, then every node (FR-027 to FR-031, FR-053).
+// shadows, then every node (TOKENS-027 to TOKENS-031, TOKENS-053).
 export function scanDeclaration(context: ValueContext, ast: CssNode, start: number, raw: string): void {
   const property = context.property ?? '';
   const caps = capabilities(property);
@@ -248,7 +248,7 @@ function forcedColorsQuery(query: CssNode): boolean {
 }
 
 // A `@media` whose every query requires forced colors, alone or joined with
-// `and`, and none negated or joined with `or` (FR-056).
+// `and`, and none negated or joined with `or` (TOKENS-056).
 function isForcedColors(atRule: AtRule): boolean {
   if (atRule.name.toLowerCase() !== 'media') return false;
   const ast = parsePrelude(atRule, 0);
@@ -331,7 +331,7 @@ function readPrelude(atRule: AtRule, context: ValueContext): void {
   visit(ast);
 }
 
-// Reads one style sheet (research R14; contracts/literal-values.md).
+// Reads one style sheet (tokens research R14; tokens contracts/literal-values.md).
 export function readStyleSheet(file: string, text: string): Findings {
   const found = emptyFindings();
   let root: postcss.Root;

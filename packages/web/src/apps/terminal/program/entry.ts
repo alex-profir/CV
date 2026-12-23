@@ -1,4 +1,4 @@
-// The program bundle's entry (009 research R13): the host with the browser's
+// The program bundle's entry (terminal-node research R13): the host with the browser's
 // frame, port and scripts. The `os` script opens this file by a computed
 // address when a first program runs, so nothing here loads before then.
 import { bootstrap, nodeTypes, policy, runtime } from 'virtual:terminal-program';

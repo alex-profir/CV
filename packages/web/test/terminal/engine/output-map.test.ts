@@ -1,4 +1,4 @@
-// From the shell's output to the screen (006 research R30, data-model.md
+// From the shell's output to the screen (terminal research R30, terminal data-model.md
 // Shown run): recorded blocks where their text reached stdout whole, the
 // rest as text, stderr after stdout, and the site's replies after some of
 // the shell's lines.
@@ -19,7 +19,7 @@ const shown = (fields: Partial<ShownResult>, line = 'x') => mapOutput(result(fie
 
 const texts = (block: Block) => nodes(block).filter((node) => node.kind === 'text');
 
-describe('006-terminal-FR-016: command not found becomes the site’s reply', () => {
+describe('TERM-016: command not found becomes the site’s reply', () => {
   test('wrok gets the reply with a work chip, and no bash: prefix', () => {
     const block = shown({ stderr: 'bash: wrok: command not found\n' });
     expect(plainText(block)).toBe(`wrok: command not found. ${fill(siteText.terminal.replies.unknownRun, { help: 'help' })}\nwork`);
@@ -34,7 +34,7 @@ describe('006-terminal-FR-016: command not found becomes the site’s reply', ()
   });
 });
 
-describe('006-terminal-FR-018: printed text stays text', () => {
+describe('TERM-018: printed text stays text', () => {
   test('stdout that equals a site command’s text, printed by echo, stays text', async () => {
     const shell = shellFor('every-field');
     const about = (await runLine(shell, 'about')).stdout;
@@ -58,7 +58,7 @@ describe('006-terminal-FR-018: printed text stays text', () => {
   });
 });
 
-describe('006-terminal-FR-046: the prompt’s path', () => {
+describe('TERM-046: the prompt’s path', () => {
   test('~ for the home folder, ~/work below it, /home and /tmp outside it', () => {
     expect(formatPrompt('/home/guest')).toBe('~');
     expect(formatPrompt('/home/guest/work')).toBe('~/work');
@@ -68,7 +68,7 @@ describe('006-terminal-FR-046: the prompt’s path', () => {
   });
 });
 
-describe('006-terminal-FR-048: a path of the wrong kind gets a control for the right command', () => {
+describe('TERM-048: a path of the wrong kind gets a control for the right command', () => {
   test('cd on a file, then cat about; cat on a folder, then ls work; the path as typed', async () => {
     const shell = shellFor('every-field');
     const cd = mapOutput(await runLine(shell, 'cd about'), 'cd about', CONTEXT).block;
@@ -81,7 +81,7 @@ describe('006-terminal-FR-048: a path of the wrong kind gets a control for the r
   });
 });
 
-describe('006-terminal-FR-069: a stopped line', () => {
+describe('TERM-069: a stopped line', () => {
   test('each limit shows its stopped line after the stdout printed before it, and not the limit’s own message', () => {
     const messages = {
       time: 'bash: execution exceeded execution deadline (5000ms)\n',
@@ -96,7 +96,7 @@ describe('006-terminal-FR-069: a stopped line', () => {
   });
 });
 
-describe('006-terminal-FR-057 and 006-terminal-FR-067: syntax errors, streams and recordings', () => {
+describe('TERM-057 and TERM-067: syntax errors, streams and recordings', () => {
   test('a syntax error is shown without bash: and its line number', async () => {
     const shell = shellFor('every-field');
     expect(plainText(mapOutput(await runLine(shell, 'echo "a'), 'echo "a', CONTEXT).block)).toBe("unexpected EOF while looking for matching `\"'");
@@ -125,7 +125,7 @@ describe('006-terminal-FR-057 and 006-terminal-FR-067: syntax errors, streams an
   });
 });
 
-describe('006-terminal-FR-028: what the status region says', () => {
+describe('TERM-028: what the status region says', () => {
   test('recorded blocks are counted as before; text in rows as {command}: {n} lines', async () => {
     const shell = shellFor();
     const work = await runLine(shell, 'work');

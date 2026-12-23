@@ -1,11 +1,11 @@
-// The offline part (research R4, R16, FR-053). At 375 px: visit the CV page
+// The offline part (cv-page research R4, R16, PAGE-053). At 375 px: visit the CV page
 // once online and wait for the service worker to take control; then stop the
 // server, clear the browser's HTTP cache (so only the worker's stored copy
 // can answer) and set the browser offline; then open the CV page, the site
 // root and an unknown path. Each must show its full content, styled, with
 // text drawn in the site's fonts.
 //
-// When the site root is a page, the shell (005 FR-052, FR-059), it is opened
+// When the site root is a page, the shell (SHELL-052, SHELL-059), it is opened
 // offline at 375 and 1440 px, in its two shells, twice: after the visit to
 // the CV page alone, and in a fresh browser context after one visit to the
 // root alone. Each time the shell must start and show its icons and
@@ -14,7 +14,7 @@
 // to the root and `<shell>/cv-app-after-cv/<width>px` after the visit to the
 // CV page.
 //
-// The Terminal (006 FR-041) is opened in the same offline pages, after both
+// The Terminal (TERM-041) is opened in the same offline pages, after both
 // visits, in both shells: its shell's worker must load from the stored
 // copy, then every command `help` lists is run, and each output's rows
 // compared with the same run online. Its variants are
@@ -22,28 +22,28 @@
 // `<shell>/terminal-after-cv/<command>/<width>px` after the visit to the CV
 // page.
 //
-// The inspector (007 FR-033) is opened in the same offline pages too: each
+// The inspector (INSPECT-033) is opened in the same offline pages too: each
 // app's and About this site's spec view, compared with the same view online
 // and checked for the note that its links need a connection. Its variants
 // are `<shell>/<view>-specs/<width>px` after the visit to the root and
 // `<shell>/<view>-specs-after-cv/<width>px` after the visit to the CV page.
 //
-// Files (010 FR-070) is opened in the root's offline pages after the visit
+// Files (FILES-070) is opened in the root's offline pages after the visit
 // to the root, in both shells: Files itself, a folder, a spec's file with its
 // full text (the build's spec text, compared with the file the site serves),
 // and a CV file in the CV app; then a visitor's file made, its text typed and
 // saved, renamed and deleted, each checked in the page's storage too. Its
 // variants are `<shell>/files/<width>px`.
 //
-// Settings (012 FR-074) is opened in the same pages, after Files, in both
+// Settings (SETTINGS-074) is opened in the same pages, after Files, in both
 // shells: its bundle and the moving wallpaper's must be in the worker's
 // cache; then each preset is chosen, every choice set, Reset settings run
 // and Reset my files run, each checked on the root and in the page's
 // storage. Its variants are `<shell>/settings/<width>px`.
 //
 // Offline, on the CV page, the download link must save the built PDF under
-// its suggested name (011 FR-041), with the server stopped: setting the
-// browser offline alone doesn't stop a download (011 research R6).
+// its suggested name (PDF-041), with the server stopped: setting the
+// browser offline alone doesn't stop a download (cv-pdf research R6).
 //
 // The part serves the site on a server of its own, so stopping it leaves the
 // check's other parts alone.
@@ -116,7 +116,7 @@ export type OfflineInput = OfflineTargets & {
   manifest: SiteManifest;
   fields: readonly ExpectedField[];
   families: readonly string[];
-  // The CV PDF's suggested file name, from the CV document's name (011).
+  // The CV PDF's suggested file name, from the CV document's name (the PDF).
   pdfName: string;
 };
 
@@ -169,7 +169,7 @@ async function fontProblems(page: Page, families: readonly string[], add: Add): 
 
 // A tab of the shared context that opens the root as a first visit does:
 // the tabs before it kept their windows when they closed, and the root would
-// restore them (012-settings FR-075), so each tab drops that record before
+// restore them (SETTINGS-075), so each tab drops that record before
 // any page script runs. Settings, files and the Playground's code stay.
 export async function firstVisitTab(context: BrowserContext): Promise<Page> {
   const tab = await context.newPage();
@@ -224,7 +224,7 @@ async function shellOffline(context: BrowserContext, url: string, shell: Shell, 
 }
 
 
-// ---- The Terminal (006 FR-041) ---------------------------------------------
+// ---- The Terminal (TERM-041) ---------------------------------------------
 
 // What a command shows, as rows of text: its output's lines, the vim view's
 // lines for `cv` (left with `:q`), or one row when it closed the Terminal.
@@ -295,7 +295,7 @@ async function terminalOffline(context: BrowserContext, url: string, shell: Shel
       await tab.goto(`${url}/`, { waitUntil: 'load' });
       await waitForShell(tab, SHELL_START_MS);
       await openTerminal(tab, shell);
-      // The shell's worker loads from the stored copy too (006 FR-041).
+      // The shell's worker loads from the stored copy too (TERM-041).
       loaded = (await tab.getAttribute('#os .terminal', 'data-shell-state')) !== 'failed';
     } catch {
       opened = false;
@@ -326,7 +326,7 @@ async function terminalOffline(context: BrowserContext, url: string, shell: Shel
   return results;
 }
 
-// ---- The inspector (007 FR-033) ---------------------------------------------
+// ---- The inspector (INSPECT-033) ---------------------------------------------
 
 // A spec view as rows: its bar, heading, lede and build line, each group's
 // heading and count, and each requirement's text, tests and links, keyed;
@@ -344,7 +344,7 @@ async function specRows(page: Page, view: InspectorView): Promise<SpecRows> {
       ['the build line', words(root.querySelector('.spec-build'))],
     ];
     for (const group of root.querySelectorAll('section.spec-group')) {
-      rows.push([group.getAttribute('data-feature') ?? 'a group', `${words(group.querySelector('h2'))} ${words(group.querySelector('.not-shown'))}`]);
+      rows.push([group.getAttribute('data-area') ?? 'a group', `${words(group.querySelector('h2'))} ${words(group.querySelector('.not-shown'))}`]);
       for (const item of group.querySelectorAll('li.requirement')) {
         const links = [...item.querySelectorAll('a')].map((link) => link.getAttribute('href')).join(' ');
         rows.push([item.getAttribute('data-id') ?? 'a requirement', `${words(item)} ${links}`]);
@@ -437,12 +437,12 @@ function noWorkerInspector(shell: Shell, after: '' | '-after-cv', page: string, 
   });
 }
 
-// ---- Files (010 FR-070) -------------------------------------------------------
+// ---- Files (FILES-070) -------------------------------------------------------
 
 // How long a step in Files may take to show from the stored copy.
 const FILES_WAIT_MS = 10_000;
 
-// The spec text the build published, by spec folder: the file `#os` names,
+// The spec text the build published, by the spec's file name: the file `#os` names,
 // read from the built site.
 function builtSpecText(siteDir: string, address: string): Record<string, string> {
   return JSON.parse(fs.readFileSync(path.join(siteDir, address.replace(/^\//, '')), 'utf8')) as Record<string, string>;
@@ -557,7 +557,7 @@ export async function filesOffline(context: BrowserContext, url: string, shell: 
   return { page, variant, problems };
 }
 
-// ---- Settings (012 FR-074) ----------------------------------------------------
+// ---- Settings (SETTINGS-074) ----------------------------------------------------
 
 // The presets in the order the run chooses them, ending on the default.
 const PRESET_ORDER = ['ocean', 'ember', 'forest', 'violet', 'graphite'] as const;
@@ -696,9 +696,9 @@ const mainText = (page: Page) => page.evaluate(() => (document.querySelector('ma
 // How long the download may take to start from the stored copy.
 const DOWNLOAD_WAIT_MS = 10_000;
 
-// The download link on the CV page offline (011 FR-041): with the server
+// The download link on the CV page offline (PDF-041): with the server
 // stopped, activating it must save the built PDF under its suggested name.
-// A page without the link (004's fixture sites) has nothing to download.
+// A page without the link (the CV page's fixture sites) has nothing to download.
 async function pdfDownloadProblems(page: Page, input: OfflineInput, add: Add): Promise<void> {
   const link = page.locator(`a[href="${CV_PDF.path}"]`);
   if ((await link.count()) === 0) return;
@@ -795,7 +795,7 @@ export async function offlineProblems(browser: Browser, input: OfflineInput): Pr
   }
   const pages = [...results].map(([page, problems]) => ({ page, variant: OFFLINE_VARIANT, problems }));
   if (!shellRoot) return pages;
-  // In 004's order: the CV page, the root, the unknown path.
+  // In the CV page's order: the CV page, the root, the unknown path.
   const { shells, terminal, inspector, files, settings } = await rootAfterVisit(browser, input, rootPath, 'cv-app', online!, onlineSpecs!);
   const root = [...shells, ...afterCv.map(({ result }) => result), ...terminal, ...terminalAfterCv, ...inspector, ...inspectorAfterCv, ...files, ...settings];
   return [pages[0]!, ...root, ...pages.slice(1)];

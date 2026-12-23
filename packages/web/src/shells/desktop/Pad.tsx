@@ -1,4 +1,4 @@
-// The move and resize pad (005 contracts/shell.md, FR-020, FR-027, FR-062):
+// The move and resize pad (os-shell contracts/shell.md, SHELL-020, SHELL-027, SHELL-062):
 // it shows on the window during a keyboard move or resize, started from
 // the window's menu or a shortcut. One click or arrow key is one step;
 // Shift with an arrow is a big step; Enter or Done confirms; Escape,
@@ -70,7 +70,7 @@ export function Pad({ window, session, dispatch, viewName }: ShellProps & { wind
       role="group"
       aria-label={fill(session.kind === 'move' ? text.moving : text.resizing, { window: name })}
       onKeyDown={onKeyDown}
-      data-req="005-os-shell-FR-020 005-os-shell-FR-027 005-os-shell-FR-062"
+      data-req="SHELL-020 SHELL-027 SHELL-062"
     >
       <div className="pad-head" aria-hidden="true">
         <span>{fill(session.kind === 'move' ? text.moving : text.resizing, { window: name })}</span>

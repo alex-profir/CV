@@ -1,4 +1,4 @@
-// What the status region says after a command (006 research R13, FR-028):
+// What the status region says after a command (terminal research R13, TERM-028):
 // the output's text when it is at most 5 rows at the desktop window's column
 // count, else `{command}: {count} {unit}`, counting what the output lists.
 import { plainText } from './block.ts';
@@ -39,7 +39,7 @@ export function announce(command: string, block: Block, columns: number): Announ
   return { command, ...counted(block) };
 }
 
-// A program's output reaches screen readers in batches (009 FR-040): at most one a
+// A program's output reaches screen readers in batches (NODE-040): at most one a
 // second, of the text since the last one, cut to what can be listened to.
 const BATCH_MS = 1000;
 const BATCH_CHARS = 1000;
