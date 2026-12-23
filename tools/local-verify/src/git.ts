@@ -94,13 +94,28 @@ export function gitIn(root: string, env: NodeJS.ProcessEnv, exec: Exec = default
       return null;
     },
     // Every file that differs from `ref`, working copy and untracked files
-    // included, ignored files left out.
+    // included, ignored files left out. A renamed file counts under both names.
     changedSince(ref: string): { files: string[] } | { error: string } {
-      const diff = git(['diff', '--name-only', '-z', ref]);
+      const diff = git(['diff', '--name-only', '--no-renames', '-z', ref]);
       if (diff.status !== 0) return { error: failure(diff) };
       const untracked = git(['ls-files', '--others', '--exclude-standard', '-z']);
       if (untracked.status !== 0) return { error: failure(untracked) };
       return { files: [...new Set([...diff.stdout.split('\0'), ...untracked.stdout.split('\0')].filter(Boolean))] };
+    },
+    // The messages of the commits after `ref`.
+    messagesSince(ref: string): { text: string } | { error: string } {
+      const result = git(['log', '--format=%B', `${ref}..HEAD`]);
+      return result.status === 0 ? { text: result.stdout } : { error: failure(result) };
+    },
+    // The commits that changed `file`, newest first.
+    commitsOf(file: string): string[] {
+      const result = git(['log', '--format=%H', '--', file]);
+      return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : [];
+    },
+    // `file` as `ref` has it, or null when it isn't there.
+    fileAt(ref: string, file: string): string | null {
+      const result = git(['show', `${ref}:${file}`]);
+      return result.status === 0 ? result.stdout : null;
     },
     // Pushes HEAD to `branch` on origin, never forced.
     push(branch: string): { ok: true } | { error: string } {

@@ -39,6 +39,7 @@ export const FAST_TEST_GLOBS = [
   'tools/content-check/test',
   'tools/token-check/test',
   'tools/local-verify/test',
+  'tools/design-check/test',
   'packages/content/test',
   'packages/os-core/test',
   'packages/tokens/test',
