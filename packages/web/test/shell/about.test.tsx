@@ -1,4 +1,4 @@
-// About this site (FR-038): a window on the desktop, opened from the site
+// About this site (SHELL-038): a window on the desktop, opened from the site
 // menu, and full screen on a phone.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -29,9 +29,9 @@ const content = (page: Page, root: string) =>
   }, root);
 
 const paragraph = (name: string) =>
-  `This is ${name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every feature has a public spec, a reviewed design and tests that trace back to its requirements.`;
+  `This is ${name}'s CV, presented as a small operating system that runs in the browser. It was built spec first: every part of it has a public spec, every new screen a reviewed design, and every requirement a test that names it.`;
 
-describe('005-os-shell-FR-038: About this site says what the site is and links to /cv and the source', () => {
+describe('SHELL-038: About this site says what the site is and links to /cv and the source', () => {
   test('on the desktop it opens from the site menu as a window listed in the Window menu, with no dock item', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await openAboutWindow(page);
@@ -59,7 +59,7 @@ describe('005-os-shell-FR-038: About this site says what the site is and links t
   });
 });
 
-describe('005-os-shell-FR-038: on a phone, About this site opens full screen', () => {
+describe('SHELL-038: on a phone, About this site opens full screen', () => {
   test('from the home screen, with the same header and Home as an app, its text and both links, and no shortcut list', async () => {
     const page = await openShell({ width: 375, height: 812, hasTouch: true });
     await page.locator('#os .home .about').tap();
@@ -79,7 +79,7 @@ describe('005-os-shell-FR-038: on a phone, About this site opens full screen', (
   });
 });
 
-describe('005-os-shell-FR-029: About this site on the desktop lists the six shortcuts', () => {
+describe('SHELL-029: About this site on the desktop lists the six shortcuts', () => {
   const shortcuts = (page: Page) =>
     page.locator(`${ABOUT} .about-shortcuts`).evaluate((section) => ({
       heading: section.querySelector('h2')?.textContent?.trim(),
@@ -106,14 +106,14 @@ describe('005-os-shell-FR-029: About this site on the desktop lists the six shor
           [`${modifier}+Shift+S`, 'Resize window'],
         ],
         notes: ['On a Mac, use Option+Shift in place of Alt+Shift.', 'In menus and the dock, use the arrow keys, Enter and Escape.'],
-        req: '005-os-shell-FR-029',
+        req: 'SHELL-029',
       });
       await page.context().close();
     }
   });
 });
 
-describe('005-os-shell-FR-063 005-os-shell-FR-065 008-typescript-playground-FR-086: About this site lists no Minimize or Maximize shortcut', () => {
+describe('SHELL-063 SHELL-065: About this site lists no Minimize or Maximize shortcut', () => {
   test('six entries, in SHORTCUTS order', async () => {
     const page = await openShell({ width: 1440, height: 900, platform: 'Windows' });
     await openAboutWindow(page);

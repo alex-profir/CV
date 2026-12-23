@@ -1,8 +1,8 @@
-// The Terminal's file system (006 research R9, data-model.md File system): a
+// The Terminal's file system (terminal research R9, terminal data-model.md File system): a
 // read-only tree built once from the CV and the spec list, two levels deep.
 // Each file shows what its named command shows, through the same builders,
-// so `cat` can't differ from the command (FR-047). Nothing can change it
-// (FR-049).
+// so `cat` can't differ from the command (TERM-047). Nothing can change it
+// (TERM-049).
 import type { SpecEntry, SpecList } from '../../../../scripts/spec-list.ts';
 import type { Block, Path } from './block.ts';
 import { aboutBlock, aboutLines, contactBlock, contactLines, entryBlock, listBlock, shownEntries } from './cv.ts';
@@ -23,7 +23,7 @@ const HOME = '~';
 // A value with no accents, in lower case: how names are made and matched.
 export const folded = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-// A file's name from a CV value (FR-044): no accents, lower case, every
+// A file's name from a CV value (TERM-044): no accents, lower case, every
 // letter and digit of any script kept, every run of other characters one
 // hyphen, trimmed; `fallback` when nothing is left.
 export function fileName(value: string, fallback: string): string {
@@ -34,7 +34,7 @@ export function fileName(value: string, fallback: string): string {
 }
 
 // Names for a folder's entries, in order: a clash gets `-<start year>`, and
-// one still left gets `-2`, `-3` after the first (FR-044).
+// one still left gets `-2`, `-3` after the first (TERM-044).
 export function folderNames(entries: readonly { name: string; start?: string | undefined }[]): string[] {
   const count = (names: readonly string[]) => names.reduce((counts, name) => counts.set(name, (counts.get(name) ?? 0) + 1), new Map<string, number>());
   const first = entries.map((entry) => entry.name);
@@ -70,7 +70,7 @@ function listFile(input: CvInput, section: ListSection): File | null {
   return shownEntries(input.resume, section).length === 0 ? null : { kind: 'file', name: section, show: () => listBlock(input, section) };
 }
 
-// The home folder, in the design's order (FR-043), empty sections left out.
+// The home folder, in the design's order (TERM-043), empty sections left out.
 export function buildFileSystem(input: CvInput, specs: SpecList, builders: FileBuilders): Folder {
   const children: (FsNode | null)[] = [
     { kind: 'file', name: 'cv.json', text: builders.cvJson, show: () => [{ kind: 'text', text: builders.cvJson }] },
@@ -83,12 +83,12 @@ export function buildFileSystem(input: CvInput, specs: SpecList, builders: FileB
     listFile(input, 'languages'),
     listFile(input, 'interests'),
     { kind: 'file', name: 'readme', show: builders.readme },
-    { kind: 'folder', name: 'specs', children: specs.map((entry) => ({ kind: 'file', name: entry.folder, show: () => builders.spec(entry) })) },
+    { kind: 'folder', name: 'specs', children: specs.map((entry) => ({ kind: 'file', name: entry.file, show: () => builders.spec(entry) })) },
   ];
   return { kind: 'folder', name: HOME, children: children.filter((child): child is FsNode => child !== null) };
 }
 
-// Matched without regard to capitals or accents (FR-045), so a name typed as
+// Matched without regard to capitals or accents (TERM-045), so a name typed as
 // the CV writes it finds its file.
 const childNamed = (folder: Folder, name: string) => folder.children.find((child) => folded(child.name) === folded(name)) ?? null;
 
@@ -105,7 +105,7 @@ export function nodeAt(root: Folder, path: Path): FsNode | null {
 }
 
 // A typed path from the working folder, as the tree's own names, or null
-// when nothing is there (FR-045). `~`, `/` and `~/…` start at home; `..` at
+// when nothing is there (TERM-045). `~`, `/` and `~/…` start at home; `..` at
 // home stays home.
 export function resolve(root: Folder, typed: string, from: Path): Path | null {
   const fromHome = typed === HOME || typed.startsWith(`${HOME}/`);
@@ -126,5 +126,5 @@ export function resolve(root: Folder, typed: string, from: Path): Path | null {
   return nodeAt(root, path) === null ? null : path;
 }
 
-// `~`, `~/work`, `~/work/acme` (FR-046).
+// `~`, `~/work`, `~/work/acme` (TERM-046).
 export const formatPath = (path: Path): string => [HOME, ...path].join('/');

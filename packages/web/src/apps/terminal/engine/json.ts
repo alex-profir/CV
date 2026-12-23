@@ -1,5 +1,5 @@
-// The JSON printer behind `jq` and the vim view (006 research R11,
-// data-model.md JSON rows). It lexes the text and never calls `JSON.parse`,
+// The JSON printer behind `jq` and the vim view (terminal research R11,
+// terminal data-model.md JSON rows). It lexes the text and never calls `JSON.parse`,
 // so keys keep their order, integer-like ones too, and numbers keep their
 // spelling. It prints 2 spaces per level, as rows of classed tokens, and
 // gives each top-level object or array's first and last line for the folds.
@@ -152,7 +152,7 @@ export function printJson(text: string): { rows: JsonRow[]; folds: JsonFold[] } 
 // A row as plain text, with its indent.
 export const rowText = (row: JsonRow): string => ' '.repeat(row.indent) + row.tokens.map((token) => token.text).join('');
 
-// One line's tokens, for the vim view (research R47): the same kinds as
+// One line's tokens, for the vim view (terminal research R47): the same kinds as
 // printJson's rows, so an edited line is colored as typed. What doesn't lex is
 // left plain, as a `space` token; the tokens' text joins back to the line.
 export function lexLine(text: string): JsonToken[] {

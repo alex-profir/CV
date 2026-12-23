@@ -1,5 +1,5 @@
-// What a spec view shows for one view, from the requirement data (007
-// data-model.md The spec view): its groups in spec number order, each with
+// What a spec view shows for one view, from the requirement data (inspector
+// data-model.md The spec view): its groups in file-name order, each with
 // its requirements in ID order and the count of the spec's active ones it
 // doesn't list. Pure, so the site check groups exactly as the page does.
 import type { ViewId } from '@cv/os-core';
@@ -16,26 +16,29 @@ export type SpecViewModel = {
   version: { commit: string; short: string; dirty: boolean };
 };
 
+// By code unit, as the spec list and the check order them.
+const compareNames = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 // The data's view a view lists: About this site lists the shell's own.
 export const dataView = (view: ViewId) => (view === 'about' ? 'shell' : view);
 
 export function deriveView(data: RequirementData, view: ViewId, title: string): SpecViewModel {
   const ids = data.views[dataView(view)] ?? [];
-  const byFeature = new Map<string, RequirementRecord[]>();
+  const byArea = new Map<string, RequirementRecord[]>();
   for (const id of ids) {
     const requirement = data.requirements[id];
     if (requirement === undefined) continue;
-    const list = byFeature.get(requirement.feature) ?? [];
+    const list = byArea.get(requirement.area) ?? [];
     list.push(requirement);
-    byFeature.set(requirement.feature, list);
+    byArea.set(requirement.area, list);
   }
   const groups = [...data.specs]
-    .sort((a, b) => a.number.localeCompare(b.number))
+    .sort((a, b) => compareNames(a.file, b.file))
     .flatMap((spec): SpecGroupModel[] => {
-      const requirements = byFeature.get(spec.feature);
+      const requirements = byArea.get(spec.area);
       if (requirements === undefined) return [];
-      requirements.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
-      return [{ spec, requirements, notShown: Math.max(0, spec.active - requirements.length) }];
+      requirements.sort((a, b) => compareNames(a.id, b.id));
+      return [{ spec, requirements, notShown: Math.max(0, spec.active - requirements.filter((requirement) => !requirement.planned).length) }];
     });
   return {
     view,

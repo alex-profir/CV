@@ -1,4 +1,4 @@
-// Suggestions for a mistyped command (006 research R8, contracts/commands.md
+// Suggestions for a mistyped command (terminal research R8, terminal contracts/commands.md
 // Suggestions).
 import { describe, expect, test } from 'vitest';
 import { COMMANDS } from '../../../src/apps/terminal/engine/commands.ts';
@@ -6,7 +6,7 @@ import { distance, suggest } from '../../../src/apps/terminal/engine/suggest.ts'
 
 const of = (word: string) => suggest(word, COMMANDS);
 
-describe('006-terminal-FR-016: suggestions for a mistyped command', () => {
+describe('TERM-016: suggestions for a mistyped command', () => {
   test('the optimal string alignment distance counts a swap of neighbours as one edit', () => {
     expect(distance('wrok', 'work')).toBe(1);
     expect(distance('hlep', 'help')).toBe(1);

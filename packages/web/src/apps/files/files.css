@@ -1,4 +1,4 @@
-/* Files (010-files-app design D01 to D22, P01 to P14), in its bundle's style
+/* Files (design/files/wireframes.md), in its bundle's style
    sheet: tokens only. Below the `files-split` width, and on a phone, one view
    at a time: the preview takes the list's place (design, Narrow window). */
 .files {
@@ -133,7 +133,7 @@
   white-space: nowrap;
 }
 
-/* ---- The Actions menu (D01's ⋯, P12) ----------------------------------- */
+/* ---- The Actions menu (⋯) ----------------------------------- */
 
 .files-actions {
   position: relative;
@@ -389,7 +389,7 @@
 }
 
 /* Where its column isn't shown, the kind stays in the option's name as
-   hidden text (FR-036). */
+   hidden text (FILES-036). */
 .files-row .files-kind {
   position: absolute;
   inline-size: var(--token-border-thin);
@@ -412,7 +412,7 @@
   color: var(--token-color-shell-text-secondary);
 }
 
-/* ---- The name field (D05, D06) ----------------------------------------- */
+/* ---- The name field ----------------------------------------- */
 
 .files-row[data-naming] {
   grid-template-rows: auto auto;
@@ -535,7 +535,7 @@
   user-select: text;
 }
 
-/* ---- The editor and its saved state (D04) ------------------------------ */
+/* ---- The editor and its saved state ------------------------------ */
 
 .files-save-bar {
   display: inline-flex;
@@ -576,7 +576,7 @@
   outline-offset: 0;
 }
 
-/* ---- Notices (D10 to D15, P10) ----------------------------------------- */
+/* ---- Notices ----------------------------------------- */
 
 .files-notice {
   display: flex;
@@ -629,7 +629,7 @@
   color: var(--token-color-shell-text-secondary);
 }
 
-/* ---- Dialogs, over Files only (D07 to D09, P07, P09, P11) -------------- */
+/* ---- Dialogs, over Files only -------------- */
 
 .files-scrim {
   position: absolute;
@@ -682,7 +682,7 @@
   padding-inline: var(--token-space-4);
 }
 
-/* Top to bottom in the order read (design phone-07, phone-11; 004 FR-027). */
+/* Top to bottom in the order read (design phone-07, phone-11; PAGE-027). */
 .files[data-shell="mobile"] .files-dialog-buttons {
   flex-direction: column;
   align-items: stretch;
@@ -695,7 +695,7 @@
 /* ---- The status bar ----------------------------------------------------- */
 
 /* The count and the space each stay on one line; on a narrow screen with
-   larger text the space moves under the count (012-settings FR-073). */
+   larger text the space moves under the count (SETTINGS-073). */
 .files-status {
   display: flex;
   flex-wrap: wrap;
@@ -774,7 +774,7 @@
   }
 
   /* The kind follows the name in the row's text, and shows in its column
-     here (004 FR-027: no box is placed out of its order). */
+     here (PAGE-027: no box is placed out of its order). */
   .files:not([data-preview]) .files-row .files-kind {
     position: static;
     inline-size: auto;
@@ -864,18 +864,18 @@
   }
 }
 
-/* ---- Save As (D18) ------------------------------------------------------ */
+/* ---- Save As ------------------------------------------------------ */
 
 .files-save-as-place {
   margin-block-end: var(--token-space-2);
 }
 
-/* The Playground's Save As and Open (D18, D19) are wider than Files' own. */
+/* The Playground's Save As and Open are wider than Files' own. */
 .playground .files-save-as {
   inline-size: var(--token-size-files-pick-dialog);
 }
 
-/* The chosen code file in Open (D19), and its kind. */
+/* The chosen code file in Open, and its kind. */
 .files-save-as-row[aria-pressed="true"] {
   background: var(--token-color-base-lilac-wash);
 }

@@ -1,5 +1,5 @@
-// The shell offline and through updates (005 contracts/site.md Service
-// worker, research R14). As in 004's offline tests, one server at one
+// The shell offline and through updates (os-shell contracts/site.md Service
+// worker, os-shell research R14). As in the CV page's offline tests, one server at one
 // address serves each version in turn, and pages are checked with the site
 // check's readers: every field of the CV document in order, and text drawn
 // in the site's fonts.
@@ -99,7 +99,7 @@ function watch(context: BrowserContext): string[] {
   return seen;
 }
 
-describe('005-os-shell-FR-052: after one visit to / or /cv, the shell and the CV app open offline', () => {
+describe('SHELL-052: after one visit to / or /cv, the shell and the CV app open offline', () => {
   const fields = expectedFields(resume);
   for (const first of ['/', '/cv']) {
     test(`after one visit to ${first} only, / opens offline in both shells with the CV app complete, in the site's fonts`, async () => {
@@ -125,7 +125,7 @@ describe('005-os-shell-FR-052: after one visit to / or /cv, the shell and the CV
   }
 });
 
-describe('005-os-shell-FR-053: an update never interrupts an open shell, and the next visit shows it', () => {
+describe('SHELL-053: an update never interrupts an open shell, and the next visit shows it', () => {
   test('with A open and B installed, nothing reloads, the CV window stays open, a font first used after it loads, and the next visit shows B', async () => {
     const original = resume.basics?.name ?? '';
     const b = shellVersion('Version Bee Name');
@@ -141,7 +141,7 @@ describe('005-os-shell-FR-053: an update never interrupts an open shell, and the
     });
 
     // B, published and installed by a visit in another tab. With A open at
-    // B's activation, A's cache stays beside B's (006 research R35).
+    // B's activation, A's cache stays beside B's (terminal research R35).
     await server.serve(b);
     const other = await context.newPage();
     await other.goto(`${server.url}/cv`, { waitUntil: 'load' });

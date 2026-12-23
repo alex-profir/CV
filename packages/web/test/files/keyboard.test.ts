@@ -1,6 +1,6 @@
-// Files with a keyboard (010-files-app US5, FR-007, FR-035; research R13) at
+// Files with a keyboard (FILES-007, FILES-035; files research R13) at
 // 1440 px: the shell's shortcuts still work with focus in the list, the name
-// field, the editor and a dialog; research R13's keys each do what its table
+// field, the editor and a dialog; files research R13's keys each do what its table
 // says; the tools and the menu reach what has no key; focus always shows;
 // Tab leaves the editor.
 import { describe, expect, test, vi } from 'vitest';
@@ -32,7 +32,7 @@ async function select(page: Page, path: string): Promise<void> {
 }
 
 // Alt+Shift+M takes focus to the menu bar and Alt+Shift+D to the dock, from
-// where focus is now (005 FR-025, FR-026).
+// where focus is now (SHELL-025, SHELL-026).
 async function shellKeysWork(page: Page, from: string, back: () => Promise<void>): Promise<void> {
   await settle(page);
   await back();
@@ -45,7 +45,7 @@ async function shellKeysWork(page: Page, from: string, back: () => Promise<void>
   await back();
 }
 
-describe('010-files-app-FR-007: the shell\'s shortcuts work wherever focus is in Files', () => {
+describe('FILES-007: the shell\'s shortcuts work wherever focus is in Files', () => {
   test('from the list, the name field, the editor and a dialog', async () => {
     const page = await open();
     const list = async () => page.locator(LIST).focus();
@@ -75,7 +75,7 @@ describe('010-files-app-FR-007: the shell\'s shortcuts work wherever focus is in
   });
 });
 
-describe('010-files-app-FR-035: research R13\'s keys', () => {
+describe('FILES-035: files research R13\'s keys', () => {
   test('Up, Down, Home and End move; Enter opens a folder; Backspace and the Up chord go up', async () => {
     const page = await open();
     await page.locator(LIST).focus();
@@ -143,7 +143,7 @@ describe('010-files-app-FR-035: research R13\'s keys', () => {
   });
 });
 
-describe('010-files-app-FR-035: what has no key is reached by Tab and the menu, and focus always shows', () => {
+describe('FILES-035: what has no key is reached by Tab and the menu, and focus always shows', () => {
   test('New Folder and New File by Tab, Home and Reset my files in the menu; the list, a tool, the editor and a dialog button show their focus', async () => {
     const page = await open();
     const reached: string[] = [];

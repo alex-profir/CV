@@ -1,8 +1,8 @@
-// The names rule for the visitor's files (010-files-app research R8,
-// data-model.md Names): what a name may be, the names new entries get, the
+// The names rule for the visitor's files (files research R8,
+// files data-model.md Names): what a name may be, the names new entries get, the
 // order of a folder, and the name a new site version moves an entry to. One
 // rule for every app that names files, with the Terminal's own folding
-// (006 FR-045). No React and no shell here: the store, Files, the picker and
+// (TERM-045). No React and no shell here: the store, Files, the picker and
 // the Playground all import it.
 import { folded } from '../apps/terminal/engine/files.ts';
 
@@ -12,7 +12,7 @@ export type NameRefusal = 'empty' | 'dots' | 'slash' | 'long' | 'taken';
 export const MAX_NAME = 255;
 
 // Whether `name` is taken in a folder holding these names: a visitor's name
-// matched exactly, as on Linux, a site name folded (006 FR-045).
+// matched exactly, as on Linux, a site name folded (TERM-045).
 export function isTaken(name: string, visitorNames: readonly string[], siteNames: readonly string[]): boolean {
   if (visitorNames.includes(name)) return true;
   const key = folded(name);
@@ -20,7 +20,7 @@ export function isTaken(name: string, visitorNames: readonly string[], siteNames
 }
 
 // Why `name` can't be used in a folder holding these names, or null when it
-// can, the refusals checked in their order (FR-033).
+// can, the refusals checked in their order (FILES-033).
 export function refuse(name: string, visitorNames: readonly string[], siteNames: readonly string[]): NameRefusal | null {
   if (name === '') return 'empty';
   if (name === '.' || name === '..') return 'dots';
@@ -38,13 +38,13 @@ function firstFree(make: (n: number) => string, taken: (name: string) => boolean
   }
 }
 
-// The name New File or New Folder gives (FR-030).
+// The name New File or New Folder gives (FILES-030).
 export function newName(kind: 'file' | 'folder', taken: (name: string) => boolean): string {
   const base = kind === 'file' ? 'untitled' : 'untitled folder';
   return firstFree((n) => (n === 1 ? base : `${base}-${n}`), taken);
 }
 
-// The name a kept entry moves to when the site takes its name (FR-027): `-2`,
+// The name a kept entry moves to when the site takes its name (FILES-027): `-2`,
 // `-3` before the extension, which starts at the last `.` that isn't the
 // name's first character.
 export function suffixed(name: string, taken: (name: string) => boolean): string {
@@ -55,7 +55,7 @@ export function suffixed(name: string, taken: (name: string) => boolean): string
 
 export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-// A folder's entries as the Terminal's `ls` lists them (FR-002): the site's in
+// A folder's entries as the Terminal's `ls` lists them (FILES-002): the site's in
 // the tree's order, then the visitor's in code unit order.
 export function order<S, V extends { name: string }>(siteEntries: readonly S[], visitorEntries: readonly V[]): (S | V)[] {
   return [...siteEntries, ...[...visitorEntries].sort((a, b) => byCodeUnits(a.name, b.name))];

@@ -1,6 +1,6 @@
-// The popups inside the Playground's window (FR-048 to FR-051, FR-080,
-// FR-083, FR-085): a scrim over the Playground only, never
-// the shell or another window (FR-050), and a dialog that isn't modal to the
+// The popups inside the Playground's window (PLAY-048 to PLAY-051, PLAY-080,
+// PLAY-083, PLAY-085): a scrim over the Playground only, never
+// the shell or another window (PLAY-050), and a dialog that isn't modal to the
 // rest of the page.
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -15,7 +15,7 @@ import { onLinux, onMac } from './text.ts';
 
 const words = siteText.playground.popups;
 
-// Back to the menu bar's title, as 005's menu rule sets for a command that
+// Back to the menu bar's title, as the shell's menu rule sets for a command that
 // was cancelled.
 const focusMenuTitle = () => requestAnimationFrame(() => document.querySelector<HTMLElement>('#os #menu-title-app')?.focus());
 
@@ -42,7 +42,7 @@ function ResetPopup() {
   };
   return (
     <div className="playground-scrim">
-      <section className="playground-popup" role="dialog" aria-modal="false" aria-labelledby={`playground-reset-heading${x}`} aria-describedby={`playground-reset-text${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-080">
+      <section className="playground-popup" role="dialog" aria-modal="false" aria-labelledby={`playground-reset-heading${x}`} aria-describedby={`playground-reset-text${x}`} onKeyDown={onKeyDown} data-req="PLAY-080">
         <h2 id={`playground-reset-heading${x}`}>{x ? words.reset.fileHeading : words.reset.heading}</h2>
         <p id={`playground-reset-text${x}`}>{x ? words.reset.fileText : words.reset.text}</p>
         <div className="popup-actions">
@@ -67,7 +67,7 @@ function ResetPopup() {
   );
 }
 
-// The stuck popup (FR-048 to FR-051): an alert dialog named by its heading.
+// The stuck popup (PLAY-048 to PLAY-051): an alert dialog named by its heading.
 // It takes focus, to Stop, only when focus was in the Playground's window,
 // so it never takes focus from another window; Escape keeps waiting and
 // focus goes back where it was. It closes by itself when the code pauses or
@@ -115,7 +115,7 @@ function StuckPopup() {
         aria-labelledby={`playground-stuck-heading${x}`}
         aria-describedby={`playground-stuck-text${x}`}
         onKeyDown={onKeyDown}
-        data-req="008-typescript-playground-FR-048 008-typescript-playground-FR-049 008-typescript-playground-FR-050 008-typescript-playground-FR-051"
+        data-req="PLAY-048 PLAY-049 PLAY-050 PLAY-051"
       >
         <h2 id={`playground-stuck-heading${x}`}>{words.stuck.heading}</h2>
         <p id={`playground-stuck-text${x}`}>{fill(words.stuck.text, { seconds: STUCK_SECONDS })}</p>
@@ -137,7 +137,7 @@ function StuckPopup() {
   );
 }
 
-// Why a command's key differs from VS Code's, if it does (FR-085).
+// Why a command's key differs from VS Code's, if it does (PLAY-085).
 function keyNote(command: KeyCommand, mac: boolean): string | null {
   if (command.differs === undefined) return null;
   return fill(words.keys.differs[command.differs], { key: command.kept?.[mac ? 'mac' : 'other'] ?? '' });
@@ -202,7 +202,7 @@ function KeysPopup() {
   };
   return (
     <div className="playground-scrim">
-      <section className="playground-popup keys" role="dialog" aria-modal="false" aria-labelledby={`playground-keys-heading${x}`} aria-describedby={`playground-keys-text${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-083 008-typescript-playground-FR-085">
+      <section className="playground-popup keys" role="dialog" aria-modal="false" aria-labelledby={`playground-keys-heading${x}`} aria-describedby={`playground-keys-text${x}`} onKeyDown={onKeyDown} data-req="PLAY-083 PLAY-085">
         <div className="popup-head">
           <h2 id={`playground-keys-heading${x}`}>{words.keys.heading}</h2>
           <button ref={close} type="button" className="icon-button" aria-label={words.keys.close} onClick={done}>

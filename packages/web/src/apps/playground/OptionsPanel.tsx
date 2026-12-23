@@ -1,4 +1,4 @@
-// The compiler options panel (FR-024 to FR-026), in place of the panes: the
+// The compiler options panel (PLAY-024 to PLAY-026), in place of the panes: the
 // design's groups as fieldsets, a select for `target`, a checkbox per flag
 // with its name in code and its description as the control's description.
 // A change applies at once. `strict` sets its checks; each can then be set
@@ -60,7 +60,7 @@ function OptionRow({ option, value }: { option: DescribedOption; value: boolean 
   const toggle = (checked: boolean) => setOptions(option.name === 'strict' ? withStrict(changed, checked) : changedOptions({ ...settle(changed), [option.name]: checked }));
   return (
     <div className={option.underStrict ? 'option is-sub' : 'option'}>
-      {/* The box is drawn 16 px; its label around it is the 24 px target (FR-067). */}
+      {/* The box is drawn 16 px; its label around it is the 24 px target (PLAY-067). */}
       <label className="option-box">
         <input type="checkbox" id={controlId(option.name, x)} checked={value as boolean} aria-describedby={descriptionId(option.name, x)} onChange={(event) => toggle(event.target.checked)} />
       </label>
@@ -92,7 +92,7 @@ export function OptionsPanel() {
     closeOptionsPanel(s);
   };
   return (
-    <section ref={panel} className="options-panel" aria-labelledby={`playground-options-heading${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026">
+    <section ref={panel} className="options-panel" aria-labelledby={`playground-options-heading${x}`} onKeyDown={onKeyDown} data-req="PLAY-024 PLAY-025 PLAY-026">
       <div className="options-head">
         <h2 id={`playground-options-heading${x}`}>{words.heading}</h2>
         <button type="button" className="text-button options-defaults" onClick={() => setOptions({})}>

@@ -1,4 +1,4 @@
-// The accessibility part's page measurement (research R12): axe-core,
+// The accessibility part's page measurement (cv-page research R12): axe-core,
 // injected from the local package file, run on the whole document with the
 // WCAG 2.2 A and AA tags. One problem per violating node.
 import { createRequire } from 'node:module';

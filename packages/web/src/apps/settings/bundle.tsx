@@ -1,4 +1,4 @@
-// Settings' bundle (012-settings research R1, contracts/settings-app.md The
+// Settings' bundle (settings research R1, settings contracts/settings-app.md The
 // bundle): its one export, `mount`, fills the React shim from the `os`
 // script's React, keeps what the shell lends and gives the window's
 // component. Nothing here runs React before `mount`.

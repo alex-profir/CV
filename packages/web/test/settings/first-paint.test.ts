@@ -1,5 +1,5 @@
-// The kept preset on the first paint (012-settings US1, FR-016, FR-053, FR-066,
-// research R3) on the real build: the inline script sets the root's
+// The kept preset on the first paint (SETTINGS-016, SETTINGS-053, SETTINGS-066,
+// settings research R3) on the real build: the inline script sets the root's
 // attributes before anything is painted, so a later visit never shows
 // Graphite first; storage that throws, or a damaged record, gives the
 // defaults with no error.
@@ -43,7 +43,7 @@ function collecting<T extends Partial<ShellOptions>>(options: T, errors: string[
   };
 }
 
-describe('012-settings-FR-016 012-settings-FR-053: the kept preset is on the first paint, with no frame in another', () => {
+describe('SETTINGS-016 SETTINGS-053: the kept preset is on the first paint, with no frame in another', () => {
   test('with Ocean kept, every frame from the first shows the root in Ocean, its glow already Ocean’s, and Graphite is never set', async () => {
     const seeded = seededSettings(DESKTOP, record({ palette: 'ocean' }));
     const page = await openShell({ ...DESKTOP, beforeGoto: async (target) => {
@@ -59,7 +59,7 @@ describe('012-settings-FR-016 012-settings-FR-053: the kept preset is on the fir
   });
 });
 
-describe('012-settings-FR-016 012-settings-FR-066: storage that throws or a damaged record gives the defaults, with no error', () => {
+describe('SETTINGS-016 SETTINGS-066: storage that throws or a damaged record gives the defaults, with no error', () => {
   test('a localStorage that throws on access gives Graphite and the other defaults, and the page reports no error', async () => {
     const errors: string[] = [];
     const page = await openShell(

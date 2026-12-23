@@ -1,4 +1,4 @@
-// The inspector's requests (FR-028, SC-009): showing every spec view, with
+// The inspector's requests (INSPECT-028): showing every spec view, with
 // "What's this?" open, asks nothing of any origin but the site's own.
 import { describe, expect, test, vi } from 'vitest';
 import { showSpecs, specViewSelector } from '../helpers/inspector.ts';
@@ -12,7 +12,7 @@ vi.setConfig({ testTimeout: 180_000 });
 const VIEWS: readonly InspectorView[] = ['cv', 'terminal', 'about'];
 const DATA_FILE = /\/assets\/requirements-[0-9a-f]{8}\.json$/;
 
-describe('007-requirement-inspector-FR-028: the inspector requests nothing from another origin (SC-009)', () => {
+describe('INSPECT-028: the inspector requests nothing from another origin', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`${shell}: / and every spec view, with What's this? open, request only the site's origin, the data file once`, async () => {
       const server = await serveBuilt();

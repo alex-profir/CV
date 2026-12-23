@@ -1,4 +1,4 @@
-// The stuck popup (spec US2, SC-004): code that runs 5 s without a pause
+// The stuck popup (PLAY-048): code that runs 5 s without a pause
 // gets a popup inside its window offering Stop and Keep waiting; waiting
 // code never does; the popup asks again, closes by itself, takes focus only
 // from inside its window, and waits while the window is off screen.
@@ -26,14 +26,14 @@ const recordAnnouncements = (page: Page) =>
   page.evaluate(() => {
     const said: string[] = [];
     (window as unknown as { said: string[] }).said = said;
-    const region = document.querySelector('#os [role="status"][data-req="005-os-shell-FR-041"]')!;
+    const region = document.querySelector('#os [role="status"][data-req="SHELL-041"]')!;
     new MutationObserver(() => said.push(region.textContent ?? '')).observe(region, { childList: true, subtree: true, characterData: true });
   });
 const announcements = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said);
 
 const popupShown = (page: Page) => page.locator(POPUP).count();
 
-describe('008-typescript-playground-FR-048: code that runs 5 s without a pause gets the stuck popup', () => {
+describe('PLAY-048: code that runs 5 s without a pause gets the stuck popup', () => {
   test('an endless loop shows the popup between 5 and 6 s, with its text, Stop and Keep waiting', async () => {
     const page = await openPlaygroundPage();
     const started = await start(page, ENDLESS);
@@ -76,7 +76,7 @@ describe('008-typescript-playground-FR-048: code that runs 5 s without a pause g
   });
 });
 
-describe('008-typescript-playground-FR-049: Keep waiting asks again, and the popup closes by itself when the code pauses', () => {
+describe('PLAY-049: Keep waiting asks again, and the popup closes by itself when the code pauses', () => {
   test('Keep waiting closes it and it returns 5 s later', async () => {
     const page = await openPlaygroundPage();
     await start(page, ENDLESS);
@@ -100,7 +100,7 @@ describe('008-typescript-playground-FR-049: Keep waiting asks again, and the pop
   });
 });
 
-describe('008-typescript-playground-FR-050: the popup stays inside its window and never takes over the site', () => {
+describe('PLAY-050: the popup stays inside its window and never takes over the site', () => {
   test("the popup is inside the window; the CV window, dock and menu bar are uncovered and take clicks", async () => {
     const page = await openPlaygroundPage();
     await start(page, ENDLESS);
@@ -148,7 +148,7 @@ describe('008-typescript-playground-FR-050: the popup stays inside its window an
   });
 });
 
-describe('008-typescript-playground-FR-051: the popup is an alert dialog with focus on Stop, and Escape keeps waiting', () => {
+describe('PLAY-051: the popup is an alert dialog with focus on Stop, and Escape keeps waiting', () => {
   test('it is an alertdialog named by its heading, focus moves to Stop, and Stop ends the run', async () => {
     const page = await openPlaygroundPage();
     await start(page, ENDLESS);
@@ -176,7 +176,7 @@ describe('008-typescript-playground-FR-051: the popup is an alert dialog with fo
   });
 });
 
-describe('008-typescript-playground-FR-051: the stuck popup in place of another popup', () => {
+describe('PLAY-051: the stuck popup in place of another popup', () => {
   test('over Keys, it closes Keys, takes focus to Stop, and Escape keeps waiting and gives focus back', async () => {
     const page = await openPlaygroundPage();
     await start(page, ENDLESS);

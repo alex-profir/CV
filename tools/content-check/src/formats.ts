@@ -1,7 +1,7 @@
 import { COUNTRY_CODES } from './countries.ts';
 
 // The WHATWG definition of a valid email address, the one browsers apply to
-// <input type="email"> (research R4).
+// <input type="email"> (content research R4).
 const EMAIL = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 export function isEmail(value: string): boolean {
@@ -28,7 +28,7 @@ export const WEB_ADDRESS: FormatRule = {
 };
 
 // The check's rule for each schema `format` it supports. A rules file using any
-// other format can't be used (contracts/site-data-rules.md).
+// other format can't be used (content contracts/site-data-rules.md).
 export const FORMAT_RULES: Record<string, FormatRule> = {
   email: { test: isEmail, detail: (value) => `${JSON.stringify(value)} is not a well-formed email address` },
   uri: WEB_ADDRESS,

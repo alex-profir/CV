@@ -1,4 +1,4 @@
-// The shell's root (005 research R1, R2, R4, R10 to R12): it holds the OS
+// The shell's root (os-shell research R1, R2, R4, R10 to R12): it holds the OS
 // state, picks the shell once hydrated and whenever the space crosses the
 // desktop minimum, runs the reducer's focus moves and announcements, keeps
 // the page title in step, and keeps the phone's history entry. Its first
@@ -30,7 +30,7 @@ import type { ShellProps } from './shell-props.ts';
 
 declare global {
   interface Window {
-    // The view of a home screen icon tapped before hydration (contracts/shell.md Document).
+    // The view of a home screen icon tapped before hydration (os-shell contracts/shell.md Document).
     osEarlyView?: string;
   }
 }
@@ -59,13 +59,13 @@ export function measureArea(): Area {
 
 export const currentShell = (): ShellName => (matchMedia(shellQuery(METRICS)).matches ? 'desktop' : 'mobile');
 
-// Whether shortcut labels read Option rather than Alt (research R9).
+// Whether shortcut labels read Option rather than Alt (os-shell research R9).
 function onMac(): boolean {
   const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform;
   return /mac/i.test(platform);
 }
 
-// The open full-screen view's scroll position, saved on going home (FR-034).
+// The open full-screen view's scroll position, saved on going home (SHELL-034).
 const openScroll = () => document.querySelector('#os .full-screen .view-content')?.scrollTop ?? 0;
 
 export function Os({ resume, siteData, apps }: OsProps) {
@@ -75,14 +75,14 @@ export function Os({ resume, siteData, apps }: OsProps) {
   const [mac, setMac] = useState(false);
   const ready = useRef(false);
   // Whether the history entry this visit pushed is the current one, and how
-  // many `popstate` events the shell caused itself (FR-050).
+  // many `popstate` events the shell caused itself (SHELL-050).
   const pushed = useRef(false);
   const ownPops = useRef(0);
   // Whether Home's `history.back()` is on its way, so a second Home before
-  // its `popstate` doesn't go back again and leave the site (FR-033, FR-050).
+  // its `popstate` doesn't go back again and leave the site (SHELL-033, SHELL-050).
   const homing = useRef(false);
-  // Windows closing, until their animation ends (research R13). Minimizing
-  // doesn't wait: the window animates on its own (FR-071).
+  // Windows closing, until their animation ends (os-shell research R13). Minimizing
+  // doesn't wait: the window animates on its own (SHELL-071).
   const leaving = useRef(new Map<WindowId, { stop: () => void; action: OsAction }>());
   // Windows whose app has answered its close, so it closes without asking again.
   const allowed = useRef(new Set<WindowId>());
@@ -91,7 +91,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
 
   const viewName = useCallback((view: WindowId) => nameOf(view, context), [context]);
   // The view's title: its name, or `[view] · Specs` while it shows its specs
-  // (007 research R4).
+  // (inspector research R4).
   const viewTitle = useCallback(
     (view: WindowId) => (state.specs[view] === undefined ? viewName(view) : fill(siteText.inspector.windowTitle, { view: viewName(view) })),
     [state.specs, viewName],
@@ -102,7 +102,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
   current.current = state;
 
   // Applies an action. Once a close has been applied to an open window, its
-  // app's `onClose` runs, whatever started it (006 contracts/shell.md).
+  // app's `onClose` runs, whatever started it (terminal contracts/shell.md).
   const finish = useCallback(
     (action: OsAction) => {
       const closing = action.type === 'close' && current.current.windows.some((window) => idOf(window) === action.view);
@@ -113,7 +113,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
   );
 
   // Hydrated: pick the shell and restore the kept layout, before the browser
-  // paints again (012-settings FR-075, FR-076). `data-restoring` holds the
+  // paints again (SETTINGS-075, SETTINGS-076). `data-restoring` holds the
   // windows' opening animations back while they come back. A phone reload
   // with an app open keeps the history entry its earlier load pushed, so
   // Back still goes home.
@@ -134,7 +134,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
     setMac(onMac());
   }, []);
 
-  // Restored and drawn: the windows show (FR-077).
+  // Restored and drawn: the windows show (SETTINGS-077).
   const shown = state.shell !== 'both';
   useLayoutEffect(() => {
     if (shown) document.documentElement.removeAttribute('data-restoring');
@@ -146,21 +146,21 @@ export function Os({ resume, siteData, apps }: OsProps) {
     if (state.shell === 'both' || ready.current) return;
     ready.current = true;
     document.getElementById('os')?.setAttribute('data-ready', '');
-    // From now on a change of settings animates (012-settings FR-022): the
+    // From now on a change of settings animates (SETTINGS-022): the
     // root's transition waits for this, so the kept choice, applied before
     // the first paint, never does. Other tabs' changes are followed.
     document.documentElement.dataset['ready'] = '';
     followTabs();
-    // The moving wallpaper, only now, after the shell is ready (FR-042), and
-    // the session kept when the page is hidden or left (FR-045, FR-078).
+    // The moving wallpaper, only now, after the shell is ready (SETTINGS-042), and
+    // the session kept when the page is hidden or left (SETTINGS-045, SETTINGS-078).
     wallpaper.current = startWallpaper();
     keepOnLeaving();
-    // The requirement data, once the shell is ready (007 research R9).
+    // The requirement data, once the shell is ready (inspector research R9).
     startLoading();
     const early = window.osEarlyView;
     delete window.osEarlyView;
     // An app's own address opens it: in front of the CV window on the desktop
-    // and full screen on a phone (008 contracts/shell.md Opening from a link).
+    // and full screen on a phone (playground contracts/shell.md Opening from a link).
     const fromAddress = appFromAddress(apps, location.href, state.shell);
     if (fromAddress !== undefined) {
       fromAddress.onOpenFromAddress?.(state.shell);
@@ -170,13 +170,13 @@ export function Os({ resume, siteData, apps }: OsProps) {
   }, [state.shell, state.mobile.open, apps]);
 
   // A switch of shell mounts the other shell's wallpaper host: the moving
-  // wallpaper follows it there once it's in the page (012-settings FR-037).
+  // wallpaper follows it there once it's in the page (SETTINGS-037).
   useEffect(() => {
     wallpaper.current?.();
   }, [state.shell]);
 
   // A link pasted into a tab already on the site changes only the fragment:
-  // no load, so it is read here, as on hydration (008 FR-053, FR-060).
+  // no load, so it is read here, as on hydration (PLAY-053, PLAY-060).
   useEffect(() => {
     if (state.shell === 'both') return undefined;
     const shell = state.shell;
@@ -193,10 +193,10 @@ export function Os({ resume, siteData, apps }: OsProps) {
     return () => removeEventListener('hashchange', onHashChange);
   }, [state.shell, apps]);
 
-  // Focus moved after a key shows its indicator (FR-024).
+  // Focus moved after a key shows its indicator (SHELL-024).
   useEffect(() => watchInput(), []);
 
-  // The shell follows the space available (FR-002, research R12).
+  // The shell follows the space available (SHELL-002, os-shell research R12).
   const hydrated = state.shell !== 'both';
   useEffect(() => {
     if (!hydrated) return undefined;
@@ -217,7 +217,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
   }, [hydrated, finish]);
 
   // Opening an app full screen pushes one entry with the same address, so
-  // Back goes home; the desktop never keeps one (FR-050, research R11).
+  // Back goes home; the desktop never keeps one (SHELL-050, os-shell research R11).
   useEffect(() => {
     if (state.shell === 'mobile' && state.mobile.historyEntry && !pushed.current) {
       history.pushState({ os: 'full-screen' }, '', location.href);
@@ -262,12 +262,12 @@ export function Os({ resume, siteData, apps }: OsProps) {
     }
   }, []);
 
-  // Apps' own announcements, through the same region (008 research R23). Each
+  // Apps' own announcements, through the same region (playground research R23). Each
   // commits at once, from `announce`'s microtask: two waiting for one render
-  // would leave only the later for the Announcer to hear of (008 FR-064).
+  // would leave only the later for the Announcer to hear of (PLAY-064).
   useEffect(() => onAnnounce((message) => flushSync(() => setAnnouncement((previous) => ({ message, id: (previous?.id ?? 0) + 1 })))), []);
 
-  // The state as rendered, for apps that read where their window is (008 FR-050).
+  // The state as rendered, for apps that read where their window is (PLAY-050).
   useEffect(() => publishOsState(state), [state]);
 
   // The reducer's focus moves and announcements, once their elements exist.
@@ -288,13 +288,13 @@ export function Os({ resume, siteData, apps }: OsProps) {
   }, [state.shell, state.focused, state.mobile.open, resume, viewTitle]);
 
   // What the shells dispatch: closing a window waits for its closing
-  // animation (research R13), and a spec view's swap cross-fades. A second request meanwhile is dropped;
+  // animation (os-shell research R13), and a spec view's swap cross-fades. A second request meanwhile is dropped;
   // opening the window again stops the animation and keeps it.
   const act = useCallback((action: OsAction) => {
     if (action.type === 'close') {
       const { view } = action;
       if (leaving.current.has(view)) return;
-      // An app may hold its close while it asks (010-files-app
+      // An app may hold its close while it asks (files
       // contracts/files-app.md): it closes once the app answers.
       const answered = allowed.current.delete(view);
       const app = apps.find((candidate) => candidate.id === viewOf(view));
@@ -315,7 +315,7 @@ export function Os({ resume, siteData, apps }: OsProps) {
       leaving.current.get(action.view)?.stop();
       leaving.current.delete(action.view);
     }
-    // Showing and leaving a spec view cross-fade the view's content (007
+    // Showing and leaving a spec view cross-fade the view's content (inspector
     // research R11), when the action changes anything.
     if ((action.type === 'showSpecs' || action.type === 'showApp') && osReducer(current.current, action, context) !== current.current) {
       crossFade(viewScroller(action.view), () => dispatch(action));

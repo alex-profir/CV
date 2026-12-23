@@ -1,6 +1,6 @@
 // The approved design's measurable parts: section order, fonts per element
-// and the column at desktop and phone widths (design/review.md, data-model.md
-// Token roles). The visual comparison with the exports is by hand (T105).
+// and the column at desktop and phone widths (design/cv-page/review.md, cv-page data-model.md
+// Token roles). The visual comparison with the exports is by hand.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { tokenValue } from '@cv/tokens';
@@ -18,8 +18,8 @@ async function realPage(width: number): Promise<Page> {
 
 const fontOf = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).fontFamily);
 
-describe('004-cv-page-FR-042: the page matches the approved design', () => {
-  test('the sections come in the order design/review.md lists', async () => {
+describe('PAGE-042: the page matches the approved design', () => {
+  test('the sections come in the order design/cv-page/review.md lists', async () => {
     const page = await realPage(1440);
     const headings = await page.locator('main > section h2').allTextContents();
     expect(headings).toEqual(['Experience', 'Skills', 'Projects', 'Education', 'Languages', 'Interests']);

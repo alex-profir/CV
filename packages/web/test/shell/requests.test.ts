@@ -1,4 +1,4 @@
-// The shell asks nothing of another site (FR-054, SC-008).
+// The shell asks nothing of another site (SHELL-054).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page, Request } from 'playwright';
 import { openPage } from '../helpers/browser.ts';
@@ -25,7 +25,7 @@ async function record(width: number, height: number, act: (page: Page) => Promis
   return [...hosts];
 }
 
-describe('005-os-shell-FR-054: loading the root and opening the CV app ask only this site (SC-008)', () => {
+describe('SHELL-054: loading the root and opening the CV app ask only this site', () => {
   test('at 1440 px, with the CV window open', async () => {
     expect(await record(1440, 900, async (page) => void (await page.locator('#os .window[data-view="cv"] .cv h1').waitFor()))).toEqual(['127.0.0.1']);
   });
@@ -35,7 +35,7 @@ describe('005-os-shell-FR-054: loading the root and opening the CV app ask only 
   });
 });
 
-describe('005-os-shell-FR-054: opening About this site asks only this site (SC-008)', () => {
+describe('SHELL-054: opening About this site asks only this site', () => {
   test('at 1440 px, from the site menu', async () => {
     expect(
       await record(1440, 900, async (page) => {

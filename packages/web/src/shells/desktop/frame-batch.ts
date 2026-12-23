@@ -1,4 +1,4 @@
-// Batches pointer moves to one dispatch per animation frame (005 research
+// Batches pointer moves to one dispatch per animation frame (os-shell research
 // R8): the latest move of a frame wins.
 import { useEffect, useRef } from 'react';
 

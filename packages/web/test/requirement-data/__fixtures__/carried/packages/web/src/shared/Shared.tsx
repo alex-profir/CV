@@ -1,4 +1,4 @@
-export const Shared = () => <em data-req="002-example-FR-005" />;
+export const Shared = () => <em data-req="EXAMPLE-005" />;
 
 // A helper, not a component: naming it in an inline Content doesn't make
 // this module that app's content.

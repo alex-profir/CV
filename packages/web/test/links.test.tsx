@@ -1,5 +1,5 @@
 // Links: the email, the profiles, the basics address and entry addresses,
-// each named by its own text (contracts/page.md Links).
+// each named by its own text (cv-page contracts/page.md Links).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -15,8 +15,8 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const realHtml = () => fs.readFileSync(path.join(builtSite().dir, 'cv.html'), 'utf8');
 
-describe('004-cv-page-FR-012: the email, profiles and every address in the CV document are links; anything without one is plain text', () => {
-  test("the real CV's email opens a message, and the GitHub profile links to its address (US1 scenario 9)", async () => {
+describe('PAGE-012: the email, profiles and every address in the CV document are links; anything without one is plain text', () => {
+  test("the real CV's email opens a message, and the GitHub profile links to its address", async () => {
     const page = await openHtml(realHtml());
     expect(await page.locator('main a[href="mailto:alexprofir512@gmail.com"]').textContent()).toBe('alexprofir512@gmail.com');
     expect(await page.locator('main a[href="https://github.com/alex-profir"]').count()).toBe(1);
@@ -44,7 +44,7 @@ describe('004-cv-page-FR-012: the email, profiles and every address in the CV do
     expect(fieldProblems(await mainSequence(page), expectedFields(cv))).toEqual([]);
   });
 
-  test('a project and a profile with no address are plain text, not links (US1 scenario 12)', async () => {
+  test('a project and a profile with no address are plain text, not links', async () => {
     const cv = fixture('no-url-no-dates');
     const page = await openHtml(renderFixtureHtml(cv));
     const project = page.locator('main section h3', { hasText: 'Plain Project Name' });
@@ -53,7 +53,7 @@ describe('004-cv-page-FR-012: the email, profiles and every address in the CV do
     const profile = page.locator('main .profiles li', { hasText: 'urlless-user' });
     expect(await profile.count()).toBe(1);
     expect(await profile.locator('a').count()).toBe(0);
-    // Only 011's download link, a site element, is left (011 FR-006).
+    // Only the PDF's download link, a site element, is left (PDF-006).
     expect(await page.locator('main a:not([data-site-element] a)').count()).toBe(0);
   });
 
@@ -66,7 +66,7 @@ describe('004-cv-page-FR-012: the email, profiles and every address in the CV do
   });
 });
 
-describe('004-cv-page-FR-013: every link names its target: a profile its network, an entry link the entry', () => {
+describe('PAGE-013: every link names its target: a profile its network, an entry link the entry', () => {
   test("the real profile link's accessible name is GitHub: alex-profir", async () => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440 });

@@ -1,4 +1,4 @@
-// Which test files a change touches (FR-038). The rules are coarse on purpose:
+// Which test files a change touches (TRACE-038). The rules are coarse on purpose:
 // they name a change's own area, not everything that could depend on it. The
 // site's checks in CI and the daily full run catch what they leave out.
 import path from 'node:path';

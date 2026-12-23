@@ -1,11 +1,11 @@
-// The OS reducer (data-model.md Actions and transitions). Every case runs on
+// The OS reducer (os-shell data-model.md Actions and transitions). Every case runs on
 // frozen states and checks every invariant after each action (helpers.ts).
 import { describe, expect, test } from 'vitest';
 import { initialState, viewName } from '../src/index.ts';
 import { APPS, AREA, METRICS, THREE_APPS, THREE_CONTEXT, desktop, mobile, run } from './helpers.ts';
 import { FIVE_CONTEXT, FOUR_APPS, FOUR_CONTEXT, SIX_CONTEXT } from './__fixtures__/four-apps.ts';
 
-describe('005-os-shell-FR-005: the CV window is open and focused on first load, and the phone starts on its home screen', () => {
+describe('SHELL-005: the CV window is open and focused on first load, and the phone starts on its home screen', () => {
   test('initialState has the CV window open, placed by CSS until measured, focused, with no effect', () => {
     const state = initialState(APPS, METRICS);
     expect(state.shell).toBe('both');
@@ -34,7 +34,7 @@ describe('005-os-shell-FR-005: the CV window is open and focused on first load, 
   });
 });
 
-describe('005-os-shell-FR-012: an app has at most one window', () => {
+describe('SHELL-012: an app has at most one window', () => {
   test('open on a closed view adds it in front, focused, and focuses its title', () => {
     const state = run(desktop(), [{ type: 'close', view: 'cv' }, { type: 'effectsDone' }, { type: 'open', view: 'cv' }]);
     expect(state.windows.map((window) => window.view)).toEqual(['cv']);
@@ -57,7 +57,7 @@ describe('005-os-shell-FR-012: an app has at most one window', () => {
   });
 });
 
-describe('005-os-shell-FR-023: closing a window removes it and moves focus', () => {
+describe('SHELL-023: closing a window removes it and moves focus', () => {
   test('closing the last window, the CV, focuses its dock item', () => {
     const state = run(desktop(), [{ type: 'close', view: 'cv' }]);
     expect(state.windows).toEqual([]);
@@ -71,7 +71,7 @@ describe('005-os-shell-FR-023: closing a window removes it and moves focus', () 
   });
 });
 
-describe('005-os-shell-FR-032 005-os-shell-FR-040: a tap opens an app full screen and focuses its title', () => {
+describe('SHELL-032 SHELL-040: a tap opens an app full screen and focuses its title', () => {
   test('mobileOpen opens the view, records the history entry and focuses the title', () => {
     const state = run(mobile(), [{ type: 'mobileOpen', view: 'cv' }]);
     expect(state.mobile).toEqual({ open: 'cv', scroll: {}, historyEntry: true });
@@ -87,7 +87,7 @@ describe('005-os-shell-FR-032 005-os-shell-FR-040: a tap opens an app full scree
 // Two windows at 1440 × 900: About in front of the CV.
 const twoWindows = () => run(desktop(), [{ type: 'open', view: 'about' }, { type: 'effectsDone' }]);
 
-describe('005-os-shell-FR-017: one window is focused, in front', () => {
+describe('SHELL-017: one window is focused, in front', () => {
   test('focus brings a window to the front and focuses it, with no focus move of its own', () => {
     const state = run(twoWindows(), [{ type: 'focus', view: 'cv' }]);
     expect(state.windows.map((window) => window.view)).toEqual(['cv', 'about']);
@@ -101,7 +101,7 @@ describe('005-os-shell-FR-017: one window is focused, in front', () => {
   });
 });
 
-describe('005-os-shell-FR-023: closing a window moves focus to what is left', () => {
+describe('SHELL-023: closing a window moves focus to what is left', () => {
   test("closing the front of two windows focuses the other's title", () => {
     const state = run(twoWindows(), [{ type: 'close', view: 'about' }]);
     expect(state.windows.map((window) => window.view)).toEqual(['cv']);
@@ -116,7 +116,7 @@ describe('005-os-shell-FR-023: closing a window moves focus to what is left', ()
   });
 });
 
-describe('005-os-shell-FR-026: Next window cycles through the shown windows', () => {
+describe('SHELL-026: Next window cycles through the shown windows', () => {
   test('next alternates two windows, bringing each to the front', () => {
     let state = twoWindows();
     state = run(state, [{ type: 'next' }]);
@@ -134,7 +134,7 @@ describe('005-os-shell-FR-026: Next window cycles through the shown windows', ()
   });
 });
 
-describe('005-os-shell-FR-063: minimizing keeps the app open and moves focus on', () => {
+describe('SHELL-063: minimizing keeps the app open and moves focus on', () => {
   test('minimizing the front window focuses the new front window', () => {
     const state = run(twoWindows(), [{ type: 'minimize', view: 'about' }]);
     expect(state.windows.map((window) => [window.view, window.minimized])).toEqual([
@@ -155,7 +155,7 @@ describe('005-os-shell-FR-063: minimizing keeps the app open and moves focus on'
   });
 });
 
-describe('005-os-shell-FR-064: a minimized window comes back as it was', () => {
+describe('SHELL-064: a minimized window comes back as it was', () => {
   test('open restores it at its geometry, in front and focused', () => {
     const before = twoWindows();
     const geometry = before.windows.find((window) => window.view === 'cv')!.geometry;
@@ -172,7 +172,7 @@ describe('005-os-shell-FR-064: a minimized window comes back as it was', () => {
   });
 });
 
-describe('005-os-shell-FR-065: maximize fills the area and restore brings the box back', () => {
+describe('SHELL-065: maximize fills the area and restore brings the box back', () => {
   test('toggleMaximize saves the box, fills the area and announces it, then restores and announces that', () => {
     const start = desktop();
     const box = start.windows[0]!.geometry;
@@ -193,14 +193,14 @@ describe('005-os-shell-FR-065: maximize fills the area and restore brings the bo
   });
 });
 
-describe('005-os-shell-FR-020 005-os-shell-FR-027 005-os-shell-FR-062: keyboard and pad moves and resizes', () => {
+describe('SHELL-020 SHELL-027 SHELL-062: keyboard and pad moves and resizes', () => {
   test('a move session steps by step and big step, clamps, and confirms with an announcement', () => {
     let state = run(desktop(), [{ type: 'sessionStart', kind: 'move' }]);
     expect(state.session).toEqual({ kind: 'move', view: 'cv', start: { x: 220, y: 24, width: 1000, height: 716 }, from: { x: 220, y: 24, width: 1000, height: 716 } });
     expect(state.effects).toEqual([{ kind: 'focus', target: { kind: 'pad', view: 'cv' } }]);
     state = run(state, [{ type: 'effectsDone' }, { type: 'sessionStep', dx: 16, dy: 0 }, { type: 'sessionStep', dx: 0, dy: 64 }]);
     expect(state.windows[0]!.geometry).toMatchObject({ x: 236, y: 88 });
-    // Past the right edge, it stops with 120 px of the title bar on screen (FR-021).
+    // Past the right edge, it stops with 120 px of the title bar on screen (SHELL-021).
     state = run(state, Array.from({ length: 20 }, () => ({ type: 'sessionStep' as const, dx: 64, dy: 0 })));
     expect(state.windows[0]!.geometry.x).toBe(AREA.width - METRICS.grab);
     state = run(state, [{ type: 'sessionEnd', confirm: true }]);
@@ -293,7 +293,7 @@ describe('effects', () => {
   });
 });
 
-describe('005-os-shell-FR-034: going home keeps the place in the app', () => {
+describe('SHELL-034: going home keeps the place in the app', () => {
   test('mobileHome saves the scroll position, closes the view, uses up the entry and focuses its icon', () => {
     const state = run(mobile(), [{ type: 'mobileOpen', view: 'cv' }, { type: 'effectsDone' }, { type: 'mobileHome', scrollTop: 1234 }]);
     expect(state.mobile).toEqual({ open: null, scroll: { cv: 1234 }, historyEntry: false });
@@ -306,7 +306,7 @@ describe('005-os-shell-FR-034: going home keeps the place in the app', () => {
   });
 });
 
-describe('005-os-shell-FR-002: the shell changes while the site is open, keeping what is open', () => {
+describe('SHELL-002: the shell changes while the site is open, keeping what is open', () => {
   test("to the phone, the focused window's view opens full screen and its title takes focus, and windows keep their flags", () => {
     const state = run(desktop(), [{ type: 'open', view: 'about' }, { type: 'toggleMaximize', view: 'about' }, { type: 'effectsDone' }, { type: 'shellChanged', shell: 'mobile' }]);
     expect(state.shell).toBe('mobile');
@@ -347,7 +347,7 @@ describe('005-os-shell-FR-002: the shell changes while the site is open, keeping
   });
 });
 
-describe('006-terminal-FR-003: the Terminal window works as every other window, with three views', () => {
+describe('TERM-003: the Terminal window works as every other window, with three views', () => {
   const three = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, THREE_CONTEXT), actions, THREE_CONTEXT);
 
   test('open adds it in front, focused, with its title focused; a second open brings it forward', () => {
@@ -411,7 +411,7 @@ describe('006-terminal-FR-003: the Terminal window works as every other window, 
   });
 });
 
-describe('005-os-shell-FR-067: reveal moves a window to show a hidden focused element', () => {
+describe('SHELL-067: reveal moves a window to show a hidden focused element', () => {
   test('it moves a shown window, and ignores a maximized or minimized one', () => {
     const low = run(desktop(), [{ type: 'dragMove', view: 'cv', x: 220, y: 600 }]);
     const box = { x: 300, y: 744, width: 100, height: 40 };
@@ -423,7 +423,7 @@ describe('005-os-shell-FR-067: reveal moves a window to show a hidden focused el
   });
 });
 
-describe('007-requirement-inspector-FR-002 007-requirement-inspector-FR-017: showSpecs swaps the view in place and moves focus to its heading', () => {
+describe('INSPECT-002 INSPECT-017: showSpecs swaps the view in place and moves focus to its heading', () => {
   const three = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, THREE_CONTEXT), actions, THREE_CONTEXT);
 
   test('initialState shows no specs', () => {
@@ -459,7 +459,7 @@ describe('007-requirement-inspector-FR-002 007-requirement-inspector-FR-017: sho
   });
 });
 
-describe('007-requirement-inspector-FR-003 007-requirement-inspector-FR-017: showApp brings the app back and moves focus to Show specs', () => {
+describe('INSPECT-003 INSPECT-017: showApp brings the app back and moves focus to Show specs', () => {
   const three = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, THREE_CONTEXT), actions, THREE_CONTEXT);
 
   test('it removes the entry, brings the window to the front and focuses its Show specs', () => {
@@ -481,7 +481,7 @@ describe('007-requirement-inspector-FR-003 007-requirement-inspector-FR-017: sho
   });
 });
 
-describe('007-requirement-inspector-FR-004: which views show their specs lasts the visit, apart from closing', () => {
+describe('INSPECT-004: which views show their specs lasts the visit, apart from closing', () => {
   const three = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, THREE_CONTEXT), actions, THREE_CONTEXT);
 
   test("one view's showSpecs leaves another's entry, geometry and order equal", () => {
@@ -544,7 +544,7 @@ describe('007-requirement-inspector-FR-004: which views show their specs lasts t
   });
 });
 
-describe('008-typescript-playground-FR-003: the Playground window works as every other window, with four views', () => {
+describe('PLAY-003: the Playground window works as every other window, with four views', () => {
   const four = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, FOUR_CONTEXT), actions, FOUR_CONTEXT);
 
   test('open adds it in front, focused, with its title focused; a second open brings it forward', () => {
@@ -613,7 +613,7 @@ describe('008-typescript-playground-FR-003: the Playground window works as every
   });
 });
 
-describe("010-files-app-FR-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
+describe("FILES-001: Files' window opens beside the window in front, once, and full screen on a phone", () => {
   const five = (actions: Parameters<typeof run>[1], area = AREA) => run(desktop(area, FIVE_CONTEXT), actions, FIVE_CONTEXT);
 
   test('880 × 580, its right edge 40 px inside the area and its top 64 px below the window in front', () => {
@@ -648,7 +648,7 @@ describe("010-files-app-FR-001: Files' window opens beside the window in front, 
   });
 });
 
-describe("012-settings-FR-001: Settings' window opens beside the window in front, once, and closes as another app's", () => {
+describe("SETTINGS-001: Settings' window opens beside the window in front, once, and closes as another app's", () => {
   const six = (actions: Parameters<typeof run>[1]) => run(desktop(AREA, SIX_CONTEXT), actions, SIX_CONTEXT);
 
   test('760 × 620, its right edge 40 px inside the area and its top 64 px below the window in front', () => {
@@ -667,7 +667,7 @@ describe("012-settings-FR-001: Settings' window opens beside the window in front
   });
 });
 
-describe('010-files-app-FR-060 005-os-shell-FR-012: an app that opens documents has a window per document beside its own', () => {
+describe('FILES-050 SHELL-012: an app that opens documents has a window per document beside its own', () => {
   // The Playground opens documents; the Terminal doesn't.
   const DOCS = { ...FIVE_CONTEXT, apps: FIVE_CONTEXT.apps.map((app) => (app.id === 'playground' ? { ...app, documents: true } : app)) };
   const A = 'playground:/home/guest/a.ts';

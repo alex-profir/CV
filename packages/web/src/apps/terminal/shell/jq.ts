@@ -1,4 +1,4 @@
-// The site's own `jq` (006 FR-056, research R53): jq 1.7.1's language, its
+// The site's own `jq` (TERM-056, terminal research R53): jq 1.7.1's language, its
 // options and its messages, over text, as just-bash's can't be wrapped
 // (research G39). Lazy, as jq is: each filter is a generator, so
 // `[limit(3;repeat(1))]` ends. Runs in the shell's worker only.

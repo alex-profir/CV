@@ -52,7 +52,7 @@ function twoThemes(change: { penpot?: (penpot: Record<string, any>) => void; mot
 
 const problems = (root: string) => runCheck(root).problems.map(({ type, subject, location, detail }) => ({ type, subject, location, detail }));
 
-describe('003-design-tokens-FR-004: every theme has a group and sets, and the export has a theme', () => {
+describe('TOKENS-004: every theme has a group and sets, and the export has a theme', () => {
   test('a theme that enables no set is reported once', () => {
     const id = '00000000-0000-4000-8000-0000000000a1';
     const penpot = sample((value) => value.$themes.push(theme(id, 'mode', 'hc', [])));
@@ -85,7 +85,7 @@ describe('003-design-tokens-FR-004: every theme has a group and sets, and the ex
   });
 });
 
-describe('003-design-tokens-FR-011: a theme enabling a set the export does not contain is reported', () => {
+describe('TOKENS-011: a theme enabling a set the export does not contain is reported', () => {
   test('brand-dark is a missing set', () => {
     const penpot = sample((value) => (value.$themes[0].selectedTokenSets['brand-dark'] = 'enabled'));
     const text = JSON.stringify(penpot, null, 2);
@@ -100,7 +100,7 @@ describe('003-design-tokens-FR-011: a theme enabling a set the export does not c
   });
 });
 
-describe('003-design-tokens-FR-012: a set no theme enables is reported', () => {
+describe('TOKENS-012: a set no theme enables is reported', () => {
   test('drafts is an unused set', () => {
     const penpot = sample((value) => {
       value.drafts = { space: { 9: token('36', 'spacing') } };
@@ -118,7 +118,7 @@ describe('003-design-tokens-FR-012: a set no theme enables is reported', () => {
   });
 });
 
-describe('003-design-tokens-FR-018: an empty set is accepted', () => {
+describe('TOKENS-018: an empty set is accepted', () => {
   test('an enabled set holding nothing gives no problem', () => {
     const penpot = sample((value) => {
       value.empty = {};
@@ -130,7 +130,7 @@ describe('003-design-tokens-FR-018: an empty set is accepted', () => {
   });
 });
 
-describe('003-design-tokens-FR-023: every combination of themes has the same names and types', () => {
+describe('TOKENS-023: every combination of themes has the same names and types', () => {
   test('mode and shell themes with the same names pass', () => {
     expect(problems(twoThemes())).toEqual([]);
   });
@@ -180,7 +180,7 @@ describe('003-design-tokens-FR-023: every combination of themes has the same nam
   });
 });
 
-describe('003-design-tokens-FR-054: every theme group has exactly one active theme', () => {
+describe('TOKENS-054: every theme group has exactly one active theme', () => {
   const activeAt = (root: string) => {
     const text = fs.readFileSync(path.join(root, EXPORT_FILE), 'utf8');
     return at(EXPORT_FILE, text, '"activeThemes": [', { shift: 16 });
@@ -236,7 +236,7 @@ describe('003-design-tokens-FR-054: every theme group has exactly one active the
   });
 });
 
-describe('003-design-tokens-FR-048: themes span both sources', () => {
+describe('TOKENS-048: themes span both sources', () => {
   const motionIn = (themes: object[], extra: Record<string, unknown> = {}) => {
     const motion = structuredClone(SAMPLE_MOTION) as Record<string, any>;
     motion.$themes = themes;

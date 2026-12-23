@@ -12,15 +12,16 @@ How the repository is laid out and checked. To build and run the site, see the
 | `packages/os-core` | The OS logic behind the shells |
 | `packages/web` | The site: the pages, the two shells and the apps |
 | `tools` | The project's own checks |
-| `specs` | Each feature's spec, plan and tasks |
+| `specs` | What the site must do: one file per area, such as `specs/terminal.md`, with a heading per requirement |
 | `design` | Each signed design: wireframes, exports and the owner's review |
 | `docs` | [The rules](rules.md), [the vision](vision.md), [the backlog](backlog.md), [the manual checks](manual-checks.md) still owed and this page |
+| `docs/notes` | Why each area is built as it is: research, data models and contracts ([README](notes/README.md)) |
 
 ## Checks
 
 | Command | What it checks |
 |---------|----------------|
-| `npm run traceability` | Every requirement in an approved spec has a test that names it |
+| `npm run traceability` | Every requirement that isn't planned or removed has a test that names it, and every ID in a test or `data-req` exists |
 | `npm run content-check` | The CV content and where its facts may appear |
 | `npm run token-check` | The generated tokens match their sources |
 | `npm run design-check` | A change a visitor can see has a signed design, or says why it needs none |

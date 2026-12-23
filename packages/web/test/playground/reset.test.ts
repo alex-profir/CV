@@ -1,4 +1,4 @@
-// Reset (spec US1): asked in a popup; confirming puts Welcome and the
+// Reset: asked in a popup; confirming puts Welcome and the
 // defaults back and stops keeping the code; Undo brings the code back;
 // Cancel and Escape change nothing.
 import { describe, expect, test, vi } from 'vitest';
@@ -28,7 +28,7 @@ async function startsWith(page: Page, code: string): Promise<boolean> {
   return code.split('\n').slice(0, shown.split('\n').length).join('\n') === shown;
 }
 
-describe('008-typescript-playground-FR-080: Reset puts the starting example and the defaults back, and Undo brings the code back', () => {
+describe('PLAY-080: Reset puts the starting example and the defaults back, and Undo brings the code back', () => {
   test('Reset… asks in a popup, with focus on Reset', async () => {
     const page = await openPlaygroundPage();
     await menu(page, siteText.playground.menu.reset);

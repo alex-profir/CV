@@ -1,3 +1,5 @@
+import { headerValues } from '../../traceability/src/plans.ts';
+
 // What a branch says about its design: the value of a plan's `design:` line,
 // or of a `Design:` line in a commit message (docs/rules.md, Design gate).
 export type Declaration =
@@ -17,15 +19,10 @@ export function parseDeclaration(text: string): Declaration {
   return { kind: 'invalid', text: value };
 }
 
-// The header lines the check reads from an asf plan. A header runs from the
-// second line to the first blank one, so a line quoted further down is not
-// part of it. `design` keeps every `design:` line; `approved` is '' when
-// there is none.
+// The header lines the check reads from an asf plan. `design` keeps every
+// `design:` line; `approved` is '' when there is none.
 export function planHeader(text: string): { design: string[]; approved: string } {
-  const lines = text.split(/\r?\n/).slice(1);
-  const end = lines.findIndex((line) => line.trim() === '');
-  const values = (name: string) => lines.slice(0, end === -1 ? undefined : end).flatMap((line) => new RegExp(`^${name}:\\s*(.*?)\\s*$`).exec(line)?.[1] ?? []);
-  return { design: values('design'), approved: values('approved').at(-1) ?? '' };
+  return { design: headerValues(text, 'design'), approved: headerValues(text, 'approved').at(-1) ?? '' };
 }
 
 // The values of the `Design: ` lines in commit messages.

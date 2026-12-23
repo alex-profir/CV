@@ -1,4 +1,4 @@
-// The Terminal as an app of the shell (spec US1): in the dock and on the
+// The Terminal as an app of the shell: in the dock and on the
 // home screen after the CV, never opened by itself, a window like every
 // other, and focus in its command line however it is reached.
 import { describe, expect, test, vi } from 'vitest';
@@ -15,7 +15,7 @@ const CV = '#os .window[data-view="cv"]';
 const DOCK_ITEM = '#os .dock-item[data-app="terminal"]';
 const VIEW = '#os .full-screen[data-view="terminal"]';
 
-describe('006-terminal-FR-001: the Terminal is an app of both shells, after the CV', () => {
+describe('TERM-001: the Terminal is an app of both shells, after the CV', () => {
   test('the dock shows CV, then Terminal', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const items = page.locator('#os .dock .dock-item');
@@ -39,7 +39,7 @@ describe('006-terminal-FR-001: the Terminal is an app of both shells, after the 
   });
 });
 
-describe('006-terminal-FR-002: the Terminal never opens by itself', () => {
+describe('TERM-002: the Terminal never opens by itself', () => {
   test('at 1440 × 900 only the CV window is open on first load, and still after 5 s', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const windows = () => page.locator('#os .desktop-area > .window').evaluateAll((list) => list.map((window) => window.getAttribute('data-view')));
@@ -67,7 +67,7 @@ async function grip(page: Page): Promise<{ x: number; y: number }> {
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 1;
 
-describe('006-terminal-FR-003: the Terminal opens in a window like every app, and full screen on a phone', () => {
+describe('TERM-003: the Terminal opens in a window like every app, and full screen on a phone', () => {
   test('at 1440 × 900 it opens at 760 × 536 from 640, 176, in front of the CV window and focused', async () => {
     const page = await openTerminalPage('desktop');
     expect(await box(page, WINDOW)).toEqual({ x: 640, y: 176, width: 760, height: 536 });
@@ -127,7 +127,7 @@ describe('006-terminal-FR-003: the Terminal opens in a window like every app, an
 });
 
 // Focus is in the command line, named Command, inside a window or view
-// named Terminal (FR-004).
+// named Terminal (TERM-004).
 async function expectReady(page: Page, container: string, step: string): Promise<void> {
   await expect.poll(() => commandLineFocused(page), { message: step }).toBe(true);
   const [named] = await axNodes(page, container);
@@ -142,7 +142,7 @@ async function focusCv(page: Page): Promise<void> {
   await expect.poll(() => page.locator(CV).getAttribute('aria-current')).toBe('true');
 }
 
-describe('006-terminal-FR-004: opening the Terminal puts focus in its command line', () => {
+describe('TERM-004: opening the Terminal puts focus in its command line', () => {
   test('from the dock', async () => {
     const page = await openTerminalPage('desktop');
     await expectReady(page, WINDOW, 'dock');

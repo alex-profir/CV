@@ -1,4 +1,4 @@
-// Keeping the session (012-settings FR-045, FR-075, FR-078, contracts/keeping.md
+// Keeping the session (SETTINGS-045, SETTINGS-075, SETTINGS-078, settings contracts/keeping.md
 // The session): one writer for the whole record, asking the shell for its
 // layout and the wallpaper for its balls, so neither part overwrites the
 // other with an old value. Until a part is given, the kept one is written
@@ -16,7 +16,7 @@ export const keptSession = (): Session => (first ??= loadSession());
 
 const parts = { layout: (): KeptLayout | null => keptSession().layout, balls: (): Balls | null => keptSession().balls };
 
-// The layout as the session keeps it (FR-075): each window front first, its
+// The layout as the session keeps it (SETTINGS-075): each window front first, its
 // box, states and specs, the focus, and a phone's open app.
 export const layoutOf = (state: OsState): KeptLayout => ({
   shell: state.shell === 'mobile' ? 'mobile' : 'desktop',

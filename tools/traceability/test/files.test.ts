@@ -5,7 +5,7 @@ import config from '../../../vitest.config.ts';
 import { EXCLUDED_DIR_NAMES, FAST_TEST_GLOBS, LEFT_OUT_HERE, TEST_EXCLUDE_GLOBS, TEST_INCLUDE_GLOBS, isTestFile, listFiles } from '../src/files.ts';
 import { makeProject } from './helpers/project.ts';
 
-describe('001-requirement-traceability-FR-014: only the project own files are examined', () => {
+describe('TRACE-014: only the project own files are examined', () => {
   test('skips third-party, generated, sample and dot-directories at any depth', () => {
     const root = makeProject({
       'a.test.ts': '',
@@ -17,15 +17,15 @@ describe('001-requirement-traceability-FR-014: only the project own files are ex
       '__fixtures__/a.test.ts': '',
       '.cache/a.test.ts': '',
       'src/deep/node_modules/a.test.ts': '',
-      'src/deep/__fixtures__/seeded/specs/002-example/spec.md': '**Status**: Approved\n',
+      'src/deep/__fixtures__/seeded/specs/example.md': '',
       'src/deep/.hidden/a.test.ts': '',
       'src/deep/a.test.ts': '',
-      'specs/002-example/spec.md': '',
-      'specs/.draft/spec.md': '',
-      'specs/node_modules/spec.md': '',
+      'specs/example.md': '',
+      'specs/.draft.md': '',
+      'specs/node_modules/pkg.md': '',
     });
     expect(listFiles(root)).toMatchObject({
-      specs: [{ feature: '002-example', file: 'specs/002-example/spec.md' }],
+      specs: [{ area: 'example', file: 'specs/example.md' }],
       testFiles: ['a.test.ts', 'src/deep/a.test.ts'],
     });
   });
@@ -38,13 +38,13 @@ describe('001-requirement-traceability-FR-014: only the project own files are ex
   test('does not follow symbolic links', () => {
     const root = makeProject({
       'real/a.test.ts': '',
-      'specs/002-example/spec.md': '',
+      'specs/example.md': '',
     });
     fs.symlinkSync(path.join(root, 'real'), path.join(root, 'linked'));
     fs.symlinkSync(path.join(root, 'real/a.test.ts'), path.join(root, 'b.test.ts'));
-    fs.symlinkSync(path.join(root, 'specs/002-example'), path.join(root, 'specs/003-linked'));
+    fs.symlinkSync(path.join(root, 'specs/example.md'), path.join(root, 'specs/linked.md'));
     expect(listFiles(root)).toMatchObject({
-      specs: [{ feature: '002-example', file: 'specs/002-example/spec.md' }],
+      specs: [{ area: 'example', file: 'specs/example.md' }],
       testFiles: ['real/a.test.ts'],
     });
   });
@@ -87,7 +87,7 @@ describe('001-requirement-traceability-FR-014: only the project own files are ex
   });
 });
 
-describe('001-requirement-traceability-FR-030: the check reads every test, in either set', () => {
+describe('TRACE-030: the check reads every test, in either set', () => {
   test('a test in a fast directory and one in a slow directory are both listed', () => {
     const files = { 'tools/traceability/test/a.test.ts': '', 'tools/site-check/test/b.test.ts': '', 'packages/web/test/terminal/engine/c.test.ts': '', 'packages/web/test/d.test.tsx': '' };
     const fast = Object.keys(files).filter((file) => FAST_TEST_GLOBS.some((glob) => path.posix.matchesGlob(file, glob)));

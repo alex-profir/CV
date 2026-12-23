@@ -1,4 +1,4 @@
-// Settings test helpers (012-settings): opening Settings in either shell on
+// Settings test helpers (Settings): opening Settings in either shell on
 // the real build, choosing as a visitor does, seeding what a later visit
 // finds kept, and reading the swapped colours the page computes.
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ export const NOTICE = `${SETTINGS} .files-notice`;
 export const DOCK_ITEM = '#os .dock-item[data-app="settings"]';
 export const HOME_ICON = '#os .home .app-icon[data-view="settings"]';
 
-// The tokens a preset changes (contracts/palettes.md); the two `-text`
+// The tokens a preset changes (settings contracts/palettes.md); the two `-text`
 // tokens are audited too but are the same in every preset.
 export const SWAPPED = ['color.code.selection', 'color.focus-shell', 'color.playground.primary', 'color.shell-accent', 'color.terminal-selection', 'color.wallpaper-glow', 'color.wallpaper-glow-second'] as const;
 export type Swapped = (typeof SWAPPED)[number];
@@ -92,7 +92,7 @@ export function seeded<T extends Partial<ShellOptions>>(options: T, key: string,
 // The same with `raw` kept as the settings, `cv-settings`.
 export const seededSettings = <T extends Partial<ShellOptions>>(options: T, raw: string) => seeded(options, KEY, raw);
 
-// The same with a session (contracts/keeping.md The session), `cv-session`.
+// The same with a session (settings contracts/keeping.md The session), `cv-session`.
 export const seededSession = <T extends Partial<ShellOptions>>(options: T, session: Record<string, unknown>) => seeded(options, SESSION_KEY, JSON.stringify({ format: 1, ...session }));
 
 // Options whose page has a stand-in GPU adapter that never gives a device:
@@ -110,7 +110,7 @@ export function ableToDraw<T extends Partial<ShellOptions>>(options: T): T & { b
   };
 }
 
-// The real wallpaper bundle wired to vgpu's mock adapter (T122), for
+// The real wallpaper bundle wired to vgpu's mock adapter, for
 // `buildWallpaper` to build as the site builds the bundle.
 export const WALLPAPER_MOCK = fileURLToPath(new URL('./wallpaper-mock.ts', import.meta.url));
 
@@ -150,7 +150,7 @@ export function drawnOnMock<T extends Partial<ShellOptions>>(options: T, bundle:
 // 2-3 and 4-5 the balls' centres and 6 the radius, in canvas pixels; 8-11
 // and 12-15 the two colours; 16-19 the dock's box and 20-23 its lens's
 // corner radius, bevel, push and fringe, the push 0 where nothing is bent
-// (012-settings FR-083).
+// (SETTINGS-083).
 export const wallpaperWrites = (page: Page) => page.evaluate(() => (window as unknown as { wallpaperWrites: Write[] }).wallpaperWrites.slice());
 
 // The visible text the shell cuts off, by its first 30 characters, and
@@ -168,8 +168,7 @@ export const cutText = (page: Page) =>
   });
 
 // The shell's and the apps' own text that breaks a word across lines, a
-// label that wraps, or text clipped by its box (012-settings FR-073 as
-// amended 2026-12-16): each as `broken "<word>"`, `wrapped "<label>"` or
+// label that wraps, or text clipped by its box (SETTINGS-073): each as `broken "<word>"`, `wrapped "<label>"` or
 // `clipped "<first 30 characters>"`. Sentences (paragraphs, headings, Data's
 // row names) may wrap between words; a box that scrolls its own overflow is
 // left out; the CV's prose, code (the editors, `pre`, `code`) and the

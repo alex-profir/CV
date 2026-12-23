@@ -1,5 +1,4 @@
-// Nothing typed leaves the browser or stays after the visit (FR-022,
-// SC-007): the Terminal asks only this site, stores nothing, and a new page
+// Nothing typed leaves the browser or stays after the visit (TERM-022): the Terminal asks only this site, stores nothing, and a new page
 // starts empty.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page, Request } from 'playwright';
@@ -59,7 +58,7 @@ async function visit(shell: TerminalShell): Promise<{ hosts: string[]; page: Pag
   const help = await runGroup(page, 'help');
   const lines = await help.locator('.run-output').locator('button.command-chip, button.command-inline').evaluateAll((list) => list.map((control) => control.getAttribute('aria-label')!));
   expect(lines.length).toBeGreaterThanOrEqual(22);
-  // Then the shell's language, one line per feature (FR-067).
+  // Then the shell's language, one line per feature (TERM-067).
   const language = LANGUAGE_CASES.map(([, line]) => line);
   for (const line of [...lines.filter((name) => name !== 'exit'), 'cat cv.json', 'cat cv.json | jq', 'vim cv.json', 'help work', ...language, MARKER]) await run(page, line);
   await page.locator(COMMAND_LINE).focus();
@@ -79,7 +78,7 @@ async function stored(page: Page): Promise<{ local: number; session: number; dat
   return { ...inPage, cookies: (await page.context().cookies()).length };
 }
 
-describe('006-terminal-FR-022: the Terminal asks only this site and keeps nothing (SC-007)', () => {
+describe('TERM-022: the Terminal asks only this site and keeps nothing', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`at ${SHELL_PAGE[shell].width} px, running every command asks only 127.0.0.1, and nothing is stored or shown again`, async () => {
       const { hosts, page, url } = await visit(shell);

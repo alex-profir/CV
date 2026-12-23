@@ -1,4 +1,4 @@
-// The site's Vite config (004 research R2). build-site.ts imports it and runs
+// The site's Vite config (cv-page research R2). build-site.ts imports it and runs
 // the client build and the SSR build from it; it isn't loaded through Vite's
 // config loader, which would write a bundled copy next to this file.
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { cvFonts, fontAssetName } from './scripts/fonts-plugin.ts';
 import { shellLicenses } from './scripts/shell-licenses.ts';
 import { specListPlugin } from './scripts/spec-list.ts';
 
-// `node:zlib` in the shell worker's build only (006 research R34): just-bash's
+// `node:zlib` in the shell worker's build only (terminal research R34): just-bash's
 // browser build imports it for `gzip` and `tar`, which the Terminal leaves
 // out.
 function noZlib(): Plugin {
@@ -32,22 +32,22 @@ export default defineConfig({
   // A successful build prints nothing on stdout: the site check's report
   // owns it.
   logLevel: 'warn',
-  // `virtual:cv-types`: the CV's type for the Playground (008 research R10).
-  // Only the active token combination reaches the scripts (012-settings).
+  // `virtual:cv-types`: the CV's type for the Playground (playground research R10).
+  // Only the active token combination reaches the scripts (Settings).
   plugins: [cvFonts(), specListPlugin(), cvTypesPlugin(), activeTokens()],
   oxc: {
     jsx: { runtime: 'automatic', importSource: 'react' },
   },
   css: {
     // Lightning CSS replaces the token output's `@custom-media` breakpoints
-    // at build time (003 research R11), and the visitor does the same for
-    // `@container (--token-breakpoint-…)` (005 research R5). The motion and
+    // at build time (tokens research R11), and the visitor does the same for
+    // `@container (--token-breakpoint-…)` (os-shell research R5). The motion and
     // transparency twins make Settings' requests do what the system's do
-    // (012-settings research R8).
+    // (settings research R8).
     transformer: 'lightningcss',
     lightningcss: { drafts: { customMedia: true }, visitor: composeVisitors([containerBreakpoints(), motionTwins()]) },
   },
-  // The shell worker (006 research R34, R40, contracts/shell-worker.md
+  // The shell worker (terminal research R34, R40, terminal contracts/shell-worker.md
   // Build): one ES module file, `assets/shell-<hash>.js`, and its license
   // file, with the plugins the page uses, so `data.ts` resolves
   // `virtual:cv-spec-list` in the worker too.
@@ -71,18 +71,18 @@ export default defineConfig({
     assetsInlineLimit: 0,
     cssMinify: 'lightningcss',
     // The `os` script's limit is its gzip budget, which build-site.ts checks
-    // (006 SC-013). Vite's own warning advises splitting a script that must
+    // (TERM-070). Vite's own warning advises splitting a script that must
     // stay one file.
     chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
     rolldownOptions: {
-      // `os` is the shell's one script and its style sheet (005 research
+      // `os` is the shell's one script and its style sheet (os-shell research
       // R14). It shares no module with the other entries and Rolldown sees no
       // dynamic import, as the Playground's engine is opened by a computed
       // address, so it emits one file; build-site.ts fails if it ever doesn't.
       input: { cv: 'src/styles/global.css', 'register-sw': 'src/client/register-sw.ts', os: 'src/client/os.tsx' },
       output: {
         // Font files keep their family directory in the name
-        // (contracts/fonts.md): `assets/<family-dir>-<subset>-<hash>.woff2`.
+        // (cv-page contracts/fonts.md): `assets/<family-dir>-<subset>-<hash>.woff2`.
         assetFileNames: (asset) => fontAssetName(asset.originalFileNames[0]) ?? 'assets/[name]-[hash][extname]',
       },
     },

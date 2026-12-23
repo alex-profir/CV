@@ -17,7 +17,7 @@ const SVG_ELEMENTS = new Set(
   radialGradient rect script set stop style svg switch symbol text textPath title tspan use view`.split(/\s+/),
 );
 
-// SVG attributes read as style values, by their CSS property (FR-055).
+// SVG attributes read as style values, by their CSS property (TOKENS-055).
 const SVG_ATTRIBUTES: Record<string, string> = {
   fill: 'fill',
   stroke: 'stroke',
@@ -34,7 +34,7 @@ const SVG_ATTRIBUTES: Record<string, string> = {
   'font-family': 'font-family',
 };
 
-// Elements whose `width` and `height` give the media's own size (FR-028).
+// Elements whose `width` and `height` give the media's own size (TOKENS-028).
 const MEDIA_ELEMENTS = ['img', 'video', 'canvas', 'iframe'];
 
 const TOKEN_NAME = /--token-[A-Za-z0-9_-]+/g;
@@ -65,7 +65,7 @@ function unwrap(node: AnyNode | null | undefined): AnyNode | null {
 
 // The literal values an expression can take: strings, numbers and template
 // literals, through ternaries, `??`, `||`, `&&`, parentheses, `as` and
-// `satisfies` (research R16).
+// `satisfies` (tokens research R16).
 function leaves(node: AnyNode | null | undefined): AnyNode[] {
   const current = unwrap(node);
   if (current === null) return [];
@@ -97,7 +97,7 @@ function stringValue(node: AnyNode | null | undefined): string | null {
   return current?.type === 'Literal' && typeof current.value === 'string' ? current.value : null;
 }
 
-// Reads one component file (research R16; contracts/literal-values.md,
+// Reads one component file (tokens research R16; tokens contracts/literal-values.md,
 // Component code).
 export function readComponent(file: string, text: string): Findings {
   const found = emptyFindings();
@@ -174,7 +174,7 @@ export function readComponent(file: string, text: string): Findings {
     }
   };
 
-  // A `style` prop's object, or a keyframe (FR-028, FR-053).
+  // A `style` prop's object, or a keyframe (TOKENS-028, TOKENS-053).
   const readStyleObject = (node: AnyNode | null | undefined, keyframe: boolean) => {
     const object = unwrap(node);
     if (object?.type !== 'ObjectExpression') return;
@@ -252,7 +252,7 @@ export function readComponent(file: string, text: string): Findings {
         } else if (svg) {
           if (element === 'svg' && (name === 'width' || name === 'height')) readValue(value, { property: name, numbers: 'length' });
           else if (SVG_ATTRIBUTES[name] !== undefined) readAttribute(name, value);
-          // Everything else on an SVG element is geometry (FR-055).
+          // Everything else on an SVG element is geometry (TOKENS-055).
           else leaves(value).forEach((leaf) => handled.add(leaf));
         }
       }
@@ -288,7 +288,7 @@ export function readComponent(file: string, text: string): Findings {
   };
   visit(parsed.program);
 
-  // Token names in every string (FR-026, FR-051).
+  // Token names in every string (TOKENS-026, TOKENS-051).
   const strings: AnyNode[] = [];
   const collect = (node: unknown) => {
     if (typeof node !== 'object' || node === null) return;

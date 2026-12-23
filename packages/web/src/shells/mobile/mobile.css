@@ -1,4 +1,4 @@
-/* The mobile shell (005 design/wireframes.md Mobile shell, research R11):
+/* The mobile shell (design/os-shell/wireframes.md Mobile shell, os-shell research R11):
    the home screen and full-screen apps. Every value is a token. The home
    screen fills the viewport; an open app covers it, with a header that
    stays at the top while the view scrolls on its own. */
@@ -15,11 +15,11 @@
   flex-direction: column;
   min-block-size: 100dvh;
   background-color: var(--token-color-wallpaper);
-  /* The two glows in the chosen preset's colours (012-settings FR-017), in
+  /* The two glows in the chosen preset's colours (SETTINGS-017), in
      one property, so the moving wallpaper can hide them without restating
-     the background (research R9). They sit where the balls last stopped,
+     the background (settings research R9). They sit where the balls last stopped,
      which the starter writes to --wallpaper-glow-x and -y, the second at
-     the mirror (FR-032). */
+     the mirror (SETTINGS-032). */
   --shell-glows:
     radial-gradient(var(--token-size-wallpaper-glow) at var(--wallpaper-glow-x, 18%) var(--wallpaper-glow-y, 12%), var(--token-color-wallpaper-glow), transparent 62%),
     radial-gradient(var(--token-size-wallpaper-glow) at calc(100% - var(--wallpaper-glow-x, 18%)) calc(100% - var(--wallpaper-glow-y, 12%)), var(--token-color-wallpaper-glow-second), transparent 60%);
@@ -31,8 +31,8 @@
   color: var(--token-color-shell-text);
 }
 
-/* The moving wallpaper's host (012-settings research R9, FR-030, FR-042,
-   FR-046): over the background, under everything else, taking no pointer.
+/* The moving wallpaper's host (settings research R9, SETTINGS-030, SETTINGS-042,
+   SETTINGS-046): over the background, under everything else, taking no pointer.
    Its canvas draws its first frame, the same picture as the still glows,
    unseen; then it shows and the glows go in one style change, and turned
    off the glows come back and it goes in one style change. No fade. */
@@ -53,7 +53,7 @@
   --shell-glows: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
 }
 
-/* Nothing of it shows, or runs, while an app covers it (FR-041). */
+/* Nothing of it shows, or runs, while an app covers it (SETTINGS-041). */
 .mobile[data-covered] .home > .wallpaper {
   display: none;
 }
@@ -70,13 +70,13 @@
 }
 
 /* As many icons per row as fit at 76 px or more each: 4 at 375 px, 3 at
-   320 px, 10 at 812 px (FR-031). */
+   320 px, 10 at 812 px (SHELL-031). */
 .app-grid {
   display: grid;
   /* Each column holds the icon and the longest name, Playground, on one line
      at the text size chosen: the column is 76 px at Default, as wide as the
      icon and its margin, and grows with the name's text size, so a larger
-     text gives fewer columns (012-settings FR-073). */
+     text gives fewer columns (SETTINGS-073). */
   grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--token-size-app-icon) + var(--token-space-3)), calc(var(--token-font-size-small) * 5.85)), 1fr));
   row-gap: var(--token-space-6);
   padding-inline: var(--token-space-5);
@@ -143,7 +143,7 @@
   stroke-linecap: round;
 }
 
-/* ---- An app full screen (FR-032 to FR-034) --------------------------- */
+/* ---- An app full screen (SHELL-032 to SHELL-034) --------------------------- */
 
 .full-screen {
   position: fixed;
@@ -202,9 +202,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Home, the name and Specs don't fit on one line (012-settings FR-073,
-   design/wireframes.md P14): each takes a row, in their order, so what is
-   read is what is seen and no box is reordered (004 FR-027). */
+/* Home, the name and Specs don't fit on one line (SETTINGS-073,
+   design/os-shell/wireframes.md): each takes a row, in their order, so what is
+   read is what is seen and no box is reordered (PAGE-027). */
 .app-header[data-stacked] {
   grid-template-columns: 100%;
 }
@@ -215,13 +215,13 @@
   min-block-size: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  /* A focused element scrolled into view keeps its whole outline (FR-024). */
+  /* A focused element scrolled into view keeps its whole outline (SHELL-024). */
   scroll-padding: calc(var(--token-border-thick) + var(--token-space-0-5));
   overscroll-behavior: contain;
   container-type: inline-size;
 }
 
-/* Forced colors (FR-047): the wallpaper is decoration and goes. */
+/* Forced colors (SHELL-047): the wallpaper is decoration and goes. */
 @media (forced-colors: active) {
   .home {
     background-image: none;

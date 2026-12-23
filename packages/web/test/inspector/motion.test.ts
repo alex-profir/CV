@@ -1,4 +1,4 @@
-// Showing and leaving the specs (FR-022, SC-010, research R11): the
+// Showing and leaving the specs (INSPECT-022, inspector research R11): the
 // scroller's old and new content cross-fade over `motion.duration.fast`
 // with `motion.easing.standard`, changing only opacity, and nothing outside
 // the scroller moves. The old content is a live, inert copy laid over the
@@ -82,7 +82,7 @@ async function watch(page: Page, scroller: string): Promise<void> {
         }
       }
       for (const element of document.querySelectorAll('#os *')) {
-        // The titles' text changes (FR-002), which resizes them: not motion.
+        // The titles' text changes (INSPECT-002), which resizes them: not motion.
         // The old layer comes and goes with the fade.
         if (scroller?.contains(element) === true || element.contains(scroller) || element.closest('.window-title, .app-title, [data-spec-swap]') !== null) continue;
         const rect = element.getBoundingClientRect();
@@ -147,7 +147,7 @@ function expectOneFade(sampled: Frame[], gutter: number, label: string): void {
   expect(frames.at(-1)!.new, `${label}: the new content is whole at the end`).toBe(1);
 }
 
-describe('007-requirement-inspector-FR-022: the view cross-fades, and with reduced motion doesn\'t (SC-010)', () => {
+describe('INSPECT-022: the view cross-fades, and with reduced motion doesn\'t', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`${shell}: a live cross-fade of opacity alone, over the fast duration with the standard easing, keeping the scroll bar, and nothing outside the scroller moves`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);

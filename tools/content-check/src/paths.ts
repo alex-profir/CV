@@ -1,5 +1,5 @@
 // The fixed paths the check reads, relative to the run root with `/`
-// separators (contracts/cli.md).
+// separators (content contracts/cli.md).
 export const RESUME_FILE = 'packages/content/resume.json';
 
 export const SITE_FILE = 'packages/content/site.json';

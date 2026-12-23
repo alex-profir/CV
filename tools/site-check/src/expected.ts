@@ -1,6 +1,6 @@
-// The fields /cv must show, read from the CV document (research R14,
-// FR-052). Never a hand-written list: the sections and fields come from the
-// site's own Key Entities table (`supported.ts`), so a field added to the CV
+// The fields /cv must show, read from the CV document (cv-page research R14,
+// PAGE-052). Never a hand-written list: the sections and fields come from the
+// site's own supported content table (`supported.ts`), so a field added to the CV
 // document is expected at once.
 //
 // Each field is found in `<main>` in this order, which is the page's reading
@@ -31,7 +31,7 @@ const href = (path: string, value: unknown): ExpectedField[] => (present(value) 
 const list = (path: string, value: unknown): ExpectedField[] => (Array.isArray(value) ? value.flatMap((item, index) => text(`${path}[${index}]`, item)) : []);
 
 // The dates the page shows: both sides of a range, or the one it keeps when
-// the two fall in the same period (data-model.md Date range).
+// the two fall in the same period (cv-page data-model.md Date range).
 function dates(path: string, entry: Entry): ExpectedField[] {
   const start = present(entry.startDate) ? entry.startDate : undefined;
   const end = present(entry.endDate) ? entry.endDate : undefined;
@@ -129,7 +129,7 @@ export function expectedFields(resume: Resume): ExpectedField[] {
   return fields;
 }
 
-// The Terminal's CV commands (006 contracts/commands.md CV commands).
+// The Terminal's CV commands (terminal contracts/commands.md CV commands).
 export const CV_COMMANDS = ['about', 'work', 'projects', 'education', 'skills', 'languages', 'interests', 'contact'] as const;
 
 export type CvCommand = (typeof CV_COMMANDS)[number];
@@ -148,7 +148,7 @@ const BASICS: Record<'about' | 'contact', readonly string[]> = {
   contact: ['basics.email', 'basics.url'],
 };
 
-// The fields a CV command shows, in its order (006 research R20): /cv's
+// The fields a CV command shows, in its order (terminal research R20): /cv's
 // fields, with the Terminal's differences written here once.
 // - `about` and `contact` split the basics: the name before the label, and
 //   the location before the summary; a profile's link before its network,

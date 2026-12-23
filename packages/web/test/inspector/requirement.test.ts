@@ -1,13 +1,11 @@
-// One requirement in a spec view (FR-007, FR-008, contracts/inspector.md
-// The spec view): its short ID, its full ID first for assistive technology,
-// its text with code and links as the spec writes them, its line in the
+// One requirement in a spec view (INSPECT-007, INSPECT-008, inspector contracts/inspector.md
+// The spec view): its ID, its text with code and links as the spec writes them, its line in the
 // spec, and its tests, or a note that none covers it yet.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { fill, siteText } from '../../src/site-text.ts';
-import { axNodes } from '../helpers/ax.ts';
 import { copyBuild, inlineText, readView, requirementData, showSpecs, specViewSelector } from '../helpers/inspector.ts';
 import type { InspectorView } from '../helpers/inspector.ts';
 import { openShell } from '../helpers/shell.ts';
@@ -18,11 +16,9 @@ vi.setConfig({ testTimeout: 300_000 });
 
 const VIEWS: readonly InspectorView[] = ['cv', 'terminal', 'about'];
 const text = siteText.inspector;
-const FEATURE = '007-requirement-inspector';
-const SPEC = `specs/${FEATURE}/spec.md`;
-// The requirement the fixture adds to 007's spec, after its last.
-const ADDED = 'FR-035';
-const ADDED_FULL = `${FEATURE}-${ADDED}`;
+// The planned requirement the fixture adds to the inspector's spec, after its
+// last.
+const ADDED = 'INSPECT-999';
 const URL_TARGET = 'https://www.w3.org/WAI/';
 
 const dataKey = (view: InspectorView) => (view === 'about' ? 'shell' : view);
@@ -32,18 +28,16 @@ function nodesOf<K extends Inline['kind']>(nodes: readonly Inline[], kind: K): E
   return nodes.flatMap((node) => [...(node.kind === kind ? [node as Extract<Inline, { kind: K }>] : []), ...('children' in node ? nodesOf(node.children, kind) : [])]);
 }
 
-// What one requirement shows, beyond `readView`: its first child, its code
-// spans, its in-text links and the tests label.
+// What one requirement shows, beyond `readView`: what it starts with,
+// its code spans, its in-text links and the tests label.
 const readItems = (page: Page, view: InspectorView) =>
   page.evaluate(
     (selector) =>
       [...document.querySelectorAll(`${selector} li.requirement`)].map((item) => {
-        const first = item.firstElementChild;
         const body = item.querySelector('.requirement-text');
         return {
-          fullId: item.getAttribute('data-id') ?? '',
-          first: { hidden: first?.classList.contains('visually-hidden') === true, text: (first?.textContent ?? '').trim() },
-          shortHidden: item.querySelector('.short-id')?.getAttribute('aria-hidden') === 'true',
+          id: item.getAttribute('data-id') ?? '',
+          first: { className: item.firstElementChild?.className, text: item.firstElementChild?.textContent, hidden: item.firstElementChild?.getAttribute('aria-hidden') },
           code: [...(body?.querySelectorAll('code') ?? [])].map((code) => code.textContent ?? ''),
           links: [...(body?.querySelectorAll('a') ?? [])].map((link) => ({ text: (link.textContent ?? '').trim(), href: link.getAttribute('href'), label: link.getAttribute('aria-label') })),
           specLine: (item.querySelector('.spec-line')?.textContent ?? '').trim(),
@@ -58,14 +52,12 @@ const readItems = (page: Page, view: InspectorView) =>
 function expectRequirementsAsData(data: RequirementData, view: InspectorView, groups: Awaited<ReturnType<typeof readView>>, items: Awaited<ReturnType<typeof readItems>>) {
   const ids = data.views[dataKey(view)]!;
   const requirements = groups.flatMap((group) => group.requirements);
-  expect(requirements.map((requirement) => requirement.fullId), view).toEqual(ids);
+  expect(requirements.map((requirement) => requirement.id), view).toEqual(ids);
   requirements.forEach((shown, index) => {
-    const record = data.requirements[shown.fullId]!;
+    const record = data.requirements[shown.id]!;
     const item = items[index]!;
-    const where = `${view} ${record.fullId}`;
-    expect(shown.shortId, where).toBe(record.id);
-    expect(item.shortHidden, `${where}: the short ID is hidden from assistive technology`).toBe(true);
-    expect(item.first, `${where}: the full ID comes first`).toEqual({ hidden: true, text: record.fullId });
+    const where = `${view} ${record.id}`;
+    expect(item.first, `${where}: its ID comes first, for everyone`).toEqual({ className: 'requirement-id', text: record.id, hidden: null });
     expect(shown.text, where).toBe(inlineText(record.text));
     expect(item.code, `${where}: code`).toEqual(nodesOf(record.text, 'code').map((node) => node.text));
     expect(item.specLine, where).toBe(fill(text.inTheSpec, { line: record.line }));
@@ -81,20 +73,18 @@ function expectRequirementsAsData(data: RequirementData, view: InspectorView, gr
         `${where}: tests`,
       ).toEqual(record.tests.map((test) => ({ name: test.name.replace(/\s+/g, ' ').trim() || text.unnamedTest, place: `${test.file}:${test.line}` })));
     }
-    // A reference's link reads as written, and its name adds the full ID.
+    // A reference's link reads as the ID it names, with no other name.
     const refs = nodesOf(record.text, 'ref');
-    const refLinks = item.links.filter((link) => refs.some((ref) => ref.text === link.text));
+    const refLinks = item.links.filter((link) => refs.some((ref) => ref.id === link.text));
     expect(refLinks.length, `${where}: a link per reference`).toBe(refs.length);
     refs.forEach((ref, at) => {
-      const fullId = `${ref.feature}-${ref.id}`;
-      expect(refLinks[at]!.text, where).toBe(ref.text);
-      expect(refLinks[at]!.label, where).toBe(ref.text.includes(fullId) ? null : fill(text.refName, { text: ref.text, id: fullId }));
+      expect(refLinks[at], where).toMatchObject({ text: ref.id, label: null });
     });
   });
 }
 
-describe('007-requirement-inspector-FR-007: each requirement shows its ID, its text and its line in the spec', () => {
-  test('desktop: every requirement of the CV, Terminal and About views is the built data\'s, its full ID first, its code spans and references as written', async () => {
+describe('INSPECT-007: each requirement shows its ID, its text and its line in the spec', () => {
+  test('desktop: every requirement of the CV, Terminal and About views is the built data\'s, its ID first, its code spans and references as written', async () => {
     const data = requirementData();
     const page = await openShell(SHELL_PAGE.desktop);
     for (const view of VIEWS) {
@@ -113,19 +103,9 @@ describe('007-requirement-inspector-FR-007: each requirement shows its ID, its t
     await showSpecs(page, 'cv', 'mobile');
     expectRequirementsAsData(data, 'cv', await readView(page, 'cv'), await readItems(page, 'cv'));
   });
-
-  test('a reference\'s accessible name is its text, then the full ID', async () => {
-    const data = requirementData();
-    const page = await openShell(SHELL_PAGE.desktop);
-    await showSpecs(page, 'cv', 'desktop');
-    const record = data.views.cv!.map((id) => data.requirements[id]!).find((candidate) => nodesOf(candidate.text, 'ref').length > 0)!;
-    const ref = nodesOf(record.text, 'ref')[0]!;
-    const nodes = await axNodes(page, `${specViewSelector('cv')} li.requirement[data-id="${record.fullId}"] .requirement-text a`);
-    expect(nodes.map((node) => node.name)).toContain(fill(text.refName, { text: ref.text, id: `${ref.feature}-${ref.id}` }));
-  });
 });
 
-describe('007-requirement-inspector-FR-008: each requirement lists the tests that cover it, or says none does', () => {
+describe('INSPECT-008: each requirement lists the tests that cover it, or says none does', () => {
   test('a test whose title is built when it runs has no name in the data, and shows a stand-in, still linked to its line', async () => {
     const data = requirementData();
     const record = data.views.terminal!.map((id) => data.requirements[id]!).find((candidate) => candidate.tests.some((test) => test.name.trim() === ''))!;
@@ -133,48 +113,47 @@ describe('007-requirement-inspector-FR-008: each requirement lists the tests tha
     const at = record.tests.findIndex((test) => test.name.trim() === '');
     const page = await openShell(SHELL_PAGE.desktop);
     await showSpecs(page, 'terminal', 'desktop');
-    const link = page.locator(`${specViewSelector('terminal')} li.requirement[data-id="${record.fullId}"] ul.tests > li`).nth(at).locator('a.test-name');
+    const link = page.locator(`${specViewSelector('terminal')} li.requirement[data-id="${record.id}"] ul.tests > li`).nth(at).locator('a.test-name');
     expect((await link.innerText()).trim()).toBe(text.unnamedTest);
     expect(await link.getAttribute('href')).toMatch(new RegExp(`/${record.tests[at]!.file.replace(/[.]/g, '\\.')}#L${record.tests[at]!.line}$`));
   });
 
-  test('a draft spec\'s requirement with code, a web link, a file link and a reference, carried by Show specs and covered by no test', async () => {
+  test('a planned requirement with code, a web link, a file link and a reference, carried by Show specs and covered by no test, is listed and doesn\'t change the count of those not shown', async () => {
     const { server, site } = await copyBuild((root) => {
-      const file = path.join(root, SPEC);
-      let spec = fs.readFileSync(file, 'utf8').replace('**Status**: Approved', '**Status**: Draft');
-      const at = spec.indexOf('\n### Key Entities');
-      const line = `- **${ADDED}**: The \`Show specs\` control MUST follow [the plan](plan.md) and [the WAI guide](${URL_TARGET}), as 005 FR-013 does.\n`;
-      spec = `${spec.slice(0, at)}${line}${spec.slice(at)}`;
-      fs.writeFileSync(file, spec);
+      fs.appendFileSync(
+        path.join(root, 'specs/inspector.md'),
+        `\n### ${ADDED} Added · planned → DEMO-7\nThe \`Show specs\` control MUST follow [the research](../docs/notes/inspector/research.md) and [the WAI guide](${URL_TARGET}), as SHELL-013 does.\n`,
+      );
       const control = path.join(root, 'packages/web/src/inspector/ShowSpecs.tsx');
       const source = fs.readFileSync(control, 'utf8');
-      const carried = `data-req="${FEATURE}-FR-001 `;
-      if (!source.includes(carried)) throw new Error('ShowSpecs.tsx carries no 007 requirement to add to');
-      fs.writeFileSync(control, source.replace(carried, `data-req="${ADDED_FULL} ${FEATURE}-FR-001 `));
+      const carried = 'data-req="INSPECT-001 ';
+      if (!source.includes(carried)) throw new Error('ShowSpecs.tsx carries no INSPECT requirement to add to');
+      fs.writeFileSync(control, source.replace(carried, `data-req="${ADDED} INSPECT-001 `));
     });
     const data = requirementData(site);
-    const record = data.requirements[ADDED_FULL]!;
-    expect(record.tests).toEqual([]);
-    expect(data.views.shell).toContain(ADDED_FULL);
-    expect(data.specs.find((spec) => spec.feature === FEATURE)!.status).toBe('Draft');
+    expect(data.requirements[ADDED]).toMatchObject({ planned: true, tests: [] });
+    expect(data.views.shell).toContain(ADDED);
 
     const page = await openShell({ ...SHELL_PAGE.desktop, url: server.url });
     await showSpecs(page, 'about', 'desktop');
     expectRequirementsAsData(data, 'about', await readView(page, 'about'), await readItems(page, 'about'));
 
-    const group = (await readView(page, 'about')).find((candidate) => candidate.feature === FEATURE)!;
-    expect(group.status).toBe('draft');
-    const chip = page.locator(`${specViewSelector('about')} section.spec-group[data-feature="${FEATURE}"] .status`);
-    expect((await chip.innerText()).replace(/^[\s,]+/, '').trim().toLowerCase()).toBe(text.draft.toLowerCase());
+    // What the unchanged build leaves out: the planned one listed changes nothing.
+    const unchanged = requirementData();
+    const { active, planned } = unchanged.specs.find((spec) => spec.area === 'inspector')!;
+    const listed = unchanged.views.shell!.filter((id) => id.startsWith('INSPECT-')).length;
+    const group = (await readView(page, 'about')).find((candidate) => candidate.area === 'inspector')!;
+    expect(group.planned).toBe(`${planned + 1} planned`);
+    expect(group.notShown).toBe(`${active - listed} more requirements in this spec aren't shown here`);
 
-    const item = (await readItems(page, 'about')).find((candidate) => candidate.fullId === ADDED_FULL)!;
+    const item = (await readItems(page, 'about')).find((candidate) => candidate.id === ADDED)!;
     expect(item.testsLabel).toBe(text.tests);
     expect(item.noTests).toEqual({ text: text.noTests, mark: true });
     expect(item.testList).toBe(false);
     expect(item.code).toEqual(['Show specs']);
     const links = Object.fromEntries(item.links.map((link) => [link.text, link]));
     expect(links['the WAI guide']?.href).toBe(URL_TARGET);
-    expect(links['the plan']?.href).toMatch(new RegExp(`/blob/[0-9a-f]{40}/specs/${FEATURE}/plan\\.md$`));
-    expect(links['005 FR-013']?.label).toBe(fill(text.refName, { text: '005 FR-013', id: '005-os-shell-FR-013' }));
+    expect(links['the research']?.href).toMatch(/\/blob\/[0-9a-f]{40}\/docs\/notes\/inspector\/research\.md$/);
+    expect(links['SHELL-013']?.href).toMatch(/\/blob\/[0-9a-f]{40}\/specs\/os-shell\.md\?plain=1#L\d+$/);
   });
 });

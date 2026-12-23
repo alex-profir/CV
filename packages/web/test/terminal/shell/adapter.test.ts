@@ -1,4 +1,4 @@
-// The shell adapter (006 research R27): one line at a time, with the state
+// The shell adapter (terminal research R27): one line at a time, with the state
 // carried from line to line, syntax checked first, the site's command words
 // matched in any case, `exit` detected, and reset and restore.
 import { fill, siteText } from '../../../src/site-text.ts';
@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { INITIAL_STATE, QUOTA } from '../../../src/apps/terminal/shell/protocol.ts';
 import { LANGUAGE_CASES, runLine, runLines, shellFor } from './context.ts';
 
-describe('006-terminal-FR-067: the shell’s state carries to the next line', () => {
+describe('TERM-067: the shell’s state carries to the next line', () => {
   test('variables, exported variables, a function with local, if and a pipe, pipefail, $? and the working folder', async () => {
     const shell = shellFor('every-field');
     const results = await runLines(shell, [
@@ -48,7 +48,7 @@ describe('006-terminal-FR-067: the shell’s state carries to the next line', ()
   });
 });
 
-describe('006-terminal-FR-007: site command words match without regard to capitals, spaces or tabs', () => {
+describe('TERM-007: site command words match without regard to capitals, spaces or tabs', () => {
   test.each([
     ['in a chain', 'true && WORK | head -1', 'work | head -1'],
     ['after a semicolon', 'echo a; ABOUT', 'echo a; about'],
@@ -95,7 +95,7 @@ describe('006-terminal-FR-007: site command words match without regard to capita
   });
 });
 
-describe('006-terminal-FR-057: a syntax error runs nothing', () => {
+describe('TERM-057: a syntax error runs nothing', () => {
   test('an open quote', async () => {
     const shell = shellFor('every-field');
     const result = await runLine(shell, 'echo before; echo "a');
@@ -114,7 +114,7 @@ describe('006-terminal-FR-057: a syntax error runs nothing', () => {
   });
 });
 
-describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
+describe('TERM-008: exit, and the adapter’s own commands', () => {
   test('exit and exit 3 end the shell', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'exit')).toMatchObject({ end: 'exited', status: 0 });
@@ -134,7 +134,7 @@ describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
     expect(await runLine(shell, 'g')).toMatchObject({ end: 'exited', status: 4 });
   });
 
-  test('a word that only looks like the adapter’s is any other word, and no expansion reaches its commands (T299)', async () => {
+  test('a word that only looks like the adapter’s is any other word, and no expansion reaches its commands', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'echo __cv_x; __cv_y=1; echo $__cv_y'))).toMatchObject({ stdout: '__cv_x\n1\n', stderr: '', status: 0 });
     expect((await runLine(shell, 'echo $__cv_y')).stdout).toBe('1\n');
@@ -145,7 +145,7 @@ describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
     expect((await runLine(shell, 'which __cv_end; ls /usr/bin | grep -c __cv')).stdout).toBe('0\n');
   });
 
-  test.each(['env', 'set', 'declare -p', 'compgen -v'])('%s shows nothing of the adapter’s, piped or not (T299)', async (line) => {
+  test.each(['env', 'set', 'declare -p', 'compgen -v'])('%s shows nothing of the adapter’s, piped or not', async (line) => {
     const shell = shellFor('every-field');
     await runLine(shell, 'f() { :; }; x=1; cd work; cd ..; false | true');
     for (const each of [line, `${line} | cat`, `x=1; ${line} | sort`, `f() { ${line}; }; f | cat`, `y=${line.split(' ')[0]}; $y | cat`]) {
@@ -154,20 +154,20 @@ describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
     }
   });
 
-  test('$_ carries from line to line, and no check changes it (T299)', async () => {
+  test('$_ carries from line to line, and no check changes it', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'echo a');
     expect((await runLine(shell, 'echo $_')).stdout).toBe('a\n');
     expect((await runLine(shell, 'cd /tmp; echo $_; echo x > /tmp/y; echo $_; f() { :; }; echo $_')).stdout).toBe('/tmp\nx\nx\n');
   });
 
-  test('set -v prints the line once it is on, and none of the adapter’s (T299)', async () => {
+  test('set -v prints the line once it is on, and none of the adapter’s', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'set -v; echo a')).toMatchObject({ stdout: 'a\n', stderr: '' });
     expect(await runLine(shell, 'echo b; echo c')).toMatchObject({ stdout: 'b\nc\n', stderr: 'echo b; echo c\n' });
   });
 
-  test('a command name from an expansion runs as a site command, pipes and capitals included (T297, T304)', async () => {
+  test('a command name from an expansion runs as a site command, pipes and capitals included', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, "x='work -x'; $x")).stderr).toMatch(/^work /);
     const work = (await runLine(shell, 'work')).stdout;
@@ -178,17 +178,17 @@ describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
     expect((await runLine(shell, "g() { x='echo hi'; $x; }; g")).stdout).toBe('hi\n');
   });
 
-  test.each(['"help"', '\\help', 'h=help; $h', 'command help', 'builtin help', 'command HELP', "'he'lp"])('%s is the site’s help (T304)', async (line) => {
+  test.each(['"help"', '\\help', 'h=help; $h', 'command help', 'builtin help', 'command HELP', "'he'lp"])('%s is the site’s help', async (line) => {
     const shell = shellFor('every-field');
     const { stdout } = await runLine(shell, 'help');
     expect((await runLine(shell, line)).stdout).toBe(stdout);
   });
 
-  test('help on an unknown name says so, with bash’s status (T304)', async () => {
+  test('help on an unknown name says so, with bash’s status', async () => {
     expect(await runLine(shellFor('every-field'), 'help nope')).toMatchObject({ stderr: `${fill(fullText.terminal.replies.helpUnknown, { name: 'nope', help: 'help' })}\n`, status: 1 });
   });
 
-  test('the directory stack and PIPESTATUS carry, and through a restarted worker (T305)', async () => {
+  test('the directory stack and PIPESTATUS carry, and through a restarted worker', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'pushd /tmp');
     expect((await runLine(shell, 'dirs -l')).stdout).toBe('/tmp /home/guest\n');
@@ -201,7 +201,7 @@ describe('006-terminal-FR-008: exit, and the adapter’s own commands', () => {
   });
 });
 
-describe('006-terminal-FR-021: a line that fails inside the shell keeps the Terminal open', () => {
+describe('TERM-021: a line that fails inside the shell keeps the Terminal open', () => {
   test('a redirect the shell can’t check first shows its error, keeps the state and the files, and gives a new prompt', async () => {
     const shell = shellFor('every-field');
     await runLines(shell, ['touch keep', 'cd work', 'v=1']);
@@ -219,7 +219,7 @@ describe('006-terminal-FR-021: a line that fails inside the shell keeps the Term
   });
 });
 
-describe('006-terminal-FR-067 and 006-terminal-FR-021: a variable over 1 MB', () => {
+describe('TERM-067 and TERM-021: a variable over 1 MB', () => {
   test('works as in bash, and unset clears it, in a restarted worker too', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'x=$(seq 200000)')).end).toBe('done');
@@ -233,7 +233,7 @@ describe('006-terminal-FR-067 and 006-terminal-FR-021: a variable over 1 MB', ()
   });
 });
 
-describe('006-terminal-FR-067: a variable over 1 MB carries like any other', () => {
+describe('TERM-067: a variable over 1 MB carries like any other', () => {
   test('later lines run, unset removes it, and the command limit stays the line’s own', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'x=$(seq 200000)');
@@ -245,7 +245,7 @@ describe('006-terminal-FR-067: a variable over 1 MB carries like any other', () 
   });
 });
 
-describe('006-terminal-FR-073: a redirect after cd in the same line writes where the line is', () => {
+describe('TERM-073: a redirect after cd in the same line writes where the line is', () => {
   test('from a protected folder, cd /tmp; echo x > f writes /tmp/f', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'cd work');
@@ -254,7 +254,7 @@ describe('006-terminal-FR-073: a redirect after cd in the same line writes where
   });
 });
 
-describe('006-terminal-FR-021: reset and restore', () => {
+describe('TERM-021: reset and restore', () => {
   test('reset empties the visitor’s files; restore gives back a variable, a function and a file', async () => {
     const shell = shellFor('every-field');
     const results = await runLines(shell, ['N=7; f() { echo "f$N"; }', 'echo kept > notes']);
@@ -270,7 +270,7 @@ describe('006-terminal-FR-021: reset and restore', () => {
   });
 });
 
-describe('006-terminal-FR-067: bash’s language', () => {
+describe('TERM-067: bash’s language', () => {
   const cases = LANGUAGE_CASES;
 
   test.each(cases)('%s', async (_, line, stdout) => {
@@ -294,7 +294,7 @@ describe('006-terminal-FR-067: bash’s language', () => {
   });
 });
 
-describe('006-terminal-FR-057: any command can be piped into', () => {
+describe('TERM-057: any command can be piped into', () => {
   test('cat cv.json | jq, work | grep -i, ls | wc -l and help | head -3 pipe as bash does', async () => {
     const shell = shellFor('every-field');
     const work = (await runLine(shell, 'work')).stdout;
@@ -317,15 +317,15 @@ describe('006-terminal-FR-057: any command can be piped into', () => {
   });
 });
 
-describe('006-terminal-FR-022: no command reaches the network', () => {
-  test.each(['curl x', 'wget x', 'python', 'ssh h'])('009-terminal-node-FR-042: %s stays command not found, and node leaves this list', async (line) => {
+describe('TERM-022: no command reaches the network', () => {
+  test.each(['curl x', 'wget x', 'python', 'ssh h'])('TERM-068: %s stays command not found, and node leaves this list', async (line) => {
     const result = await runLine(shellFor('every-field'), line);
     expect(result.stderr).toBe(`bash: ${line.split(' ')[0]}: command not found\n`);
     expect(result.status).toBe(127);
   });
 });
 
-describe('006-terminal-FR-080, 006-terminal-FR-081 and 006-terminal-FR-073: a write from the vim view', () => {
+describe('TERM-080, TERM-081 and TERM-073: a write from the vim view', () => {
   const write = (shell: ReturnType<typeof shellFor>, path: string, text: string, force = false, cwd = '/home/guest') => shell.write({ id: 9, path, text, force, cwd });
 
   test('creates a visitor’s file that cat prints and ls lists, then replaces it', async () => {
@@ -392,7 +392,7 @@ describe('006-terminal-FR-080, 006-terminal-FR-081 and 006-terminal-FR-073: a wr
   });
 });
 
-describe('006-terminal-FR-021 and 006-terminal-FR-069: a line that merely fails keeps the Terminal, its state and its files', () => {
+describe('TERM-021 and TERM-069: a line that merely fails keeps the Terminal, its state and its files', () => {
   test.each(['f() { f; }; f', ':(){ :|:& };:'])('%s stops at the limit on commands, with no internal words', async (line) => {
     const shell = shellFor('every-field');
     await runLine(shell, 'touch keep');
@@ -436,7 +436,7 @@ describe('006-terminal-FR-021 and 006-terminal-FR-069: a line that merely fails 
   });
 });
 
-describe('006-terminal-FR-008 and 006-terminal-FR-045: cd across lines', () => {
+describe('TERM-008 and TERM-045: cd across lines', () => {
   test('cd - goes back and prints the folder, and $OLDPWD holds it, in a restarted worker too', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'cd work');
@@ -467,7 +467,7 @@ describe('006-terminal-FR-008 and 006-terminal-FR-045: cd across lines', () => {
   });
 });
 
-describe('006-terminal-FR-067: the rest of the shell’s variables and settings last until the Terminal closes', () => {
+describe('TERM-067: the rest of the shell’s variables and settings last until the Terminal closes', () => {
   test.each([
     ['a=(1 2 3)', 'echo ${a[1]} ${#a[@]}', '2 3\n'],
     ['declare -A m=([k]="v w")', 'echo ${m[k]}', 'v w\n'],
@@ -509,7 +509,7 @@ describe('006-terminal-FR-067: the rest of the shell’s variables and settings 
   });
 });
 
-describe('006-terminal-FR-067: the functions a line really defined', () => {
+describe('TERM-067: the functions a line really defined', () => {
   test('eval and source define functions that last; the definition that ran wins', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'eval "f() { echo from-eval; }"');
@@ -539,7 +539,7 @@ describe('006-terminal-FR-067: the functions a line really defined', () => {
   });
 });
 
-describe('006-terminal-FR-067: the adapter’s script stays apart from the visitor’s line', () => {
+describe('TERM-067: the adapter’s script stays apart from the visitor’s line', () => {
   test('a trailing backslash ends with the line', async () => {
     expect((await runLine(shellFor('every-field'), 'echo a \\')).stdout).toBe('a \\\n');
   });
@@ -572,20 +572,20 @@ describe('006-terminal-FR-067: the adapter’s script stays apart from the visit
   });
 });
 
-describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash words them', () => {
+describe('TERM-067 and TERM-068: failures worded as bash words them', () => {
   test.each(['a=(', 'true &&', 'foo()'])('%s is an unfinished line', async (line) => {
     expect(await runLine(shellFor('every-field'), line)).toMatchObject({ stderr: 'bash: line 1: syntax error: unexpected end of file\n', status: 2, end: 'syntax' });
   });
 
-  test.each([['for i in 1', 'for'], ['f() {', '{'], ['(', '('], ['case x in', 'case'], ['if true; then', 'if'], ['while true; do', 'while'], ['until true; do', 'until'], ['if', 'if'], ['if a; then while b', 'while'], ['echo if; while', 'while'], ['select x', 'select']])('%s names what it leaves open, as bash 5.3 (T324)', async (line, word) => {
+  test.each([['for i in 1', 'for'], ['f() {', '{'], ['(', '('], ['case x in', 'case'], ['if true; then', 'if'], ['while true; do', 'while'], ['until true; do', 'until'], ['if', 'if'], ['if a; then while b', 'while'], ['echo if; while', 'while'], ['select x', 'select']])('%s names what it leaves open, as bash 5.3', async (line, word) => {
     expect(await runLine(shellFor('every-field'), line)).toMatchObject({ stderr: `bash: line 1: syntax error: unexpected end of file from \`${word}' command on line 1\n`, status: 2, end: 'syntax' });
   });
 
-  test.each(['echo >', 'echo a 2>', 'cat <', '<<<', '>&', '&>', 'cat <<', 'function', 'for', 'case', 'select', 'coproc'])('%s is unexpected at its end, in bash’s words (T324)', async (line) => {
+  test.each(['echo >', 'echo a 2>', 'cat <', '<<<', '>&', '&>', 'cat <<', 'function', 'for', 'case', 'select', 'coproc'])('%s is unexpected at its end, in bash’s words', async (line) => {
     expect(await runLine(shellFor('every-field'), line)).toMatchObject({ stderr: "bash: line 1: syntax error near unexpected token `newline'\n", status: 2, end: 'syntax' });
   });
 
-  test('an unfinished [[, $(( and a stray ; in bash’s words (T323, T324)', async () => {
+  test('an unfinished [[, $(( and a stray ; in bash’s words', async () => {
     for (const [line, stderr] of [
       ['[[', "bash: line 1: unexpected token `EOF' in conditional command\nbash: line 1: syntax error: unexpected end of file from `[[' command on line 1\n"],
       ['[[ a', "bash: line 1: unexpected token `newline', conditional binary operator expected\nbash: line 1: syntax error near `a'\n"],
@@ -624,7 +624,6 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect((await runLine(shell, 'echo $?')).stdout).toBe('1\n');
   });
 
-  // T342.
   test.each([
     ['echo a &; echo b', ';'],
     ['echo a && ;', ';'],
@@ -654,7 +653,6 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect((await runLine(shellFor('every-field'), 'echo ${a; echo $?')).stderr).toBe("bash: line 1: unexpected EOF while looking for matching `}'\n");
   });
 
-  // T343.
   test('exec with a command prints its output, closes the Terminal with its status, and runs nothing after it', async () => {
     const result = await runLine(shellFor('every-field'), 'exec echo a; echo after');
     expect(result).toMatchObject({ stdout: 'a\n', end: 'exited', status: 0 });
@@ -679,7 +677,6 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect((await runLine(shellFor('every-field'), 'f() { exec echo a; }; type f')).stdout).toContain('exec echo a');
   });
 
-  // T344.
   test('extglob on an earlier line gives its patterns, and off they are syntax errors outside [[ ]]', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'echo @(about|skills)')).stderr).toBe("bash: line 1: syntax error near unexpected token `('\n");
@@ -703,7 +700,6 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect(result.status).toBe(1);
   });
 
-  // T337.
   test('? and the positional parameters are no variables in the lists', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'set -- a b');
@@ -726,7 +722,6 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect((await runLine(shell, 'export -p')).stdout).not.toMatch(/^declare -x d$/m);
   });
 
-  // T341, T345.
   test('with failglob, a word that matches nothing stops the line where it stood and the Terminal stays', async () => {
     const shell = shellFor('every-field');
     const result = await runLine(shell, 'shopt -s failglob; echo a; echo zzz*; echo b');
@@ -734,7 +729,7 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
     expect((await runLine(shell, 'echo abo*; echo after')).stdout).toBe('about\nafter\n');
   });
 
-  // T336: what `type` prints of a function is what was typed, whatever runs.
+  // What `type` prints of a function is what was typed, whatever runs.
   test.each(['export d', 'export -p', 'declare -p x', 'declare', 'shopt dotglob', 'shopt', 'set -o', 'set -z', '[ a b ]', 'type ls', 'command -v ls', 'exec ls', 'echo $BASH_SUBSHELL'])('type f shows %s as typed', async (body) => {
     const shell = shellFor('every-field');
     const shown = (await runLine(shell, `f() { ${body}; }; type f`)).stdout;
@@ -749,7 +744,7 @@ describe('006-terminal-FR-067 and 006-terminal-FR-068: failures worded as bash w
   });
 });
 
-describe('006-terminal-FR-067: Phase 40, lines that write or close, each as bash 5.3 gave it', () => {
+describe('TERM-067: lines that write or close, each as bash 5.3 gave it', () => {
   const run = async (...lines: string[]) => {
     const shell = shellFor('every-field');
     const results = await runLines(shell, lines);
@@ -764,7 +759,7 @@ describe('006-terminal-FR-067: Phase 40, lines that write or close, each as bash
     ['echo a > f; tee f < f | wc -c', '0\n'],
     ['echo a > f; tee g < f | wc -c; cat g', '2\na\n'],
     ['cat < nope > n2; echo $?; test -e n2; echo $?', '1\n1\n'],
-  ])('T355: %s', async (line, stdout) => {
+  ])('%s', async (line, stdout) => {
     expect((await run(line)).stdout).toBe(stdout);
   });
 
@@ -778,56 +773,56 @@ describe('006-terminal-FR-067: Phase 40, lines that write or close, each as bash
     ['echo a > f; echo b > g; grep . f g >> f; echo $?; cat f', '2\na\ng:b\n', 'grep: f: input file is also the output\n'],
     ['echo a > f; grep -c a f >> f; echo $?; cat f', '0\na\n1\n', ''],
     ['echo a > f; grep -q a f >> f; echo $?; cat f', '0\na\n', ''],
-  ])('T355: %s', async (line, stdout, stderr) => {
+  ])('%s', async (line, stdout, stderr) => {
     expect(await run(line)).toMatchObject({ stdout, stderr });
   });
 
-  test('T354: `uniq` writes a file byte for byte', async () => {
+  test('`uniq` writes a file byte for byte', async () => {
     expect((await run('uniq about o; diff o about; echo $?; wc -c o')).stdout).toBe(`0\n${(await run('wc -c < about')).stdout.trim()} o\n`);
   });
 
-  test('T357: a word that is no number fails alone and the Terminal stays open', async () => {
+  test('a word that is no number fails alone and the Terminal stays open', async () => {
     const result = await run('x=1; exit nope; echo after $?');
     expect(result).toMatchObject({ stdout: 'after 2\n', stderr: 'bash: exit: nope: numeric argument required\n', end: 'done' });
   });
 
-  test('T357: too many words end the line and the Terminal stays open', async () => {
+  test('too many words end the line and the Terminal stays open', async () => {
     const shell = shellFor('every-field');
     const [first, second] = await runLines(shell, ['x=1; exit 1 2; echo not', 'echo $x $?']);
     expect(first).toMatchObject({ stdout: '', stderr: 'bash: exit: too many arguments\n', status: 1, end: 'done' });
     expect(second!.stdout).toBe('1 1\n');
   });
 
-  test.each(['exit 3', 'exit', 'exit -- 3', 'x=3; exit $x', 'f() { exit 4; }; f', 'builtin exit 2'])('T357: %s still closes the Terminal', async (line) => {
+  test.each(['exit 3', 'exit', 'exit -- 3', 'x=3; exit $x', 'f() { exit 4; }; f', 'builtin exit 2'])('%s still closes the Terminal', async (line) => {
     expect((await run(line)).end).toBe('exited');
   });
 
-  test('T357: a variable that is no number is refused when it runs, and `exit` in a subshell says so too', async () => {
+  test('a variable that is no number is refused when it runs, and `exit` in a subshell says so too', async () => {
     expect(await run('x=nope; exit $x; echo after')).toMatchObject({ stdout: 'after\n', end: 'done' });
     expect(await run('(exit 1 2; echo sub); echo $?')).toMatchObject({ stdout: '1\n', stderr: 'bash: exit: too many arguments\n', end: 'done' });
   });
 
-  test('T360: `mkdir -pv` and `cp -rv` name each thing, `cp -n` of a file on itself says nothing', async () => {
+  test('`mkdir -pv` and `cp -rv` name each thing, `cp -n` of a file on itself says nothing', async () => {
     expect((await run('mkdir -pv x/y/z')).stdout).toBe("mkdir: created directory 'x'\nmkdir: created directory 'x/y'\nmkdir: created directory 'x/y/z'\n");
     expect((await run('mkdir -p a; mkdir -pv a')).stdout).toBe('');
     expect((await run('cp -rv work w')).stdout).toMatch(/^'work' -> 'w'\n(?:'work\/(\S+)' -> 'w\/\1'\n)+$/);
     expect(await run('echo a > f; cp -n f f; echo $?')).toMatchObject({ stdout: '0\n', stderr: '' });
   });
 
-  test('T361: `type` of a function keeps the word its body reads', async () => {
+  test('`type` of a function keeps the word its body reads', async () => {
     const shell = shellFor('every-field');
     const [, called] = await runLines(shell, ['f() { echo "$x""y"; }', 'x=a; f']);
     expect(called!.stdout).toBe('ay\n');
   });
 
-  test('T368: an arithmetic error stops only the line, and what ran stays', async () => {
+  test('an arithmetic error stops only the line, and what ran stays', async () => {
     const shell = shellFor('every-field');
     expect(await runLine(shell, 'echo a; n=1; echo $((1.5)); echo b')).toMatchObject({ stdout: 'a\n', stderr: 'bash: 1.5: arithmetic syntax error: invalid arithmetic operator (error token is ".5")\n', status: 1, end: 'done' });
     expect((await runLine(shell, 'echo $n $?')).stdout).toBe('1 1\n');
     expect(await runLine(shell, '[[ ]]')).toMatchObject({ stderr: "bash: line 1: syntax error near `]]'\n", status: 2 });
   });
 
-  test('T372: `history -d` deletes an entry, `-w` writes the visitor’s own file', async () => {
+  test('`history -d` deletes an entry, `-w` writes the visitor’s own file', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'echo one');
     expect((await runLine(shell, 'history -d 1')).effects).toEqual([{ kind: 'delete-history', index: 0 }]);
@@ -841,7 +836,7 @@ describe('006-terminal-FR-067: Phase 40, lines that write or close, each as bash
     expect(await runLine(shell, 'history -w about')).toMatchObject({ stderr: 'bash: history: about: cannot create: Permission denied\n', status: 1 });
   });
 
-  test('T375: `SECONDS` and two slashes carry to the next line', async () => {
+  test('`SECONDS` and two slashes carry to the next line', async () => {
     const shell = shellFor('every-field');
     await runLine(shell, 'SECONDS=100');
     expect(Number((await runLine(shell, 'echo $SECONDS')).stdout)).toBeGreaterThanOrEqual(100);
@@ -851,20 +846,20 @@ describe('006-terminal-FR-067: Phase 40, lines that write or close, each as bash
     expect((await runLine(shell, 'pwd')).stdout).toBe('/tmp\n');
   });
 
-  test('T360: `set -u` names a positional parameter as bash does', async () => {
+  test('`set -u` names a positional parameter as bash does', async () => {
     expect((await run('set -u; echo $1')).stderr).toBe('bash: $1: unbound variable\n');
   });
 
-  test('T349: `sort -o` writes the file, in the same order', async () => {
+  test('`sort -o` writes the file, in the same order', async () => {
     expect((await run("printf 'b\\nB\\n_\\n' | sort -o s; cat s")).stdout).toBe('B\n_\nb\n');
   });
 
-  test('T346: `f();` is still a syntax error', async () => {
+  test('`f();` is still a syntax error', async () => {
     expect(await run('f();')).toMatchObject({ status: 2, end: 'syntax' });
   });
 });
 
-describe('006-terminal-FR-073: what `rm -r` refuses by the name alone (T377)', () => {
+describe('TERM-073: what `rm -r` refuses by the name alone', () => {
   test.each([
     ['rm -r .', "rm: refusing to remove '.' or '..' directory: skipping '.'\n"],
     ['rm -rf .', "rm: refusing to remove '.' or '..' directory: skipping '.'\n"],
@@ -887,7 +882,7 @@ describe('006-terminal-FR-073: what `rm -r` refuses by the name alone (T377)', (
   });
 });
 
-describe('006-terminal-FR-067: what parity can’t compare on any machine (T392, T397)', () => {
+describe('TERM-067: what parity can’t compare on any machine', () => {
   test.each([
     ['compgen -c ca', 'case\ncat\n', 0],
     ['compgen -k | head -2', 'if\nthen\n', 0],

@@ -1,4 +1,4 @@
-// Sharing code as a link (spec US4, contracts/share-link.md): Share copies
+// Sharing code as a link (playground contracts/share-link.md): Share copies
 // a link that holds the code and the changed options; opening one shows the
 // code in front of the CV window and never runs it; broken, too-long and
 // unknown-option links are handled, and kept code survives.
@@ -68,7 +68,7 @@ async function withKeptCode(code: string): Promise<Page> {
   return page;
 }
 
-describe('008-typescript-playground-FR-052: Share copies a link with the code and the changed options', () => {
+describe('PLAY-052: Share copies a link with the code and the changed options', () => {
   test('Share copies the link, says what it holds, and is announced; the link opens the same code and options', async () => {
     const page = await freshProfile();
     await openPlayground(page);
@@ -171,7 +171,7 @@ describe('008-typescript-playground-FR-052: Share copies a link with the code an
   });
 });
 
-describe("008-typescript-playground-FR-055: Copy the code says so when the clipboard refuses", () => {
+describe("PLAY-055: Copy the code says so when the clipboard refuses", () => {
   test("the message says it couldn't be copied, in the phone's words, and offers Copy again", async () => {
     const page = await freshProfile();
     await openPlayground(page);
@@ -194,7 +194,7 @@ describe("008-typescript-playground-FR-055: Copy the code says so when the clipb
   });
 });
 
-describe('008-typescript-playground-FR-052: the link to copy by hand offers the device\'s sharing too', () => {
+describe('PLAY-052: the link to copy by hand offers the device\'s sharing too', () => {
   test('with a clipboard that refuses and a device that shares, Share with… shows beside the field', async () => {
     const page = await freshProfile({
       beforeGoto: async (target) => {
@@ -213,7 +213,7 @@ describe('008-typescript-playground-FR-052: the link to copy by hand offers the 
   });
 });
 
-describe('008-typescript-playground-FR-026: compiler options travel in shared links', () => {
+describe('PLAY-026: compiler options travel in shared links', () => {
   test('a link with an option this version does not know opens without it, then names it', async () => {
     const page = await openAt(pathFrom(JSON.stringify({ c: 'let a = 1;', o: { [OPTION]: true, fancyMode: true } })));
     await waitForCode(page, 'let a = 1;');
@@ -225,7 +225,7 @@ describe('008-typescript-playground-FR-026: compiler options travel in shared li
   });
 });
 
-describe('008-typescript-playground-FR-026: a link keeps a strict check set on its own under strict: false', () => {
+describe('PLAY-026: a link keeps a strict check set on its own under strict: false', () => {
   test('written with the check, it reads as on; written without, as an older link, it reads as off', async () => {
     const off = { strict: false, strictNullChecks: false, strictFunctionTypes: false, strictBindCallApply: false, strictPropertyInitialization: false, strictBuiltinIteratorReturn: false, noImplicitThis: false, useUnknownInCatchVariables: false };
     const box = (page: Page) => page.locator(`${PLAYGROUND} section.options-panel #playground-option-noImplicitAny`);
@@ -238,7 +238,7 @@ describe('008-typescript-playground-FR-026: a link keeps a strict check set on i
   });
 });
 
-describe('008-typescript-playground-FR-053: a shared link opens the Playground in front of the CV window and never runs the code', () => {
+describe('PLAY-053: a shared link opens the Playground in front of the CV window and never runs the code', () => {
   test('a fresh profile opens the CV window and the Playground in front, focused, with the code and the note; nothing runs; the address is / after', async () => {
     const code = 'console.log("this must not run");\nsetTimeout(() => console.log("nor this"), 10);';
     const page = await openAt(pathFrom(JSON.stringify({ c: code })));
@@ -314,7 +314,7 @@ describe('008-typescript-playground-FR-053: a shared link opens the Playground i
     await page.reload();
     await waitForReady(page);
     // The link is gone, so the reload doesn't open it again; the window comes
-    // back from the kept layout instead (012-settings FR-075).
+    // back from the kept layout instead (SETTINGS-075).
     const url = new URL(page.url());
     expect(`${url.pathname}${url.search}${url.hash}`).toBe('/');
     expect(await page.locator(WINDOW).count()).toBe(1);
@@ -325,7 +325,7 @@ describe('008-typescript-playground-FR-053: a shared link opens the Playground i
   });
 });
 
-describe('008-typescript-playground-FR-054: sharing sends nothing, and a link opens offline', () => {
+describe('PLAY-054: sharing sends nothing, and a link opens offline', () => {
   test('Share makes no request, and no request carries the fragment', async () => {
     const page = await freshProfile();
     await openPlayground(page);
@@ -360,7 +360,7 @@ describe('008-typescript-playground-FR-054: sharing sends nothing, and a link op
   });
 });
 
-describe('008-typescript-playground-FR-055: code too long for a link offers to copy the code instead', () => {
+describe('PLAY-055: code too long for a link offers to copy the code instead', () => {
   test('code over 8,000 characters shows the link\'s length and Copy the code, and makes no link', async () => {
     const page = await freshProfile();
     await openPlayground(page);
@@ -390,7 +390,7 @@ describe('008-typescript-playground-FR-055: code too long for a link offers to c
   });
 });
 
-describe("008-typescript-playground-FR-056: a broken link opens the starting example, runs nothing and leaves kept code alone", () => {
+describe("PLAY-056: a broken link opens the starting example, runs nothing and leaves kept code alone", () => {
   test('a cut-off, an altered and a garbled link each open Welcome with the message', async () => {
     const own = 'const mine = "kept";';
     const page = await withKeptCode(own);
@@ -447,7 +447,7 @@ describe("008-typescript-playground-FR-056: a broken link opens the starting exa
   });
 });
 
-describe('008-typescript-playground-FR-057: a shared link replaces the visitor\'s code, says so, and Undo brings it back', () => {
+describe('PLAY-057: a shared link replaces the visitor\'s code, says so, and Undo brings it back', () => {
   test("Undo brings the visitor's options back from under the link's", async () => {
     const own = 'const mine = "kept";';
     const page = await withKeptCode(own);
@@ -461,7 +461,7 @@ describe('008-typescript-playground-FR-057: a shared link replaces the visitor\'
     expect(await page.locator(`${PLAYGROUND} section.options-panel #playground-option-${OPTION}`).isChecked()).toBe(true);
   });
 
-  // T213: kept code's notice waits behind the link's message, and comes after it.
+  // Kept code's notice waits behind the link's message, and comes after it.
   test("kept code's notice isn't lost to a shared link's message", async () => {
     const page = await freshProfile({
       path: pathFrom(JSON.stringify({ c: 'let a = 1;', o: { fancyMode: true } })),
@@ -495,7 +495,7 @@ describe('008-typescript-playground-FR-057: a shared link replaces the visitor\'
   });
 });
 
-describe('008-typescript-playground-SC-007: every code a link holds opens again', () => {
+describe('PLAY-053: every code a link holds opens again', () => {
   test('1.2 MB of code that compresses well, made by Share, opens from its link', async () => {
     const code = 'const a = 1;\n'.repeat(100_000);
     const page = await freshProfile();

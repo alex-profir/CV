@@ -1,5 +1,5 @@
 // A position in the JavaScript that ran, mapped back to the visitor's code
-// through TypeScript's source map (research R13, FR-035): a VLQ decoder of
+// through TypeScript's source map (playground research R13, PLAY-035): a VLQ decoder of
 // the map's `mappings`, and the lookup. A position that maps to nothing
 // gives no line, never a wrong one.
 

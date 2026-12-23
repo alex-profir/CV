@@ -14,7 +14,7 @@ function motionWithUnusedSet() {
   return motion;
 }
 
-describe('003-design-tokens-FR-034: every problem is reported in one run', () => {
+describe('TOKENS-034: every problem is reported in one run', () => {
   test('problems of many types are all reported', () => {
     const penpot = structuredClone(SAMPLE_EXPORT) as Record<string, any>;
     penpot.base.flag = token(true, 'boolean');
@@ -46,7 +46,7 @@ describe('003-design-tokens-FR-034: every problem is reported in one run', () =>
   });
 });
 
-describe('003-design-tokens-FR-038: a missing source is reported, and any problem fails the check', () => {
+describe('TOKENS-038: a missing source is reported, and any problem fails the check', () => {
   test.each([
     ['export', { penpot: null }, EXPORT_FILE],
     ['motion token source', { motion: null }, MOTION_FILE],

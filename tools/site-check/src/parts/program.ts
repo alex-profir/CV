@@ -1,4 +1,4 @@
-// The part `program` (009 FR-043, contracts/cli.md Parts): on the real build, in
+// The part `program` (NODE-043): on the real build, in
 // a real browser, what a visitor sees of a program. Each check names itself in its
 // variant, so a failure says what failed.
 import type { BrowserContextOptions, Locator, Page } from 'playwright';
@@ -76,7 +76,7 @@ async function ended(page: Page, timeout = 30_000): Promise<number> {
 // must take, and short of the page's own waits, so a stop that never comes is named.
 const STOP_WAIT_MS = 5_000;
 
-// Whether a stop ended the program, within the 1 s (FR-031, FR-033) or late.
+// Whether a stop ended the program, within the 1 s (NODE-031, NODE-033) or late.
 async function stopEnded(page: Page, found: Found[], subject: string): Promise<boolean> {
   const took = await ended(page, STOP_WAIT_MS).catch(() => null);
   if (took === null) {
@@ -102,7 +102,7 @@ const watchTicks = () => {
 
 // What the page itself asked for of a program's code or the engine, from its own
 // resource timing: the service worker's install fetches the precached bundle on the
-// same load (T009), which the context's requests would count.
+// same load, which the context's requests would count.
 const programRequests = (page: Page) => page.evaluate(() => performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((pathname) => /^\/assets\/program-/.test(pathname) || pathname.startsWith('/playground/')));
 
 // The page again, with the network off, and the Terminal open.
@@ -113,7 +113,7 @@ async function reopenOffline(page: Page, shell: Shell): Promise<void> {
   await openTerminal(page, shell);
 }
 
-// The checks, in order; each story adds its own.
+// The checks, in order.
 export const PROGRAM_CHECKS: readonly ProgramCheck[] = [
   {
     name: 'run',

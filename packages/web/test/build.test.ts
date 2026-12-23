@@ -1,8 +1,8 @@
-// The build with the Terminal's shell (006 research R34, R40,
-// contracts/site.md, contracts/shell-worker.md Build): the `os` script and
+// The build with the Terminal's shell (terminal research R34, R40,
+// terminal contracts/site.md, terminal contracts/shell-worker.md Build): the `os` script and
 // one worker script, each one file, the worker's license file, and the `os`
-// script's gzip budget. The `os` script's one `import()` is 008's loader,
-// which opens the engine from an address it computes (008 contracts/engine.md).
+// script's gzip budget. The `os` script's one `import()` is the Playground's loader,
+// which opens the engine from an address it computes (playground contracts/engine.md).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,6 +13,7 @@ import { parseSync } from 'oxc-parser';
 import { BOOT_BUDGET, OS_BUDGET, WALLPAPER_BUDGET, buildWallpaper, osScriptSize } from '../scripts/build-site.ts';
 import { buildCopy, repoCopy } from './helpers/copy.ts';
 import { builtSite } from './helpers/site.ts';
+import { specFiles } from './helpers/specs.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -36,7 +37,7 @@ function lastLine(build: { status: number | null; stderr: string }): string {
 
 const append = (root: string, file: string, code: string) => fs.appendFileSync(path.join(root, file), `\n${code}\n`);
 
-describe('006-terminal-SC-013: the os script is measured without the CV', () => {
+describe('TERM-070: the os script is measured without the CV', () => {
   // A script with the CV's literal in it, as the bundler writes it: bare keys, template strings.
   const script = (cv: string) => `var a=1;${'f(a,"x");'.repeat(300)}var _={basics:{name:\`${cv}\`}};g(_);`;
   const long = 'Zq'.repeat(40_000).replace(/(.{7})/g, '$1}{ ');
@@ -51,7 +52,7 @@ describe('006-terminal-SC-013: the os script is measured without the CV', () => 
   });
 });
 
-describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded only by the Terminal', () => {
+describe('TERM-070: the shell is a second script, loaded only by the Terminal', () => {
   test("assets holds one os script and one shell worker, each one file, with no import but the engine's and the program's computed ones", () => {
     const { dir } = builtSite();
     const scripts = fs.readdirSync(path.join(dir, 'assets')).filter((name) => name.endsWith('.js'));
@@ -69,8 +70,8 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(read(workers[0]!).dynamicImports).toEqual([]);
     const { code, dynamicImports } = read(os[0]!);
     // The Playground's engine, the program bundle, Files', the picker's and
-    // Settings' bundles (010, 012) through the loader's one import, and the
-    // moving wallpaper's (012), each by a computed address.
+    // Settings' bundles (Files, Settings) through the loader's one import, and the
+    // moving wallpaper's (Settings), each by a computed address.
     expect(dynamicImports).toHaveLength(4);
     for (const { moduleRequest: { start, end } } of dynamicImports) {
       expect(code.slice(start - 7, start)).toBe('import(');
@@ -101,7 +102,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(sw).toMatch(/"\/assets\/shell-licenses-[\w-]+\.txt"/);
   });
 
-  test('009-terminal-node-FR-036: one program bundle, on none of the first-load files, named on #os, and precached', () => {
+  test('NODE-036: one program bundle, on none of the first-load files, named on #os, and precached', () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const bundles = assets.filter((name) => /^program-[\da-f]+\.js$/.test(name));
@@ -126,7 +127,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(sw).toContain(`"/assets/${bundles[0]}"`);
   });
 
-  test("009-terminal-node-FR-036: the bundle's first line names its license file, which names what it bundles", () => {
+  test("NODE-036: the bundle's first line names its license file, which names what it bundles", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const bundle = assets.find((name) => /^program-[\da-f]+\.js$/.test(name))!;
@@ -138,7 +139,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${named}"`);
   });
 
-  test("010-files-app-FR-006: Files' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
+  test("FILES-006: Files' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^files-[\da-f]+\.js$/.test(name));
@@ -165,7 +166,7 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(parseSync(os[0]!, osCode, { sourceType: 'module' }).module.staticImports).toEqual([]);
   });
 
-  test("010-files-app-FR-006 and 010-files-app-FR-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
+  test("FILES-006 and FILES-051: the picker is one script and one style sheet, with no import and no React of its own, named on #os, precached, and not taken for the shell's worker", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^picker-[\da-f]+\.js$/.test(name));
@@ -193,31 +194,31 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
     expect(osCode).not.toContain("Your changes will be lost if you don't save them.");
   });
 
-  test("010-files-app-FR-006: a Files bundle that carries React's own code fails the build", () => {
+  test("FILES-006: a Files bundle that carries React's own code fails the build", () => {
     const root = repoCopy();
     const file = path.join(root, 'packages/web/src/apps/files/bundle.tsx');
     fs.writeFileSync(file, `import 'react-dom/client';\n${fs.readFileSync(file, 'utf8')}`);
     expect(failure(buildCopy(root))).toBe("site build failed: the files bundle holds React's own code");
   });
 
-  test("010-files-app-FR-014: every listed spec's text is one precached file, named on #os, equal to its spec.md", () => {
+  test("FILES-014: every listed spec's text is one precached file, named on #os, equal to its spec file", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const files = assets.filter((name) => /^specs-[\da-f]+\.json$/.test(name));
     expect(files).toHaveLength(1);
     const texts = JSON.parse(fs.readFileSync(path.join(dir, 'assets', files[0]!), 'utf8')) as Record<string, string>;
     const root = path.resolve(import.meta.dirname, '../../..');
-    const folders = fs.readdirSync(path.join(root, 'specs')).filter((name) => /^\d+-/.test(name) && fs.existsSync(path.join(root, 'specs', name, 'spec.md')));
-    expect(Object.keys(texts).sort()).toEqual(folders.sort());
-    for (const folder of folders) expect(texts[folder], folder).toBe(fs.readFileSync(path.join(root, 'specs', folder, 'spec.md'), 'utf8'));
+    const specs = specFiles(root);
+    expect(Object.keys(texts).sort()).toEqual(specs);
+    for (const file of specs) expect(texts[file], file).toBe(fs.readFileSync(path.join(root, 'specs', file), 'utf8'));
     expect(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')).toContain(`data-spec-text="/assets/${files[0]}"`);
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${files[0]}"`);
   });
 
-  test('010-files-app-FR-014: a listed spec with empty text fails the build, naming the spec', () => {
+  test('FILES-014: a listed spec with empty text fails the build, naming the spec', () => {
     const root = repoCopy();
-    fs.writeFileSync(path.join(root, 'specs/011-cv-pdf/spec.md'), '');
-    expect(failure(buildCopy(root))).toBe('site build failed: the spec 011-cv-pdf has no text');
+    fs.writeFileSync(path.join(root, 'specs/cv-pdf.md'), '');
+    expect(failure(buildCopy(root))).toBe('site build failed: the spec cv-pdf.md has no text');
   });
 
   test('a worker that imports another file fails the build', () => {
@@ -240,8 +241,8 @@ describe('006-terminal-FR-070 and SC-013: the shell is a second script, loaded o
   });
 });
 
-describe("012-settings: Settings' and the wallpaper's bundles, and the settings' inline script", () => {
-  test("012-settings-FR-001: Settings' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
+describe("Settings: Settings' and the wallpaper's bundles, and the settings' inline script", () => {
+  test("SETTINGS-001: Settings' bundle is one script and one style sheet, with no import and no React of its own, named on #os and precached", () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^settings-[\da-f]+\.js$/.test(name));
@@ -259,7 +260,7 @@ describe("012-settings: Settings' and the wallpaper's bundles, and the settings'
     expect(sw).toContain(`"/assets/${styles[0]}"`);
   });
 
-  test('012-settings-FR-042: the wallpaper is one script with no import, named on #os, precached, within its ceiling, its first line naming its license file', () => {
+  test('SETTINGS-042: the wallpaper is one script with no import, named on #os, precached, within its ceiling, its first line naming its license file', () => {
     const { dir } = builtSite();
     const assets = fs.readdirSync(path.join(dir, 'assets'));
     const scripts = assets.filter((name) => /^wallpaper-[\da-f]+\.js$/.test(name));
@@ -274,13 +275,13 @@ describe("012-settings: Settings' and the wallpaper's bundles, and the settings'
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${scripts[0]}"`);
   });
 
-  test('012-settings-FR-042: a wallpaper bundle over its ceiling fails', async () => {
+  test('SETTINGS-042: a wallpaper bundle over its ceiling fails', async () => {
     const entry = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cv-wallpaper-')), 'big.ts');
     fs.writeFileSync(entry, `export const noise = ${JSON.stringify(crypto.randomBytes(WALLPAPER_BUDGET).toString('hex'))};\n`);
     await expect(buildWallpaper(entry)).rejects.toThrow(`over its ceiling of ${WALLPAPER_BUDGET} bytes`);
   });
 
-  test("012-settings-FR-016: the root's head holds the settings' inline script after the shell's, within its budget; /cv and the not-found page don't", () => {
+  test("SETTINGS-016: the root's head holds the settings' inline script after the shell's, within its budget; /cv and the not-found page don't", () => {
     const { dir } = builtSite();
     const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
     // The script may hold `<` (the session's range checks); only `</` ends it.

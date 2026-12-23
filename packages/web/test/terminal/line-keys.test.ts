@@ -1,4 +1,4 @@
-// A terminal's keys in the command line (006 research R37, FR-074, FR-026):
+// A terminal's keys in the command line (terminal research R37, TERM-074, TERM-026):
 // the system's editing keys are the field's own, with the mirror's cursor
 // and selection following them; on macOS the Terminal adds readline's
 // Ctrl keys; and no key a browser or screen reader keeps is taken.
@@ -59,8 +59,8 @@ async function cursorFollows(page: Page, step: string): Promise<number> {
   return now.caret;
 }
 
-describe('006-terminal-FR-074: the readline keys on macOS', () => {
-  // T307, T345: a character is whole.
+describe('TERM-074: the readline keys on macOS', () => {
+  // A character is whole.
   test('Ctrl+B and Ctrl+F step over an emoji as one character', async () => {
     const page = await terminalOn('macOS');
     await runGroup(page, 'about');
@@ -105,7 +105,7 @@ describe('006-terminal-FR-074: the readline keys on macOS', () => {
     expect((await field(page)).value).toBe('ls');
   });
 
-  test.skipIf(!MAC_HOST)('US5 scenario 8: Cmd+Left, Option+Right and Cmd+Right, the mirror following; undo, redo, a selection, and the delete keys', async () => {
+  test.skipIf(!MAC_HOST)('Cmd+Left, Option+Right and Cmd+Right, the mirror following; undo, redo, a selection, and the delete keys', async () => {
     const page = await terminalOn('macOS');
     await typed(page, LINE);
     await page.keyboard.press('Meta+ArrowLeft');
@@ -146,7 +146,7 @@ describe('006-terminal-FR-074: the readline keys on macOS', () => {
   });
 });
 
-describe.each<Platform>(['Linux', 'Windows'])('006-terminal-FR-074: the field’s keys on %s', (platform) => {
+describe.each<Platform>(['Linux', 'Windows'])('TERM-074: the field’s keys on %s', (platform) => {
   test.skipIf(MAC_HOST)('Home, End, Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Shift+Home, the mirror following; undo and redo', async () => {
     const page = await terminalOn(platform);
     await typed(page, LINE);
@@ -172,8 +172,8 @@ describe.each<Platform>(['Linux', 'Windows'])('006-terminal-FR-074: the field’
   });
 });
 
-describe('006-terminal-FR-026: no key a browser or screen reader keeps is taken', () => {
-  // The keys the Terminal never takes, on each platform (research R37).
+describe('TERM-026: no key a browser or screen reader keeps is taken', () => {
+  // The keys the Terminal never takes, on each platform (terminal research R37).
   const RESERVED: Record<Platform, readonly string[]> = {
     // Tab with text typed completes (keyboard.test.ts sets its rules); Shift+Tab
     // and every modified Tab don't.
@@ -187,7 +187,7 @@ describe('006-terminal-FR-026: no key a browser or screen reader keeps is taken'
       const page = await terminalOn(platform);
       // Taken by the Terminal: not prevented when it reaches the command
       // line, prevented once React's handlers on `#os` have run. The OS
-      // shell's own shortcuts (005) are handled before, on the document.
+      // shell's own shortcuts (the shell) are handled before, on the document.
       await page.evaluate(() => {
         const store = window as unknown as { taken: string[]; before: boolean };
         store.taken = [];
@@ -250,7 +250,7 @@ describe('006-terminal-FR-026: no key a browser or screen reader keeps is taken'
       return taken;
     };
 
-    test(`006-terminal-FR-079: on ${platform}, the vim view takes Ctrl+R only on macOS, and insert mode no browser key`, async () => {
+    test(`TERM-079: on ${platform}, the vim view takes Ctrl+R only on macOS, and insert mode no browser key`, async () => {
       const page = await terminalOn(platform);
       await typed(page, 'vim todo');
       await page.keyboard.press('Enter');

@@ -1,4 +1,4 @@
-// Moving around the code (spec US1): F12 goes to a definition, Alt+F12
+// Moving around the code: F12 goes to a definition, Alt+F12
 // peeks at it in place, Shift+F12 lists every use and F2 renames every use,
 // each as TypeScript works them out.
 import { describe, expect, test, vi } from 'vitest';
@@ -31,7 +31,7 @@ function place(offset: number): { line: number; column: number } {
   return { line: before.length, column: before.at(-1)!.length + 1 };
 }
 
-describe('008-typescript-playground-FR-081: definitions, uses and renames, as TypeScript works them out', () => {
+describe('PLAY-081: definitions, uses and renames, as TypeScript works them out', () => {
   test('F12 goes to the definition', async () => {
     const page = await openPlaygroundPage();
     await ready(page);
@@ -82,7 +82,7 @@ describe('008-typescript-playground-FR-081: definitions, uses and renames, as Ty
   });
 });
 
-describe('008-typescript-playground-FR-081: going to a definition outside the code shows it in place', () => {
+describe('PLAY-081: going to a definition outside the code shows it in place', () => {
   test.each([
     ['cv', 'const n = cv.basics.name;', 11, 'cv'],
     ['console', 'console.log(1);', 1, 'console'],
@@ -103,7 +103,7 @@ describe('008-typescript-playground-FR-081: going to a definition outside the co
   });
 });
 
-describe('008-typescript-playground-FR-029: what Peek shows of another file is read-only', () => {
+describe('PLAY-029: what Peek shows of another file is read-only', () => {
   const peek = `${EDITOR} .peekview-widget`;
   const typeInPeek = async (page: Page) => {
     await page.locator(`${peek} .monaco-editor .view-lines`).first().click();

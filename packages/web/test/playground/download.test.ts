@@ -1,4 +1,4 @@
-// TypeScript's download (spec US1): its progress against the engine's real
+// TypeScript's download: its progress against the engine's real
 // size, the editor only once it is complete, a closed window not losing it,
 // and every later open, reload and offline reload served from the copy the
 // browser keeps.
@@ -34,7 +34,7 @@ async function closePlayground(page: Page): Promise<void> {
   await expect.poll(() => page.locator(WINDOW).count()).toBe(0);
 }
 
-describe('008-typescript-playground-FR-007: the first open downloads TypeScript with its progress, and the editor waits for the end', () => {
+describe('PLAY-007: the first open downloads TypeScript with its progress, and the editor waits for the end', () => {
   test("the loading state shows '[n] MB of [total] MB' from files.json, its value rises, and no editor exists until the end", async () => {
     const manifest = engineManifest(builtSite());
     const page = await freshProfile();
@@ -65,7 +65,7 @@ describe('008-typescript-playground-FR-007: the first open downloads TypeScript 
   });
 });
 
-describe('008-typescript-playground-FR-008: TypeScript downloads once, and is kept for every later open', () => {
+describe('PLAY-008: TypeScript downloads once, and is kept for every later open', () => {
   test('the cache lacks the marker while incomplete; closing the window mid-download and opening it again completes it', async () => {
     const folder = engineFolder();
     const page = await freshProfile();
@@ -116,7 +116,7 @@ describe('008-typescript-playground-FR-008: TypeScript downloads once, and is ke
   });
 });
 
-describe('008-typescript-playground-FR-008: an open from a stored copy never says it is downloading', () => {
+describe('PLAY-008: an open from a stored copy never says it is downloading', () => {
   test('a later open shows no download words, and a first open does', async () => {
     const page = await freshProfile();
     const held = await holdEngine(page);
@@ -141,7 +141,7 @@ describe('008-typescript-playground-FR-008: an open from a stored copy never say
   });
 });
 
-describe('008-typescript-playground-FR-011: a file cut short stops the download, and an engine that never starts is given up', () => {
+describe('PLAY-011: a file cut short stops the download, and an engine that never starts is given up', () => {
   const words = siteText.playground.loading;
   const RETRY = `${LOADING} button.playground-retry`;
 
@@ -181,6 +181,9 @@ describe('008-typescript-playground-FR-011: a file cut short stops the download,
       },
       { path: worker.path, name: `playground-${/\/playground\/([^/]+)$/.exec(engineFolder())![1]}` },
     );
+    // Until the service worker is active, a reload gets the whole file from the
+    // server, and nothing is cut short.
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.clock.install();
     await page.reload();
     await waitForReady(page);
@@ -219,7 +222,7 @@ describe('008-typescript-playground-FR-011: a file cut short stops the download,
   });
 });
 
-describe('008-typescript-playground-FR-046: a window closed while the editor starts loses nothing', () => {
+describe('PLAY-046: a window closed while the editor starts loses nothing', () => {
   test('reopened before the first start ended, the editor works, and the start given up leaves the stored copy alone', async () => {
     const page = await freshProfile();
     await page.clock.install();
@@ -242,7 +245,7 @@ describe('008-typescript-playground-FR-046: a window closed while the editor sta
   });
 });
 
-describe('008-typescript-playground-FR-011: an engine that won\'t open says so, and Retry starts over', () => {
+describe('PLAY-011: an engine that won\'t open says so, and Retry starts over', () => {
   const words = siteText.playground.loading;
   const RETRY = `${LOADING} button.playground-retry`;
   // Answers the engine's entry with this script until released.

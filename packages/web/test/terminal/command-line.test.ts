@@ -1,4 +1,4 @@
-// The command line (FR-006, FR-007, FR-017, FR-018): what is typed runs on
+// The command line (TERM-006, TERM-007, TERM-017, TERM-018): what is typed runs on
 // Enter, is echoed exactly as typed, is held to the design's limit, and is
 // only ever text.
 import { describe, expect, test, vi } from 'vitest';
@@ -23,7 +23,7 @@ async function paste(page: Page, text: string): Promise<void> {
   await page.keyboard.press('ControlOrMeta+V');
 }
 
-describe('006-terminal-FR-006: Enter runs the line, echoed exactly as typed, then its output and a new prompt', () => {
+describe('TERM-006: Enter runs the line, echoed exactly as typed, then its output and a new prompt', () => {
   test('`Help ` adds a run whose heading reads `Help `, then help’s output, then an empty prompt', async () => {
     const page = await openTerminalPage('desktop');
     const group = await runGroup(page, 'Help ');
@@ -38,7 +38,7 @@ describe('006-terminal-FR-006: Enter runs the line, echoed exactly as typed, the
   });
 });
 
-describe('006-terminal-FR-007: an empty line gives a new prompt and nothing else', () => {
+describe('TERM-007: an empty line gives a new prompt and nothing else', () => {
   test('Enter on an empty line adds no output and no message, and nothing to history', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'pwd');
@@ -59,7 +59,7 @@ describe('006-terminal-FR-007: an empty line gives a new prompt and nothing else
   });
 });
 
-describe('006-terminal-FR-017: the command line holds at most the design’s limit', () => {
+describe('TERM-017: the command line holds at most the design’s limit', () => {
   test('its maxlength is command-line.max-length, and typing or pasting past it keeps 500 characters', async () => {
     const page = await openTerminalPage('desktop');
     expect(MAX_LENGTH).toBe(500);
@@ -90,7 +90,7 @@ describe('006-terminal-FR-017: the command line holds at most the design’s lim
   });
 });
 
-describe('006-terminal-FR-018: typed and pasted text is shown as text and never runs as code', () => {
+describe('TERM-018: typed and pasted text is shown as text and never runs as code', () => {
   test('markup and a URL echo as text, with no b, img or a created and no dialog', async () => {
     const page = await openTerminalPage('desktop');
     const dialogs: string[] = [];
@@ -128,7 +128,7 @@ describe('006-terminal-FR-018: typed and pasted text is shown as text and never 
   });
 });
 
-describe('006-terminal-FR-018 and 006-terminal-FR-074: the caret and a character stay whole', () => {
+describe('TERM-018 and TERM-074: the caret and a character stay whole', () => {
   test('a paste with line breaks leaves the caret after it', async () => {
     const page = await openTerminalPage('desktop');
     await page.locator(COMMAND_LINE).focus();
@@ -157,7 +157,7 @@ describe('006-terminal-FR-018 and 006-terminal-FR-074: the caret and a character
   });
 });
 
-describe('006-terminal-FR-019: clear in a line, on the build', () => {
+describe('TERM-019: clear in a line, on the build', () => {
   test.each(['desktop', 'mobile'] as const)('in the %s shell, what it prints after clear stays', async (shell) => {
     const page = await openTerminalPage(shell);
     await runGroup(page, 'echo gone');

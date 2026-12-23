@@ -1,9 +1,9 @@
-// TerminalFs, the shell's file system (006 research R28, data-model.md
+// TerminalFs, the shell's file system (terminal research R28, terminal data-model.md
 // Terminal file system): just-bash's in-memory file system with the CV's
 // tree written into the home folder as protected files, each holding the
-// text its command prints (FR-047), and room beside them for the visitor's
-// own files (FR-073). Every writing operation checks the path and its
-// parent, and a protected one is refused with "Permission denied" (FR-049).
+// text its command prints (TERM-047), and room beside them for the visitor's
+// own files (TERM-073). Every writing operation checks the path and its
+// parent, and a protected one is refused with "Permission denied" (TERM-049).
 import { InMemoryFs } from 'just-bash/browser';
 import type { BufferEncoding, CpOptions, CreateExclusiveOptions, FileContent, FsStat, MkdirOptions, RmOptions } from 'just-bash/browser';
 import { blockText } from '../engine/block.ts';
@@ -22,7 +22,7 @@ export const OPENING = '\u0001';
 
 // What every name of the adapter's own starts with, fresh for each worker, so
 // no typed word or expansion can name one and a word that only looks like one
-// is any other word (T299).
+// is any other word.
 export const MARK = `__cv${Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, '0')).join('')}_`;
 
 // The command the adapter runs after one with an output redirect, and the
@@ -32,14 +32,14 @@ const WROTE_CALL = ` /usr/bin/${WROTE} $? "$_";`;
 const WRAPPED = new RegExp(`\\{ ([^{}]*); /usr/bin/${WROTE} \\$\\? "\\$_"; \\}`, 'g');
 
 // Where a check writes what the shell lists, kept apart from the visitor's
-// files and the line's output (T326).
+// files and the line's output.
 export const CHECK_FILE = `/dev/${MARK}check`;
 
-// Starts the message of a `${x:?word}`, which tells it from `exit` (T286).
+// Starts the message of a `${x:?word}`, which tells it from `exit`.
 export const FATAL = '\u0002';
 
 // Inside a `[zZ]` a `nocaseglob` word's letter became: with no match the word
-// prints as typed (T360).
+// prints as typed.
 export const CASE_MARK = '\uF8FD';
 const CASELESS = new RegExp(`\\[(.)${CASE_MARK}.\\]`, 'gu');
 
@@ -48,26 +48,26 @@ const CASELESS = new RegExp(`\\[(.)${CASE_MARK}.\\]`, 'gu');
 const FINISHED = new RegExp(`\\{ /usr/bin/${MARK}hold "\\$\\?" (\\S*) .*?/usr/bin/${MARK}after "\\$${MARK}l"; \\}`, 'g');
 const HELPED = new RegExp(`/usr/bin/${MARK}usage ([^\\s;]+)`, 'g');
 
-// `exit` as the adapter runs it (T314).
+// `exit` as the adapter runs it.
 const EXITING = new RegExp(`\\{ /usr/bin/${MARK}exiting \\$\\?; ([^;{}]*); \\}`, 'g');
 
-// Before a name `type` is told isn't there, so it says so (T336).
+// Before a name `type` is told isn't there, so it says so.
 export const GONE = `${MARK}gone-`;
 
 const OWN_LINE = new RegExp(`^(?:declare -\\S+ )?${MARK}.*\\n`, 'gm');
 
 // What `clear` prints where it reaches the screen: what came before it goes
-// (T298).
+//.
 export const CLEARED = '\u0004';
 
 // Written to as bash writes to them, not as files.
 const STREAMS = new Set(['/dev/null', '/dev/stdout', '/dev/stderr', '/dev/full', '/dev/fd/1', '/dev/fd/2']);
 
 // The ones a command can open by name, and what each stands for: what it
-// writes there is its own output (T332).
+// writes there is its own output.
 const OUTPUT_STREAMS: Readonly<Record<string, 'stdout' | 'stderr'>> = { '/dev/stdout': 'stdout', '/dev/stderr': 'stderr', '/dev/fd/1': 'stdout', '/dev/fd/2': 'stderr' };
 
-// The folders the shell needs to run, all protected (FR-045). just-bash adds
+// The folders the shell needs to run, all protected (TERM-045). just-bash adds
 // `/bin` and `/usr/bin` stubs and `/dev` itself.
 const LAYOUT = ['/bin', '/usr', '/usr/bin', '/dev', '/home'];
 
@@ -101,15 +101,15 @@ type DirentEntry = Awaited<ReturnType<InMemoryFs['readdirWithFileTypes']>>[numbe
 const byteLength = (content: FileContent) => (typeof content === 'string' ? new TextEncoder().encode(content).length : content.length);
 
 // What each protected file holds: its block's text, as its command prints
-// it, or cv.json's own text (FR-055).
+// it, or cv.json's own text (TERM-055).
 export const fileText = (node: Extract<FsNode, { kind: 'file' }>) => `${node.text ?? blockText(node.show())}\n`;
 
 export class TerminalFs extends InMemoryFs {
   // Every protected path, and each protected folder's children by their
-  // folded name, for names matched without regard to capitals (FR-045).
+  // folded name, for names matched without regard to capitals (TERM-045).
   private readonly locked = new Set<string>(['/']);
   private readonly lockedNames = new Map<string, Map<string, string>>();
-  // The built names of the home folder, in the design's order (FR-043).
+  // The built names of the home folder, in the design's order (TERM-043).
   private readonly homeOrder: string[] = [];
   private building = true;
   // This line's redirects (research G1): each target as typed by its path, why
@@ -125,7 +125,7 @@ export class TerminalFs extends InMemoryFs {
       this.mkdirSync(folder, { recursive: true });
       this.lock(folder);
     }
-    // As much as anything here reads: FR-069's limit stops what never ends (T323).
+    // As much as anything here reads: TERM-069's limit stops what never ends.
     const random = new Uint8Array(QUOTA);
     for (let at = 0; at < random.length; at += 65_536) crypto.getRandomValues(random.subarray(at, at + 65_536));
     for (const [device, bytes] of [['/dev/zero', new Uint8Array(QUOTA)], ['/dev/urandom', random], ['/dev/random', random]] as const) {
@@ -159,7 +159,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // just-bash writes its layout through the sync methods: `/proc` is left
-  // out (research R28), and `/dev` and the command stubs are protected.
+  // out (terminal research R28), and `/dev` and the command stubs are protected.
   override mkdirSync(path: string, options?: MkdirOptions) {
     if (path === '/proc' || path.startsWith('/proc/')) throw failure('ENOSYS', 'ENOSYS: no /proc');
     super.mkdirSync(path, options);
@@ -167,7 +167,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   override writeFileSync(path: string, content: FileContent, options?: WriteFileOptions | BufferEncoding, metadata?: { mode?: number; mtime?: Date }) {
-    // just-bash empties it for every shell it starts (T323).
+    // just-bash empties it for every shell it starts.
     if (path === '/dev/zero' && byteLength(content) === 0) return;
     if (path.startsWith('/proc/')) throw failure('ENOSYS', 'ENOSYS: no /proc');
     super.writeFileSync(path, content, options, metadata);
@@ -180,7 +180,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // A path as the tree names it: a part that names a protected entry in
-  // another case is that entry (FR-045). The visitor's names are matched as
+  // another case is that entry (TERM-045). The visitor's names are matched as
   // typed, as on Linux.
   canonical(path: string): string {
     let at = '/';
@@ -204,7 +204,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // Whether a write to `path` would be refused, for the adapter's redirect
-  // guard (research R28, G1).
+  // guard (terminal research R28, G1).
   refusesWrite(path: string): boolean {
     const at = this.canonical(path);
     if (at === '/dev/null') return false;
@@ -257,7 +257,7 @@ export class TerminalFs extends InMemoryFs {
     const stat = await super.stat(at).catch(() => null);
     if (stat?.isDirectory === true) return;
     const parent = await super.stat(parentOf(at)).catch(() => null);
-    // A final slash names a folder (T378).
+    // A final slash names a folder.
     const slashed = this.opened.get(at)?.endsWith('/') === true;
     const refusal = parent === null || (slashed && stat === null) ? missing() : !parent.isDirectory || slashed ? failure('ENOTDIR', 'Not a directory') : this.refusesWrite(at) ? denied() : null;
     if (refusal === null) return;
@@ -292,7 +292,7 @@ export class TerminalFs extends InMemoryFs {
     }
     body = body.replaceAll(WROTE_CALL, '').replace(EXITING, '$1');
     // The adapter's variables, where a name from an expansion runs `set` or
-    // `declare -p` beside them (T297).
+    // `declare -p` beside them.
     if (body.includes(MARK)) body = body.replaceAll(GONE, '').replace(OWN_LINE, '');
     body = body.replace(FINISHED, (_, typed: string) => decodeURIComponent(typed)).replace(HELPED, '$1 --help').replaceAll(FATAL, '').replace(CASELESS, '$1');
     if (!body.includes(OPENING)) return body;
@@ -462,7 +462,7 @@ export class TerminalFs extends InMemoryFs {
     return super.utimes(at, atime, mtime);
   }
 
-  // Reading: names in another case find protected entries (FR-045).
+  // Reading: names in another case find protected entries (TERM-045).
   override readFile(path: string, options?: Parameters<InMemoryFs['readFile']>[1]) {
     return super.readFile(this.canonical(path), options);
   }
@@ -479,7 +479,7 @@ export class TerminalFs extends InMemoryFs {
     return super.exists(this.canonical(path));
   }
 
-  // Protected entries read only, the visitor's read and write (FR-049).
+  // Protected entries read only, the visitor's read and write (TERM-049).
   private withMode(path: string, stat: FsStat): FsStat {
     const mode = this.locked.has(path) ? (stat.isDirectory ? MODE.protectedFolder : MODE.protectedFile) : stat.isDirectory ? MODE.folder : MODE.file;
     return { ...stat, mode };
@@ -504,7 +504,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // The home folder's built entries in the design's order, then the
-  // visitor's in name order (FR-043, FR-073). The command stubs of the
+  // visitor's in name order (TERM-043, TERM-073). The command stubs of the
   // adapter's own commands aren't listed.
   private ordered(path: string, names: string[]): string[] {
     if (path === '/bin' || path === '/usr/bin') return names.filter((name) => !name.startsWith(MARK));
@@ -528,14 +528,14 @@ export class TerminalFs extends InMemoryFs {
     return order.map((name) => entries.find((entry) => entry.name === name)!);
   }
 
-  // An entry's owner, for `ls -l` (research R28, G7).
+  // An entry's owner, for `ls -l` (terminal research R28, G7).
   info(path: string, kind: 'file' | 'folder'): FsEntryInfo {
     const at = this.canonical(path);
     const locked = this.locked.has(at) && at !== HOME;
     return { path: at, kind, owner: locked ? 'root' : 'guest', protected: locked };
   }
 
-  // The visitor's folders and files, parents first (research R26).
+  // The visitor's folders and files, parents first (terminal research R26).
   async snapshot(): Promise<VisitorFiles> {
     const folders: string[] = [];
     const files: Record<string, string> = {};
@@ -564,12 +564,12 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // The protected paths under home, for the page's names of the site
-  // (010-files-app FR-027).
+  // (FILES-027).
   siteHome(): string[] {
     return [...this.locked].filter((path) => path.startsWith(`${HOME}/`));
   }
 
-  // What a program can read, the protected tree too, with owners (009 research R10).
+  // What a program can read, the protected tree too, with owners (terminal-node research R10).
   async programFiles(): Promise<FileSnapshot> {
     const entries: SnapshotEntry[] = [];
     for (const path of [...this.getAllPaths()].sort()) {
@@ -589,7 +589,7 @@ export class TerminalFs extends InMemoryFs {
     return { entries, bytes: await this.visitorBytes() };
   }
 
-  // No visitor file left; the protected tree as it was built (FR-021). With
+  // No visitor file left; the protected tree as it was built (TERM-021). With
   // `tmp` false, `/tmp` keeps what it holds.
   async reset(tmp = true): Promise<void> {
     const visitor = this.getAllPaths().filter((path) => (path.startsWith(`${HOME}/`) || (tmp && path.startsWith(`${TMP}/`))) && !this.locked.has(path));
@@ -603,7 +603,7 @@ export class TerminalFs extends InMemoryFs {
   }
 
   // The page's files under home in place of these, `/tmp` kept unless
-  // `emptyTmp` (010-files-app research R6).
+  // `emptyTmp` (files research R6).
   async sync(files: VisitorFiles, emptyTmp: boolean): Promise<void> {
     await this.reset(emptyTmp);
     await this.put(files);

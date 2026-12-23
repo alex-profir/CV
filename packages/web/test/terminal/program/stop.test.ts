@@ -1,5 +1,5 @@
-// A program can't hurt the site, and Ctrl+C ends it (009 FR-024, FR-031 to FR-033,
-// SC-002, SC-003), in a real browser, in the engine `PLAYGROUND_ENGINE` selects.
+// A program can't hurt the site, and Ctrl+C ends it (NODE-024, NODE-031 to NODE-033,
+// NODE-024, NODE-031), in a real browser, in the engine `PLAYGROUND_ENGINE` selects.
 import { describe, expect, test, vi } from 'vitest';
 import { drag } from '../../helpers/shell.ts';
 import type { Page } from 'playwright';
@@ -10,7 +10,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const until = (work: () => Promise<boolean>, timeout = 10_000) => expect.poll(work, { timeout, interval: 25 }).toBe(true);
 
-describe('009-terminal-node-FR-024: while a program spins, the site stays live', () => {
+describe('NODE-024: while a program spins, the site stays live', () => {
   test('a window moves, an app opens, the Terminal takes typing, and Ctrl+C ends it within a second', async () => {
     const page = await openProgramTerminal();
     await startLine(page, 'node -e "while (true) {}"');
@@ -36,7 +36,7 @@ describe('009-terminal-node-FR-024: while a program spins, the site stays live',
     await page.keyboard.press('Control+C');
     await linesRun(page);
     expect(Date.now() - pressed).toBeLessThan(1000);
-    expect(await lastRun(page).locator('[data-req~="009-terminal-node-FR-031"]').textContent()).toBe('^C');
+    expect(await lastRun(page).locator('[data-req~="NODE-031"]').textContent()).toBe('^C');
     expect(await framesHeld(page)).toBe(0);
     expect(await statusOf(page)).toBe('130');
   });
@@ -82,7 +82,7 @@ describe('009-terminal-node-FR-024: while a program spins, the site stays live',
   });
 });
 
-describe('009-terminal-node-FR-032 and 009-terminal-node-FR-033: with a SIGINT handler', () => {
+describe('NODE-032 and NODE-033: with a SIGINT handler', () => {
   test('the first Ctrl+C runs the handler and the second ends it', async () => {
     const page = await openProgramTerminal();
     await writeFile(page, 'h.js', "process.on('SIGINT', () => console.log('no'));\nconsole.log('ready');\nsetInterval(() => {}, 1000);\n");
@@ -128,11 +128,11 @@ describe('009-terminal-node-FR-032 and 009-terminal-node-FR-033: with a SIGINT h
   });
 });
 
-describe('009-terminal-node-FR-026: a program that prints without end', () => {
+describe('NODE-026: a program that prints without end', () => {
   test('stops at 1 MB with the stopped line, and the page stays live', async () => {
     const page = await openProgramTerminal();
     await startLine(page, `node -e "while (true) console.log('y')"`);
-    // 1 MB of two-character lines is paced (research R7): about 20 s in
+    // 1 MB of two-character lines is paced (terminal-node research R7): about 20 s in
     // Firefox alone, past 90 s beside the other engine tests.
     await linesRun(page, 240_000);
     expect(await lastRun(page).locator('p.run-stopped').count()).toBe(1);
@@ -140,7 +140,7 @@ describe('009-terminal-node-FR-026: a program that prints without end', () => {
   }, 300_000);
 });
 
-// The longest the page goes without a frame while `work` runs (FR-024).
+// The longest the page goes without a frame while `work` runs (NODE-024).
 const longestFrame = (page: Page, ms: number) =>
   page.evaluate(
     (time) =>
@@ -160,7 +160,7 @@ const longestFrame = (page: Page, ms: number) =>
     ms,
   );
 
-describe('009-terminal-node-FR-009 and 009-terminal-node-FR-031: nothing it printed waits', () => {
+describe('NODE-009 and NODE-031: nothing it printed waits', () => {
   const FIVE_THOUSAND = 'for (let i = 0; i < 5000; i++) console.log(i);\n';
 
   test('a loop that prints then waits on a timer shows it all within the quarter second of its end', async () => {
@@ -187,7 +187,7 @@ describe('009-terminal-node-FR-009 and 009-terminal-node-FR-031: nothing it prin
   });
 });
 
-describe('009-terminal-node-FR-024 and 009-terminal-node-FR-010: a flood of what is not output', () => {
+describe('NODE-024 and NODE-010: a flood of what is not output', () => {
   // Far over a blocked loop's frames only for a stall, and well under the seconds
   // these took with no limit.
   const LONGEST_FRAME_MS = 400;
@@ -223,7 +223,7 @@ describe('009-terminal-node-FR-024 and 009-terminal-node-FR-010: a flood of what
   });
 });
 
-describe('009-terminal-node-FR-034: closing the Terminal ends a program', () => {
+describe('NODE-034: closing the Terminal ends a program', () => {
   test('no frame stays, and it opens empty', async () => {
     const page = await openProgramTerminal();
     await startLine(page, 'node -e "while (true) {}"');

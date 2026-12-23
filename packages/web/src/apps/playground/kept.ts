@@ -1,6 +1,6 @@
-// Kept code (data-model.md Kept code, research R15): the visitor's code and
+// Kept code (playground data-model.md Kept code, playground research R15): the visitor's code and
 // changed options in `localStorage['cv-playground']`, so they come back on
-// the next visit (FR-019, FR-026).
+// the next visit (PLAY-019, PLAY-026).
 import { changedOptions, readOptions, settle } from './compiler-options.ts';
 import type { ChangedOptions } from './compiler-options.ts';
 
@@ -8,7 +8,7 @@ export const KEPT_KEY = 'cv-playground';
 
 export const KEEP_DELAY_MS = 300;
 
-// Each file's unsaved text by its path (010-files-app FR-053).
+// Each file's unsaved text by its path (FILES-053).
 export type Drafts = Record<string, string>;
 
 // `code`, the plain Playground's code, is absent where a format 1 record held
@@ -30,7 +30,7 @@ export function pageStorage(): StorageLike | null {
 }
 
 // The drafts still worth keeping: each of a file that exists, with text
-// other than the file's (FR-053).
+// other than the file's (FILES-053).
 export function liveDrafts(drafts: Drafts, fileText: FileText): Drafts {
   return Object.fromEntries(
     Object.entries(drafts).filter(([path, text]) => {
@@ -40,7 +40,7 @@ export function liveDrafts(drafts: Drafts, fileText: FileText): Drafts {
   );
 }
 
-// What is kept (010-files-app plan.md Kept state). Format 2 holds the plain
+// What is kept (files contracts/playground.md Kept code). Format 2 holds the plain
 // code and the drafts; format 1 is read once, its open file's changed code
 // becoming that file's draft. A file gone since then leaves its code to the
 // plain Playground, so nothing is lost. Any other format, or JSON that doesn't
@@ -86,7 +86,7 @@ export function writeKept(code: string, options: ChangedOptions, drafts: Drafts 
   }
 }
 
-// Reset (FR-080): the code is no longer kept.
+// Reset (PLAY-080): the code is no longer kept.
 export function removeKept(storage: StorageLike | null = pageStorage()): void {
   try {
     storage?.removeItem(KEPT_KEY);

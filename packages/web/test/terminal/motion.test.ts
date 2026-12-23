@@ -1,4 +1,4 @@
-// Motion in the Terminal (FR-032, SC-008): output shows whole, at once; the
+// Motion in the Terminal (TERM-032): output shows whole, at once; the
 // cursor blinks only while the line has focus and keys are pressed, and
 // never with reduced motion; with reduced motion nothing moves or scales
 // while it opens, runs commands, stops a line or has its pocket keys
@@ -54,7 +54,7 @@ function watchMotion(): void {
 
 const moved = (page: Page) => page.evaluate(() => window.__moved ?? []);
 
-describe('006-terminal-FR-032: the cursor’s blink, and nothing types out or moves', () => {
+describe('TERM-032: the cursor’s blink, and nothing types out or moves', () => {
   test('a command’s whole output is in the first frame after Enter', async () => {
     const page = await openTerminalPage('desktop');
     await page.locator(COMMAND_LINE).focus();
@@ -62,7 +62,7 @@ describe('006-terminal-FR-032: the cursor’s blink, and nothing types out or mo
     // The watch counts the runs before Enter is pressed, or a fast render
     // would already be counted and the watch would wait for ever. A run
     // waits for the shell busy and empty; its first frame is the one it has
-    // run in (FR-070).
+    // run in (TERM-070).
     await page.evaluate(() => {
       const before = document.querySelectorAll('.terminal section.run').length;
       (window as unknown as { firstFrame: Promise<string> }).firstFrame = new Promise<string>((resolve) => {

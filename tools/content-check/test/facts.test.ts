@@ -11,7 +11,7 @@ type Json = Record<string, any>;
 
 const NAME = 'Ioana Testescu';
 const EMAIL = 'ioana@cv.test';
-// A made-up number from a range reserved for fiction (FR-003).
+// A made-up number from a range reserved for fiction (CONTENT-003).
 const PHONE = '+44 20 7946 0958';
 
 const SOURCE = 'packages/web/src/footer.tsx';
@@ -35,7 +35,7 @@ function brief(problems: Problem[]) {
 
 const IN_SOURCE = (kind: string) => `the owner's ${kind} is written out; read it from @cv/content instead`;
 
-describe('002-cv-content-FR-022: key CV facts are not written out in the site', () => {
+describe('CONTENT-022: key CV facts are not written out in the site', () => {
   test('the name, email and phone in site source are each reported where they are', () => {
     const resume = resumeWith((r) => (r.basics.phone = PHONE));
     const footer = `export const Footer = () => (\n  <p>${NAME}, ${EMAIL}</p>\n);\n// call ${PHONE}\n`;
@@ -61,7 +61,7 @@ describe('002-cv-content-FR-022: key CV facts are not written out in the site', 
   });
 });
 
-describe('002-cv-content-FR-023: key facts are read from the CV on every run', () => {
+describe('CONTENT-023: key facts are read from the CV on every run', () => {
   test('a changed email is searched for, and the old one is not', () => {
     const resume = resumeWith((r) => (r.basics.email = 'ioana.t@cv.test'));
     const files = { [SOURCE]: `old ${EMAIL}\nnew ioana.t@cv.test\n` };
@@ -82,7 +82,7 @@ describe('002-cv-content-FR-023: key facts are read from the CV on every run', (
   });
 });
 
-describe('002-cv-content-FR-024: only files that make up the site are searched', () => {
+describe('CONTENT-024: only files that make up the site are searched', () => {
   test('specs, docs, tests, fixtures, tooling, third-party and generated files are skipped', () => {
     const skipped = [
       'specs/x.md',
@@ -151,7 +151,7 @@ describe('002-cv-content-FR-024: only files that make up the site are searched',
   });
 });
 
-describe('002-cv-content-FR-025: key facts are found however they are written', () => {
+describe('CONTENT-025: key facts are found however they are written', () => {
   test('the name and email in any letter case and spacing', () => {
     const files = { [SOURCE]: `IOANA TESTESCU\nIoana  Testescu\nIOANA@CV.TEST\n` };
     expect(brief(runCheck(makeProject(contentFiles({ files }))).problems)).toEqual([

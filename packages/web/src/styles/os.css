@@ -1,11 +1,11 @@
-/* The site root's style sheet (005 research R6): the shell, the CV app and
+/* The site root's style sheet (os-shell research R6): the shell, the CV app and
    the page shown without scripts. Every value is a token. The inline script
    sets `data-shell` before the first paint; without scripting it is never
-   set, and only the no-script page shows (FR-049). */
+   set, and only the no-script page shows (SHELL-049). */
 @import "virtual:cv-fonts.css";
 @import "@cv/tokens/tokens.css";
-/* The presets and text sizes (012-settings research R4), the shells' only:
-   /cv's style sheet doesn't import it (FR-018). */
+/* The presets and text sizes (settings research R4), the shells' only:
+   /cv's style sheet doesn't import it (SETTINGS-018). */
 @import "./palettes.generated.css";
 @import "./cv.css";
 /* After cv.css, as on /cv. */
@@ -26,13 +26,13 @@ html[data-shell] .no-script {
 }
 
 /* Until hydration drops the inactive shell, the style sheet hides it, so
-   neither shell ever shows on the other's screen (research R2). */
+   neither shell ever shows on the other's screen (os-shell research R2). */
 html[data-shell="desktop"] #os .mobile,
 html[data-shell="mobile"] #os .desktop {
   display: none;
 }
 
-/* ---- The page without scripts (FR-049): /cv's look -------------------- */
+/* ---- The page without scripts (SHELL-049): /cv's look -------------------- */
 
 .no-script {
   container-type: inline-size;

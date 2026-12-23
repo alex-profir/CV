@@ -1,5 +1,5 @@
 // Keyboard reach, order and a visible focus indicator for every link, using
-// the site check's keyboard part (research R15).
+// the site check's keyboard part (cv-page research R15).
 import { describe, expect, test, vi } from 'vitest';
 import { indicatorProblem, keyboardProblems } from '../../../tools/site-check/src/parts/keyboard.ts';
 import { focusSelectors } from '../src/os/focus.ts';
@@ -11,7 +11,7 @@ import { serveBuilt, serveFixture } from './helpers/site.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
-describe('004-cv-page-FR-029: every link is reached by keyboard in reading order, with a visible indicator, and is not covered', () => {
+describe('PAGE-029: every link is reached by keyboard in reading order, with a visible indicator, and is not covered', () => {
   test('the real CV and the not-found page at 375 and 1440 px', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {
@@ -45,7 +45,7 @@ describe('004-cv-page-FR-029: every link is reached by keyboard in reading order
   });
 });
 
-describe('011-cv-pdf-FR-042: the download link in the tab order', () => {
+describe('PDF-042: the download link in the tab order', () => {
   test('one Tab from the last profile link reaches the download link, with the focus ring, and the next the link after it in the document, at 375 and 1440 px', async () => {
     const { url } = await serveBuilt();
     for (const width of [375, 1440]) {
@@ -69,7 +69,7 @@ describe('011-cv-pdf-FR-042: the download link in the tab order', () => {
   });
 });
 
-describe("006-terminal-FR-004: an app declaring focusOnOpen gets focus inside its content, and the title otherwise", () => {
+describe("TERM-004: an app declaring focusOnOpen gets focus inside its content, and the title otherwise", () => {
   const Stub = () => null;
   const typing: App = { id: 'typing', name: 'Typing', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub, focusOnOpen: '.field [data-focus-home]' };
   const apps = [...APPS, typing];
@@ -98,7 +98,7 @@ describe("006-terminal-FR-004: an app declaring focusOnOpen gets focus inside it
     expect(await resolve(html, focusSelectors({ kind: 'mobile-title', view: 'typing' as never }, apps))).toBe('input.line');
   });
 
-  test('with nothing matching, focus falls back to the title, as 005 sets', async () => {
+  test('with nothing matching, focus falls back to the title, as the shell sets', async () => {
     const html = page('<div class="field"><p>nothing to focus</p></div>');
     expect(await resolve(html, focusSelectors({ kind: 'window-title', view: 'typing' as never }, apps))).toBe('div.window-title');
     expect(await resolve(html, focusSelectors({ kind: 'mobile-title', view: 'typing' as never }, apps))).toBe('div.app-title');

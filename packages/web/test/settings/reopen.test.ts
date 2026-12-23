@@ -1,4 +1,4 @@
-// Reopening (012-settings US2 amended, FR-075 to FR-078, contracts/keeping.md
+// Reopening (SETTINGS-075 to SETTINGS-078, settings contracts/keeping.md
 // The session) on the real build: a reload brings the windows back as they
 // were, with no opening animation; with every window closed the desktop is
 // empty; a link's app opens in front of them; a phone keeps its open app and
@@ -50,7 +50,7 @@ async function reload(page: Page): Promise<void> {
   await page.waitForSelector('#os[data-ready]', { state: 'attached' });
 }
 
-describe('012-settings-FR-075 012-settings-FR-076: a reload brings the windows back as they were, with no animation', () => {
+describe('SETTINGS-075 SETTINGS-076: a reload brings the windows back as they were, with no animation', () => {
   test('the Terminal moved and focused, About minimized and the CV maximized come back the same, and nothing animates', async () => {
     const page = await openShell(recording(DESKTOP));
     await page.locator('#os .dock-item[data-app="terminal"]').click();
@@ -131,7 +131,7 @@ async function appsLoaded(page: Page): Promise<void> {
   await settle(page);
 }
 
-describe('012-settings-FR-075: a reload keeps the stacking order and the focused window, whichever apps load after it', () => {
+describe('SETTINGS-075: a reload keeps the stacking order and the focused window, whichever apps load after it', () => {
   test('the Terminal in front of Settings, Files, the maximized CV and the minimized Playground stays in front and focused once every app has loaded', async () => {
     const page = await openShell(seededSession(DESKTOP, STACKED));
     await appsLoaded(page);
@@ -154,7 +154,7 @@ describe('012-settings-FR-075: a reload keeps the stacking order and the focused
   });
 });
 
-describe('012-settings-FR-076: a phone reload keeps the open app and its history entry', () => {
+describe('SETTINGS-076: a phone reload keeps the open app and its history entry', () => {
   test('the Terminal open, reloaded: still open with no animation and no new entry; Back goes home, and the next leaves', async () => {
     const page = await openShell(recording(PHONE));
     const url = page.url();
@@ -176,7 +176,7 @@ describe('012-settings-FR-076: a phone reload keeps the open app and its history
   });
 });
 
-describe('012-settings-FR-078: a damaged session or blocked storage gives the first load, with no error', () => {
+describe('SETTINGS-078: a damaged session or blocked storage gives the first load, with no error', () => {
   test.each([
     ['damaged text', (options: Partial<ShellOptions>) => seeded(options, 'cv-session', '{"format":1,"layout":{"shell":"desk')],
     ['a layout of the wrong shape', (options: Partial<ShellOptions>) => seededSession(options, { layout: { shell: 'desktop', windows: 'cv', focused: null, open: null } })],
@@ -213,7 +213,7 @@ const KEPT = { layout: { shell: 'desktop', windows: [TERMINAL], focused: 'termin
 const visibility = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).visibility);
 const restoring = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-restoring'));
 
-describe('012-settings-FR-077: the default layout never shows before the restored one', () => {
+describe('SETTINGS-077: the default layout never shows before the restored one', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop-area > .window[data-view="cv"]'],
     ['phone', PHONE, '#os .home .app-grid'],

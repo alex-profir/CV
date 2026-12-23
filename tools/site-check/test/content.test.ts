@@ -1,12 +1,12 @@
 // The content part: the CV document may hold only what /cv shows
-// (data-model.md Supported content Validation).
+// (cv-page data-model.md Supported content Validation).
 import { describe, expect, test } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { contentProblems } from '../src/parts/content.ts';
 import { renderProblem } from '../src/report.ts';
 import { fixture } from './helpers/sites.ts';
 
-describe('004-cv-page-FR-005: the checks fail on a section or field /cv does not show, and name it', () => {
+describe('PAGE-005: the checks fail on a section or field /cv does not show, and name it', () => {
   test('certificates/ reports the section with its entry count and each unsupported field', async () => {
     const report = await runCheck(fixture('certificates'), { parts: ['content'] });
     expect(report.results).toEqual([expect.objectContaining({ part: 'content', page: '-', variant: '-', status: 'fail' })]);

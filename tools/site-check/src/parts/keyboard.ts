@@ -1,4 +1,4 @@
-// The keyboard part's page measurement (research R15). Every link must be
+// The keyboard part's page measurement (cv-page research R15). Every link must be
 // reached by Tab in reading order, which is DOM order on this site (R8),
 // show a focus indicator of 3:1 or more against the same pixels unfocused,
 // and not be covered by other content when focused.
@@ -222,11 +222,11 @@ export async function keyboardProblems(page: Page, pageLabel: string, variant: s
   return problems;
 }
 
-// ---- The site root's flows (005 FR-057, contracts/cli.md Parts) ----------
+// ---- The site root's flows (SHELL-057, os-shell contracts/cli.md Parts) ----------
 //
 // The desktop at 1440 × 900 and the phone at 375 × 812, by keys alone, plus
 // the browser's Back on the phone. Each step names the element focus must
-// land on (FR-023, FR-040, FR-063) and checks its indicator as the link
+// land on (SHELL-023, SHELL-040, SHELL-063) and checks its indicator as the link
 // check above does. A step whose keys don't act ends the flow with a
 // `shortcut` problem, since every later step depends on it; a focus that
 // lands elsewhere is a `focus-target` problem, and the flow goes on.
@@ -343,7 +343,7 @@ type StepOptions = {
   indicator?: boolean;
   // Scroll the focused element into view before its indicator is measured,
   // as typing into it would: the Terminal keeps a new output's start in
-  // view, so its command line may be below (006 FR-019).
+  // view, so its command line may be below (TERM-019).
   reveal?: boolean;
   // What else the step must show once focus has landed: each problem's type
   // and detail, named by the step.
@@ -422,7 +422,7 @@ async function tabTo(page: Page, target: string, presses: number, inside: boolea
   }
 }
 
-// SC-002: the open CV, or the CV icon, is reached in at most 3 presses.
+// SHELL-024, SHELL-036: the open CV, or the CV icon, is reached in at most 3 presses.
 const FIRST_PRESSES = 3;
 
 const MOVE = { subject: 'Alt+Shift+P', detail: 'the move pad did not open' };
@@ -535,7 +535,7 @@ export async function desktopKeyboardProblems(page: Page, pageLabel: string, var
       }))
     )
       return;
-    // Neither has a shortcut (005 FR-063, FR-065, 008 FR-086): the keys change
+    // Neither has a shortcut (SHELL-063, SHELL-065): the keys change
     // nothing, and the window's menu does both.
     const noChange = (keys: string) => async () => {
       await page.keyboard.press(keys);
@@ -573,7 +573,7 @@ export async function mobileKeyboardProblems(page: Page, pageLabel: string, vari
   return problems;
 }
 
-// The Terminal with the keyboard alone (006 FR-039, contracts/cli.md
+// The Terminal with the keyboard alone (TERM-039, terminal contracts/cli.md
 // `keyboard`), at 1440 × 900 from a fresh page. Each step checks where focus
 // lands and its indicator; `Alt+Shift+D` reaches the dock before Enter on
 // the Terminal's dock item brings focus back to the command line.
@@ -582,7 +582,7 @@ export async function terminalKeyboardProblems(page: Page, pageLabel: string, va
   const S = SHELL;
   const T = TERMINAL;
   // The command line has no box: its cursor is its focus indicator, filled
-  // with focus and hollow without (FR-072, research R36), so a step that
+  // with focus and hollow without (TERM-072, terminal research R36), so a step that
   // lands there checks the cursor instead of a change around the field.
   const atLine = { target: T.commandLine, targetName: "the Terminal's command line", indicator: false, check: () => filledCursor(page) };
   const toTerminalItem = async () => void ((await focusOn(page, S.terminalDockItem)) || (await page.keyboard.press('ArrowRight')));
@@ -600,7 +600,7 @@ export async function terminalKeyboardProblems(page: Page, pageLabel: string, va
   };
   const run = async (): Promise<void> => {
     // With the CV window closed first, `exit` has no next window, so focus
-    // goes to the Terminal's dock item (contracts/terminal.md Focus).
+    // goes to the Terminal's dock item (terminal contracts/terminal.md Focus).
     if (!(await step('reach the CV window', { act: () => tabTo(page, S.cvWindow, FIRST_PRESSES, true), target: S.cvWindow, targetName: `the CV window within ${FIRST_PRESSES} presses of Tab`, inside: true }))) return;
     if (!(await step('close the CV window', { keys: ['Alt+Shift+W'], done: async () => (await count(page, S.cvWindow)) === 0, failed: { subject: 'Alt+Shift+W', detail: 'the CV window did not close' }, target: S.cvDockItem, targetName: 'the CV dock item' }))) return;
     if (!(await step("move to the Terminal's dock item", { act: toTerminalItem, target: S.terminalDockItem, targetName: "the Terminal's dock item" }))) return;
@@ -645,8 +645,8 @@ export async function terminalKeyboardProblems(page: Page, pageLabel: string, va
   return problems;
 }
 
-// ---- The command line's cursor and keys (006 FR-039, FR-072, FR-074,
-// FR-075, SC-015; contracts/cli.md `keyboard`, added 2026-10-29) -----------
+// ---- The command line's cursor and keys (TERM-039, TERM-072, TERM-074,
+// TERM-075; terminal contracts/cli.md `keyboard`) -----------
 
 // The flow's page reports Linux, so the command line takes Linux's keys.
 export async function asLinux(context: BrowserContext): Promise<void> {
@@ -729,7 +729,7 @@ function cursorLook(page: Page) {
   }, [TERMINAL.cursorMirror, TERMINAL.commandLine] as const);
 }
 
-// With focus in the command line: the cursor filled, and no box (SC-015).
+// With focus in the command line: the cursor filled, and no box (TERM-039).
 async function filledCursor(page: Page): Promise<Found[]> {
   const look = await cursorLook(page);
   if (look === null) return [{ type: 'cursor', detail: 'the command line draws no cursor' }];
@@ -764,7 +764,7 @@ const field = (page: Page) =>
     return { value: input.value, caret: caret ?? input.value.length, cursor };
   });
 
-// The line the key steps edit, and where FR-074's Linux keys put the caret
+// The line the key steps edit, and where TERM-074's Linux keys put the caret
 // in it: Ctrl+Right at the first word's end, Ctrl+Left at the last word's
 // start.
 const LINE = 'cat cv.json | jq';
@@ -796,7 +796,7 @@ const selected = (page: Page) =>
 // The steps after `exit`: the Terminal opened again from its dock item,
 // where focus is; then its cursor with focus and without, the line's Linux
 // keys, select all and Ctrl+C. Each step with focus in the command line
-// checks its cursor is filled with no box around the line (SC-015).
+// checks its cursor is filled with no box around the line (TERM-039).
 async function commandLineSteps(page: Page, step: Flow['step']): Promise<void> {
   const T = TERMINAL;
   const lineName = "the Terminal's command line";
@@ -861,8 +861,7 @@ async function commandLineSteps(page: Page, step: Flow['step']): Promise<void> {
   await tabAndVimSteps(page, step, inLine);
 }
 
-// ---- Tab and the editor (006 FR-039, SC-016; contracts/cli.md `keyboard`,
-// added 2026-10-30) ----------------------------------------------------------
+// ---- Tab and the editor (TERM-039; terminal contracts/cli.md `keyboard`) ----------------------------------------------------------
 
 const TYPED = 'ship it';
 
@@ -911,8 +910,8 @@ const LEAVING: { name: string; element: string; reach: (page: Page) => Promise<v
   },
 ];
 
-// SC-016: from each state, Escape then Tab, and Shift+Tab, take focus out in
-// at most two keys and one, and the next Tab isn't taken (research R50).
+// TERM-039: from each state, Escape then Tab, and Shift+Tab, take focus out in
+// at most two keys and one, and the next Tab isn't taken (terminal research R50).
 async function leavingProblems(page: Page): Promise<Found[]> {
   const found: Found[] = [];
   for (const state of LEAVING) {
@@ -995,12 +994,12 @@ async function tabAndVimSteps(page: Page, step: Flow['step'], inLine: (label: st
   await inLine('Escape then Tab, and Shift+Tab, from every state', { also: () => leavingProblems(page) });
 }
 
-// ---- The inspector (007 FR-032) ----------------------------------------------
+// ---- The inspector (INSPECT-032) ----------------------------------------------
 
 // The inspector's flow at 1440 × 900, by keys alone: the CV's "Show specs"
 // by its control, Back, "Show specs" from the app's menu, "What's this?"
 // opened and closed, Back, then the same for the Terminal and About this
-// site. Each step checks where focus lands (FR-017) and its indicator.
+// site. Each step checks where focus lands (INSPECT-017) and its indicator.
 export async function inspectorKeyboardProblems(page: Page, pageLabel: string, variant: string): Promise<Problem[]> {
   const { problems, step } = flow(page, pageLabel, variant);
   const I = INSPECTOR;
@@ -1073,7 +1072,7 @@ export async function inspectorKeyboardProblems(page: Page, pageLabel: string, v
   return problems;
 }
 
-// The Playground's keyboard flow (008 FR-077), at 1440 × 900, by keys alone:
+// The Playground's keyboard flow (PLAY-077), at 1440 × 900, by keys alone:
 // each step checks where focus lands and its indicator. A step whose action
 // doesn't happen ends the flow, as what follows needs it.
 const S_MENU = '#os .menu-bar *';
@@ -1217,11 +1216,11 @@ export async function playgroundKeyboardProblems(page: Page, pageLabel: string, 
 }
 
 
-// ---- Files (010-files-app FR-035, FR-071) --------------------------------------
+// ---- Files (FILES-035, FILES-071) --------------------------------------
 
 // Files' flow in each shell, by keys alone, through its states: home, a
 // folder, a spec in the preview, the name field, the editor, and the unsaved,
-// delete and reset dialogs, with research R13's keys and Tab for what has no
+// delete and reset dialogs, with files research R13's keys and Tab for what has no
 // key. Each step checks where focus lands and its indicator.
 export async function filesKeyboardProblems(page: Page, shell: Shell, pageLabel: string, variant: string): Promise<Problem[]> {
   const { problems, step } = flow(page, pageLabel, variant);
@@ -1293,14 +1292,14 @@ export async function filesKeyboardProblems(page: Page, shell: Shell, pageLabel:
   return problems;
 }
 
-// ---- Settings (012-settings FR-070, research R15) ------------------------------
+// ---- Settings (SETTINGS-070, settings research R15) ------------------------------
 
 // Settings' flow on the desktop, by keys alone: opened from the dock, the
 // picker by its arrow keys, the switch reached, a section from the sidebar,
 // a choice by its arrow keys, and both resets' dialogs, Escape returning
 // focus to the button that opened each. Each step checks where focus lands
 // and its indicator. The switch isn't toggled: where the browser can't draw
-// the wallpaper it can't change (FR-039).
+// the wallpaper it can't change (SETTINGS-039).
 export async function settingsKeyboardProblems(page: Page, pageLabel: string, variant: string): Promise<Problem[]> {
   const { problems, step } = flow(page, pageLabel, variant);
   const S = SETTINGS;

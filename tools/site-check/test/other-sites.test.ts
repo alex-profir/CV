@@ -1,4 +1,4 @@
-// The other-sites part (research R17): every request of each page and its
+// The other-sites part (cv-page research R17): every request of each page and its
 // service worker goes to the local server.
 import { describe, expect, test, vi } from 'vitest';
 import { runCheck } from '../src/check.ts';
@@ -8,7 +8,7 @@ import { fixture, siteProject } from './helpers/sites.ts';
 
 vi.setConfig({ testTimeout: 180_000 });
 
-// The root's runs (005 FR-054, 006 FR-038, 007 FR-028): the CV app open,
+// The root's runs (SHELL-054, TERM-038, INSPECT-028): the CV app open,
 // the Terminal open, then each spec view shown, in each shell.
 const SPEC_VARIANTS = ['desktop', 'mobile'].flatMap((shell) => ['cv', 'terminal', 'about'].map((view) => `${shell}/${view}-specs/${shell === 'desktop' ? 1440 : 375}px`));
 
@@ -16,7 +16,7 @@ const PLAYGROUND_VARIANTS = ['desktop/playground-downloading/1440px', 'desktop/p
 
 const ROOT_VARIANTS = ['desktop/cv-app/1440px', 'mobile/cv-app/375px', 'desktop/terminal-open/1440px', 'mobile/pocket/375px', ...SPEC_VARIANTS, ...PLAYGROUND_VARIANTS];
 
-describe('004-cv-page-FR-055: no request from /cv or the not-found page goes to another site, and any is named', () => {
+describe('PAGE-055: no request from /cv or the not-found page goes to another site, and any is named', () => {
   test('other-sites/ fails naming both full addresses on both pages, and the service worker request', async () => {
     const report = await runCheck(fixture('other-sites'), { parts: ['other-sites'] });
     const lines = report.problems.map(renderProblem);
@@ -37,7 +37,7 @@ describe('004-cv-page-FR-055: no request from /cv or the not-found page goes to 
   });
 });
 
-describe('004-cv-page-FR-016: every page loads everything it uses from the site itself', () => {
+describe('PAGE-016: every page loads everything it uses from the site itself', () => {
   test("a data: address is the page's own, and passes", async () => {
     const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>x</title><link rel="icon" href="data:,"></head><body><main><img alt="dot" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></main></body></html>';
     const root = siteProject({ 'packages/web/dist/site/cv.html': html });
@@ -46,7 +46,7 @@ describe('004-cv-page-FR-016: every page loads everything it uses from the site 
   });
 });
 
-describe('005-os-shell-FR-054: the shell loads everything it uses from the site itself', () => {
+describe('SHELL-054: the shell loads everything it uses from the site itself', () => {
   test('on the real build nothing from / goes to another site, while loading or opening the CV app, in either shell', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['other-sites'] });
     expect(report.problems).toEqual([]);
@@ -63,7 +63,7 @@ describe('005-os-shell-FR-054: the shell loads everything it uses from the site 
   });
 });
 
-describe('006-terminal-FR-038: the Terminal loads nothing from another site while it opens and every command runs', () => {
+describe('TERM-038: the Terminal loads nothing from another site while it opens and every command runs', () => {
   test("on the real build the Terminal passes in both shells, with every command help lists and the terminal part's added lines", async () => {
     const report = await runCheck(realSiteProject(), { parts: ['other-sites'] });
     expect(report.results.filter((result) => !result.variant.includes('-specs/') && (result.variant.includes('terminal') || result.variant.includes('pocket'))).map(({ variant, status }) => `${variant} ${status}`)).toEqual(['desktop/terminal-open/1440px pass', 'mobile/pocket/375px pass']);
@@ -90,7 +90,7 @@ describe('006-terminal-FR-038: the Terminal loads nothing from another site whil
     });
     const report = await runCheck(root, { parts: ['other-sites'] });
     // A dedicated worker's request is the page's to Playwright. The worker
-    // warms up whenever the Terminal opens, so 007's Terminal spec views,
+    // warms up whenever the Terminal opens, so the inspector's Terminal spec views,
     // which open it first, record the request too.
     expect(report.problems.map(renderProblem)).toEqual([
       `other-sites / desktop/terminal-open/1440px other-site-request ${address}: requested by the page`,
@@ -101,7 +101,7 @@ describe('006-terminal-FR-038: the Terminal loads nothing from another site whil
   });
 });
 
-describe('007-requirement-inspector-FR-028: nothing goes to another site while any spec view shows, in either shell', () => {
+describe('INSPECT-028: nothing goes to another site while any spec view shows, in either shell', () => {
   test('on the real build every spec view is recorded, with What\'s this? open, and passes', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['other-sites'] });
     expect(report.results.filter((result) => result.variant.includes('-specs/')).map(({ variant, status }) => `${variant} ${status}`)).toEqual(SPEC_VARIANTS.map((variant) => `${variant} pass`));
@@ -115,7 +115,7 @@ describe('007-requirement-inspector-FR-028: nothing goes to another site while a
   });
 });
 
-describe("008-typescript-playground-FR-076: nothing of the Playground's own goes to another site", () => {
+describe("PLAY-076: nothing of the Playground's own goes to another site", () => {
   test('on the real build the download, a run, sharing and the phone screen are recorded and pass', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['other-sites'] });
     expect(report.results.filter((result) => PLAYGROUND_VARIANTS.includes(result.variant)).map(({ variant, status }) => `${variant} ${status}`)).toEqual(PLAYGROUND_VARIANTS.map((variant) => `${variant} pass`));

@@ -1,4 +1,4 @@
-// Uncaught errors (spec US2): a throw at the top, in a timer, and an
+// Uncaught errors: a throw at the top, in a timer, and an
 // unhandled rejection each log their name, message and the code's line,
 // which moves the cursor there; other timers go on; the end counts them.
 import { describe, expect, test, vi } from 'vitest';
@@ -20,7 +20,7 @@ const CODE = [
   'fail();',
 ].join('\n');
 
-describe('008-typescript-playground-FR-035: uncaught errors are logged with their line, and the run goes on', () => {
+describe('PLAY-035: uncaught errors are logged with their line, and the run goes on', () => {
   test('a throw at the top, in a timer and an unhandled rejection each log name, message and line', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, CODE);
@@ -57,7 +57,7 @@ describe('008-typescript-playground-FR-035: uncaught errors are logged with thei
   });
 });
 
-describe("008-typescript-playground-FR-035: an error thrown through the runtime's wrappers has the visitor's line", () => {
+describe("PLAY-035: an error thrown through the runtime's wrappers has the visitor's line", () => {
   test('new WebSocket with a bad address logs its line in the code', async () => {
     const page = await openPlaygroundPage();
     const code = 'console.log("before");\nnew WebSocket("not a url");';
@@ -71,7 +71,7 @@ describe("008-typescript-playground-FR-035: an error thrown through the runtime'
   });
 });
 
-describe("008-typescript-playground-FR-035: JavaScript the browser refuses says so, with the browser's message and line", () => {
+describe("PLAY-035: JavaScript the browser refuses says so, with the browser's message and line", () => {
   test.each([
     ['a syntax error', 'console.log("a");\nconst x = ;', 2, 1],
     ['a name declared twice', 'const a = 1;\nconst a = 2;', 2, 2],
@@ -103,7 +103,7 @@ describe("008-typescript-playground-FR-035: JavaScript the browser refuses says 
 
 // The browser reports a rejection in a task of its own: a run with nothing
 // else pending used to end first, and log nothing.
-describe('008-typescript-playground-FR-035: a rejection with nothing else pending is still reported', () => {
+describe('PLAY-035: a rejection with nothing else pending is still reported', () => {
   test.each([
     ['Promise.reject', 'Promise.reject(new Error("boom"));'],
     ['an async function', 'async function f() {\n  throw new Error("boom");\n}\nf();'],
@@ -133,7 +133,7 @@ describe('008-typescript-playground-FR-035: a rejection with nothing else pendin
   });
 });
 
-describe("008-typescript-playground-FR-035: a thrown value that isn't an Error has its line where the browser knows it", () => {
+describe("PLAY-035: a thrown value that isn't an Error has its line where the browser knows it", () => {
   test('in a timer it has its line; in the code\'s async body and a rejection with no stack it has none', async () => {
     const page = await openPlaygroundPage();
     const code = 'setTimeout(() => {\n  throw "in a timer";\n}, 1);\nPromise.reject("rejected");\nthrow "at the top";';
@@ -154,7 +154,7 @@ describe("008-typescript-playground-FR-035: a thrown value that isn't an Error h
   });
 });
 
-describe('008-typescript-playground-FR-035: a rejection of a promise the runtime counts is the code\'s to handle', () => {
+describe('PLAY-035: a rejection of a promise the runtime counts is the code\'s to handle', () => {
   const start = async (code: string) => {
     const page = await openPlaygroundPage();
     await setCode(page, code);
@@ -184,7 +184,7 @@ describe('008-typescript-playground-FR-035: a rejection of a promise the runtime
   });
 });
 
-describe('008-typescript-playground-FR-035: a #! line keeps the lines of what follows', () => {
+describe('PLAY-035: a #! line keeps the lines of what follows', () => {
   test("a throw after a #! line has the code's line, with no page error", async () => {
     const page = await openPlaygroundPage();
     const pageErrors: string[] = [];

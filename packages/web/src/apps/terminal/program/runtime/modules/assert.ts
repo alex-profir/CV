@@ -1,4 +1,4 @@
-// `assert` and `assert/strict` (009 contracts/node-api.md). Its messages hold for
+// `assert` and `assert/strict` (terminal-node contracts/node-api.md). Its messages hold for
 // the common forms; a deep difference's lines are simpler than Node's (Known
 // differences).
 import { inspect } from 'node-inspect-extracted';

@@ -1,4 +1,4 @@
-// TerminalFs (006 research R28, data-model.md Terminal file system): the CV's
+// TerminalFs (terminal research R28, terminal data-model.md Terminal file system): the CV's
 // tree as protected files in the home folder, the layout the shell needs,
 // and room for the visitor's own files.
 import { describe, expect, test } from 'vitest';
@@ -24,7 +24,7 @@ const rejects = async (action: Promise<unknown>, message: string) => {
 
 const BUILT = ['cv.json', 'about', 'contact', 'work', 'projects', 'skills', 'education', 'languages', 'interests', 'readme', 'specs'];
 
-describe('006-terminal-FR-045: the file system’s layout and paths', () => {
+describe('TERM-045: the file system’s layout and paths', () => {
   test('home is /home/guest; / holds bin dev home tmp usr, and no /proc', async () => {
     const fs = withShell();
     expect((await fs.readdir('/')).sort()).toEqual(['bin', 'dev', 'home', 'tmp', 'usr']);
@@ -52,7 +52,7 @@ describe('006-terminal-FR-045: the file system’s layout and paths', () => {
   });
 });
 
-describe('006-terminal-FR-043: the home folder lists the built entries in the design’s order, then the visitor’s', () => {
+describe('TERM-043: the home folder lists the built entries in the design’s order, then the visitor’s', () => {
   test('readdir of /home/guest', async () => {
     const fs = withShell();
     expect(await fs.readdir('/home/guest')).toEqual(BUILT);
@@ -70,7 +70,7 @@ describe('006-terminal-FR-043: the home folder lists the built entries in the de
   });
 });
 
-describe('006-terminal-FR-049: protected paths refuse every write and change nothing', () => {
+describe('TERM-049: protected paths refuse every write and change nothing', () => {
   const PROTECTED = ['/home/guest/about', '/home/guest/work', '/home/guest/work/x', '/', '/home', '/home/x', '/bin', '/bin/x', '/usr', '/usr/bin/x', '/dev', '/dev/zero'];
 
   test('writeFile, appendFile, mkdir, rm, cp and mv onto, out of or into a protected path', async () => {
@@ -97,7 +97,7 @@ describe('006-terminal-FR-049: protected paths refuse every write and change not
     expect(await fs.readFile('/home/guest/about')).toBe(before);
     expect(await fs.readdir('/home/guest')).toEqual([...BUILT, 'mine']);
     // Writing to the output by name keeps nothing in the tree: the command's
-    // own output gets it (T332).
+    // own output gets it.
     await fs.writeFile('/dev/stdout', 'out');
     await fs.appendFile('/dev/fd/2', 'err');
     expect(fs.takeStreamed()).toEqual({ stdout: 'out', stderr: 'err' });
@@ -135,7 +135,7 @@ describe('006-terminal-FR-049: protected paths refuse every write and change not
   });
 });
 
-describe('006-terminal-FR-073: the visitor’s files, within 1 MB', () => {
+describe('TERM-073: the visitor’s files, within 1 MB', () => {
   test('writes work in home, in a visitor’s folder and in /tmp', async () => {
     const fs = withShell();
     await fs.writeFile('/home/guest/a', 'a');
@@ -160,7 +160,7 @@ describe('006-terminal-FR-073: the visitor’s files, within 1 MB', () => {
     expect(await fs.visitorBytes()).toBe(QUOTA);
   });
 
-  test('a write into a missing folder is refused with No such file or directory (research G6)', async () => {
+  test('a write into a missing folder is refused with No such file or directory (terminal research G6)', async () => {
     const fs = withShell();
     await rejects(fs.writeFile('/home/guest/nope/x', 'x'), 'No such file or directory');
     await rejects(fs.writeFile('/nope/x', 'x'), 'No such file or directory');
@@ -197,7 +197,7 @@ describe('006-terminal-FR-073: the visitor’s files, within 1 MB', () => {
   });
 });
 
-describe('006-terminal-FR-049: whole command lines on protected paths', () => {
+describe('TERM-049: whole command lines on protected paths', () => {
   // Every kind of protected path: a built file, a built folder, a file in a
   // built folder (there and new), a system path, the root's folders, and a
   // built name typed in other capitals.
@@ -228,7 +228,7 @@ describe('006-terminal-FR-049: whole command lines on protected paths', () => {
     ['echo hi > /usr/bin/x', 'bash: /usr/bin/x: Permission denied'],
     ['echo hi >> about', 'bash: about: Permission denied'],
     [`echo hi >> ${WORK_FILE}`, `bash: ${WORK_FILE}: Permission denied`],
-    // just-bash's own `tee` says "No such file or directory" (research G5);
+    // just-bash's own `tee` says "No such file or directory" (terminal research G5);
     // the wrapper gives bash's reason.
     ['echo hi | tee about', 'tee: about: Permission denied'],
     ['echo hi | tee work/x', 'tee: work/x: Permission denied'],
@@ -248,14 +248,14 @@ describe('006-terminal-FR-049: whole command lines on protected paths', () => {
     expect((await runLine(shell, 'ls work')).stdout).toBe('fixture-work-company\n');
   });
 
-  test('a refused write keeps what the line printed before and after it (research G1)', async () => {
+  test('a refused write keeps what the line printed before and after it (terminal research G1)', async () => {
     const result = await runLine(shellFor('every-field'), 'echo a; echo hi > about; echo b');
     expect(result.stdout).toBe('a\nb\n');
     expect(result.stderr).toBe('bash: about: Permission denied\n');
     expect(result.status).toBe(0);
   });
 
-  // Each fails only its command, with status 1, and the line goes on (research G1).
+  // Each fails only its command, with status 1, and the line goes on (terminal research G1).
   test.each([
     ['a target from an expansion', 'echo before; f=about; echo x > $f; echo $?; echo after', 'before\n1\nafter\n', 'bash: about: Permission denied\n'],
     ['a target after a cd', 'cd work; echo before; echo x > y; echo $?; echo after', 'before\n1\nafter\n', 'bash: y: Permission denied\n'],
@@ -330,7 +330,7 @@ describe('006-terminal-FR-049: whole command lines on protected paths', () => {
     const shell = shellFor('every-field');
     const DUMP = 'for f in $(find / -path /tmp -prune -o -print); do echo "$f"; [ -f "$f" ] && cat "$f"; done';
     const before = (await runLine(shell, DUMP)).stdout;
-    // One line per command of FR-068, on protected paths, writing where it can.
+    // One line per command of TERM-068, on protected paths, writing where it can.
     const lines = [
       `awk '{print > "about"}' skills`, 'basename about > about', 'cp skills about', 'cut -c1 about > about', 'date > about', 'diff about contact > contact', 'dirname work > work/x', 'echo hi > about', 'env >> about',
       'false > about', 'find ~ -name about -delete', 'find ~/work -type f -delete', 'grep -r a ~ > about', 'head about > skills', 'mkdir work/x', 'mv work jobs', 'printf x > about', 'rm -rf ~',
@@ -342,7 +342,7 @@ describe('006-terminal-FR-049: whole command lines on protected paths', () => {
   });
 });
 
-describe('006-terminal-FR-049: ls -l shows who owns what', () => {
+describe('TERM-049: ls -l shows who owns what', () => {
   // Mode, links, owner, group, size, date, name.
   const fields = (line: string) => /^(\S{10}) +\d+ (\S+) +(\S+) +\d+ .+ (\S+)$/.exec(line)?.slice(1);
 
@@ -375,7 +375,7 @@ describe('006-terminal-FR-049: ls -l shows who owns what', () => {
   });
 });
 
-describe('006-terminal-FR-073 and 006-terminal-FR-068: a file’s bytes as written', () => {
+describe('TERM-073 and TERM-068: a file’s bytes as written', () => {
   test('printf and echo -e write a byte that isn’t UTF-8 as one byte, to a file and through a pipe', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'printf "\\xff\\xfe" > bin; wc -c bin')).stdout).toBe('2 bin\n');
@@ -399,7 +399,7 @@ describe('006-terminal-FR-073 and 006-terminal-FR-068: a file’s bytes as writt
   });
 });
 
-describe('010-files-app-FR-040: the page’s files reach the worker, with their times', () => {
+describe('FILES-040: the page’s files reach the worker, with their times', () => {
   // 2026-01-02 and 2025-03-04, noon UTC: far from any test's clock.
   const JAN = Date.UTC(2026, 0, 2, 12);
   const MAR = Date.UTC(2025, 2, 4, 12);

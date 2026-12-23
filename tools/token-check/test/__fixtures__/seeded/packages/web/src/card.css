@@ -1,4 +1,4 @@
-/* Seeded cases for the token check (SC-001). Comments are never read, so
+/* Seeded cases for the token check (TOKENS-034). Comments are never read, so
    #1a1a1a and 12px here report nothing. */
 .card {
   color: var(--token-color-text-primray);

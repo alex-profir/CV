@@ -1,4 +1,4 @@
-// Parity with bash (006 SC-014, research R38): the Terminal's file system
+// Parity with bash (TERM-083, terminal research R38): the Terminal's file system
 // for the real CV, written to a temporary folder, and the same command
 // lines run in the shell adapter and in real bash with GNU tools, from that
 // folder as HOME. Each line's stdout, stderr and status must be the same,
@@ -31,13 +31,13 @@ function requireGnu() {
   if (missing !== null) throw new Error(`the bash parity test needs bash 5 and the GNU tools: ${missing}. On macOS: ${INSTALL}.`);
 }
 
-// The lines, each covering a feature of FR-067 or a command of FR-068. None
+// The lines, each covering a feature of TERM-067 or a command of TERM-068. None
 // depends on stdout and stderr interleaving (G3), on jq's errors (G12), on
-// a protected file's owner or mode (FR-049), or on capitals in a name
-// (FR-045). `ls` and `grep -r` list in their own orders, so a listing is
+// a protected file's owner or mode (TERM-049), or on capitals in a name
+// (TERM-045). `ls` and `grep -r` list in their own orders, so a listing is
 // counted or sorted.
 const LINES: readonly string[] = [
-  // T399: the site's own jq, compared with jq itself (research R53).
+  // The site's own jq, compared with jq itself (terminal research R53).
   "jq -nc '.a=1,(.a|=2),(.a//=3),(.a+=1)'",
   "jq -nc '{}|.a.b=1'",
   "jq -nc '{a:1}|.a|=empty'",
@@ -86,7 +86,7 @@ const LINES: readonly string[] = [
   "jq -ne empty; echo $?",
   "jq -e . <<< 1; echo $?",
   "printf '1 \"a\" 2' | jq '.+1' 2> /dev/null; echo $?",
-  // T376: jq finds its filter by its place.
+  // Jq finds its filter by its place.
   'jq -c . cv.json | wc -l',
   'cat cv.json | jq -c . | wc -l',
   'jq -r . <<< \'"a"\'',
@@ -98,7 +98,7 @@ const LINES: readonly string[] = [
   'jq --arg x y . <<< 1',
   'jq -c .. <<< 1',
   'jq --arg x . \'$x\' -n',
-  // T378: a final slash names a folder.
+  // A final slash names a folder.
   'cp about nope/; echo $?',
   'touch f; mv f nope/; echo $?; ls f; rm f',
   'echo x > nope/; echo $?',
@@ -109,7 +109,7 @@ const LINES: readonly string[] = [
   'touch f; cp f/ x; echo $?; rm f',
   'touch f; echo x > f/; echo $?; rm f',
   'mkdir d; touch d/; cp about d/; ls d; rm -r d',
-  // T382: a filter that starts with `-`, and jq's own options.
+  // A filter that starts with `-`, and jq's own options.
   'jq -n \'-1\'',
   'jq -nc \'-1|floor\'',
   'jq -n \'-(1)\'',
@@ -117,7 +117,7 @@ const LINES: readonly string[] = [
   'jq -Z .; echo $?',
   'jq --zzz .; echo $?',
   'jq -e empty <<< 1; echo $?',
-  // T384: `head`'s and `tail`'s numbers.
+  // `head`'s and `tail`'s numbers.
   'head -n 1k about | wc -l',
   'head -n 1K about | wc -l',
   'head -n 1M about | wc -l',
@@ -135,7 +135,7 @@ const LINES: readonly string[] = [
   'tail -c -2 about | wc -c',
   'head -n -1 about | wc -l',
   'tail -n +2 about | wc -l',
-  // T385: an empty operand.
+  // An empty operand.
   'ls \'\'; echo $?',
   'ls \'\' work | wc -l',
   'cd \'\'; echo $?; pwd',
@@ -146,7 +146,7 @@ const LINES: readonly string[] = [
   'wc \'\'; echo $?',
   'cp \'\' x; echo $?',
   'mv \'\' x; echo $?',
-  // T386: `--` ends the options.
+  // `--` ends the options.
   'head -- about | wc -l',
   'tail -- about | wc -l',
   'sed -- 1p about | wc -l',
@@ -171,7 +171,7 @@ const LINES: readonly string[] = [
   'dirname a/',
   'dirname /',
   'dirname \'\'',
-  // T387: GNU's long forms.
+  // GNU's long forms.
   'head --lines 1 about | wc -l',
   'tail --lines 1 about | wc -l',
   'grep --max-count 1 a about | wc -l',
@@ -190,7 +190,7 @@ const LINES: readonly string[] = [
   'grep --regexp=A about | wc -l',
   'head --bytes; echo $?',
   'head --quiet=1 about; echo $?',
-  // T388: what `--help` doesn't list.
+  // What `--help` doesn't list.
   'tree -Z; echo $?',
   'xargs -Z </dev/null; echo $?',
   'basename -Z a; echo $?',
@@ -201,7 +201,7 @@ const LINES: readonly string[] = [
   'env --zzz; echo $?',
   'grep --zzz a about; echo $?',
   'diff --zzz a b; echo $?',
-  // T390: case changes.
+  // Case changes.
   'a=(x y); echo "${a[@]^}"',
   'a=(x y); echo "${a[*]^}"',
   'set -- ab cd; echo "${@^}"',
@@ -211,7 +211,7 @@ const LINES: readonly string[] = [
   'x=abc; echo ${x^^b}',
   'x=aXc; echo ${x,X} ${x,a}',
   'a=(ab cd); echo ${a[@]^^}',
-  // T391: `mapfile`'s options.
+  // `mapfile`'s options.
   'mapfile -n1 a < about; echo ${#a[@]}',
   'mapfile -s1 a < about; echo ${#a[@]}',
   'mapfile -O2 a <<< x; echo ${!a[@]}',
@@ -221,11 +221,11 @@ const LINES: readonly string[] = [
   'mapfile -C echo -c2 a < about',
   'mapfile -t a < about; echo ${#a[@]}',
   'readarray -n1 b < about; echo ${#b[@]}',
-  // T392: `compgen`.
+  // `compgen`.
   'compgen -A function; echo $?',
   'f() { :; }; compgen -A function; echo $?',
   'compopt; echo $?',
-  // T394: `printf` counts bytes.
+  // `printf` counts bytes.
   'printf \'%6s|\' ș',
   'printf \'%-6s|\' ș',
   'x=$(printf \'%5s\' ș); echo "[$x]"',
@@ -233,7 +233,7 @@ const LINES: readonly string[] = [
   'printf \'%c\\n\' ș | wc -c',
   'printf \'%s\\n\' ș',
   'printf \'ș%3d\\n\' 5',
-  // T395: `date -d`.
+  // `date -d`.
   'date -u -d \'2020-01-31 +1 month\' +%F',
   'date -u -d \'2020-01-01 next day\' +%F',
   'date -u -d \'2020-01-01 12:00:00 +0200\' +%T',
@@ -242,7 +242,7 @@ const LINES: readonly string[] = [
   'date -u -d @0 \'+%:z %::z %z\'',
   'date -u -d \'2020-03-01 -1 day\' +%F',
   'date -u -d \'2020-01-01 last week\' +%F',
-  // T396: GNU's differences left.
+  // GNU's differences left.
   'mkdir work; echo $?',
   'mkdir about; echo $?',
   'mkdir -p about; echo $?',
@@ -257,7 +257,7 @@ const LINES: readonly string[] = [
   'uniq -ic <<< $\'a\\nA\\nÉ\\né\'',
   'tr \'[a*2]\' x <<< a',
   'tr \'[a*]\' x <<< a; echo $?',
-  // T397: the shell's differences left.
+  // The shell's differences left.
   'echo $((0x))',
   'echo $((0x1f))',
   'echo $((0b)); echo $?',
@@ -274,7 +274,7 @@ const LINES: readonly string[] = [
   'shopt -s globstar; mkdir -p d/e; echo d/**/; rm -r d',
   'shopt -s globstar; mkdir -p d/e; for i in d/**/; do echo $i; done; rm -r d',
   'shopt -s globstar; echo nope/**/',
-  // T361: a double-quoted word after `"$name"`.
+  // A double-quoted word after `"$name"`.
   'x=a; echo "$x""y"',
   'echo "$HOME""y"',
   'x=a; echo "a$x""y"',
@@ -289,11 +289,11 @@ const LINES: readonly string[] = [
   'x=a; echo "$(echo "$x""y")"',
   'x=a; echo "$x""y$x""z"',
   'echo "$""y"',
-  // T362: `for` with no `in`.
+  // `for` with no `in`.
   "set -- 'a b' c; for a; do echo [$a]; done",
   "set -- 'a b' c; for a do echo [$a]; done",
   "f() { for a; do echo [$a]; done; }; f 'x y' z",
-  // T363: `find -exec … \;` as a test.
+  // `find -exec … \;` as a test.
   'find . -maxdepth 1 -type f -exec grep -q Alex {} \\; -print | sort',
   'find . -maxdepth 1 -name about -exec false \\; -print; echo $?',
   'find . -maxdepth 1 -name about ! -exec false \\; -print; echo $?',
@@ -302,7 +302,7 @@ const LINES: readonly string[] = [
   'find . -maxdepth 1 \\( -name about -o -name skills \\) -exec echo {} \\; -print | sort',
   'find nope -exec echo {} \\; ; echo $?',
   'find . -maxdepth 1 -name about -exec false {} + ; echo $?',
-  // T364: `-` as a file, and a program that opens none.
+  // `-` as a file, and a program that opens none.
   'head - < about',
   'head -c 2 - < about',
   'tail - < about',
@@ -313,7 +313,7 @@ const LINES: readonly string[] = [
   "awk 'BEGIN{print ARGV[1]}' nope",
   "awk 'BEGIN{exit}' nope; echo $?",
   "awk 'END{print NR}' nope; echo $?",
-  // T365: a folder given as a file.
+  // A folder given as a file.
   'mkdir d; head d; echo $?; rm -r d',
   'mkdir d; head d about; echo $?; rm -r d',
   'mkdir d; tail d; echo $?; rm -r d',
@@ -330,7 +330,7 @@ const LINES: readonly string[] = [
   'mkdir d; cat < d; echo $?; rm -r d',
   'mkdir d; wc < d; echo $?; rm -r d',
   'mkdir d; read x < d; echo $?; rm -r d',
-  // T366: `diff` of folders.
+  // `diff` of folders.
   'mkdir p q; diff p q; echo $?; rm -r p q',
   'mkdir p q; touch p/f; diff p q; echo $?; rm -r p q',
   'mkdir p q; echo a > p/f; echo b > q/f; diff p q; echo $?; rm -r p q',
@@ -339,7 +339,7 @@ const LINES: readonly string[] = [
   'mkdir p; echo a > f; diff f p; echo $?; rm -r p f',
   'mkdir p; echo a > f; cp f p/f; diff f p; echo $?; rm -r p f',
   'diff about about - < about; echo $?',
-  // T367: how many, and what comes out empty.
+  // How many, and what comes out empty.
   "set -- 'a b' c; echo ${#@} ${#*}",
   'f() { echo ${#@}; }; f a b c',
   "a=(a b c); printf '[%s]' ${a[@]#a}",
@@ -349,7 +349,7 @@ const LINES: readonly string[] = [
   "set -- a b; printf '[%s]' ${@#a}; echo",
   'a=(a b); for i in ${a[@]#a}; do echo [$i]; done',
   'a=(a b); b=(${a[@]#a}); echo ${#b[@]}',
-  // T368: what ran before an arithmetic error.
+  // What ran before an arithmetic error.
   'echo a; echo $((1.5)); echo b',
   'x=$((1.5)); echo b',
   'echo $((1.5)); echo $?',
@@ -360,7 +360,7 @@ const LINES: readonly string[] = [
   'let 1.5; echo $?',
   'x=1; echo $((x.5)); echo b',
   'echo $((09)); echo b',
-  // T369: `mv` and `cp`.
+  // `mv` and `cp`.
   'mkdir f; mkdir -p g/f; touch g/f/x; mv f g; echo $?; ls -d f; rm -r f g',
   'mkdir f; mkdir -p g/f; mv f g; echo $?; ls g; rm -r g',
   'touch f; mkdir -p g/f; mv f g; echo $?; rm -r f g',
@@ -373,7 +373,7 @@ const LINES: readonly string[] = [
   'mkdir -p d/x; mv d d/x; echo $?; rm -r d',
   'mkdir d; mv d d; echo $?; rm -r d',
   "mkdir ''; echo $?",
-  // T370: `tree`'s lines and count.
+  // `tree`'s lines and count.
   'tree | head -5',
   'tree | tail -1',
   'tree -d | tail -1',
@@ -383,13 +383,13 @@ const LINES: readonly string[] = [
   'mkdir d; tree d; rm -r d',
   'mkdir -p d/e; touch d/a d/e/b; tree d; rm -r d',
   'mkdir d; touch d/a; tree d about nope; echo $?; rm -r d',
-  // T372: `printf`'s words.
+  // `printf`'s words.
   "printf '%z\\n'; echo $?",
   "printf '%y\\n'; echo $?",
   "printf 'ab%y\\n'; echo $?",
   'printf; echo $?',
   "printf '%lld %hd\\n' 3 4",
-  // T373: the small GNU differences.
+  // The small GNU differences.
   'wc -lw about',
   'wc -l about skills cv.json',
   'wc - < about',
@@ -418,7 +418,7 @@ const LINES: readonly string[] = [
   "grep -E '(*a)' about | wc -l",
   "grep -E 'x|*a' about | wc -l",
   'find . -maxdepth x; echo $?',
-  // T374: what's left of `awk` and `sed`.
+  // What's left of `awk` and `sed`.
   "awk 'BEGIN{printf \"%u\\n\",7}'",
   "awk 'BEGIN{printf \"%s %s\\n\",\"a\"}'; echo $?",
   "awk 'BEGIN{gsub(/a/,\"x\",s=\"aa\")}'; echo $?",
@@ -433,7 +433,7 @@ const LINES: readonly string[] = [
   "sed '1i\\  b' about",
   "sed '1a\\  b' about",
   "sed '1c\\  b' about",
-  // T375: the shell's small differences.
+  // The shell's small differences.
   'echo ${BASH_VERSION%%.*} ${BASH_VERSINFO[0]} ${BASH_VERSINFO[1]}',
   'SECONDS=5; echo $SECONDS',
   'cd /tmp; cd /home; echo ~-',
@@ -444,13 +444,13 @@ const LINES: readonly string[] = [
   'cd //; cd tmp; pwd; echo $OLDPWD',
   'mkdir -p d/e; touch d/e/f d/g d/.h; shopt -s globstar; echo d/**; ls d/**; echo d/**/f; shopt -s dotglob; echo d/**; for i in d/**; do echo "<$i>"; done; x=d; echo $x/**; echo nope/**; shopt -s nullglob; echo nope/**; rm -r d',
   'shopt -s globstar; echo ** | wc -w',
-  // T346: an empty array is no stray `;`.
+  // An empty array is no stray `;`.
   'a=(); echo ok',
   'a=( ); echo ${#a[@]}',
   'declare -a c=(); echo x',
   'a=(1 2); a=(); echo done',
   'f() { local a=(); echo ${#a[@]}; }; f',
-  // T347: a command that both prints and fails, with a redirect.
+  // A command that both prints and fails, with a redirect.
   'cat about nope 2>/dev/null; echo after',
   'cat nope about 2>/dev/null | wc -l',
   'head -2 about nope 2>/dev/null; echo after',
@@ -462,7 +462,7 @@ const LINES: readonly string[] = [
   'tee nope/x < about',
   'tee nope/x < about | wc -l',
   'tee about < skills | wc -l',
-  // T348: a function's output in arithmetic.
+  // A function's output in arithmetic.
   'f() { echo 3; }; echo $(( $(f) + 1 ))',
   'f() { echo 3; }; (( $(f) == 3 )); echo $?',
   'f() { echo 3; }; y=$(( $(f) )); echo $y',
@@ -474,7 +474,7 @@ const LINES: readonly string[] = [
   'f() { echo 2; }; i=0; while (( i < $(f) )); do echo $i; i=$((i+1)); done',
   'fact() { [ $1 -le 1 ] && echo 1 && return; echo $(( $1 * $(fact $(( $1 - 1 ))) )); }; fact 5',
   'fib() { [ $1 -le 1 ] && echo $1 && return; echo $(( $(fib $(( $1 - 1 ))) + $(fib $(( $1 - 2 ))) )); }; fib 6',
-  // T349: `sort` in C.UTF-8's order, its options over it.
+  // `sort` in C.UTF-8's order, its options over it.
   "printf 'b\\nB\\na\\nA\\n_\\n1\\n' | sort",
   "printf 'b\\nB\\na\\nA\\n_\\n1\\n' | sort -r",
   "printf 'x_y\\nxa\\nxB\\n' | sort",
@@ -495,7 +495,7 @@ const LINES: readonly string[] = [
   "printf 'a\\na\\n' | sort -cu; echo $?",
   'sort work; echo $?',
   'sort about -o about; echo $?',
-  // T350: an option that takes a value, at a bundle's end.
+  // An option that takes a value, at a bundle's end.
   'sort -nk2 skills | head -1',
   "printf 'a 2\\nb 1\\nc 3\\n' | sort -rnk2",
   "printf 'a 2\\nb 1\\nc 3\\n' | sort -rk2",
@@ -516,7 +516,7 @@ const LINES: readonly string[] = [
   'sed -n -e1p about',
   'sed --expression=1q about',
   'basename -as .t a.t b.t',
-  // T351: the files that are there, when another isn't.
+  // The files that are there, when another isn't.
   'cut -c1 about nope',
   'cut -c1 nope about',
   'sed -n 1p about nope',
@@ -525,7 +525,7 @@ const LINES: readonly string[] = [
   "awk 'NR==1' about nope",
   "awk 'NR==1' nope about; echo $?",
   "awk 'END{print NR}' about nope; echo $?",
-  // T352: `cut` as GNU's.
+  // `cut` as GNU's.
   'cut -f2 about | head -1',
   "printf 'a b\\nc\\n' | cut -d' ' -f2",
   'cut -f0 about; echo $?',
@@ -546,7 +546,7 @@ const LINES: readonly string[] = [
   'cut -f1 work; echo $?',
   'sed -n 3p about | cut -c1-5',
   'sed -n 3p about | cut -b1-5 | wc -c',
-  // T353: `grep -r` with no file, and a typed `.`.
+  // `grep -r` with no file, and a typed `.`.
   'grep -r Alex | sort',
   'grep -rl Alex | sort',
   'grep -r Alex . | sort',
@@ -556,13 +556,13 @@ const LINES: readonly string[] = [
   'grep -rh Alex . | sort',
   'grep -r nothinghere; echo $?',
   'cd work; grep -rl Software .',
-  // T354: bytes, not text.
+  // Bytes, not text.
   'tail -c 110 about | head -1 | wc -c',
   'tail -c +2 about | wc -c',
   'head -c -1 about | wc -c',
   'head -c -5 about | wc -c',
   'tail -c +2 about nope 2>&1 | tail -1',
-  // T356: `tr` as GNU's, over bytes.
+  // `tr` as GNU's, over bytes.
   "printf 'a\\0b\\0' | tr '\\0' '\\n'",
   "printf 'a\\0b\\0' | tr '\\000' '\\n'",
   "printf 'a\\0b\\0' | tr -d '\\0' | wc -c",
@@ -591,7 +591,7 @@ const LINES: readonly string[] = [
   "tr ab '[x*][y*]'; echo $?",
   "tr ab '[x*a]'; echo $?",
   'tr --bogus; echo $?',
-  // T358: `awk`'s array lengths, `system` and the rest.
+  // `awk`'s array lengths, `system` and the rest.
   "awk 'BEGIN{a[1]=1;a[2]=2;delete a[1];print length(a)}'",
   "awk 'BEGIN{split(\"a b c\",t);delete t[1];print length(t)}'",
   "awk 'BEGIN{a[\"x\"]=1;a[\"y\"]=2;for(k in a)n++;delete a[\"x\"];print length(a)}'",
@@ -602,7 +602,7 @@ const LINES: readonly string[] = [
   "awk 'BEGIN{print strftime(\"%Y-%m-%d\",86400,1)}'",
   "awk 'BEGIN{a[1]=\"b\";a[2]=\"a\";n=asort(a);print n,a[1],a[2]}'",
   "awk 'BEGIN{a[1]=\"b\";a[2]=\"a\";n=asort(a,z);print n,z[1],z[2],a[1]}'",
-  // T359: `jq`'s `-j` and `-a`.
+  // `jq`'s `-j` and `-a`.
   'jq -j .basics.name cv.json',
   "jq -a -n '\"é\"'",
   "jq -n -r -a '\"é\"'",
@@ -610,7 +610,7 @@ const LINES: readonly string[] = [
   "jq -n -j '1,\"a\",[1,2]'",
   "jq -n -j -c '[1,2]'",
   "jq --join-output -n '\"a\",\"b\"'",
-  // T360: the small differences.
+  // The small differences.
   'shopt -s nocaseglob; echo z*',
   'shopt -s nocaseglob; echo ABOUT*',
   'k() [[ 1 == 1 ]]; k; echo $?',
@@ -636,12 +636,12 @@ const LINES: readonly string[] = [
   'wc -lw < about',
   "printf 'q\\n' | wc -l about -",
   "printf 'q\\n' | wc about -",
-  // T331: `diff` of two process substitutions.
+  // `diff` of two process substitutions.
   'diff <(echo a) <(echo b); echo $?',
   'diff -u <(echo a) <(echo b) | wc -l',
   'diff <(cat about) <(cat skills) | wc -l',
   'diff <(echo q) <(echo q); echo $?',
-  // T332: writing to the output by name.
+  // Writing to the output by name.
   'echo a | tee /dev/stdout',
   'echo a | tee /dev/stderr',
   'echo a | tee /dev/stdout | wc -l',
@@ -651,7 +651,7 @@ const LINES: readonly string[] = [
   'cp about /dev/stdout | head -1',
   'echo a > /dev/fd/1; echo b > /dev/fd/2',
   'cat /dev/fd/0 < about | head -1',
-  // T333: `grep`'s bundled options, and its numbers.
+  // `grep`'s bundled options, and its numbers.
   "printf 'x\\ny\\nx\\n' | grep -nA1 x",
   "printf 'x\\ny\\n' | grep -nB1 y",
   "printf 'x\\ny\\nx\\n' | grep -nC1 y",
@@ -664,7 +664,7 @@ const LINES: readonly string[] = [
   'grep -m; echo $?',
   'grep -f; echo $?',
   'grep --include; echo $?',
-  // T334: `sort`'s keys, and `-u` with one.
+  // `sort`'s keys, and `-u` with one.
   "printf 'b\\n2\\n2.0\\n1\\n' | sort -nu",
   "printf 'a\\nA\\nb\\n' | sort -fu",
   'sort -k0 about; echo $?',
@@ -673,7 +673,7 @@ const LINES: readonly string[] = [
   'sort -k 1,x about; echo $?',
   'sort -t ab about; echo $?',
   'sort -c -o x about; echo $?',
-  // T335: `find`'s actions and tests.
+  // `find`'s actions and tests.
   'find . -name about -exec echo a{}b \\;; echo $?',
   'find . -name about -exec echo {}{} \\;',
   'find . -name about -exec false \\;; echo $?',
@@ -683,7 +683,7 @@ const LINES: readonly string[] = [
   'find . -size x; echo $?',
   'find . -perm x; echo $?',
   'find . -a -name about; echo $?',
-  // T338: `xargs`' wrong uses.
+  // `xargs`' wrong uses.
   'xargs -n </dev/null; echo $?',
   'xargs -d </dev/null; echo $?',
   'xargs -P </dev/null; echo $?',
@@ -691,7 +691,7 @@ const LINES: readonly string[] = [
   'xargs -n x </dev/null; echo $?',
   'xargs -P x </dev/null; echo $?',
   'echo a | xargs -n 2 -I{} echo {}',
-  // T339: missing and bad arguments.
+  // Missing and bad arguments.
   'head -n; echo $?',
   'tail -c; echo $?',
   'seq -s; echo $?',
@@ -702,7 +702,7 @@ const LINES: readonly string[] = [
   'date -u +',
   'sed -f nope about; echo $?',
   'ls --color=bad; echo $?',
-  // T341: the builtins' errors.
+  // The builtins' errors.
   '[ a b ]; echo $?',
   '[ a = ]; echo $?',
   '[ 1 -lt ]; echo $?',
@@ -719,23 +719,23 @@ const LINES: readonly string[] = [
   "let '1+'; echo $?",
   'x[1+]=1; echo $?',
   'shopt -s failglob; echo zzz*; echo $?',
-  // T337: what the lists hold.
+  // What the lists hold.
   'export d; echo "[${d+set}]"; declare -p d; d=1; declare -p d',
   'export d; env | grep -c "^d="',
   'x=5; declare -p x; declare | grep -c "^x="',
   'declare -i i; i=1+; echo $?',
   'declare -i i; i=2+3; echo $i',
-  // T343: `exec` with a command.
+  // `exec` with a command.
   'exec echo a; echo after',
   'exec ls | wc -l; echo after',
   '(exec echo a; echo b); echo after',
-  // T345.
+  // `diff` of the same file, `$BASH_SUBSHELL`, and `grep -ril` in a folder.
   'diff -s about about; diff --report-identical-files about about',
   'diff work about; echo $?',
   "awk '{print FILENAME}' < about | head -1",
   'echo "$BASH_SUBSHELL $SHLVL"; (echo "$BASH_SUBSHELL $SHLVL"); echo $(echo $BASH_SUBSHELL)',
   'grep -ril rest ~/work | sort',
-  // T315, T325: no limit but FR-069's.
+  // No limit but TERM-069's.
   'echo {1..10001} | wc -w',
   'x=({1..20000}); echo ${#x[@]}',
   "printf '%s\\n' {1..12000} | wc -l",
@@ -743,14 +743,14 @@ const LINES: readonly string[] = [
   "seq 150000 | sed ':a;N;$!ba;s/\\n/,/g' | wc -c",
   'seq 1000000 | wc -l',
   'echo a; yes | head -1; echo b',
-  // T317: a glob ending in `/`.
+  // A glob ending in `/`.
   'echo */',
   'for d in */; do echo "$d"; done',
   'ls -d */',
   'ls -d w*/',
   'echo work/*/',
   'false; echo */ $?',
-  // T323: the shell language's remaining gaps.
+  // The shell language's remaining gaps.
   'x=1 echo $x',
   'echo $((2**53+1)) $((9007199254740993)) $((2**64)) $((1<<100))',
   'echo $(( (1+2)*3 )) $((7/2)) $((-7%3)) $((0x10)) $((010))',
@@ -765,7 +765,7 @@ const LINES: readonly string[] = [
   'command -v true nope >/dev/null; echo $?',
   'shopt | wc -l',
   'shopt -s nocaseglob; echo W*',
-  // T318: grep's basic regular expressions and its words.
+  // Grep's basic regular expressions and its words.
   "printf 'foo\\n' | grep 'fo\\+'",
   "printf 'foo\\n' | grep 'fo\\?'",
   "printf 'a b\\n' | grep '\\<b\\>'",
@@ -787,7 +787,7 @@ const LINES: readonly string[] = [
   "grep 'a\\{1' about",
   "printf 'a b\\n' | grep -o '\\w\\+'",
   "printf 'ab\\n' | grep '[[:alpha:]]\\+'",
-  // T319: what can be done around just-bash's awk (research R25 has the rest).
+  // What can be done around just-bash's awk (terminal research R25 has the rest).
   "printf 'x y\\n' | awk -v OFS=- '{print $1,$2}'",
   "printf 'a:b\\n' | awk -F: -v OFS=: '{ $2=\"c\" } 1'",
   "printf 'abc\\n' | awk '{print length}'",
@@ -797,7 +797,7 @@ const LINES: readonly string[] = [
   "awk 'BEGIN{print int(-1.5), int(\"3x\"), \"3x\"+0}'",
   "awk '{print}' nope",
   "awk 'BEGIN {'",
-  // T320: what can be done around just-bash's sed (research R25 has the rest).
+  // What can be done around just-bash's sed (terminal research R25 has the rest).
   "printf 'a\\n' | sed ':l;s/a/b/;T;bl'",
   "printf 'a\\n' | sed 's/z/b/;T;s/a/c/'",
   "printf 'a\\n' | sed 'a\\x'",
@@ -808,7 +808,7 @@ const LINES: readonly string[] = [
   'sed p nope',
   "printf 'a\\n' | sed 's/a'",
   "printf 'a\\n' | sed 'y/a/'",
-  // T321: `date -d` and a format's flags.
+  // `date -d` and a format's flags.
   "date -u -d '15 Jan 2020' +%F",
   "date -u -d '2020/01/15' +%F",
   "date -u -d '01/15/2020' +%F",
@@ -820,7 +820,7 @@ const LINES: readonly string[] = [
   "date -u -d '2020-01-02 1 day ago' +%F",
   "date -u -d '@1.5' +%s",
   "date -u -d '@86400' '+%-d %_d %02d %^a %#a %10Y'",
-  // T322 and T328: the other commands' listed options and wrong uses.
+  // The other commands' listed options and wrong uses.
   "printf 'a\\n' | wc",
   "printf 'a\\n' | wc -",
   "printf 'a:b:c\\n' | cut -d: -f3,1",
@@ -854,7 +854,7 @@ const LINES: readonly string[] = [
   'cut -f',
   'tr a',
   'find . -bogus',
-  // T326: a check's listings stay out of the line's output.
+  // A check's listings stay out of the line's output.
   'exec > f; echo a; exec 1>&-; echo b; rm f',
   // A refused redirect fails its command alone (research G1), however its
   // target is written.
@@ -921,7 +921,7 @@ const LINES: readonly string[] = [
   'echo $((1/0)); echo after',
   'readonly q=1; q=2; echo after',
   'cat <<EOF',
-  // A command name from an expansion (T297).
+  // A command name from an expansion.
   "x='echo hi'; $x; echo $?",
   'x="wc -l"; $x languages',
   'x="grep -c a"; echo a | $x',
@@ -930,10 +930,10 @@ const LINES: readonly string[] = [
   "x='echo *'; $x | wc -w",
   'x=; $x; echo $?',
   "x='a b'; \"$x\"; echo $?",
-  // What carries between statements (T299, T305).
+  // What carries between statements.
   'false | true; echo ${PIPESTATUS[@]}',
   'touch f; echo "$_"; echo a b > g; echo "$_"; h() { :; }; echo "$_"; cd work; echo "$_"; cd ..; rm f g',
-  // The builtins (T305).
+  // The builtins.
   'h() { echo $1; }; export -f h; h a; export -f nope; echo $?',
   'break; echo $?',
   'continue; echo $?',
@@ -950,7 +950,7 @@ const LINES: readonly string[] = [
   'cd work; echo ~+; echo ~+/x',
   'set -o',
   'set +o',
-  // Listed options (T302).
+  // Listed options.
   'xargs -n1 echo < languages | wc -l',
   'echo a b | xargs -n1',
   'echo a | xargs -I{} echo x{}y',
@@ -969,7 +969,7 @@ const LINES: readonly string[] = [
   'mkdir d; touch d/x; rm -rv d',
   'echo a > a1; cp -v a1 c1; rm a1 c1',
   "printf 'h\\303\\251llo' | tail -c5 | wc -c",
-  // A wrong use, as GNU words it (T306).
+  // A wrong use, as GNU words it.
   'cp; mv; rm; mkdir; touch; cut; tr; seq; basename; dirname; cat --bad; date --bad',
   'grep; echo $?',
   'cp a; echo $?',
@@ -1031,7 +1031,7 @@ afterAll(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-describe('006-terminal-FR-067 and 006-terminal-FR-068: the shell gives what bash with GNU tools gives (SC-014)', () => {
+describe('TERM-067 and TERM-068: the shell gives what bash with GNU tools gives (TERM-083)', () => {
   test('at least 30 lines', () => {
     expect(LINES.length).toBeGreaterThanOrEqual(30);
   });

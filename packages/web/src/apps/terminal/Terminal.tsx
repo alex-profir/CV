@@ -1,7 +1,7 @@
-// The Terminal's content (006 contracts/terminal.md Structure): the starter
+// The Terminal's content (terminal contracts/terminal.md Structure): the starter
 // chips, a run per command, and the prompt line, or the vim view in their place.
-// The session lives outside the component (research R5), so unmounting on
-// mobile Home or a shell switch keeps it (FR-021).
+// The session lives outside the component (terminal research R5), so unmounting on
+// mobile Home or a shell switch keeps it (TERM-021).
 import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import type { MouseEvent as ScreenMouseEvent, PointerEvent as ScreenPointerEvent } from 'react';
 import type { AppOs, AppProps } from '../index.ts';
@@ -29,11 +29,11 @@ const same = (a: Selected, b: Selected) =>
   a === b || (a !== null && b !== null && a.text === b.text && a.anchor === b.anchor && a.anchorOffset === b.anchorOffset && a.focus === b.focus && a.focusOffset === b.focusOffset);
 
 // What a click on the screen leaves alone: links, controls, inputs and the
-// vim view (FR-071).
+// vim view (TERM-071).
 const OWN_TARGETS = 'a, button, input, section.vim';
 
 // Runs a line as typed, in the shell worker, and does what it asks of the
-// desktop or phone shell once it has run (FR-014). Gives back whether focus
+// desktop or phone shell once it has run (TERM-014). Gives back whether focus
 // stays with the Terminal: it does until the line has run, and `open` and
 // `exit` move it then.
 export function runInShell(line: string, os: AppOs): boolean {
@@ -42,10 +42,10 @@ export function runInShell(line: string, os: AppOs): boolean {
 }
 
 // A line entered, as its heading shows it, and its output once it has run;
-// busy while it waits for the shell or runs (FR-070).
+// busy while it waits for the shell or runs (TERM-070).
 function Run({ entry, desktop, run, pending = false }: { entry: Entry; desktop: boolean; run: RunControl; pending?: boolean }) {
   return (
-    <section className="run" aria-labelledby={`run-${entry.id}`} aria-busy={pending ? 'true' : undefined} data-req="006-terminal-FR-006 006-terminal-FR-029">
+    <section className="run" aria-labelledby={`run-${entry.id}`} aria-busy={pending ? 'true' : undefined} data-req="TERM-006 TERM-029">
       <h2 className="run-command" id={`run-${entry.id}`}>
         <Prompt cwd={entry.cwd} time={desktop ? entry.time : null} />
         <span className="run-line">{entry.line}</span>
@@ -55,11 +55,11 @@ function Run({ entry, desktop, run, pending = false }: { entry: Entry; desktop: 
         // Each `data-req` is written out, as the inspector and the traceability check
         // read them from the source.
         pending ? (
-          <div className="run-output" data-req="006-terminal-FR-009 006-terminal-FR-010 006-terminal-FR-011 006-terminal-FR-018 009-terminal-node-FR-009">
+          <div className="run-output" data-req="TERM-009 TERM-010 TERM-011 TERM-018 NODE-009">
             <Output block={entry.block} run={run} />
           </div>
         ) : (
-          <div className="run-output" data-req="006-terminal-FR-009 006-terminal-FR-010 006-terminal-FR-011 006-terminal-FR-018">
+          <div className="run-output" data-req="TERM-009 TERM-010 TERM-011 TERM-018">
             <Output block={entry.block} run={run} />
           </div>
         )
@@ -79,7 +79,7 @@ export function Terminal({ os }: AppProps) {
   // A click on the output's text or empty space puts focus back in the
   // command line, without scrolling or changing its text; a drag that
   // selects text keeps its selection. On touch, the keyboard opens
-  // (FR-071, research R36).
+  // (TERM-071, terminal research R36).
   const downSelection = useRef<Selected>(null);
   const pointerDown = useCallback(() => {
     downSelection.current = selected();
@@ -105,7 +105,7 @@ export function Terminal({ os }: AppProps) {
   const run = useCallback((line: string) => runInShell(line, os), [os]);
 
   // A control or key runs its line as typed, and focus comes back to the
-  // command line, with no phone keyboard when it was tapped (FR-015).
+  // command line, with no phone keyboard when it was tapped (TERM-015).
   const runControl: RunControl = useCallback(
     (line, touch) => {
       if (run(line)) requestAnimationFrame(() => focusCommandLine(input.current, touch));
@@ -116,7 +116,7 @@ export function Terminal({ os }: AppProps) {
   const sendVim = useCallback((vimInput: VimInput) => session.vim(vimInput), []);
 
   // Select all: the Terminal's text and nothing else, with focus kept in
-  // the command line (FR-075, research R37).
+  // the command line (TERM-075, terminal research R37).
   const selectAll = useCallback(() => {
     if (screen.current !== null) document.getSelection()?.selectAllChildren(screen.current);
   }, []);
@@ -136,10 +136,10 @@ export function Terminal({ os }: AppProps) {
     return () => view.removeEventListener('keydown', keyDown);
   }, [selectAll, state.vim === null]);
 
-  // The shell starts loading the first time the Terminal opens (FR-070).
+  // The shell starts loading the first time the Terminal opens (TERM-070).
   useEffect(() => session.start(), []);
 
-  // Back from the vim view: the command line takes focus (FR-064).
+  // Back from the vim view: the command line takes focus (TERM-064).
   const vimOpen = state.vim !== null;
   const wasOpen = useRef(vimOpen);
   useEffect(() => {
@@ -148,12 +148,12 @@ export function Terminal({ os }: AppProps) {
     wasOpen.current = vimOpen;
   }, [vimOpen, focusLine]);
 
-  // The output scrolls inside the screen, never the page (research R14):
+  // The output scrolls inside the screen, never the page (terminal research R14):
   // after a run, its heading at the top of the view, as far as it goes.
   const entries = state.entries.length;
   const shown = useRef(entries);
   // A program's output follows the end of the view, unless the visitor has
-  // scrolled back, until they return to it (009 FR-041).
+  // scrolled back, until they return to it (NODE-041).
   const following = useRef(true);
   const running = state.program !== null;
   const ranProgram = useRef(running);
@@ -181,8 +181,8 @@ export function Terminal({ os }: AppProps) {
 
   // Coming back to a kept session: the scroll position it had, when the
   // screen is drawn again, and when a minimized window is shown again, as a
-  // hidden element loses its scroll position (FR-021). Not when the vim view
-  // closes: its run was just added and is scrolled to (FR-064).
+  // hidden element loses its scroll position (TERM-021). Not when the vim view
+  // closes: its run was just added and is scrolled to (TERM-064).
   const vimShown = useRef(vimOpen);
   useLayoutEffect(() => {
     const fromVim = vimShown.current && !vimOpen;
@@ -201,35 +201,35 @@ export function Terminal({ os }: AppProps) {
   }, [vimOpen, os.shell]);
 
   return (
-    <div className="terminal" data-shell-look={desktop ? 'desktop' : 'pocket'} data-shell-state={state.shell} data-req="006-terminal-FR-019 006-terminal-FR-023 006-terminal-FR-031 006-terminal-FR-032 006-terminal-FR-033 006-terminal-FR-035">
-      <h1 className="visually-hidden" data-req="006-terminal-FR-029">
+    <div className="terminal" data-shell-look={desktop ? 'desktop' : 'pocket'} data-shell-state={state.shell} data-req="TERM-019 TERM-023 TERM-031 TERM-032 TERM-033 TERM-035">
+      <h1 className="visually-hidden" data-req="TERM-029">
         {siteText.os.views.terminal}
       </h1>
       {state.vim === null ? (
-        <div ref={screen} className="terminal-screen" onPointerDown={pointerDown} onPointerUp={pointerUp} onClick={click} data-req="006-terminal-FR-071 006-terminal-FR-075 009-terminal-node-FR-041" onScroll={(event) => {
+        <div ref={screen} className="terminal-screen" onPointerDown={pointerDown} onPointerUp={pointerUp} onClick={click} data-req="TERM-071 TERM-075 NODE-041" onScroll={(event) => {
             const view = event.currentTarget;
             if (view.clientHeight === 0) return;
             following.current = view.scrollHeight - view.clientHeight - view.scrollTop < 2;
             session.saveScroll(view.scrollTop, os.shell);
           }}>
           {state.starter && (
-            <div className="starter" data-req="006-terminal-FR-005 006-terminal-FR-030">
+            <div className="starter" data-req="TERM-005 TERM-030">
               {words.starter.map((line) => (
-                <button key={line} type="button" className="command-chip" aria-label={line} onClick={(event) => runControl(line, (event.nativeEvent as PointerEvent).pointerType === 'touch')} data-req="006-terminal-FR-015 006-terminal-FR-034">
+                <button key={line} type="button" className="command-chip" aria-label={line} onClick={(event) => runControl(line, (event.nativeEvent as PointerEvent).pointerType === 'touch')} data-req="TERM-015 TERM-034">
                   {line}
                 </button>
               ))}
             </div>
           )}
           {state.shell === 'loading' && (
-            <p className="shell-loading" data-req="006-terminal-FR-070">
+            <p className="shell-loading" data-req="TERM-070">
               {words.shellLoading}
             </p>
           )}
           {state.shell === 'failed' && (
-            <p className="shell-failed" data-req="006-terminal-FR-070">
+            <p className="shell-failed" data-req="TERM-070">
               {words.shellFailed}{' '}
-              <button type="button" className="command-chip" onClick={() => session.retry()} data-req="006-terminal-FR-070">
+              <button type="button" className="command-chip" onClick={() => session.retry()} data-req="TERM-070">
                 {words.tryAgain}
               </button>
             </p>
@@ -257,7 +257,7 @@ export function Terminal({ os }: AppProps) {
       ) : (
         <VimView state={state.vim} shell={os.shell} send={sendVim} />
       )}
-      <div className="terminal-status visually-hidden" role="status" data-req="006-terminal-FR-028 006-terminal-FR-077 009-terminal-node-FR-040">
+      <div className="terminal-status visually-hidden" role="status" data-req="TERM-028 TERM-077 NODE-040">
         {state.announcement !== null && <span key={state.announcement.id}>{state.announcement.text}</span>}
       </div>
     </div>

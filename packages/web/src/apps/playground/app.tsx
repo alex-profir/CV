@@ -1,8 +1,8 @@
-// The Playground's declaration (contracts/shell.md App declaration): both
+// The Playground's declaration (playground contracts/shell.md App declaration): both
 // shells, nothing needed from the network to open (the engine downloads on
 // the first desktop open), focus into the editor once it is ready, its own
-// menu items, and the window's close ending what it showed (FR-001, FR-003,
-// FR-004, FR-046).
+// menu items, and the window's close ending what it showed (PLAY-001, PLAY-003,
+// PLAY-004, PLAY-046).
 import type { App, AppProps } from '../index.ts';
 import { siteText } from '../../site-text.ts';
 import { BestOnDesktop } from './BestOnDesktop.tsx';
@@ -20,11 +20,11 @@ import { onMac } from './text.ts';
 
 const words = siteText.playground.menu;
 
-// Whether the window shows the Playground, not its specs (FR-005): what opens
+// Whether the window shows the Playground, not its specs (PLAY-005): what opens
 // inside it can't show otherwise.
 const showing = (w: WindowId) => document.querySelector(`#os [data-view="${w}"] section.playground`) !== null;
 const canOpenPanel = (w: WindowId) => of(w).e() !== null && showing(w);
-// A popup can't open over the stuck popup, or it would wait behind it (FR-051).
+// A popup can't open over the stuck popup, or it would wait behind it (PLAY-051).
 const canOpenPopup = (w: WindowId) => showing(w) && of(w).s.get().run?.stuck !== 'shown';
 
 // A command's key, as the list of keys gives it for the visitor's system.
@@ -42,15 +42,15 @@ export const playgroundApp: App = {
   Content: (props: AppProps) => (props.os.shell === 'mobile' ? <BestOnDesktop /> : <Playground resume={props.resume} p={of(props.window)} />),
   focusOnOpen: '.playground [data-focus-home]',
   menuItems: [
-    { key: 'run', label: words.run, shortcut: keyOf('playground.run'), disabled: noEngine, run: (w) => of(w).r(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-032' },
-    { key: 'stop', label: words.stop, disabled: (w) => !of(w).g(), run: (w) => of(w).t(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-038' },
-    // The open file (010-files-app FR-050 to FR-052, design D17).
-    { key: 'open', label: words.open, shortcut: keyOf('playground.open'), separatorBefore: true, disabled: noEngine, run: (w) => of(w).fa('open'), 'data-req': '010-files-app-FR-050 010-files-app-FR-051' },
-    { key: 'save', label: words.save, shortcut: keyOf('playground.save'), disabled: noEngine, run: (w) => of(w).fa('save'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
-    { key: 'saveAs', label: words.saveAs, shortcut: keyOf('playground.saveAs'), disabled: noEngine, run: (w) => of(w).fa('saveAs'), 'data-req': '010-files-app-FR-050 010-files-app-FR-052' },
-    { key: 'examples', label: words.examples, separatorBefore: true, disabled: (w) => !canOpenPanel(w), run: (w) => openExamplesPanel(of(w).s), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-027' },
-    { key: 'options', label: words.options, disabled: (w) => !canOpenPanel(w), run: (w) => openOptionsPanel(of(w).s), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-024' },
-    { key: 'share', label: words.share, disabled: noEngine, run: (w) => void of(w).sc(), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-052' },
+    { key: 'run', label: words.run, shortcut: keyOf('playground.run'), disabled: noEngine, run: (w) => of(w).r(), 'data-req': 'PLAY-003 PLAY-032' },
+    { key: 'stop', label: words.stop, disabled: (w) => !of(w).g(), run: (w) => of(w).t(), 'data-req': 'PLAY-003 PLAY-038' },
+    // The open file (FILES-050 to FILES-052).
+    { key: 'open', label: words.open, shortcut: keyOf('playground.open'), separatorBefore: true, disabled: noEngine, run: (w) => of(w).fa('open'), 'data-req': 'FILES-050 FILES-051' },
+    { key: 'save', label: words.save, shortcut: keyOf('playground.save'), disabled: noEngine, run: (w) => of(w).fa('save'), 'data-req': 'FILES-050 FILES-052' },
+    { key: 'saveAs', label: words.saveAs, shortcut: keyOf('playground.saveAs'), disabled: noEngine, run: (w) => of(w).fa('saveAs'), 'data-req': 'FILES-050 FILES-052' },
+    { key: 'examples', label: words.examples, separatorBefore: true, disabled: (w) => !canOpenPanel(w), run: (w) => openExamplesPanel(of(w).s), 'data-req': 'PLAY-003 PLAY-027' },
+    { key: 'options', label: words.options, disabled: (w) => !canOpenPanel(w), run: (w) => openOptionsPanel(of(w).s), 'data-req': 'PLAY-003 PLAY-024' },
+    { key: 'share', label: words.share, disabled: noEngine, run: (w) => void of(w).sc(), 'data-req': 'PLAY-003 PLAY-052' },
     {
       key: 'palette',
       label: words.palette,
@@ -58,12 +58,12 @@ export const playgroundApp: App = {
       separatorBefore: true,
       disabled: (w) => !canOpenPanel(w),
       run: (w) => requestAnimationFrame(() => of(w).e()?.runCommand('editor.action.quickCommand')),
-      'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-085',
+      'data-req': 'PLAY-003 PLAY-085',
     },
-    { key: 'keys', label: words.keys, disabled: (w) => !canOpenPopup(w), run: (w) => of(w).s.update({ popup: 'keys' }), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-085' },
-    { key: 'reset', label: words.reset, separatorBefore: true, separatorAfter: true, disabled: (w) => !(canOpenPanel(w) && canOpenPopup(w)), run: (w) => of(w).s.update({ popup: 'reset' }), 'data-req': '008-typescript-playground-FR-003 008-typescript-playground-FR-080' },
+    { key: 'keys', label: words.keys, disabled: (w) => !canOpenPopup(w), run: (w) => of(w).s.update({ popup: 'keys' }), 'data-req': 'PLAY-003 PLAY-085' },
+    { key: 'reset', label: words.reset, separatorBefore: true, separatorAfter: true, disabled: (w) => !(canOpenPanel(w) && canOpenPopup(w)), run: (w) => of(w).s.update({ popup: 'reset' }), 'data-req': 'PLAY-003 PLAY-080' },
   ],
-  // A file's window with unsaved text asks first (010-files-app FR-055).
+  // A file's window with unsaved text asks first (FILES-055).
   beforeClose: (close, w) => (of(w).pf()?.ask(close, true) ? 'wait' : undefined),
   onClose: (w) => {
     of(w).cl();

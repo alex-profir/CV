@@ -1,4 +1,4 @@
-// The CV's type for the Playground's code (008 research R10): 002's
+// The CV's type for the Playground's code (playground research R10): content's
 // generated shape of the CV document, `packages/content/src/shape.generated.ts`,
 // turned at build time into a declaration file where every exported
 // interface is global and `cv` is declared, served to the Playground's

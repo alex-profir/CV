@@ -1,9 +1,9 @@
-// The moving wallpaper's two balls (012-settings contracts/wallpaper.md The
-// physics, research R11), with the constants the owner signed with the
-// prototype (T001, design/prototype/src/physics.js). Pure: no DOM, no GPU.
+// The moving wallpaper's two balls (settings contracts/wallpaper.md The
+// physics, settings research R11), with the constants the owner signed
+// (design/settings/review.md). Pure: no DOM, no GPU.
 //
 // Ball a has the position p; ball b is its mirror about the centre,
-// b = centre * 2 - a, so the two offsets always sum to zero (FR-031) and a
+// b = centre * 2 - a, so the two offsets always sum to zero (SETTINGS-031) and a
 // push on either moves both. Lengths are CSS px; the constants are in
 // shorter sides (S) of the screen.
 export type Vec2 = { x: number; y: number };
@@ -13,17 +13,17 @@ export type Input = { pointers: readonly Pointer[] };
 export type Body = { world: World; p: Vec2; v: Vec2; t: number; pointers: Map<number, Vec2> };
 
 export const CONSTANTS = {
-  speed: 0.2, // speed cap, S per second (FR-033's ceiling is 0.25)
-  keepOut: 0.12, // keep-out radius, S (FR-035: at least 0.10)
+  speed: 0.2, // speed cap, S per second (SETTINGS-033's ceiling is 0.25)
+  keepOut: 0.12, // keep-out radius, S (SETTINGS-035: at least 0.10)
   drift: 0.035, // ambient drift, S per second (at most 0.05)
-  restitution: 0.6, // walls and the keep-out zone (FR-036)
+  restitution: 0.6, // walls and the keep-out zone (SETTINGS-036)
   tau: 1.6, // water damping's time constant, s
   reach: 0.35, // a pointer's reach, S
   push: 0.2, // the speed a pointer gives at touching distance, S per second
   lag: 0.35, // a pointer's low-pass, s
   margin: 0.06, // a ball's centre stays this far inside the screen, S
   maxStep: 0.05, // the longest step, s, so a late frame is not a jump
-  // The halt when the movement is turned off (FR-042): the same water with
+  // The halt when the movement is turned off (SETTINGS-042): the same water with
   // no drift and no push, its time constant shortened so the speed falls
   // from the cap to `rest` within `within` s (1.6 s would take 7.4 s).
   halt: 0.35, // s
@@ -32,12 +32,12 @@ export const CONSTANTS = {
 };
 
 // The still wallpaper's first glow, `18% 12%`; the second is its mirror,
-// `82% 88%` (FR-032).
+// `82% 88%` (SETTINGS-032).
 export const START: Vec2 = { x: 0.18, y: 0.12 };
 
 // The pair with ball a at `from`, as fractions of the screen: the still
 // glows' place, where the balls last stopped, the session's or `START`
-// (FR-032, FR-045). It moves at `velocity`, in shorter sides per second, so a
+// (SETTINGS-032, SETTINGS-045). It moves at `velocity`, in shorter sides per second, so a
 // screen of another size keeps the pace, with the drift's clock at `clock`.
 export function create(world: World, from: Vec2 = START, clock = 0, velocity: Vec2 = { x: 0, y: 0 }): Body {
   const S = Math.min(world.width, world.height);
@@ -47,7 +47,7 @@ export function create(world: World, from: Vec2 = START, clock = 0, velocity: Ve
 // Where ball a is, as fractions of the screen.
 export const position = (body: Body): Vec2 => ({ x: body.p.x / body.world.width, y: body.p.y / body.world.height });
 
-// What the session keeps (FR-045): the place, the velocity in shorter sides
+// What the session keeps (SETTINGS-045): the place, the velocity in shorter sides
 // per second and the drift's clock, as `create` takes them back.
 export type Kept = Vec2 & { vx: number; vy: number; t: number };
 export function kept(body: Body): Kept {
@@ -55,7 +55,7 @@ export function kept(body: Body): Kept {
   return { ...position(body), vx: body.v.x / S, vy: body.v.y / S, t: body.t };
 }
 
-// One step of the halt: the water's damping, no drift and no pointers (FR-042).
+// One step of the halt: the water's damping, no drift and no pointers (SETTINGS-042).
 export function calm(body: Body, seconds: number, c = CONSTANTS): void {
   step(body, { pointers: [] }, seconds, { ...c, drift: 0, tau: c.halt });
 }
@@ -74,7 +74,7 @@ export function settle(body: Body, c = CONSTANTS, each: (body: Body) => void = (
   return seconds;
 }
 
-// The pair rescaled to a new screen, keeping its mirror and its zone (FR-037).
+// The pair rescaled to a new screen, keeping its mirror and its zone (SETTINGS-037).
 export function resize(body: Body, world: World): void {
   body.p.x = (body.p.x / body.world.width) * world.width;
   body.p.y = (body.p.y / body.world.height) * world.height;
@@ -85,7 +85,7 @@ export function resize(body: Body, world: World): void {
 export const balls = (body: Body): { a: Vec2; b: Vec2 } => ({ a: { ...body.p }, b: { x: body.world.width - body.p.x, y: body.world.height - body.p.y } });
 
 // Smooth, bounded noise of three sines with unrelated periods, so the
-// drift never stops and never visibly repeats (FR-033).
+// drift never stops and never visibly repeats (SETTINGS-033).
 const noise = (t: number, k: number) => Math.sin(t * 0.37 + k) + 0.6 * Math.sin(t * 0.91 + 2.3 * k) + 0.4 * Math.sin(t * 1.73 + 5.1 * k);
 
 export function step(body: Body, input: Input, seconds: number, c = CONSTANTS): void {
@@ -96,7 +96,7 @@ export function step(body: Body, input: Input, seconds: number, c = CONSTANTS): 
   const cy = height / 2;
   if (dt > 0) {
     body.t += dt;
-    // Pointers are followed through a low-pass, so a flick isn't a hit (FR-034).
+    // Pointers are followed through a low-pass, so a flick isn't a hit (SETTINGS-034).
     const follow = 1 - Math.exp(-dt / c.lag);
     for (const real of input.pointers) {
       const mine = body.pointers.get(real.id) ?? { x: real.x, y: real.y };
@@ -143,7 +143,7 @@ export function step(body: Body, input: Input, seconds: number, c = CONSTANTS): 
   }
 
   // Walls: both balls stay on screen, so a's offset is bounded on each axis
-  // and b, its mirror, bounces at the opposite edge at once (FR-036).
+  // and b, its mirror, bounces at the opposite edge at once (SETTINGS-036).
   const m = c.margin * S;
   const maxX = width / 2 - m;
   const maxY = height / 2 - m;
@@ -159,7 +159,7 @@ export function step(body: Body, input: Input, seconds: number, c = CONSTANTS): 
   }
 
   // Keep-out: a ball pushed toward the centre slides around the zone, so
-  // the two never meet or cross (FR-035).
+  // the two never meet or cross (SETTINGS-035).
   const k = c.keepOut * S;
   const r = Math.hypot(ox, oy);
   if (r < k) {

@@ -1,4 +1,4 @@
-// The table of keys (data-model.md Editor command and key, research R12).
+// The table of keys (playground data-model.md Editor command and key, playground research R12).
 import { describe, expect, test } from 'vitest';
 import { SHORTCUTS, shortcutLabel } from '@cv/os-core';
 import { KEY_COMMANDS, KEY_GROUPS, RESERVED_KEYS, keysFor, vsCodeKeysFor } from '../../../src/apps/playground/keys.ts';
@@ -15,7 +15,7 @@ const normal = (key: string) =>
     )
     .join(' ');
 
-describe('008-typescript-playground-FR-084: no key of the editor is a shell shortcut or a key others keep', () => {
+describe('PLAY-084: no key of the editor is a shell shortcut or a key others keep', () => {
   for (const mac of [false, true]) {
     const system = mac ? 'mac' : 'other';
     test(`none of the keys on ${system} is a shell shortcut or reserved`, () => {
@@ -29,7 +29,7 @@ describe('008-typescript-playground-FR-084: no key of the editor is a shell shor
   });
 });
 
-describe('008-typescript-playground-FR-085: a key that differs from VS Code says why', () => {
+describe('PLAY-085: a key that differs from VS Code says why', () => {
   test('every command belongs to one of the eight groups, kept together, and has a key on a Mac or elsewhere', () => {
     expect(KEY_GROUPS).toHaveLength(8);
     expect(KEY_COMMANDS.map((command) => command.group)).toEqual(KEY_GROUPS.flatMap((group) => KEY_COMMANDS.filter((command) => command.group === group).map(() => group)));
@@ -46,7 +46,7 @@ describe('008-typescript-playground-FR-085: a key that differs from VS Code says
   });
 });
 
-describe('010-files-app-FR-050: Open, Save and Save As have VS Code\'s keys, in the list of keys', () => {
+describe('FILES-050: Open, Save and Save As have VS Code\'s keys, in the list of keys', () => {
   test('the list holds Open Cmd+O/Ctrl+O, Save Cmd+S/Ctrl+S and Save As Shift+Cmd+S/Ctrl+Shift+S, each as VS Code has it', () => {
     const rows = ['playground.open', 'playground.save', 'playground.saveAs'].map((id) => KEY_COMMANDS.find((command) => command.id === id));
     expect(rows.map((row) => [keysFor(row!, true), keysFor(row!, false), row!.differs])).toEqual([

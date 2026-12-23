@@ -1,4 +1,4 @@
-// Requests from the code (spec US2): to any site, with an opaque origin and
+// Requests from the code: to any site, with an opaque origin and
 // none of the site's cookies; offline they fail and the code sees why.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -31,7 +31,7 @@ async function runCode(page: Page, code: string, shown = code.split('\n')[0]!): 
   return (await readLogs(page)).filter((row) => row.level === 'log').map((row) => row.text);
 }
 
-describe("008-typescript-playground-FR-041: the code's requests carry no origin or cookies of the site's", () => {
+describe("PLAY-041: the code's requests carry no origin or cookies of the site's", () => {
   test('a fetch to another site arrives with Origin null and no Cookie, and the code logs the reply', async () => {
     other = await startOtherSite({ pages: { '/hello': 'hello from the other site' } });
     const page = await openPlaygroundPage();
@@ -42,7 +42,7 @@ describe("008-typescript-playground-FR-041: the code's requests carry no origin 
     expect(request?.headers['cookie']).toBeUndefined();
   });
 
-  // The amendment of 2026-10-30: Firefox and WebKit would send the site's
+  // Firefox and WebKit would send the site's
   // cookie to another port on its host when the code asks for credentials,
   // and the code's ways round the wrappers must not get them either.
   test('whatever the code asks, requests to another port on the host carry no Cookie', async () => {

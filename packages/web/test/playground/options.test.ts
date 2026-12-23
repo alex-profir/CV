@@ -1,4 +1,4 @@
-// The compiler options (spec US1): the design's options by group, each with
+// The compiler options: the design's options by group, each with
 // its name and description; a change applies at once to the marks and the
 // panes; Reset to defaults puts every one back; the panel names what
 // differs from the defaults.
@@ -28,7 +28,7 @@ async function ready(page: Page, code: string): Promise<void> {
   await waitChecked(page);
 }
 
-describe('008-typescript-playground-FR-023: noEmitOnError decides which reason the Declarations pane gives', () => {
+describe('PLAY-023: noEmitOnError decides which reason the Declarations pane gives', () => {
   test("turning the option on and off changes the sentence for declarations that can't be written", async () => {
     const panes = siteText.playground.panes;
     const page = await openPlaygroundPage();
@@ -50,7 +50,7 @@ describe('008-typescript-playground-FR-023: noEmitOnError decides which reason t
 const values = (page: Page) =>
   page.locator(`${PANEL} :is(input[type="checkbox"], select)`).evaluateAll((controls) => Object.fromEntries(controls.map((item) => [item.id.replace('playground-option-', ''), item instanceof HTMLSelectElement ? item.value : (item as HTMLInputElement).checked])));
 
-describe('008-typescript-playground-FR-024: the panel lists the design\'s options by group, with names and descriptions', () => {
+describe('PLAY-024: the panel lists the design\'s options by group, with names and descriptions', () => {
   test('a fieldset per group, each option with its name in code and its description as the control\'s description', async () => {
     const page = await openPlaygroundPage();
     await openOptions(page);
@@ -68,7 +68,7 @@ describe('008-typescript-playground-FR-024: the panel lists the design\'s option
   });
 });
 
-describe('008-typescript-playground-FR-025: a change applies at once, and Reset to defaults puts every option back', () => {
+describe('PLAY-025: a change applies at once, and Reset to defaults puts every option back', () => {
   test('turning strict off removes a strict-only error from the editor and the Errors pane, with no reload', async () => {
     const page = await openPlaygroundPage();
     const code = 'function twice(x) {\n  return x * 2;\n}';
@@ -128,7 +128,7 @@ describe('008-typescript-playground-FR-025: a change applies at once, and Reset 
   });
 });
 
-describe('008-typescript-playground-FR-025: a change of the options never leaves the check waiting', () => {
+describe('PLAY-025: a change of the options never leaves the check waiting', () => {
   test('options changed again and again while checks are out still end in a check of the current code', async () => {
     const page = await openPlaygroundPage();
     await openOptions(page);

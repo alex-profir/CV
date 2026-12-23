@@ -1,5 +1,5 @@
 // Words the Playground's components share: a message's text, sizes in MB,
-// and whether the visitor is on a Mac (research R12's key labels).
+// and whether the visitor is on a Mac (playground research R12's key labels).
 import { counted, fill, siteText } from '../../site-text.ts';
 import type { Message } from './types.ts';
 
@@ -25,7 +25,7 @@ function pick(forms: Forms, n: number | undefined): string {
   return counted(forms, n ?? 0);
 }
 
-// A message's sentence, with its values filled in (data-model.md Message).
+// A message's sentence, with its values filled in (playground data-model.md Message).
 export function messageText(message: Message): string {
   const forms = words.messages[message.text] as Forms;
   const values = message.values ?? {};

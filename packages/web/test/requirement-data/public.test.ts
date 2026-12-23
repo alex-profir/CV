@@ -1,5 +1,5 @@
 // The built data file holds what the repository makes public and nothing
-// from the machine that built it (007 FR-014, contracts/requirement-data.md).
+// from the machine that built it (INSPECT-014, inspector contracts/requirement-data.md).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -29,10 +29,10 @@ const INLINE_KEYS: Record<string, string[]> = {
   s: ['children', 'kind'],
   link: ['children', 'href', 'kind'],
   file: ['children', 'kind', 'path'],
-  ref: ['feature', 'id', 'kind', 'line', 'text'],
+  ref: ['area', 'id', 'kind', 'line'],
 };
 
-// Fails on any key data-model.md's shape doesn't name, at any level.
+// Fails on any key inspector data-model.md's shape doesn't name, at any level.
 function checkInline(nodes: unknown[], files: string[]): void {
   for (const node of nodes as Record<string, unknown>[]) {
     expect(keysOf(node)).toEqual(INLINE_KEYS[node.kind as string]);
@@ -42,8 +42,8 @@ function checkInline(nodes: unknown[], files: string[]): void {
   }
 }
 
-describe('007-requirement-inspector-FR-014: the data file holds only what the repository makes public', () => {
-  test("it matches data-model.md's shape, with no other key at any level", () => {
+describe('INSPECT-014: the data file holds only what the repository makes public', () => {
+  test("it matches inspector data-model.md's shape, with no other key at any level", () => {
     const data = JSON.parse(builtData().text);
     expect(keysOf(data)).toEqual(['requirements', 'specs', 'version', 'views']);
     expect(keysOf(data.version)).toEqual(['commit', 'dirty']);
@@ -51,13 +51,12 @@ describe('007-requirement-inspector-FR-014: the data file holds only what the re
     expect(typeof data.version.dirty).toBe('boolean');
     const files: string[] = [];
     for (const spec of data.specs) {
-      expect(keysOf(spec)).toEqual(['active', 'feature', 'file', 'number', 'status', 'title']);
-      expect(['Approved', 'Draft']).toContain(spec.status);
+      expect(keysOf(spec)).toEqual(['active', 'area', 'file', 'planned', 'title']);
       files.push(spec.file);
     }
-    for (const [fullId, record] of Object.entries<Record<string, any>>(data.requirements)) {
-      expect(keysOf(record)).toEqual(['feature', 'fullId', 'id', 'line', 'tests', 'text']);
-      expect(record.fullId).toBe(fullId);
+    for (const [id, record] of Object.entries<Record<string, any>>(data.requirements)) {
+      expect(keysOf(record)).toEqual(['area', 'id', 'line', 'planned', 'tests', 'text']);
+      expect(record.id).toBe(id);
       checkInline(record.text, files);
       for (const reference of record.tests) {
         expect(keysOf(reference)).toEqual(['file', 'line', 'name']);
@@ -80,12 +79,12 @@ describe('007-requirement-inspector-FR-014: the data file holds only what the re
     expect(text).not.toContain(os.homedir());
     expect(text).not.toContain(os.tmpdir());
     expect(text.toLowerCase()).not.toContain(os.userInfo().username.toLowerCase());
-    // The commit, the spec folders and the repository's owner and name are
+    // The commit, the specs' areas and the repository's owner and name are
     // the repository's own, as CI's variables may name them too: a test's
     // title names the owner's profile.
     const site = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'packages/content/site.json'), 'utf8'));
     const [owner, name] = new URL(site.repository).pathname.split('/').filter(Boolean);
-    const own = new Set<string>([data.version.commit, ...data.specs.map((spec: { feature: string }) => spec.feature), owner!, name!, `${owner}/${name}`]);
+    const own = new Set<string>([data.version.commit, ...data.specs.map((spec: { area: string }) => spec.area), owner!, name!, `${owner}/${name}`]);
     const values = Object.values(process.env).filter((value): value is string => value !== undefined && value.trim().length > 8 && !own.has(value.trim()));
     expect(values.length).toBeGreaterThan(5);
     for (const value of values) expect(text.includes(value), 'an environment value').toBe(false);

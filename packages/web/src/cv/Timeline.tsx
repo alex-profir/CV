@@ -1,5 +1,5 @@
-// The timeline sections: work, projects and education (contracts/page.md).
-// Each entry keeps the CV document's order (FR-001), and an entry holding
+// The timeline sections: work, projects and education (cv-page contracts/page.md).
+// Each entry keeps the CV document's order (PAGE-001), and an entry holding
 // nothing shown isn't rendered. An entry's address is a link around the
 // field it belongs to, or, when that field is missing, a link of its own at
 // the start of the details line, so it's never dropped.

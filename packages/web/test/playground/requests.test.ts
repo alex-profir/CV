@@ -1,4 +1,4 @@
-// The Playground on the site alone (spec US8, SC-012): the download,
+// The Playground on the site alone (PLAY-010): the download,
 // editing, every example, a run of code that makes no request, sharing and
 // the phone's screen request nothing from another site, the sandboxed
 // frame's included.
@@ -20,7 +20,7 @@ function watchRequests(page: Page): string[] {
 
 const elsewhere = (urls: string[], origin: string) => urls.filter((url) => !url.startsWith(`${origin}/`) && !/^(?:data|blob):/.test(url));
 
-describe('008-typescript-playground-FR-010: the Playground requests nothing from another site (SC-012)', () => {
+describe('PLAY-010: the Playground requests nothing from another site', () => {
   test('the download, editing, every example, a run, and sharing request only the site', async () => {
     const page = await freshProfile();
     const urls = watchRequests(page);

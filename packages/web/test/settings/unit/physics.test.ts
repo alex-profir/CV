@@ -1,5 +1,5 @@
-// The moving wallpaper's physics (012-settings contracts/wallpaper.md The
-// physics, SC-005): an hour of simulated play at random frame times, with
+// The moving wallpaper's physics (settings contracts/wallpaper.md The
+// physics, SETTINGS-031): an hour of simulated play at random frame times, with
 // pointers pushing from every side and corner, keeps the pair mirrored,
 // apart, on screen and under the speed cap after every step; a push moves
 // both balls; idle, they drift and never stop, and speed changes only as the
@@ -47,7 +47,7 @@ function broken(body: Body, before: { x: number; y: number }, dt: number): strin
   return faults;
 }
 
-describe('012-settings-FR-031 012-settings-FR-033 012-settings-FR-035 012-settings-FR-036: an hour of play keeps the pair mirrored, apart, on screen and slow', () => {
+describe('SETTINGS-031 SETTINGS-033 SETTINGS-035 SETTINGS-036: an hour of play keeps the pair mirrored, apart, on screen and slow', () => {
   test.each([
     ['a desktop', { width: 1440, height: 900 }],
     ['a phone', { width: 390, height: 844 }],
@@ -80,7 +80,7 @@ describe('012-settings-FR-031 012-settings-FR-033 012-settings-FR-035 012-settin
   });
 });
 
-describe('012-settings-FR-031: a push on one ball moves both, mirrored', () => {
+describe('SETTINGS-031: a push on one ball moves both, mirrored', () => {
   test('a pointer left of ball a pushes it right and b left by the same amount; one above pushes a down and b up', () => {
     const world = { width: 1440, height: 900 };
     for (const [offset, axis] of [
@@ -103,7 +103,7 @@ describe('012-settings-FR-031: a push on one ball moves both, mirrored', () => {
   });
 });
 
-describe('012-settings-FR-033: idle, the balls drift and never stop, their speed changing only as the damping allows', () => {
+describe('SETTINGS-033: idle, the balls drift and never stop, their speed changing only as the damping allows', () => {
   test('ten seconds with no pointer: never at rest after the first step, and no step changes the speed by more than the water lets it', () => {
     const world = { width: 1440, height: 900 };
     const body = create(world, START, 11);
@@ -141,7 +141,7 @@ describe('012-settings-FR-033: idle, the balls drift and never stop, their speed
   });
 });
 
-describe('012-settings-FR-037: a resize or rotation keeps the mirror and the zone, scaled, on screen', () => {
+describe('SETTINGS-037: a resize or rotation keeps the mirror and the zone, scaled, on screen', () => {
   test('from a desktop to a phone held upright and back, each place scales with the screen and nothing ends off it', () => {
     const body = create({ width: 1440, height: 900 }, START, 4);
     for (let at = 0; at < 600; at += 1) step(body, { pointers: [] }, 1 / 60);
@@ -158,7 +158,7 @@ describe('012-settings-FR-037: a resize or rotation keeps the mirror and the zon
   });
 });
 
-describe('012-settings-FR-032 012-settings-FR-033 012-settings-FR-042: turned off, the balls ease to a halt and start again from there', () => {
+describe('SETTINGS-032 SETTINGS-033 SETTINGS-042: turned off, the balls ease to a halt and start again from there', () => {
   test.each([
     // At the cap a halt travels about 63 px, so each starts close enough to reach the zone or the wall.
     ['into the keep-out zone', { x: 0.4, y: 0.5 }, [1, 0]],
@@ -190,7 +190,7 @@ describe('012-settings-FR-032 012-settings-FR-033 012-settings-FR-042: turned of
   });
 });
 
-describe('012-settings-FR-045: the balls carry on from the kept place, velocity and clock', () => {
+describe('SETTINGS-045: the balls carry on from the kept place, velocity and clock', () => {
   test('kept() gives back what create() took, the velocity in shorter sides per second, and the balls go on that way', () => {
     const body = create({ width: 1000, height: 800 }, { x: 0.25, y: 0.375 }, 132.5, { x: 0.1, y: -0.05 });
     expect(body.v).toEqual({ x: 80, y: -40 });

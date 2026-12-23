@@ -1,4 +1,4 @@
-// The local server (004 research R3, contracts/site.md HTTP behavior). It
+// The local server (cv-page research R3, cv-page contracts/site.md HTTP behavior). It
 // serves a built site by its manifest and nothing else: it never maps a path
 // to a file on its own, so `/cv.html` is not found. It binds 127.0.0.1 only.
 //

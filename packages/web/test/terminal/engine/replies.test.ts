@@ -1,4 +1,4 @@
-// The Terminal's replies (contracts/commands.md Replies).
+// The Terminal's replies (terminal contracts/commands.md Replies).
 import { describe, expect, test } from 'vitest';
 import { plainText } from '../../../src/apps/terminal/engine/block.ts';
 import { mapOutput } from '../../../src/apps/terminal/engine/output-map.ts';
@@ -7,7 +7,7 @@ import { contextFor, nodes, output, run, textOf } from './context.ts';
 
 const context = () => contextFor('every-field');
 
-describe('006-terminal-FR-016: a command the Terminal does not know', () => {
+describe('TERM-016: a command the Terminal does not know', () => {
   test('the reply starts as bash does, the word as typed, and holds help as a control, then the suggestions as chips', async () => {
     const shown = await run('wrok', context());
     const block = output(shown);
@@ -35,7 +35,7 @@ describe('006-terminal-FR-016: a command the Terminal does not know', () => {
   });
 });
 
-describe('006-terminal-FR-017: a wrong argument gets the usage reply', () => {
+describe('TERM-017: a wrong argument gets the usage reply', () => {
   test('work 2020, open alone, vim alone, help work extra give it on stderr with status 2', async () => {
     const cases: [string, string][] = [
       ['work 2020', 'work takes no arguments. Usage: work'],
@@ -62,7 +62,7 @@ describe('006-terminal-FR-017: a wrong argument gets the usage reply', () => {
   });
 });
 
-describe('006-terminal-FR-048: a path that is missing, or the wrong kind', () => {
+describe('TERM-048: a path that is missing, or the wrong kind', () => {
   test('the command’s own message names the path as typed, then the site’s hint with cat or ls as controls', async () => {
     const cases: [string, string, string[]][] = [
       ['cat nothing-here', 'cat: nothing-here: No such file or directory', []],
@@ -82,7 +82,7 @@ describe('006-terminal-FR-048: a path that is missing, or the wrong kind', () =>
     }
   });
 
-  test('a reply’s control quotes the path it names (T316)', () => {
+  test('a reply’s control quotes the path it names', () => {
     const nodesOf = (stderr: string) => nodes(mapOutput({ stdout: '', stderr, recorded: [], end: 'done', state: { cwd: '/home/guest' } }, 'x', { text: fullText, columns: 80 }).block).flatMap((node) => (node.kind === 'command' ? [node.line] : []));
     expect(nodesOf('cat: my dir: Is a directory\n')).toEqual(['ls my\\ dir']);
     expect(nodesOf('bash: cd: a;b: Not a directory\n')).toEqual(['cat a\\;b']);

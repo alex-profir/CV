@@ -1,4 +1,4 @@
-// The spec view (FR-002, FR-006, contracts/inspector.md The titles and The
+// The spec view (INSPECT-002, INSPECT-006, inspector contracts/inspector.md The titles and The
 // spec view): "Show specs" swaps only the content, the titles say so, and
 // the view lists exactly what its app carries, grouped by spec.
 import fs from 'node:fs';
@@ -58,7 +58,7 @@ async function mobileFrame(page: Page, view: InspectorView) {
   };
 }
 
-describe('007-requirement-inspector-FR-002: "Show specs" swaps the content and nothing else', () => {
+describe('INSPECT-002: "Show specs" swaps the content and nothing else', () => {
   test('desktop: every window\'s box and stacking, and the CV\'s title bar controls, are equal before and after', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     // Another window behind the CV, so stacking has something to keep.
@@ -92,7 +92,7 @@ describe('007-requirement-inspector-FR-002: "Show specs" swaps the content and n
   });
 });
 
-describe('007-requirement-inspector-FR-002: the titles say the specs are shown', () => {
+describe('INSPECT-002: the titles say the specs are shown', () => {
   test('desktop: the window title reads CV · Specs, and the page title CV · Specs – the site name', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await showSpecs(page, 'cv', 'desktop');
@@ -140,52 +140,51 @@ describe('007-requirement-inspector-FR-002: the titles say the specs are shown',
 });
 
 // The spec groups a view should show, from the built data: the spec of each
-// requirement it lists, in number order, each with its own IDs.
+// requirement it lists, in file-name order, each with its own IDs.
 function expectedGroups(data: RequirementData, view: InspectorView) {
   const listed = data.views[dataKey(view)] ?? [];
   return data.specs
-    .map((spec) => ({ spec, ids: listed.filter((id) => data.requirements[id]?.feature === spec.feature) }))
+    .map((spec) => ({ spec, ids: listed.filter((id) => data.requirements[id]?.area === spec.area) }))
     .filter((group) => group.ids.length > 0);
 }
 
 const notShownText = (n: number) => (n === 0 ? null : fill(counted(text.notShown, n), { n }));
 
-// Each group's visible status and link text, which `readView` leaves out.
+// Each group's heading and link text, which `readView` leaves out.
 const groupLabels = (page: Page, view: InspectorView) =>
   page.evaluate(
     (selector) =>
       [...document.querySelectorAll(`${selector} section.spec-group`)].map((group) => ({
-        status: (group.querySelector('.status')?.textContent ?? '').trim(),
         openSpec: (group.querySelector('a.open-spec')?.textContent ?? '').trim(),
-        heading: group.querySelector('h2')?.contains(group.querySelector('.spec-number')) === true,
+        heading: (group.querySelector('h2')?.textContent ?? '').trim(),
       })),
     specViewSelector(view),
   );
 
-describe('007-requirement-inspector-FR-006: a view lists exactly what its app carries, grouped by spec (SC-003)', () => {
+describe('INSPECT-006: a view lists exactly what its app carries, grouped by spec', () => {
   for (const shell of SHELLS) {
-    test(`${shell}: the CV, Terminal and About views list the built data's views, in number then ID order, each once`, async () => {
+    test(`${shell}: the CV, Terminal and About views list the built data's views, in file-name then ID order, each once`, async () => {
       const data = requirementData();
       const page = await openShell(SHELL_PAGE[shell]);
       for (const view of VIEWS) {
         await showSpecs(page, view, shell);
         const groups = await readView(page, view);
-        const ids = groups.flatMap((group) => group.requirements.map((requirement) => requirement.fullId));
+        const ids = groups.flatMap((group) => group.requirements.map((requirement) => requirement.id));
         expect(ids, `${shell} ${view}`).toEqual(data.views[dataKey(view)]);
         expect(new Set(ids).size, `${shell} ${view}: each once`).toBe(ids.length);
-        const numbers = groups.map((group) => group.number);
-        expect(numbers, `${shell} ${view}: number order`).toEqual([...numbers].sort());
-        expect(new Set(numbers).size, `${shell} ${view}: one group per spec`).toBe(numbers.length);
+        const areas = groups.map((group) => group.area);
+        expect(areas, `${shell} ${view}: file-name order`).toEqual([...areas].sort((a, b) => (`${a}.md` < `${b}.md` ? -1 : 1)));
+        expect(new Set(areas).size, `${shell} ${view}: one group per spec`).toBe(areas.length);
         for (const group of groups) {
-          const own = group.requirements.map((requirement) => requirement.fullId);
-          expect(own, `${shell} ${view} ${group.feature}: ID order`).toEqual([...own].sort());
-          expect(own.every((id) => id.startsWith(`${group.feature}-`)), `${shell} ${view} ${group.feature}: its own spec's`).toBe(true);
+          const own = group.requirements.map((requirement) => requirement.id);
+          expect(own, `${shell} ${view} ${group.area}: ID order`).toEqual([...own].sort());
+          expect(own.every((id) => data.requirements[id]!.area === group.area), `${shell} ${view} ${group.area}: its own spec's`).toBe(true);
         }
       }
     });
   }
 
-  test('each group shows its number, title, status, the count of requirements it leaves out, and Open the spec', async () => {
+  test('each group shows its title, with no number or status, the count of requirements it leaves out, and Open the spec', async () => {
     const data = requirementData();
     const page = await openShell(SHELL_PAGE.desktop);
     for (const view of VIEWS) {
@@ -193,35 +192,31 @@ describe('007-requirement-inspector-FR-006: a view lists exactly what its app ca
       const groups = await readView(page, view);
       const labels = await groupLabels(page, view);
       const expected = expectedGroups(data, view);
-      expect(groups.map((group) => group.feature), view).toEqual(expected.map((group) => group.spec.feature));
+      expect(groups.map((group) => group.area), view).toEqual(expected.map((group) => group.spec.area));
       groups.forEach((group, index) => {
         const { spec, ids } = expected[index]!;
-        const where = `${view} ${spec.feature}`;
-        expect(group.number, where).toBe(spec.number);
+        const where = `${view} ${spec.area}`;
         expect(group.title, where).toBe(spec.title);
-        expect(group.status, where).toBe(spec.status.toLowerCase());
-        expect(labels[index]!.status, where).toBe(spec.status === 'Approved' ? text.approved : text.draft);
-        expect(labels[index]!.heading, `${where}: the number is in the heading`).toBe(true);
-        expect(group.notShown, where).toBe(notShownText(spec.active - ids.length));
+        expect(labels[index]!.heading, where).toBe(spec.planned === 0 ? spec.title : `${spec.title} ${spec.planned} planned`);
+        expect(group.notShown, where).toBe(notShownText(spec.active - ids.filter((id) => !data.requirements[id]!.planned).length));
         expect(labels[index]!.openSpec, where).toBe(text.openSpec);
         expect(group.openSpec, where).not.toBeNull();
       });
     }
   });
 
-  test('a group whose spec is all listed shows no count (a build where the CV carries every requirement of 004)', async () => {
-    const feature = '004-cv-page';
-    const specFile = `specs/${feature}/spec.md`;
+  test('a group whose spec is all listed shows no count (a build where the CV carries every requirement of the CV page)', async () => {
+    const specFile = 'specs/cv-page.md';
     // Every active requirement of the spec, added to an element of the CV app.
     const { server, site } = await copyBuild((root) => {
-      const spec = parseSpec(feature, specFile, fs.readFileSync(path.join(root, specFile), 'utf8'));
+      const spec = parseSpec('cv-page', specFile, fs.readFileSync(path.join(root, specFile), 'utf8'));
       const all = requirementsOf(spec)
         .filter((requirement) => requirement.state === 'active')
-        .map((requirement) => requirement.fullId);
+        .map((requirement) => requirement.id);
       const file = path.join(root, 'packages/web/src/cv/CvDocument.tsx');
       const source = fs.readFileSync(file, 'utf8');
-      const at = source.indexOf(`data-req="${feature}-`);
-      if (at < 0) throw new Error('CvDocument.tsx carries no 004 requirement to add to');
+      const at = source.indexOf('data-req="PAGE-');
+      if (at < 0) throw new Error('CvDocument.tsx carries no PAGE requirement to add to');
       const start = at + 'data-req="'.length;
       fs.writeFileSync(file, `${source.slice(0, start)}${all.join(' ')} ${source.slice(start)}`);
       // These ids aren't part of the site, so they don't count against the
@@ -230,33 +225,33 @@ describe('007-requirement-inspector-FR-006: a view lists exactly what its app ca
       fs.writeFileSync(buildScript, fs.readFileSync(buildScript, 'utf8').replace(/OS_BUDGET = [\d_]+/, 'OS_BUDGET = 200_000'));
     });
     const data = requirementData(site);
-    const spec = data.specs.find((record) => record.feature === feature)!;
-    expect(data.views.cv!.filter((id) => id.startsWith(`${feature}-`))).toHaveLength(spec.active);
+    const spec = data.specs.find((record) => record.area === 'cv-page')!;
+    expect(data.views.cv!.filter((id) => id.startsWith('PAGE-'))).toHaveLength(spec.active);
 
     const page = await openShell({ ...SHELL_PAGE.desktop, url: server.url });
     await showSpecs(page, 'cv', 'desktop');
     const groups = await readView(page, 'cv');
-    const group = groups.find((candidate) => candidate.feature === feature)!;
+    const group = groups.find((candidate) => candidate.area === 'cv-page')!;
     expect(group.requirements).toHaveLength(spec.active);
     expect(group.notShown).toBeNull();
     expect(group.openSpec).not.toBeNull();
     // Other groups still count what they leave out.
-    for (const other of groups.filter((candidate) => candidate.feature !== feature)) {
-      const record = data.specs.find((candidate) => candidate.feature === other.feature)!;
-      expect(other.notShown, other.feature).toBe(notShownText(record.active - other.requirements.length));
+    for (const other of groups.filter((candidate) => candidate.area !== 'cv-page')) {
+      const record = data.specs.find((candidate) => candidate.area === other.area)!;
+      expect(other.notShown, other.area).toBe(notShownText(record.active - other.requirements.length));
     }
   });
 
-  test('the real build lists only part of 004 in the CV view, so its group shows a count', () => {
+  test('the real build lists only part of the CV page in the CV view, so its group shows a count', () => {
     const data = requirementData();
-    const spec = data.specs.find((record) => record.feature === '004-cv-page')!;
-    const listed = data.views.cv!.filter((id) => id.startsWith('004-cv-page-')).length;
+    const spec = data.specs.find((record) => record.area === 'cv-page')!;
+    const listed = data.views.cv!.filter((id) => id.startsWith('PAGE-')).length;
     expect(listed).toBeGreaterThan(0);
     expect(spec.active - listed).toBeGreaterThan(0);
   });
 });
 
-describe('007-requirement-inspector-FR-006: the spec view starts at the top', () => {
+describe('INSPECT-006: the spec view starts at the top', () => {
   for (const shell of SHELLS) {
     test(`${shell}: shown after the CV is scrolled, and shown again after its own view was scrolled, it is at the top`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);
@@ -283,7 +278,7 @@ describe('007-requirement-inspector-FR-006: the spec view starts at the top', ()
   }
 });
 
-describe('007-requirement-inspector-FR-006: while the data loads, the bar, heading and lede show', () => {
+describe('INSPECT-006: while the data loads, the bar, heading and lede show', () => {
   test('with the data file held, Show specs shows Back, What\'s this?, the heading and the lede, then the groups once it arrives', async () => {
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => (release = resolve));

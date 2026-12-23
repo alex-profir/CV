@@ -1,5 +1,5 @@
 // A temporary copy of the repository's packages and root files, for tests
-// that change a source the way the owner does and build the copy (004
+// that change a source the way the owner does and build the copy (cv-page
 // research R21). Nothing is written inside the repository: the copy, its
 // `node_modules` links and every build of it live in temporary directories,
 // removed when the test finishes.
@@ -16,10 +16,10 @@ export { REPO_ROOT };
 // The root files the workspace is made of.
 const ROOT_FILES = ['package.json', 'package-lock.json', 'tsconfig.json', 'vitest.config.ts', '.nvmrc'];
 
-// Outside `packages/`, the build reads only 001's shared sort and spec
-// reader, 002's date form, each spec, for the Terminal's spec list (006
+// Outside `packages/`, the build reads only traceability's shared sort and spec
+// reader, content's date form, each spec, for the Terminal's spec list (terminal
 // research R10), and the site check's server and browser launch, which
-// print the CV's PDF (011 research R2).
+// print the CV's PDF (cv-pdf research R2).
 const TOOL_PATHS = ['tools/traceability/src', 'tools/content-check/src/dates.ts', 'tools/site-check/src/server.ts', 'tools/site-check/src/browser.ts'];
 
 // What a copy leaves out: dependencies (linked instead) and build output.
@@ -32,7 +32,7 @@ const BUILD_SCRIPT = 'packages/web/scripts/build-site.ts';
 const GITIGNORE = 'node_modules/\ndist/\n';
 
 // Git, run in a copy with a fixed identity and date and none of the user's
-// configuration, so every copy's commit is made the same way (007 research
+// configuration, so every copy's commit is made the same way (the inspector research
 // R8).
 const GIT_ENV = {
   GIT_CONFIG_GLOBAL: os.devNull,
@@ -57,13 +57,13 @@ export function commitAll(root: string, message = 'A test copy'): void {
   git(root, ['commit', '--quiet', '--allow-empty', '--no-verify', '-m', message]);
 }
 
-// Makes a copy dirty, as an untracked file does (007 FR-010).
+// Makes a copy dirty, as an untracked file does (INSPECT-010).
 export function dirty(root: string): void {
   fs.writeFileSync(path.join(root, 'untracked-note.txt'), 'Not committed.\n');
 }
 
 // A copy of `packages/`, the root files, the tools the build reads, every
-// spec and the tools' tests, which the requirement data reads (007 research
+// spec and the tools' tests, which the requirement data reads (inspector research
 // R8). Its `node_modules` links every dependency to the repository's, except
 // the workspace packages, which link to the copy's own, so a build of the
 // copy reads the copy's CV, tokens and fonts. The copy is a Git repository
@@ -79,12 +79,7 @@ export function repoCopy(): string {
     const tests = path.join(REPO_ROOT, 'tools', tool, 'test');
     if (fs.existsSync(tests)) fs.cpSync(tests, path.join(root, 'tools', tool, 'test'), { recursive: true, filter });
   }
-  for (const folder of fs.readdirSync(path.join(REPO_ROOT, 'specs'))) {
-    const spec = path.join(REPO_ROOT, 'specs', folder, 'spec.md');
-    if (!fs.existsSync(spec)) continue;
-    fs.mkdirSync(path.join(root, 'specs', folder), { recursive: true });
-    fs.copyFileSync(spec, path.join(root, 'specs', folder, 'spec.md'));
-  }
+  fs.cpSync(path.join(REPO_ROOT, 'specs'), path.join(root, 'specs'), { recursive: true });
   fs.writeFileSync(path.join(root, '.gitignore'), GITIGNORE);
   git(root, ['init', '--quiet', '--initial-branch=main']);
   commitAll(root);

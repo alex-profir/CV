@@ -1,4 +1,4 @@
-// Reduced motion (spec US7, FR-069, SC-013): with it set, opening the
+// Reduced motion (PLAY-069): with it set, opening the
 // Playground for the first time, running code with timers and an endless
 // loop, the popup, switching panes and Monaco's own widgets move, scale,
 // slide and fade nothing.
@@ -63,7 +63,7 @@ async function reducedPage(): Promise<Page> {
   return freshProfile({ reducedMotion: 'reduce', beforeGoto: async (page) => void (await page.addInitScript(watchMotion, MOVING)) });
 }
 
-describe('008-typescript-playground-FR-069: with reduced motion nothing moves, scales or fades (SC-013)', () => {
+describe('PLAY-069: with reduced motion nothing moves, scales or fades', () => {
   test('the first open: the download and the editor appearing', async () => {
     const page = await reducedPage();
     const held = await holdEngine(page);

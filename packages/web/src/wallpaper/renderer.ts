@@ -1,12 +1,12 @@
 /// <reference types="vgpu/client" />
-// The moving wallpaper's drawing (012-settings contracts/wallpaper.md The
-// renderer, research R10): the one file that imports vgpu. One full-screen
+// The moving wallpaper's drawing (settings contracts/wallpaper.md The
+// renderer, settings research R10): the one file that imports vgpu. One full-screen
 // effect, the shader of wallpaper.wgsl, drawn each frame into a canvas at a
 // quarter of the screen's size while there is something to draw: held still,
-// it draws one frame and schedules nothing until woken (contracts/wallpaper.md
-// Held still, FR-041). Whatever goes wrong, the GPU missing, `init`
+// it draws one frame and schedules nothing until woken (settings contracts/wallpaper.md
+// Held still, SETTINGS-041). Whatever goes wrong, the GPU missing, `init`
 // refused, the device lost, ends as `unavailable`, never as an error thrown
-// at the page (FR-040).
+// at the page (SETTINGS-040).
 import { effect, frameLoop, init as browserInit, surface } from 'vgpu';
 import type { FrameLoopHandle, Gpu } from 'vgpu';
 import shader from './wallpaper.wgsl';
@@ -18,7 +18,7 @@ export type Renderer = {
   setBalls(a: readonly [number, number], b: readonly [number, number], radius: number): void;
   setColours(a: Colour, b: Colour): void;
   // The dock's box and its lens (corner radius, bevel, push, fringe), in the
-  // canvas's pixels; a push of 0 bends nothing (012-settings FR-083).
+  // canvas's pixels; a push of 0 bends nothing (SETTINGS-083).
   setLens(dock: readonly number[], lens: readonly number[]): void;
   // Hidden or covered: nothing is drawn until resumed.
   pause(): void;
@@ -36,7 +36,7 @@ export type RendererOptions = {
   init?: () => Promise<Gpu>;
   // Called before each frame is drawn with the seconds since the last one,
   // 0 for the first after a start, a resume or a wake, so nothing jumps
-  // (FR-041). False: this frame is the last until `wake()`.
+  // (SETTINGS-041). False: this frame is the last until `wake()`.
   tick(seconds: number): boolean;
 };
 

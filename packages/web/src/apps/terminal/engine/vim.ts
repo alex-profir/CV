@@ -1,4 +1,4 @@
-// The vim view's model (006 research R47 to R49, data-model.md Vim view): a
+// The vim view's model (terminal research R47 to R49, terminal data-model.md Vim view): a
 // pure reducer over editable text, from a key, typed text or a typed command
 // to the next state. The buffer is lines of text, never re-printed. Folds are
 // recomputed from the lines after each change, and keep their closed state by
@@ -42,7 +42,7 @@ export type VimState = {
   mode: 'normal' | 'insert';
   // 0-based.
   cursor: Cursor;
-  // The column `j` and `k` keep to, past shorter lines (T300).
+  // The column `j` and `k` keep to, past shorter lines.
   wanted: number | null;
   numbers: boolean;
   search: { text: string; matches: readonly Match[]; current: number } | null;
@@ -88,7 +88,7 @@ export type VimInput =
 export type VimWrite = { write: { path: string; text: string; force: boolean; own?: string }; then: 'stay' | 'quit'; state: VimState };
 export type VimOutput = VimState | 'quit' | VimWrite;
 
-// An empty file's buffer, told from a file of one blank line (T309).
+// An empty file's buffer, told from a file of one blank line.
 const NO_LINES: readonly string[] = [''];
 
 const DEFAULT_PAGE = 20;
@@ -100,7 +100,7 @@ const FOLD_CLOSE = /^ {2}[}\]],?\s*$/;
 const MEMBER = /^ {2}\S/;
 
 // A top-level key at indent 2 opening `{` or `[`, to the line at indent 2 that
-// closes it, as the CV's JSON is laid out (research R47). Array items have
+// closes it, as the CV's JSON is laid out (terminal research R47). Array items have
 // their index as key.
 function foldsOf(lines: readonly string[], type: VimSource['type']): JsonFold[] {
   const folds: JsonFold[] = [];
@@ -153,7 +153,7 @@ function lastColumn(state: VimState, line: number): number {
   return state.mode === 'insert' ? length : Math.max(0, length - 1);
 }
 
-// A character is whole (T292): the column of the one `by` characters from
+// A character is whole: the column of the one `by` characters from
 // `column`, within the line, as UTF-16 holds some in two units.
 function columnBy(text: string, column: number, by: number): number {
   let at = column;
@@ -234,7 +234,7 @@ function toggleFold(state: VimState, fold: JsonFold, open?: boolean): VimState {
 }
 
 // `{` and `}` in text: the blank line before or after this paragraph, or the
-// file's start or end (T292).
+// file's start or end.
 function paragraphs(state: VimState, forward: boolean): VimState {
   const by = forward ? 1 : -1;
   const { lines } = state;
@@ -335,7 +335,7 @@ function back(state: VimState, count: number): VimState {
   for (let times = 0; times < count; times += 1) {
     const before = next.undo.at(-1);
     if (before === undefined) return times === 0 ? { ...next, message: { kind: 'oldest' } } : next;
-    // A redo puts the cursor where the change began, as this undo does (T375).
+    // A redo puts the cursor where the change began, as this undo does.
     next = { ...withLines(next, before.lines, before.cursor), undo: next.undo.slice(0, -1), redo: [...next.redo, { ...stepOf(next), cursor: before.cursor }], message: { kind: 'none' } };
   }
   return next;
@@ -352,7 +352,7 @@ function forward(state: VimState, count: number): VimState {
 }
 
 // Opens the closed fold the cursor is on, before a change that isn't a whole
-// line's (research R47).
+// line's (terminal research R47).
 function opened(state: VimState): VimState {
   const fold = closedFoldAt(state, state.cursor.line);
   if (fold === undefined) return state;
@@ -378,7 +378,7 @@ function enter(state: VimState, column: (text: string, at: number) => number): V
   const open = opened(state);
   const { line, column: at } = open.cursor;
   const cursor = { line, column: column(lineText(open, line), at) };
-  // Undo and redo come back to where the typing began (T375).
+  // Undo and redo come back to where the typing began.
   return insertMode(open, cursor, { ...stepOf(state), cursor });
 }
 
@@ -441,7 +441,7 @@ function changeEnd(lines: readonly string[], from: Cursor, count: number): Curso
   for (let times = 0; times < count; times += 1) {
     if (times > 0) column += 1;
     while (wordKind(lines[line]?.[column]) === 0) {
-      // Out of words: to the end of the text (T398).
+      // Out of words: to the end of the text.
       if (line >= lines.length) return lines.length - 1 === from.line ? null : { line: lines.length - 1, column: lines.at(-1)!.length };
       if (column >= lines[line]!.length) {
         line += 1;
@@ -454,7 +454,7 @@ function changeEnd(lines: readonly string[], from: Cursor, count: number): Curso
   return line === from.line ? null : { line, column: column + 1 };
 }
 
-// `d3w` and `c3w` past the line's end (T300): as far as `count` words go, and
+// `d3w` and `c3w` past the line's end: as far as `count` words go, and
 // the last, at a line's end, ends there. From the line's first non-blank to a
 // line's end, it takes whole lines. Null within the line.
 function crossLines(state: VimState, operator: 'd' | 'c' | 'y', count: number): VimState | null {
@@ -471,7 +471,7 @@ function crossLines(state: VimState, operator: 'd' | 'c' | 'y', count: number): 
   if (to === null) return null;
   const first = lineText(state, line);
   const last = lineText(state, to.line);
-  // Only a delete turns into whole lines, as vim's `d` alone does (T398).
+  // Only a delete turns into whole lines, as vim's `d` alone does.
   const whole = operator === 'd' && column <= firstNonBlank(first) && to.column >= last.length;
   const between = state.lines.slice(line + 1, to.line);
   const register = whole ? { text: state.lines.slice(line, to.line + 1).join('\n'), lines: true } : { text: [first.slice(column), ...between, last.slice(0, to.column)].join('\n'), lines: false };
@@ -582,7 +582,7 @@ const fileText = (state: VimState) => (state.lines === NO_LINES ? '' : `${state.
 
 const vimMessage = (state: VimState, code: MessageCode, arg?: string): VimState => ({ ...state, message: { kind: 'vim', code, ...(arg === undefined ? {} : { arg }) } });
 
-// `:w` and its kin (research R49's table).
+// `:w` and its kin (terminal research R49's table).
 function writeCommand(state: VimState, then: 'stay' | 'quit', force: boolean, target: string | null): VimOutput {
   const { file } = state.source;
   const own = target === null || target === file.name || target === file.path;
@@ -771,7 +771,7 @@ function normalKey(state: VimState, input: { key: string; page?: number }): VimO
       return repeated(done, count, (from) => nextMatch(from, 1));
     case 'N':
       return repeated(done, count, (from) => nextMatch(from, -1));
-    // Enter and Space activate the fold line the cursor is on (FR-061).
+    // Enter and Space activate the fold line the cursor is on (TERM-061).
     case 'Enter':
     case ' ': {
       const fold = done.folds.find((each) => each.start === line);
@@ -870,7 +870,7 @@ function insertInput(state: VimState, input: VimInput): VimState {
   return state;
 }
 
-// The keys whose count repeats what's typed after them (T292).
+// The keys whose count repeats what's typed after them.
 const REPEATS = /^[iaAIoO]$/;
 
 // At Escape, what was typed goes in `count - 1` more times, from the cursor, or
@@ -912,7 +912,7 @@ function apply(state: VimState, input: VimInput): VimOutput {
     return { ...next, typing };
   }
   if (!('key' in input)) return state;
-  // Ctrl+R redoes, sent only on macOS (FR-079).
+  // Ctrl+R redoes, sent only on macOS (TERM-079).
   if (input.ctrl === true && input.key === 'r' && input.alt !== true && input.meta !== true) return forward({ ...state, pending: null }, state.pending?.count ?? 1);
   if (input.ctrl === true || input.alt === true || input.meta === true) return state;
   if (input.key === 'Escape') return state.entry === null && state.pending === null ? state : { ...state, entry: null, pending: null, typing: [] };

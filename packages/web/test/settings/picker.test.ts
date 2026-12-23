@@ -1,4 +1,4 @@
-// The theme picker (012-settings US1, FR-014, design D01 to D05) on the real
+// The theme picker (SETTINGS-014) on the real
 // build: five thumbnails in order, each its own preset's wallpaper with the
 // glows at their start places, the chosen one told apart by a ring, a check
 // and a bolder name, and none of them moving, even while the page changes.
@@ -11,7 +11,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const THUMBS = `${PICKER} .settings-thumb`;
 
-describe('012-settings-FR-014: the presets are one group of named thumbnails, the chosen one shown by more than colour, none moving', () => {
+describe('SETTINGS-014: the presets are one group of named thumbnails, the chosen one shown by more than colour, none moving', () => {
   test('five radios in order, each thumbnail its preset’s two glows at 18% 12% and 82% 88%; Graphite chosen with a check and a semibold name', async () => {
     const page = await openSettingsPage(DESKTOP);
     const radios = page.locator(PICKER).getByRole('radio');

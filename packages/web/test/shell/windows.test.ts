@@ -1,4 +1,4 @@
-// Desktop windows by pointer (spec US2), at 1440 × 900.
+// Desktop windows by pointer, at 1440 × 900.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { resume } from '@cv/content';
@@ -36,7 +36,7 @@ async function grip(page: Page, window: string): Promise<{ x: number; y: number 
 const topAt = (page: Page, point: { x: number; y: number }, selector: string) =>
   page.evaluate(({ x, y, selector }) => document.elementFromPoint(x, y)?.closest(selector)?.className ?? null, { ...point, selector });
 
-describe('005-os-shell-FR-010: windows never cover the menu bar, and pass behind the dock', () => {
+describe('SHELL-010: windows never cover the menu bar, and pass behind the dock', () => {
   test('dragged up a window stops at the menu bar; dragged down and resized it passes behind the dock, which stays usable', async () => {
     const page = await desktop();
     const { menuBar, dock } = await chrome(page);
@@ -63,7 +63,7 @@ describe('005-os-shell-FR-010: windows never cover the menu bar, and pass behind
   });
 });
 
-describe('005-os-shell-FR-016: every window has a title bar with its name and controls, content below', () => {
+describe('SHELL-016: every window has a title bar with its name and controls, content below', () => {
   test('the CV and About windows each show their name and Close, Minimize and Maximize', async () => {
     const page = await desktop();
     await openAbout(page);
@@ -80,7 +80,7 @@ describe('005-os-shell-FR-016: every window has a title bar with its name and co
   });
 });
 
-describe('005-os-shell-FR-017: a click anywhere in a window behind brings it to the front', () => {
+describe('SHELL-017: a click anywhere in a window behind brings it to the front', () => {
   test('the CV behind About comes forward on a click in its content, and the focused title bar looks different in grayscale', async () => {
     const page = await desktop();
     await openAbout(page);
@@ -99,7 +99,7 @@ describe('005-os-shell-FR-017: a click anywhere in a window behind brings it to 
   });
 });
 
-describe('005-os-shell-FR-018: About opens clear of the CV window', () => {
+describe('SHELL-018: About opens clear of the CV window', () => {
   test('48 px right of and below the CV, its title bar clear of the CV title bar', async () => {
     const page = await desktop();
     const cv = (await box(page, CV))!;
@@ -118,7 +118,7 @@ describe('005-os-shell-FR-018: About opens clear of the CV window', () => {
     const about = (await box(page, ABOUT))!;
     expect({ x: about.x - area.x, y: about.y - area.y }).toEqual({ x: 240, y: 240 });
     // The title bar sits inside the window's 1 px border, so About's border
-    // may rest on its last pixel row, as FR-021's drags allow.
+    // may rest on its last pixel row, as SHELL-021's drags allow.
     const bar = await titleBar(page, CV);
     expect(meet(about, { ...bar, height: bar.height - 1 })).toBe(false);
   });
@@ -143,7 +143,7 @@ describe('005-os-shell-FR-018: About opens clear of the CV window', () => {
   });
 });
 
-describe('005-os-shell-FR-019: a window moves with any pointer dragging its title bar', () => {
+describe('SHELL-019: a window moves with any pointer dragging its title bar', () => {
   for (const pointerType of ['mouse', 'pen', 'touch'] as const) {
     test(`a ${pointerType} drag moves the window with the pointer, and it stays where released`, async () => {
       const page = await desktop({ hasTouch: pointerType === 'touch' });
@@ -182,7 +182,7 @@ describe('005-os-shell-FR-019: a window moves with any pointer dragging its titl
   });
 });
 
-describe('005-os-shell-FR-020: Move… and Resize… work by single clicks', () => {
+describe('SHELL-020: Move… and Resize… work by single clicks', () => {
   test('Move… then pad clicks move the window 16 px per click; Resize… then pad clicks resize it', async () => {
     const page = await desktop();
     const start = (await box(page, CV))!;
@@ -211,7 +211,7 @@ describe('005-os-shell-FR-020: Move… and Resize… work by single clicks', () 
 // How much of a box is inside the 1440 px wide screen.
 const onScreen = (rect: Box) => Math.min(rect.x + rect.width, 1440) - Math.max(rect.x, 0);
 
-describe('005-os-shell-FR-021: a window moves past the edges with its title bar kept on screen', () => {
+describe('SHELL-021: a window moves past the edges with its title bar kept on screen', () => {
   test('dragged past each edge, the title bar stays between the menu bar and the dock, with 120 px of it on screen', async () => {
     for (const target of [
       { x: -2000, y: 400 },
@@ -244,7 +244,7 @@ describe('005-os-shell-FR-021: a window moves past the edges with its title bar 
   });
 });
 
-describe('005-os-shell-FR-067: focus by key on a hidden element brings its window into view', () => {
+describe('SHELL-067: focus by key on a hidden element brings its window into view', () => {
   // The CV's last link, at the end of its content, scrolled into the window's view.
   async function moveLowRight(page: Page): Promise<void> {
     const from = await grip(page, CV);
@@ -330,7 +330,7 @@ describe('005-os-shell-FR-067: focus by key on a hidden element brings its windo
   });
 });
 
-describe('005-os-shell-FR-022: a window scrolls its own content, the desktop never scrolls', () => {
+describe('SHELL-022: a window scrolls its own content, the desktop never scrolls', () => {
   test('the wheel over the CV window scrolls its content, not the page', async () => {
     const page = await desktop();
     const cv = (await box(page, CV))!;
@@ -341,7 +341,7 @@ describe('005-os-shell-FR-022: a window scrolls its own content, the desktop nev
   });
 });
 
-describe('005-os-shell-FR-023: closing a window removes it, and the menu bar follows', () => {
+describe('SHELL-023: closing a window removes it, and the menu bar follows', () => {
   test("closing removes the window and its dock mark; the menu bar shows the next window's name, then the site name", async () => {
     const page = await desktop();
     await openAbout(page);
@@ -357,7 +357,7 @@ describe('005-os-shell-FR-023: closing a window removes it, and the menu bar fol
   });
 });
 
-describe('005-os-shell-FR-061: windows resize from every edge, down to 400 × 300', () => {
+describe('SHELL-061: windows resize from every edge, down to 400 × 300', () => {
   test('each edge and the bottom-right corner resize, never below 400 × 300, and the CV reflows with no horizontal scroll', async () => {
     const page = await desktop();
     for (const edge of ['e', 'w', 'n', 's']) {
@@ -385,7 +385,7 @@ describe('005-os-shell-FR-061: windows resize from every edge, down to 400 × 30
   });
 });
 
-describe('005-os-shell-FR-063: minimizing hides a window, which stays open', () => {
+describe('SHELL-063: minimizing hides a window, which stays open', () => {
   test('the window hides, the dock mark goes hollow, and the Window menu notes it', async () => {
     const page = await desktop();
     await page.getByRole('button', { name: 'Minimize CV' }).click();
@@ -398,7 +398,7 @@ describe('005-os-shell-FR-063: minimizing hides a window, which stays open', () 
   });
 });
 
-describe('005-os-shell-FR-064: a minimized window comes back where it was', () => {
+describe('SHELL-064: a minimized window comes back where it was', () => {
   test('from the dock, the Window menu and, for About, the site menu: the same box, in front and focused', async () => {
     const page = await desktop();
     await openAbout(page);
@@ -429,7 +429,7 @@ describe('005-os-shell-FR-064: a minimized window comes back where it was', () =
   });
 });
 
-describe('005-os-shell-FR-065: maximize fills the desktop between the menu bar and the dock', () => {
+describe('SHELL-065: maximize fills the desktop between the menu bar and the dock', () => {
   test('it fills the area, its control becomes Restore CV, restoring brings the box back, and drags do nothing meanwhile', async () => {
     const page = await desktop();
     const before = (await box(page, CV))!;

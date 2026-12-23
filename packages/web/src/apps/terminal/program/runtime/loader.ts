@@ -1,4 +1,4 @@
-// Loading a program's code (009 research R3, R4): each file compiled when first
+// Loading a program's code (terminal-node research R3, R4): each file compiled when first
 // loaded with indirect `eval`, all on the source's own lines, so an engine's
 // places are the visitor's. `acorn` finds what makes it a module and rewrites
 // `import`, `export` and `import.meta` in place, into one wrapper of the same form.
@@ -14,7 +14,7 @@ import type { Files } from './files.ts';
 
 const ACORN: Options = { ecmaVersion: 'latest', allowHashBang: true };
 
-// Node's modules that aren't offered here: they also say so (FR-020).
+// Node's modules that aren't offered here: they also say so (NODE-020).
 const NOT_OFFERED = new Set(['async_hooks', 'child_process', 'cluster', 'console', 'constants', 'crypto', 'dgram', 'diagnostics_channel', 'dns', 'domain', 'http', 'http2', 'https', 'inspector', 'module', 'net', 'perf_hooks', 'process', 'punycode', 'querystring', 'readline', 'repl', 'sea', 'sqlite', 'stream', 'string_decoder', 'test', 'tls', 'trace_events', 'tty', 'v8', 'vm', 'wasi', 'worker_threads', 'zlib']);
 
 const WRAPPER = '(function (exports, require, module, __filename, __dirname) {';
@@ -58,7 +58,7 @@ export type LoaderDeps = {
   cwd: () => string;
   builtin: (name: string) => unknown;
   has: (name: string) => boolean;
-  // Sets the file being loaded, for the place of an error (research R5).
+  // Sets the file being loaded, for the place of an error (terminal-node research R5).
   loading: (path: string | null) => void;
   mapFor: (map: string) => Source['mapped'];
   // `ts-node`: a TypeScript file has `require` and the rest, as a module too.
@@ -193,7 +193,7 @@ export function createLoader(deps: LoaderDeps) {
 
   const isFile = (path: string) => files.get(path)?.kind === 'file';
 
-  // A file, with the extensions Node tries, or a folder's `index` (FR-014).
+  // A file, with the extensions Node tries, or a folder's `index` (NODE-014).
   const resolveFile = (path: string): string | null => resolveModuleFile(path, deps.compiled !== undefined, (at) => files.get(at)?.kind);
 
   const isRelative = (specifier: string) => specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/');
@@ -202,7 +202,7 @@ export function createLoader(deps: LoaderDeps) {
 
   const builtinName = (specifier: string) => (specifier.startsWith('node:') ? specifier.slice(5) : specifier);
 
-  // `Cannot find module`, in Node's form (FR-020).
+  // `Cannot find module`, in Node's form (NODE-020).
   function missing(specifier: string, stack: readonly string[]): Error {
     const name = builtinName(specifier);
     const extra = NOT_OFFERED.has(name) ? `\nThe module ${name} isn't available in this Terminal.` : '';
@@ -232,7 +232,7 @@ export function createLoader(deps: LoaderDeps) {
     if (TS_EXTENSIONS.test(path)) {
       if (output === undefined) throw coded(new Error(`A TypeScript program must start from a TypeScript file, to load ${path}.`), 'ERR_UNKNOWN_FILE_EXTENSION');
       if (output.syntax !== undefined) {
-        // Stripping types found it: nothing of this file runs (FR-018).
+        // Stripping types found it: nothing of this file runs (NODE-018).
         sources.set(path, { text, prefix: 0 });
         throw Object.defineProperty(new SyntaxError(output.syntax.message), 'place', { value: { file: path, line: output.syntax.line, column: output.syntax.column }, enumerable: false });
       }
@@ -244,7 +244,7 @@ export function createLoader(deps: LoaderDeps) {
   const kindOf = (path: string): 'module' | 'commonjs' | 'detect' => (/\.m[jt]s$/.test(path) ? 'module' : /\.c[jt]s$/.test(path) ? 'commonjs' : 'detect');
 
   // The engine's message, the place from `acorn`, before any of that file runs
-  // (research R5).
+  // (terminal-node research R5).
   function syntaxFailure(plain: string, path: string, failure: unknown): Error {
     const at = SyntaxPlace(failure);
     let error: Error;
@@ -298,7 +298,7 @@ export function createLoader(deps: LoaderDeps) {
     return module;
   }
 
-  // `require` of a file (FR-014).
+  // `require` of a file (NODE-014).
   function load(path: string, parent: LoadedModule | null): unknown {
     const cached = cache[path];
     if (cached !== undefined) return cached.exports;
@@ -382,7 +382,7 @@ export function createLoader(deps: LoaderDeps) {
   }
 
     // Parses a module and everything it imports, so a syntax error anywhere stops
-  // the program before any of it runs (FR-018), and knows which are asynchronous.
+  // the program before any of it runs (NODE-018), and knows which are asynchronous.
   function prepare(path: string, stack: readonly string[]): EsModule {
     const known = modules.get(path);
     if (known !== undefined) return known;
@@ -557,7 +557,7 @@ export function createLoader(deps: LoaderDeps) {
     }
   }
 
-  // `import()` from any file (FR-014).
+  // `import()` from any file (NODE-014).
   function dynamicImport(from: string, specifier: unknown): Promise<unknown> {
     return Promise.resolve().then(async () => {
       const found = namespaceOf(String(specifier), from, []);
@@ -593,7 +593,7 @@ export function createLoader(deps: LoaderDeps) {
       return runEs(prepare(path, []));
     },
     // A module for `-e`'s code, or the code to `eval`, in a file that is never
-    // on the disk (research R3).
+    // on the disk (terminal-node research R3).
     prepareEval(code: string): { module: boolean } {
       sources.set('[eval]', { text: code, prefix: 0 });
       const parsed = parseSource(code, 'detect');

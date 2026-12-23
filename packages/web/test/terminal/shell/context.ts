@@ -63,7 +63,7 @@ export async function runLines(shell: TestShell, lines: readonly string[]): Prom
   return results;
 }
 
-// One line per feature of bash's language FR-067 names: the feature, the
+// One line per feature of bash's language TERM-067 names: the feature, the
 // line and what it prints on the every-field CV ('' when only a count).
 export const LANGUAGE_CASES: readonly (readonly [string, string, string])[] = [
   [';', 'echo a; echo b', 'a\nb\n'],

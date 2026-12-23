@@ -1,9 +1,9 @@
-// The Terminal's speed (SC-002, research R21): for every command `help`
+// The Terminal's speed (TERM-082, terminal research R21): for every command `help`
 // lists, `cv` included, the time from pressing Enter to the frame that shows
 // its output. It is measured in the page, from the Enter key's event to the
 // first animation frame after the output is in the document, so the test's
 // own round trips don't count. The line runs in the shell's worker, so its
-// output is in once its run is no longer busy (FR-070).
+// output is in once its run is no longer busy (TERM-070).
 import type { Page } from 'playwright';
 import { describe, expect, test, vi } from 'vitest';
 import { COMMANDS } from '../../src/apps/terminal/engine/commands.ts';
@@ -76,7 +76,7 @@ const RUNS: { shell: TerminalShell; name: string; cpuThrottling?: number; limit:
   { shell: 'mobile', name: "at 375 px with the CPU four times slower, as Lighthouse's mobile profile, within 300 ms", cpuThrottling: 4, limit: 300 },
 ];
 
-describe('performance (SC-002)', () => {
+describe('performance (TERM-082)', () => {
   test.each(RUNS)('$name', async ({ shell, cpuThrottling, limit }) => {
     const page = await openTerminalPage(shell, cpuThrottling === undefined ? {} : { cpuThrottling });
     const times = await timeEveryCommand(page);
@@ -85,7 +85,7 @@ describe('performance (SC-002)', () => {
   });
 });
 
-describe('006-terminal-FR-079: Tab and typing in the editor are quick', () => {
+describe('TERM-079: Tab and typing in the editor are quick', () => {
   test('at 1440 px, the line after Tab changes within 100 ms of the key, over a folder of a few dozen names', async () => {
     const page = await openTerminalPage('desktop');
     await page.locator(COMMAND_LINE).focus();
@@ -151,7 +151,7 @@ describe('006-terminal-FR-079: Tab and typing in the editor are quick', () => {
   });
 });
 
-describe('006-terminal-FR-069: long plain output doesn’t hold up the page', () => {
+describe('TERM-069: long plain output doesn’t hold up the page', () => {
   test('seq 150000, under the output limit, is few elements and no long task of a second', async () => {
     const page = await openTerminalPage('desktop');
     await page.evaluate(() => {

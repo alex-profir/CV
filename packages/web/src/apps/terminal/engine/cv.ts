@@ -1,11 +1,11 @@
-// The CV in the Terminal (006 research R4, data-model.md CV fields per
+// The CV in the Terminal (terminal research R4, terminal data-model.md CV fields per
 // section): what /cv shows for each section, by /cv's rules, as blocks. An
 // entry is a heading (its role or name, joined to its organization), its
 // dates as `time` nodes, its details, its text, its highlights and its
-// keywords. Absent fields are left out with no label (004 FR-004). Dates and
-// locations are written by 004's formatters, which arrive as arguments, and
-// links are named as /cv names them (004 FR-012, FR-013). `cat` uses the
-// same builders, so a file can't differ from its command (FR-047).
+// keywords. Absent fields are left out with no label (PAGE-004). Dates and
+// locations are written by the CV page's formatters, which arrive as arguments, and
+// links are named as /cv names them (PAGE-012, PAGE-013). `cat` uses the
+// same builders, so a file can't differ from its command (TERM-047).
 import type { Resume, ResumeBasics, ResumeEducation, ResumeLocation, ResumeProject, ResumeWork } from '@cv/content';
 import type { DateRange } from '../../../format/dates.ts';
 import type { FullText } from '../../../shell-text.ts';
@@ -87,7 +87,7 @@ export type EntrySection = 'work' | 'projects' | 'education';
 export type ListSection = 'skills' | 'languages' | 'interests';
 
 // Whether a CV value is shown: a non-empty string, or a list with one, as
-// /cv decides (004 `join.tsx`).
+// /cv decides (the CV page `join.tsx`).
 export function present(value: unknown): boolean {
   if (typeof value === 'string') return value !== '';
   if (Array.isArray(value)) return value.some(present);
@@ -104,7 +104,7 @@ export function shownEntries(resume: Resume, section: EntrySection | ListSection
   return entries.filter((entry) => typeof entry === 'object' && entry !== null && has(entry, SHOWN_FIELDS[section]));
 }
 
-// `The CV lists no {section}.` (FR-011).
+// `The CV lists no {section}.` (TERM-011).
 export function emptySection(input: CvInput, section: Section): Block {
   const { emptyNames } = input.text.terminal;
   const sections = Object.fromEntries(Object.entries(input.text.sections).map(([key, name]) => [key, name.toLowerCase()]));
@@ -117,7 +117,7 @@ const cvLink = (url: string, children: Block): Node => link(url, children, !url.
 
 const linked = (value: string, url: string | undefined, tone?: 'primary'): Node => (present(url) ? cvLink(url!, [text(value, tone)]) : text(value, tone));
 
-// An entry's dates as one line of `time` nodes (004 FR-009 to FR-011).
+// An entry's dates as one line of `time` nodes (PAGE-009 to PAGE-011).
 function dateNodes(input: CvInput, range: DateRange): Node[] {
   const { rangeSeparator, present: ongoing } = input.text;
   const nodes: Node[] = [];
@@ -175,7 +175,7 @@ function educationParts(input: CvInput, entry: ResumeEducation): Parts {
   };
 }
 
-// One entry: a heading at `depth`, then its lines (FR-029). An entry with
+// One entry: a heading at `depth`, then its lines (TERM-029). An entry with
 // nothing to head it is headed by its dates.
 export function entryBlock(input: CvInput, section: EntrySection, entry: object, depth: 1 | 2): Block {
   const parts =
@@ -195,7 +195,7 @@ export function entryBlock(input: CvInput, section: EntrySection, entry: object,
   return block;
 }
 
-// A whole section, its entries headed one level below the command (FR-029).
+// A whole section, its entries headed one level below the command (TERM-029).
 export function entriesBlock(input: CvInput, section: EntrySection): Block {
   const entries = shownEntries(input.resume, section);
   if (entries.length === 0) return emptySection(input, section);

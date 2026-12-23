@@ -1,4 +1,4 @@
-// The shell's types (005 data-model.md, contracts/os-core.md). Copied from
+// The shell's types (os-shell data-model.md, os-shell contracts/os-core.md). Copied from
 // the data model; React's component type is left generic, so this package
 // imports nothing from React.
 
@@ -9,7 +9,7 @@ export type ViewId = 'cv' | 'terminal' | 'playground' | 'files' | 'settings' | '
 
 // A window's id: its view's id for an app's own window, or the view and a
 // document, `playground:<place>` with the place URI-encoded, for a
-// document's window (010-files-app FR-050, amended 005 FR-012).
+// document's window (FILES-050, SHELL-012).
 export type WindowId = ViewId | `${ViewId}:${string}`;
 
 // CSS pixels, relative to the desktop area.
@@ -21,7 +21,7 @@ export type WindowState = {
   // Absent for an app's own window, whose id is its view's.
   id?: WindowId;
   // The window's first id, kept when `rekey` changes `id`, so a shell keeps
-  // drawing the same window (010-files-app FR-052, FR-054).
+  // drawing the same window (FILES-052, FILES-054).
   key?: WindowId;
   view: ViewId;
   // Where it is now, or was when minimized.
@@ -50,20 +50,20 @@ export type OsState = {
   mobile: {
     // The full-screen view, if any.
     open: ViewId | null;
-    // scrollTop by view, for this visit (FR-034).
+    // scrollTop by view, for this visit (SHELL-034).
     scroll: Partial<Record<ViewId, number>>;
-    // A same-URL history entry is pushed (FR-050).
+    // A same-URL history entry is pushed (SHELL-050).
     historyEntry: boolean;
   };
   // The views showing their specs, with the app's scroll position to restore
-  // (007 research R2). Kept through minimize, mobile Home and shell changes;
+  // (inspector research R2). Kept through minimize, mobile Home and shell changes;
   // removed on close.
   specs: Partial<Record<WindowId, { appScroll: number }>>;
   // Focus moves and announcements for the Os root to run.
   effects: Effect[];
 };
 
-// A layout kept between visits (012-settings FR-075, contracts/keeping.md
+// A layout kept between visits (SETTINGS-075, settings contracts/keeping.md
 // The session): the windows front first, the focused one, and a phone's
 // open app, in the shell it was kept in.
 export type KeptWindow = { id: WindowId; geometry: Geometry; minimized: boolean; maximized: Geometry | null; specs: boolean };
@@ -79,7 +79,7 @@ export type FocusTarget =
   | { kind: 'pad'; view: WindowId }
   | { kind: 'mobile-title'; view: ViewId }
   | { kind: 'home-icon'; view: ViewId }
-  // 007: the spec view's heading, and the view's "Show specs".
+  // the inspector: the spec view's heading, and the view's "Show specs".
   | { kind: 'spec-heading'; view: WindowId }
   | { kind: 'show-specs'; view: WindowId };
 
@@ -92,12 +92,12 @@ export type AppDeclaration<Props = any> = {
   // Site text: 'CV'.
   name: string;
   shells: readonly ShellName[];
-  // false for the CV app (Constitution VI).
+  // false for the CV app.
   needsNetwork: boolean;
-  // Opens documents in windows of their own beside its own (010-files-app
-  // FR-050): only the Playground.
+  // Opens documents in windows of their own beside its own (
+  // FILES-050): only the Playground.
   documents?: boolean;
-  // Inline SVG, original (FR-044).
+  // Inline SVG, original (SHELL-044).
   Icon: ComponentType<any>;
   Content: ComponentType<Props>;
 };
@@ -105,14 +105,14 @@ export type AppDeclaration<Props = any> = {
 export type Shortcut = { id: string; letter: string; needs: 'none' | 'window' | 'restored-window' };
 
 // Every design value the scripts need, in CSS pixels, or milliseconds for
-// `motionMs` (data-model.md Metrics). The site builds it from tokens.
+// `motionMs` (os-shell data-model.md Metrics). The site builds it from tokens.
 export type Metrics = {
   desktopMinWidth: number;
   desktopMinHeight: number;
   menuBar: number;
   dockReserve: number;
   titleBar: number;
-  // How much of the title bar stays on screen sideways (FR-021).
+  // How much of the title bar stays on screen sideways (SHELL-021).
   grab: number;
   cvWidth: number;
   aboutWidth: number;
@@ -126,22 +126,22 @@ export type Metrics = {
   step: number;
   bigStep: number;
   motionMs: number;
-  // The Terminal's window (006 contracts/shell.md).
+  // The Terminal's window (terminal contracts/shell.md).
   terminalWidth: number;
   terminalHeight: number;
   terminalMargin: number;
   terminalOffset: number;
-  // The Playground's window (008 contracts/shell.md).
+  // The Playground's window (playground contracts/shell.md).
   playgroundWidth: number;
   playgroundHeight: number;
   playgroundMargin: number;
   playgroundOffset: number;
-  // Files' window (010 contracts/files-app.md).
+  // Files' window (files contracts/files-app.md).
   filesWidth: number;
   filesHeight: number;
   filesMargin: number;
   filesOffset: number;
-  // Settings' window (012 contracts/settings-app.md): placed as Files' is,
+  // Settings' window (settings contracts/settings-app.md): placed as Files' is,
   // with Files' margin and offset.
   settingsWidth: number;
   settingsHeight: number;
@@ -151,7 +151,7 @@ export type Metrics = {
 export type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
 // The site text the reducer needs: window names come from the apps, About's
-// name and the announcement patterns from here (contracts/os-core.md).
+// name and the announcement patterns from here (os-shell contracts/os-core.md).
 export type OsText = {
   aboutName: string;
   moved: string;
@@ -167,21 +167,21 @@ export type ReducerContext = { apps: readonly AppDeclaration[]; metrics: Metrics
 export type OsAction =
   | { type: 'hydrated'; shell: ShellName; area: Area | null }
   | { type: 'shellChanged'; shell: ShellName; area?: Area | null }
-  // 012-settings: the layout kept from the last visit, applied after
-  // `hydrated` with no effects (FR-075, FR-076).
+  // Settings: the layout kept from the last visit, applied after
+  // `hydrated` with no effects (SETTINGS-075, SETTINGS-076).
   | { type: 'restore'; layout: KeptLayout }
   | { type: 'areaResized'; area: Area }
   | { type: 'open'; view: WindowId }
   | { type: 'focus'; view: WindowId }
   | { type: 'next' }
   | { type: 'close'; view: WindowId }
-  // 010: the window's document moved, or became another (Save As): the window
+  // Files: the window's document moved, or became another (Save As): the window
   // takes `to` as its id, and a window already holding `to` goes.
   | { type: 'rekey'; view: WindowId; to: WindowId }
   | { type: 'minimize'; view: WindowId }
   | { type: 'toggleMaximize'; view: WindowId }
   | { type: 'dragMove'; view: WindowId; x: number; y: number }
-  // `box`: the focused element with its outline, relative to the area (FR-067).
+  // `box`: the focused element with its outline, relative to the area (SHELL-067).
   | { type: 'reveal'; view: WindowId; box: Geometry }
   // `from`: the box when the drag began.
   | { type: 'dragResize'; view: WindowId; edge: Edge; geometry: Geometry; from: Geometry }
@@ -190,7 +190,7 @@ export type OsAction =
   | { type: 'sessionEnd'; confirm: boolean }
   | { type: 'mobileOpen'; view: ViewId }
   | { type: 'mobileHome'; scrollTop: number }
-  // 007: show a view's specs, keeping the app's scroll position, or its app.
+  // the inspector: show a view's specs, keeping the app's scroll position, or its app.
   | { type: 'showSpecs'; view: WindowId; appScroll: number }
   | { type: 'showApp'; view: WindowId }
   // `count`: how many effects from the front were run; all when absent.

@@ -2,7 +2,7 @@
 
 Each directory is laid out as a repository, so the check runs on it as on the real one:
 `packages/web/dist/site-manifest.json`, the served files in `packages/web/dist/site/`, and
-`packages/content/resume.json` (research R21). The pages are written by hand, not built, and their
+`packages/content/resume.json` (cv-page research R21). The pages are written by hand, not built, and their
 text is made up. Each manifest's routes match `packages/web/src/routes.ts`, except where a fixture
 says otherwise, and each manifest's files and version are computed by `siteManifest` from
 `packages/web/scripts/build-site.ts`. No check searches `__fixtures__` directories.
@@ -15,7 +15,7 @@ file the `latin` subset's `unicode-range` from `fonts.json`, as the real build d
 declare no `@font-face`. Each family's license is copied with the files, into
 `font-licenses/<family>/OFL.txt`.
 
-Each fixture's service worker, `sw.js`, is hand-written after contracts/site.md: it stores the
+Each fixture's service worker, `sw.js`, is hand-written after cv-page contracts/site.md: it stores the
 assets with `cache.addAll`, and the two pages by their routes (`/cv`, and `/missing-page` with its
 404 status), and answers navigations network first with a 3-second limit.
 
@@ -40,11 +40,11 @@ assets with `cache.addAll`, and the two pages by their routes (`/cv`, and `/miss
 | `seeded/` | The seeded sample: at least one problem in every part but `cv-app` and `pdf`, listed in the comment above its test in `cli.test.ts`. Its worker doesn't store the not-found page and answers `/` offline with a network error | all |
 
 No fixture has a `cv.pdf` or a download link, so the `pdf` part passes on each with nothing measured
-(011 research R12). Its own test, `pdf.test.ts`, gives `minimal/` a `cv.pdf` printed from its `/cv`.
+(cv-pdf research R12). Its own test, `pdf.test.ts`, gives `minimal/` a `cv.pdf` printed from its `/cv`.
 
-These fixtures keep 004's redirect at `/`, and the check treats a redirect there as 004 did: the
+These fixtures keep the CV page's redirect at `/`, and the check still allows one: the
 `cv-app` part has no CV app to open, so it passes with nothing measured. The cases on the site root,
-the OS shell (005), use no fixture here. A hand-written shell would have to pass every keyboard
+the OS shell, use no fixture here. A hand-written shell would have to pass every keyboard
 flow, so they run on copies of the real build, or on a temporary copy of the repository with one
 change, built (`test/helpers/root.ts`).
 
@@ -53,7 +53,7 @@ The Lighthouse part's own test makes its page with a 2 MB blocking script with `
 written the same way.
 
 `seeded/expected-report.txt` is the check's report on the sample, with every Lighthouse score
-replaced by `<n>` (contracts/cli.md Determinism). To make it again after changing the sample,
+replaced by `<n>` (cv-page contracts/cli.md Determinism). To make it again after changing the sample,
 recompute the manifest with `siteManifest`, run `node ../../../src/main.js > expected-report.txt`
 from `seeded/`, then replace the scores with `maskScores` from `test/helpers/sites.ts`. Run it twice
 and check that the file doesn't change.

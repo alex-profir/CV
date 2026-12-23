@@ -1,11 +1,11 @@
-// The vim view as an editor (006 research R47 to R50, contracts/terminal.md
+// The vim view as an editor (terminal research R47 to R50, terminal contracts/terminal.md
 // The vim view): the model in engine/vim.ts, drawn. In normal mode the text
 // takes unmodified printable keys, Enter, Escape, Page Up and Down, Home, End,
 // the arrows, and Ctrl+R on macOS only. In insert mode a real text area, laid
 // transparent over the text, takes the typing, so a phone's keyboard opens and
 // a screen reader reads it as a field (R48); its `beforeinput` is turned into
 // the reducer's inputs, so the reducer's text is the only text. Tab, Shift+Tab
-// and every other Ctrl, Alt or Meta key stay the browser's (FR-060, FR-065).
+// and every other Ctrl, Alt or Meta key stay the browser's (TERM-060, TERM-065).
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { fill, siteText } from '../../site-text.ts';
@@ -24,7 +24,7 @@ const INSERT_KEYS = new Set(['Escape', 'Tab', 'Home', 'End', 'ArrowUp', 'ArrowDo
 
 const words = siteText.terminal.vim;
 
-// The name the view and its text go by (FR-065).
+// The name the view and its text go by (TERM-065).
 function labelOf({ file }: VimSource): string {
   const form = file.new ? words.labels.new : file.readonly ? words.labels.readonly : words.labels.plain;
   return fill(form, { file: file.name });
@@ -56,7 +56,7 @@ function tokenRuns(tokens: readonly JsonToken[], from: number, to: number, caret
           runs.push(<Bar key={`${index}c`} />);
           runs.push(piece(caret.at, end, `${index}b`));
         } else {
-          // A character is whole (T307).
+          // A character is whole.
           const next = Math.min(end, caret.at + (token.text.codePointAt(caret.at - at)! > 0xffff ? 2 : 1));
           runs.push(
             <span key={`${index}c`} className="vim-cursor">
@@ -73,7 +73,7 @@ function tokenRuns(tokens: readonly JsonToken[], from: number, to: number, caret
 }
 
 // A line's code: its tokens, each search match a `mark` and the cursor on its
-// character (FR-062).
+// character (TERM-062).
 function Code({ tokens, matches, current, caret }: { tokens: readonly JsonToken[]; matches: readonly Match[]; current: Match | null; caret: Caret }) {
   const length = tokens.reduce((sum, token) => sum + token.text.length, 0);
   const parts: ReactNode[] = [];
@@ -83,11 +83,11 @@ function Code({ tokens, matches, current, caret }: { tokens: readonly JsonToken[
     const runs = tokenRuns(tokens, match.start, match.end, caret);
     parts.push(
       match === current ? (
-        <mark key={`m${index}`} className="vim-match is-current" aria-current="true" data-req="006-terminal-FR-062">
+        <mark key={`m${index}`} className="vim-match is-current" aria-current="true" data-req="TERM-062">
           {runs}
         </mark>
       ) : (
-        <mark key={`m${index}`} className="vim-match" data-req="006-terminal-FR-062">
+        <mark key={`m${index}`} className="vim-match" data-req="TERM-062">
           {runs}
         </mark>
       ),
@@ -123,7 +123,7 @@ type LineProps = {
 const sameMatches = (a: readonly Match[], b: readonly Match[]) => a.length === b.length && a.every((match, index) => match.start === b[index]!.start && match.end === b[index]!.end);
 
 // One shown line; only a line that changed is drawn again (plan Performance
-// Goals, FR-079).
+// Goals, TERM-079).
 const VimLine = memo(
   function VimLine({ line, text, type, numbers, caret, matches, current, fold, send }: LineProps) {
     const tokens = useMemo(() => tokensOf(text, type), [text, type]);
@@ -141,7 +141,7 @@ const VimLine = memo(
           {fold === null ? (
             code
           ) : (
-            <button type="button" className="vim-fold" tabIndex={-1} aria-expanded={!fold.closed} onClick={() => send({ fold: fold.start })} data-req="006-terminal-FR-061 006-terminal-FR-034">
+            <button type="button" className="vim-fold" tabIndex={-1} aria-expanded={!fold.closed} onClick={() => send({ fold: fold.start })} data-req="TERM-061 TERM-034">
               {fold.closed ? (
                 <>
                   {caret !== null && <span className="vim-cursor">{shown.slice(0, 1)}</span>}
@@ -174,7 +174,7 @@ const VimLine = memo(
 
 // How far through the file the view is, as vim's ruler says it: All when
 // every shown line is in view, Top when the first is, Bot when the last is,
-// else the lines above the view as a share of those out of it (FR-058).
+// else the lines above the view as a share of those out of it (TERM-058).
 function position(view: HTMLElement): string {
   const box = view.getBoundingClientRect();
   const top = box.top + view.clientTop;
@@ -197,7 +197,7 @@ function Help({ source }: { source: VimSource }) {
   const heading = `${fill(words.keysHeading, { file: file.name })}${suffix}`;
   return (
     // It scrolls on its own, so it takes focus, to be scrolled by keys.
-    <div className="vim-help" role="region" tabIndex={0} aria-label={heading} data-req="006-terminal-FR-064">
+    <div className="vim-help" role="region" tabIndex={0} aria-label={heading} data-req="TERM-064">
       <p className="vim-help-heading">{heading}</p>
       <dl className="vim-help-rows">
         {words.helpRows.map((row) => (
@@ -214,7 +214,7 @@ function Help({ source }: { source: VimSource }) {
   );
 }
 
-// The text's character under a point, as a line and column (FR-079): through
+// The text's character under a point, as a line and column (TERM-079): through
 // `caretPositionFromPoint`, or `caretRangeFromPoint` in Safari.
 type CaretDocument = Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null; caretRangeFromPoint?: (x: number, y: number) => Range | null };
 
@@ -269,7 +269,7 @@ export function VimView({ state, shell, send }: Props) {
   }, [entering]);
 
   // Into insert mode focus goes to the text area, and back to the text after
-  // Escape (FR-065, research R48).
+  // Escape (TERM-065, terminal research R48).
   const wasInserting = useRef(inserting);
   useLayoutEffect(() => {
     if (inserting && !wasInserting.current) area.current?.focus({ preventScroll: true });
@@ -387,7 +387,7 @@ export function VimView({ state, shell, send }: Props) {
     send({ key: event.key });
   };
 
-  // A click or tap on the text moves the cursor there (FR-079); a drag that
+  // A click or tap on the text moves the cursor there (TERM-079); a drag that
   // selects text keeps its selection.
   const pointer = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target instanceof Element && event.target.closest('button') !== null) return;
@@ -415,7 +415,7 @@ export function VimView({ state, shell, send }: Props) {
   const modeWord = state.help ? words.modes.help : inserting ? words.modes.insert : words.modes.normal;
 
   return (
-    <section className="vim" aria-label={label} data-req="006-terminal-FR-058 006-terminal-FR-059 006-terminal-FR-065">
+    <section className="vim" aria-label={label} data-req="TERM-058 TERM-059 TERM-065">
       <div className="vim-body">
         <div
           ref={text}
@@ -433,7 +433,7 @@ export function VimView({ state, shell, send }: Props) {
             if (inserting) event.preventDefault();
           }}
           onClick={pointer}
-          data-req="006-terminal-FR-060 006-terminal-FR-063 006-terminal-FR-079"
+          data-req="TERM-060 TERM-063 TERM-079"
         >
           {lines.map((line) => {
             const fold = state.folds.find((each) => each.start === line);
@@ -467,12 +467,12 @@ export function VimView({ state, shell, send }: Props) {
             autoCorrect="off"
             spellCheck={false}
             onKeyDown={insertKeyDown}
-            data-req="006-terminal-FR-065 006-terminal-FR-079"
+            data-req="TERM-065 TERM-079"
           />
         )}
       </div>
       {state.help && <Help source={source} />}
-      <div className="vim-status" id={status} data-req="006-terminal-FR-058 006-terminal-FR-081">
+      <div className="vim-status" id={status} data-req="TERM-058 TERM-081">
         <span className={state.help ? 'vim-mode is-help' : 'vim-mode'}>{modeWord}</span>
         <span className="vim-file">{source.file.name}</span>
         {source.file.readonly && <span className="vim-ro">{words.readOnlyMark}</span>}
@@ -484,7 +484,7 @@ export function VimView({ state, shell, send }: Props) {
         </span>
         <span className="vim-scroll">{scroll}</span>
       </div>
-      <div className="vim-message" data-req="006-terminal-FR-060 006-terminal-FR-080">
+      <div className="vim-message" data-req="TERM-060 TERM-080">
         {state.entry === null ? (
           <span className="vim-message-text" data-tone={messageTone(state.message)}>
             {messageText(state.message, state, shell)}
@@ -511,10 +511,10 @@ export function VimView({ state, shell, send }: Props) {
           </form>
         )}
         <span className="vim-chips">
-          <button type="button" className="command-chip" aria-label={words.chips.help} onClick={chip('help')} data-req="006-terminal-FR-064">
+          <button type="button" className="command-chip" aria-label={words.chips.help} onClick={chip('help')} data-req="TERM-064">
             {words.chips.help}
           </button>
-          <button type="button" className="command-chip" aria-label={words.chips.quit} onClick={chip('q')} data-req="006-terminal-FR-064">
+          <button type="button" className="command-chip" aria-label={words.chips.quit} onClick={chip('q')} data-req="TERM-064">
             {words.chips.quit}
           </button>
         </span>

@@ -1,4 +1,4 @@
-// The engine's contract (contracts/engine.md, contracts/runner.md), as types
+// The engine's contract (playground contracts/engine.md, playground contracts/runner.md), as types
 // only: the loader and the interface read them; the engine implements them.
 import type { ChangedOptions, CheckResult, LogEntry, RunOutcome } from '../types.ts';
 
@@ -51,8 +51,8 @@ export type EngineText = {
 export type EngineCommand = 'playground.run' | 'playground.keys';
 
 export type EngineInit = {
-  // The window's code model's address (010-files-app FR-050): each window has
-  // its own, checked and run as its own file (FR-057). The plain
+  // The window's code model's address (FILES-050): each window has
+  // its own, checked and run as its own file (FILES-057). The plain
   // Playground's, `file:///playground.ts`, when left out.
   uri?: string;
   code: string;
@@ -64,7 +64,7 @@ export type EngineInit = {
   mac: boolean;
   onChange(version: number): void;
   onCheck(result: CheckResult): void;
-  // A check that was out brought no result (research R7).
+  // A check that was out brought no result (playground research R7).
   onCheckLost(): void;
   onCommand(id: EngineCommand): void;
   onCursor?(position: { line: number; column: number }): void;
@@ -77,10 +77,10 @@ export type OutputView = { setText(text: string): void; layout(): void; dispose(
 export type RunInput = { cv: unknown };
 
 export type RunEvents = {
-  // The code started, with the number of errors it has (FR-033).
+  // The code started, with the number of errors it has (PLAY-033).
   onStarted(info: { errors: number }): void;
   // A batch of entries; `cleared` when `console.clear` emptied the logs
-  // before them (FR-034).
+  // before them (PLAY-034).
   onLogs(batch: { entries: LogEntry[]; dropped: number; cleared?: true }): void;
   onPending(pending: { timers: number; requests: number }): void;
   onBlocked(since: number | null): void;

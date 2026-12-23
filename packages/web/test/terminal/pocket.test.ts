@@ -1,5 +1,5 @@
-// The pocket terminal (FR-024, FR-025, FR-051 to FR-054, FR-058, FR-063,
-// FR-066): on a phone, the Terminal in a drawn case with 8 big keys, usable
+// The pocket terminal (TERM-024, TERM-025, TERM-051 to TERM-054, TERM-058, TERM-063,
+// TERM-066): on a phone, the Terminal in a drawn case with 8 big keys, usable
 // by taps alone, fitting every phone size, making room for the on-screen
 // keyboard, and with vim keys while the vim view is open.
 import { describe, expect, test, vi } from 'vitest';
@@ -78,7 +78,7 @@ const inViewport = (page: Page, selector: string) =>
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-describe('006-terminal-FR-024: on a phone, the Terminal is the pocket terminal', () => {
+describe('TERM-024: on a phone, the Terminal is the pocket terminal', () => {
   test('at 375 it is a div.pocket with its case, its screen holding the Terminal, and its keys', async () => {
     const page = await openPocket();
     expect(await page.locator(`${POCKET} > .pocket-case`).count()).toBe(1);
@@ -89,7 +89,7 @@ describe('006-terminal-FR-024: on a phone, the Terminal is the pocket terminal',
     expect(await page.locator('.terminal form.prompt-line .prompt-time').count()).toBe(0);
   });
 
-  // T032, T033 and T034's cases, in both shells.
+  // The command line, the output and the controls, in both shells.
   describe.each(['desktop', 'mobile'] as const)('in the %s shell', (shell: TerminalShell) => {
     const activate = (control: Locator) => (shell === 'mobile' ? control.tap() : control.click());
 
@@ -134,7 +134,7 @@ describe('006-terminal-FR-024: on a phone, the Terminal is the pocket terminal',
   });
 });
 
-describe('006-terminal-FR-025: the pocket terminal is usable by taps alone (SC-001)', () => {
+describe('TERM-025: the pocket terminal is usable by taps alone', () => {
   test('from the starter chips and the keys, every CV section, site, specs and every file is reached by taps', async () => {
     const page = await openPocket();
     const queue = [...(await page.locator(`.terminal .starter :is(${CONTROLS})`).evaluateAll((list) => list.map((control) => control.getAttribute('aria-label')!))), ...COMMAND_KEYS];
@@ -151,7 +151,7 @@ describe('006-terminal-FR-025: the pocket terminal is usable by taps alone (SC-0
       queue.push(...(await added.locator(`.run-output :is(${CONTROLS})`).evaluateAll((list) => list.map((control) => control.getAttribute('aria-label')!))));
     }
     for (const line of ['about', 'work', 'projects', 'education', 'skills', 'languages', 'interests', 'contact', 'site', 'specs', ...siteFiles()]) expect(ran.has(line), line).toBe(true);
-    // A standard group name, reached the same way, runs `help <name>` (FR-015).
+    // A standard group name, reached the same way, runs `help <name>` (TERM-015).
     for (const name of STANDARD_GROUP) expect(ran.has(`help ${name}`), `help ${name}`).toBe(true);
   });
 
@@ -173,13 +173,13 @@ describe('006-terminal-FR-025: the pocket terminal is usable by taps alone (SC-0
   });
 });
 
-describe('006-terminal-FR-051: 8 command keys', () => {
+describe('TERM-051: 8 command keys', () => {
   test('in the design’s order, each a button named by its command, at least 44 × 44 px, each running it', async () => {
     const page = await openPocket();
     const list = await keys(page);
     expect(list.map((each) => each.text)).toEqual([...COMMAND_KEYS, TAB_KEY]);
     expect(list.map((each) => each.name)).toEqual([...COMMAND_KEYS, TAB_NAME]);
-    // `⇥` is drawn, as the site's fonts don't promise it (research R16).
+    // `⇥` is drawn, as the site's fonts don't promise it (terminal research R16).
     expect(await page.locator(`${KEY}[aria-label="${TAB_NAME}"] svg[aria-hidden="true"]`).count()).toBe(1);
     for (const each of list) {
       expect(each.tag, each.text).toBe('button');
@@ -216,7 +216,7 @@ describe('006-terminal-FR-051: 8 command keys', () => {
   });
 });
 
-describe('006-terminal-FR-052: the pocket terminal fits every phone size (SC-012)', () => {
+describe('TERM-052: the pocket terminal fits every phone size', () => {
   test('at 320 × 568, 375 × 812, 568 × 320, 812 × 375 and 1023 × 700 the screen and keys fit below the header, with no horizontal scroll, and the output scrolls inside the screen', async () => {
     for (const [width, height] of [
       [320, 568],
@@ -259,7 +259,7 @@ describe('006-terminal-FR-052: the pocket terminal fits every phone size (SC-012
   });
 });
 
-describe('006-terminal-FR-052 and 006-terminal-FR-023: the amendment’s output fits the pocket', () => {
+describe('TERM-052 and TERM-023: the shell’s output fits the pocket', () => {
   // A word of the first role's summary, read from the CV.
   const word = (resume.work?.[0]?.summary ?? '').split(/\W+/).find((part) => part.length > 4)!;
 
@@ -300,7 +300,7 @@ describe('006-terminal-FR-052 and 006-terminal-FR-023: the amendment’s output 
   }
 });
 
-describe('006-terminal-FR-071 and 006-terminal-FR-053: a tap on the screen opens the keyboard', () => {
+describe('TERM-071 and TERM-053: a tap on the screen opens the keyboard', () => {
   // A point of the screen with nothing under it a tap would act on.
   const emptyPoint = (page: Page) =>
     page.locator(SCREEN).evaluate((screen) => {
@@ -345,7 +345,7 @@ describe('006-terminal-FR-071 and 006-terminal-FR-053: a tap on the screen opens
   });
 });
 
-describe('006-terminal-FR-053: the pocket terminal makes room for the on-screen keyboard', () => {
+describe('TERM-053: the pocket terminal makes room for the on-screen keyboard', () => {
   test('a tap on the command line and a viewport 300 px shorter hide the keys and keep the command line and newest output in view; restoring brings the keys back', async () => {
     const page = await openPocket();
     await tapRun(page, key(page, 'about'), 'about');
@@ -362,7 +362,7 @@ describe('006-terminal-FR-053: the pocket terminal makes room for the on-screen 
   });
 });
 
-describe('006-terminal-FR-054: the case is decoration only', () => {
+describe('TERM-054: the case is decoration only', () => {
   test('it is aria-hidden, holds nothing focusable, and none of its text is read', async () => {
     const page = await openPocket();
     for (const part of ['.pocket-case', '.pocket-foot']) {
@@ -388,7 +388,7 @@ describe('006-terminal-FR-054: the case is decoration only', () => {
   });
 });
 
-describe('006-terminal-FR-058: the cv key opens the vim view in the pocket’s screen', () => {
+describe('TERM-058: the cv key opens the vim view in the pocket’s screen', () => {
   for (const [width, height] of [
     [375, 812],
     [320, 568],
@@ -409,7 +409,7 @@ describe('006-terminal-FR-058: the cv key opens the vim view in the pocket’s s
   }
 });
 
-describe('006-terminal-FR-063: in the pocket, long lines wrap under their line', () => {
+describe('TERM-063: in the pocket, long lines wrap under their line', () => {
   test('with the long-words fixture at 320 × 568, every line wraps inside the screen, a wrapped row starts 2 characters past its line’s text, numbered on its first row only', async () => {
     const { url } = await fixtureBuild('long-words');
     const page = await openPocket(320, 568, url);
@@ -469,7 +469,7 @@ const lineValue = (page: Page) => page.locator(COMMAND_LINE).inputValue();
 const tabKey = (page: Page) => page.locator(`${KEY}[aria-label="${TAB_NAME}"]`);
 const STRIP = `${POCKET} div.pocket-strip`;
 
-describe('006-terminal-FR-078: the Tab key completes as Tab does', () => {
+describe('TERM-078: the Tab key completes as Tab does', () => {
   test('tapped with text typed it completes, focus stays in the command line and its pointerdown is prevented', async () => {
     const page = await openPocket();
     await typeInLine(page, 'cat ~/sk');
@@ -515,7 +515,7 @@ describe('006-terminal-FR-078: the Tab key completes as Tab does', () => {
     expect(await lists.last().innerText()).toContain('../');
   });
 
-  // The on-screen keyboard's own events are for T279's real phones.
+  // The on-screen keyboard's own events need a real phone.
   test('the 100-match question: a key event of Unidentified is read from what it types, and the Tab key answers yes', async () => {
     const page = await openPocket();
     await typeInLine(page, 'mkdir h && touch h/f{1..100}');
@@ -570,7 +570,7 @@ describe('006-terminal-FR-078: the Tab key completes as Tab does', () => {
   });
 });
 
-describe('006-terminal-FR-053: the strip holds the Tab key with the keyboard open', () => {
+describe('TERM-053: the strip holds the Tab key with the keyboard open', () => {
   test('a page 300 px shorter hides the other keys and shows a 60 px strip with the Tab key alone at its right; restoring brings the keys back', async () => {
     const page = await openPocket();
     await typeInLine(page, 'cat ~/sk');
@@ -597,7 +597,7 @@ describe('006-terminal-FR-053: the strip holds the Tab key with the keyboard ope
   });
 });
 
-describe('006-terminal-FR-066: with the vim view open, the keys are vim’s', () => {
+describe('TERM-066: with the vim view open, the keys are vim’s', () => {
   const openNotes = async (page: Page) => {
     await typeInLine(page, 'vim notes.txt');
     await page.keyboard.press('Enter');

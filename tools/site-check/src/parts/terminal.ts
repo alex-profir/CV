@@ -1,4 +1,4 @@
-// The terminal part (006 contracts/cli.md Parts, FR-040, SC-003, SC-011): in
+// The terminal part (terminal contracts/cli.md Parts, TERM-040): in
 // each shell, the Terminal opened as a visitor opens it shows the CV document
 // and nothing else. Every CV command is typed and its output compared, in
 // order, with `terminalFields`; `cat cv.json`, `jq` and the vim view with
@@ -26,7 +26,7 @@ const ENTRY_SECTIONS = ['work', 'projects', 'education'] as const;
 
 type EntrySection = (typeof ENTRY_SECTIONS)[number];
 
-// The field a file in an entry folder is named from (FR-044).
+// The field a file in an entry folder is named from (TERM-044).
 const NAME_FIELD: Record<EntrySection, string> = { work: 'name', projects: 'name', education: 'institution' };
 
 // The home folder's files that show a CV command.
@@ -89,7 +89,7 @@ async function jsonProblems(page: Page, resume: Resume): Promise<Found[]> {
   await page.locator(TERMINAL.vimText).waitFor({ state: 'visible', timeout: WAIT_MS });
   await vimKeys(page, ['z', 'R']);
   await settle(page);
-  // A row's indent is in its style, not its text (FR-063).
+  // A row's indent is in its style, not its text (TERM-063).
   const lines = await page
     .locator(TERMINAL.vimLine)
     .evaluateAll((elements) => elements.map((line) => ' '.repeat(Number.parseInt((line as HTMLElement).style.getPropertyValue('--indent'), 10) || 0) + (line.querySelector('.vim-code')?.textContent ?? '').trimEnd()));
@@ -150,23 +150,23 @@ async function entryFolderProblems(page: Page, resume: Resume, section: EntrySec
 // row.
 async function specFileProblems(page: Page, home: readonly string[]): Promise<Found[]> {
   const rows = (await runCommand(page, 'specs')).locator('.out-specs .out-row');
-  const specs: { folder: string; row: string }[] = [];
+  const specs: { file: string; row: string }[] = [];
   for (const row of await rows.all()) {
     const href = (await row.locator('a[href]').first().getAttribute('href')) ?? '';
-    specs.push({ folder: /\/specs\/([^/]+)\/spec\.md$/.exec(href)?.[1] ?? href, row: await elementSequence(row) });
+    specs.push({ file: /\/specs\/([^/]+\.md)$/.exec(href)?.[1] ?? href, row: await elementSequence(row) });
   }
   const files = home.includes('specs/') ? await listed(page, '~/specs') : [];
   const found: Found[] = [];
-  for (const [index, { folder, row }] of specs.entries()) {
-    if (!files.includes(folder)) {
-      found.push({ type: 'missing-file', subject: `specs[${index}]`, detail: `~/specs has no file for ${JSON.stringify(folder)}` });
+  for (const [index, { file, row }] of specs.entries()) {
+    if (!files.includes(file)) {
+      found.push({ type: 'missing-file', subject: `specs[${index}]`, detail: `~/specs has no file for ${JSON.stringify(file)}` });
       continue;
     }
-    const cat = (await runCommand(page, `cat ~/specs/${folder}`)).locator('.out-row');
+    const cat = (await runCommand(page, `cat ~/specs/${file}`)).locator('.out-row');
     const shownRow = (await cat.count()) === 0 ? '' : await elementSequence(cat.first());
-    if (shownRow !== row) found.push({ type: 'file-mismatch', subject: `~/specs/${folder}`, detail: "cat differs from the spec's row in specs" });
+    if (shownRow !== row) found.push({ type: 'file-mismatch', subject: `~/specs/${file}`, detail: "cat differs from the spec's row in specs" });
   }
-  for (const file of files) if (!specs.some((spec) => spec.folder === file)) found.push({ type: 'extra-file', subject: `~/specs/${file}`, detail: 'specs lists no such spec' });
+  for (const file of files) if (!specs.some((spec) => spec.file === file)) found.push({ type: 'extra-file', subject: `~/specs/${file}`, detail: 'specs lists no such spec' });
   return found;
 }
 
@@ -200,10 +200,10 @@ async function fileProblems(page: Page, resume: Resume): Promise<Found[]> {
   return found;
 }
 
-// ---- The shell's lines (contracts/cli.md, added 2026-10-29) -----------------
+// ---- The shell's lines (terminal contracts/cli.md) -----------------
 //
 // Typed as a visitor types them, each compared with what the CV document,
-// the built tree or FR-069 says it shows. A problem names the line and what
+// the built tree or TERM-069 says it shows. A problem names the line and what
 // differed; the variant names the shell and width.
 
 // The rows a run's output shows, as text, without empty ones.
@@ -222,21 +222,21 @@ const lineProblem = (line: string, detail: string): Found => ({ type: 'line-mism
 const sameRows = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((row, index) => row === b[index]);
 
 // The first word of four letters or more in the CV's first work summary,
-// as the state driver's search uses (contracts/cli.md States).
+// as the state driver's search uses (terminal contracts/cli.md States).
 export function summaryWord(resume: Resume): string | null {
   const summary = resume.work?.[0]?.summary;
   return typeof summary === 'string' ? (/\p{L}{4,}/u.exec(summary)?.[0] ?? null) : null;
 }
 
-// How long a line that never ends may run before FR-069 stops it: its 5 s
+// How long a line that never ends may run before TERM-069 stops it: its 5 s
 // limit and the page's 6 s watchdog, with room to spare.
 const STOP_MS = 10_000;
 
-// FR-069's texts for a line the shell stops by itself.
+// TERM-069's texts for a line the shell stops by itself.
 const STOPPED_TEXTS = [siteText.terminal.replies.stopped.time, siteText.terminal.replies.stopped.commands, siteText.terminal.replies.stopped.output];
 
 // The endless line, typed: the page answers a click and a key while it runs
-// (the shell is in a worker), and the shell stops it with FR-069's text.
+// (the shell is in a worker), and the shell stops it with TERM-069's text.
 async function endlessProblems(page: Page, shell: Shell): Promise<Found[]> {
   const found: Found[] = [];
   const input = page.locator(TERMINAL.commandLine);
@@ -261,12 +261,12 @@ async function endlessProblems(page: Page, shell: Shell): Promise<Found[]> {
   }
   const run = page.locator(TERMINAL.run).nth(before);
   const stopped = (await run.locator(TERMINAL.stopped).count()) === 0 ? null : ((await run.locator(TERMINAL.stopped).first().textContent()) ?? '');
-  if (stopped === null || !STOPPED_TEXTS.includes(stopped)) found.push(lineProblem(ENDLESS_LINE, `ends with ${printed(await outputRows(run))} where FR-069's stopped line is expected`));
+  if (stopped === null || !STOPPED_TEXTS.includes(stopped)) found.push(lineProblem(ENDLESS_LINE, `ends with ${printed(await outputRows(run))} where TERM-069's stopped line is expected`));
   await input.fill('');
   return found;
 }
 
-// The added lines, in the home folder, in the order contracts/cli.md gives.
+// The added lines, in the home folder, in the order terminal contracts/cli.md gives.
 export async function shellLineProblems(page: Page, shell: Shell, resume: Resume): Promise<Found[]> {
   const found: Found[] = [];
   const word = summaryWord(resume);
@@ -315,7 +315,7 @@ export async function shellLineProblems(page: Page, shell: Shell, resume: Resume
   return found;
 }
 
-// What the vim view writes (contracts/cli.md, added 2026-10-30): a typed line
+// What the vim view writes (terminal contracts/cli.md): a typed line
 // reaches the file, and a protected file stays as it was.
 async function vimWriteProblems(page: Page): Promise<Found[]> {
   const found: Found[] = [];
@@ -357,7 +357,7 @@ async function vimWriteProblems(page: Page): Promise<Found[]> {
 // command, the JSON, the file system, the shell's lines, and `open playground`.
 export const terminalVariants = (shell: Shell, width: number) => [...CV_COMMANDS, 'json', 'files', 'shell', 'open-playground'].map((name) => terminalVariant(shell, name, width));
 
-// `open playground` shows the Playground, or the phone's screen for it (008 FR-087).
+// `open playground` shows the Playground, or the phone's screen for it (TERM-014).
 async function openPlaygroundProblems(page: Page, shell: Shell): Promise<Found[]> {
   // A line the shell never stopped is reported under `shell`; waiting on it
   // here must not crash the part and lose that report.

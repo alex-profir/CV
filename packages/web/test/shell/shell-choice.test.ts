@@ -1,4 +1,4 @@
-// Which shell a visitor gets (FR-001, FR-002): the space available decides,
+// Which shell a visitor gets (SHELL-001, SHELL-002): the space available decides,
 // before the first paint, and the shell follows it while the site is open.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -21,7 +21,7 @@ const SIZES: [number, number, 'desktop' | 'mobile'][] = [
   [812, 375, 'mobile'],
 ];
 
-describe('005-os-shell-FR-001: the space available picks the shell, whatever the device says', () => {
+describe('SHELL-001: the space available picks the shell, whatever the device says', () => {
   test('each size gets its shell, with a desktop and with a phone user agent', async () => {
     for (const [width, height, expected] of SIZES) {
       for (const userAgent of [undefined, PHONE_USER_AGENT]) {
@@ -46,7 +46,7 @@ describe('005-os-shell-FR-001: the space available picks the shell, whatever the
   });
 });
 
-describe('005-os-shell-FR-002: crossing 1024 px changes the shell without a reload, keeping what is open', () => {
+describe('SHELL-002: crossing 1024 px changes the shell without a reload, keeping what is open', () => {
   test('with the CV open, both ways: no navigation, and the CV stays open, focused or full screen', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     // R12's same-URL history entry is a same-document navigation, so count

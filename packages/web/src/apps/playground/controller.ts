@@ -1,9 +1,8 @@
-// The Playground's work outside React (research R2): the engine, once
+// The Playground's work outside React (playground research R2): the engine, once
 // loaded, its checks, the kept code and the messages. Like the session it
-// lives for the visit, so the content can unmount and mount again (FR-005,
-// FR-061) without losing the editor's model or a download in progress.
-// Each window has its own Playground (010-files-app plan.md "Playground
-// instances"): its session, editor model, checks, runs, messages and file.
+// lives for the visit, so the content can unmount and mount again (PLAY-005,
+// PLAY-061) without losing the editor's model or a download in progress.
+// Each window has its own Playground (FILES-050): its session, editor model, checks, runs, messages and file.
 // The engine's download, the options and what is kept are shared.
 import { useContext } from 'react';
 import type { WindowId } from '@cv/os-core';
@@ -38,7 +37,7 @@ const words = siteText.playground;
 let mac = false;
 let starting: Example | null = null;
 let messageIds = 0;
-// The CV document, from the app's props, for the code's `cv` (research R10).
+// The CV document, from the app's props, for the code's `cv` (playground research R10).
 let cvDocument: unknown = null;
 
 export const startingExample = (): Example => (starting ??= welcome(mac));
@@ -47,7 +46,7 @@ export function setCvDocument(resume: unknown): void {
   cvDocument = resume;
 }
 
-// The examples for the visitor's system (FR-028).
+// The examples for the visitor's system (PLAY-028).
 export const exampleList = (): readonly Example[] => examples(mac);
 
 // Every window's Playground, and those waiting for the engine's download.
@@ -61,20 +60,20 @@ let loading: AbortController | null = null;
 let downloadNow: DownloadState = { kind: 'idle' };
 let readyState: DownloadState | null = null;
 
-// What every window shows alike: the options (FR-057), whether storage
+// What every window shows alike: the options (FILES-057), whether storage
 // keeps, the download.
 const shared = (patch: Partial<PlaygroundSession>) => all.forEach((each) => each.s.update(patch));
 
-// The notices a visitor must read (FR-014, FR-019, FR-056). They wait their
+// The notices a visitor must read (PLAY-014, PLAY-019, PLAY-056). They wait their
 // turn, and one that a new message replaces comes back after it.
 const NOTICES: ReadonlySet<MessageKey> = new Set<MessageKey>(['unknownKeptOptions', 'cantKeepTypeScript', 'cantKeepCode', 'unknownOptions']);
 type Waiting = Pick<Message, 'kind' | 'text' | 'actions' | 'values'>;
 
-// Kept code (FR-019): read once when the Playground first mounts in a visit,
+// Kept code (PLAY-019): read once when the Playground first mounts in a visit,
 // and held until an engine has it, so a start that fails and is tried again
 // doesn't lose it.
 let keptStart: { code: string; options: ChangedOptions } | null = null;
-// What is kept (010-files-app FR-053): the plain Playground's code and each
+// What is kept (FILES-053): the plain Playground's code and each
 // file's unsaved text, by its path.
 let plainCode: string | null = null;
 let drafts: Drafts = {};
@@ -105,12 +104,12 @@ function keepNow(): void {
   const { options, keeping } = plain.s.get();
   all.forEach((each) => each.h());
   const code = plainCode ?? startingExample().code;
-  // A file gone since takes its draft with it (010-files-app FR-053).
+  // A file gone since takes its draft with it (FILES-053).
   drafts = liveDrafts(drafts, fileText);
   // Back to the starting example with the defaults and no draft, nothing is
-  // kept: what was kept before would come back on a reload (FR-019).
+  // kept: what was kept before would come back on a reload (PLAY-019).
   if (!worthKeeping(code, options, startingExample().code, drafts)) return removeKept();
-  // Each change tries again: storage that failed once may work now (FR-019).
+  // Each change tries again: storage that failed once may work now (PLAY-019).
   if (writeKept(code, options, drafts) === 'no-storage') {
     shared({ keeping: 'no-storage' });
     if (!toldCantKeep) {
@@ -128,14 +127,14 @@ const keeper = createKeeper(keepNow);
 
 export const keepingNow = () => keeper.flush();
 
-// FR-064: the error count, once typing has paused.
+// PLAY-064: the error count, once typing has paused.
 function announceErrors(result: CheckResult): void {
   const errors = result.diagnostics.filter((entry) => entry.category === 'error').length;
   const forms = words.announce.errors;
   announce(errors === 0 ? forms.none : fill(counted(forms, errors), { n: errors }));
 }
 
-// The download's announcements (FR-065), once for every window.
+// The download's announcements (PLAY-065), once for every window.
 function announceDownload(previous: DownloadState, next: DownloadState): void {
   if (next.kind === 'downloading') {
     if (previous.kind !== 'downloading') announce(words.announce.downloadStarted);
@@ -147,7 +146,7 @@ function announceDownload(previous: DownloadState, next: DownloadState): void {
 export type StartInput = { manifest: string; bytes: number; mac: boolean };
 
 // The engine's module, downloaded or opened from the stored copy once for
-// every window (FR-007, FR-008); its states show in each window waiting.
+// every window (PLAY-007, PLAY-008); its states show in each window waiting.
 function loadModule(input: StartInput): Promise<Loaded> {
   const controller = new AbortController();
   loading = controller;
@@ -180,7 +179,7 @@ export function onPageHide(): void {
   keeper.flush();
 }
 
-// Each window's model has its own uri (FR-057), never its file's: a model
+// Each window's model has its own uri (FILES-057), never its file's: a model
 // is found again by its uri, and a later file at the same path is another
 // window's. The first Playground's is the engine's own.
 let models = 0;
@@ -204,7 +203,7 @@ export function createPlayground(path?: string) {
   // The editor's view while it is mounted, for the controls that put focus
   // back in it (the Errors pane, Reset, the panels' Escape).
   let view: EditorView | null = null;
-  // The window's content while mounted, for whether it is on screen (FR-050).
+  // The window's content while mounted, for whether it is on screen (PLAY-050).
   let section: HTMLElement | null = null;
   const engineListeners = new Set<() => void>();
   const commandHandler = (id: EngineCommand) => (id === 'playground.run' ? runCode() : s.update({ popup: 'keys' }));
@@ -212,16 +211,16 @@ export function createPlayground(path?: string) {
   const focusEditor = () => view?.focus();
 
   // Whether the window is on screen: open on the desktop, not minimized and
-  // not showing its specs (FR-050).
+  // not showing its specs (PLAY-050).
   const runner = createRunner(s, () => section !== null && !section.classList.contains('is-loading') && section.closest('[hidden]') === null);
 
-  // Run (FR-032): the code as it is now, with a copy of the CV document; Run
+  // Run (PLAY-032): the code as it is now, with a copy of the CV document; Run
   // during a run ends the first, then starts.
   function runCode(): void {
     if (engine !== null) runner.startRun(engine, structuredClone(cvDocument));
   }
 
-  // The one message under the toolbar; a new one replaces it (data-model.md
+  // The one message under the toolbar; a new one replaces it (playground data-model.md
   // Message).
   function showMessage(kind: Message['kind'], text: MessageKey, actions: MessageAction[] = [], values?: Record<string, string | number>, link?: string): void {
     const shown = s.get().message;
@@ -232,7 +231,7 @@ export function createPlayground(path?: string) {
 
   // A notice now if nothing shows, or else after what shows; `next` puts it
   // first, as the unknown options a shared link set follow the note that it
-  // opened (contracts/share-link.md).
+  // opened (playground contracts/share-link.md).
   function notice(kind: Message['kind'], text: MessageKey, values?: Record<string, string | number>, next = false): void {
     if (s.get().message === null) return showMessage(kind, text, [], values);
     const waits: Waiting = { kind, text, actions: [], ...(values === undefined ? {} : { values }) };
@@ -254,7 +253,7 @@ export function createPlayground(path?: string) {
 
   // The editor's text to its place in what is kept: its file's draft while it
   // differs from the file, the plain Playground's code with no file, and
-  // nothing for a file's window whose file went (010-files-app FR-053).
+  // nothing for a file's window whose file went (FILES-053).
   function hold(): void {
     if (engine === null) return;
     const code = engine.getCode();
@@ -265,14 +264,14 @@ export function createPlayground(path?: string) {
     } else if (me === plain) plainCode = code;
   }
 
-  // What the picker bundle may do with this window (010-files-app research
+  // What the picker bundle may do with this window (files research
   // R14): the window now holds a file, and whether another window holds one
   // with unsaved changes.
   const files = createFiles({ s, e: () => engine, m: showMessage, w: withdraw, k: () => keeper.changed(), f: focusEditor, r: (to?) => moveTo(me, to), o: (at) => openElsewhere(me, at) });
   const { ak: asks, pf: pickerFiles } = files;
 
   // The open file closes unwritten, its draft with it: the unsaved question
-  // came first (010-files-app FR-055, FR-056).
+  // came first (FILES-055, FILES-056).
   function closeFile(): void {
     const path = s.get().file?.path;
     if (path !== undefined) delete drafts[path];
@@ -313,7 +312,7 @@ export function createPlayground(path?: string) {
   }
 
   // The window's first desktop open: download or open the stored engine
-  // once for every window, then this window's editor (FR-007, FR-008).
+  // once for every window, then this window's editor (PLAY-007, PLAY-008).
   function start(input: StartInput): void {
     if (engine !== null || creating) return;
     startAgain = null;
@@ -326,7 +325,7 @@ export function createPlayground(path?: string) {
       .then(async ({ module, kept, manifest }) => {
         if (!waiting.has(me)) return;
         // Only the plain Playground starts from the kept code; a file's
-        // window from its kept unsaved text or its file (FR-053), the picker
+        // window from its kept unsaved text or its file (FILES-053), the picker
         // then taking the file. What is kept is read first either way.
         const held = (keptStart ??= readKeptNow());
         const code = path ? (drafts[path] ?? fileText(path) ?? '') : (plainCode ?? held.code);
@@ -372,7 +371,7 @@ export function createPlayground(path?: string) {
       .catch(() => {
         creating = false;
         if (!waiting.delete(me)) return;
-        // The engine won't open: Retry starts over (FR-011).
+        // The engine won't open: Retry starts over (PLAY-011).
         loads = null;
         loading = null;
         s.update({ download: { kind: 'offline', total: input.bytes, stopped: true, wontOpen: true } });
@@ -381,7 +380,7 @@ export function createPlayground(path?: string) {
       });
   }
 
-  // Options (FR-025, FR-026): applied at once in every window, kept as code is.
+  // Options (PLAY-025, PLAY-026): applied at once in every window, kept as code is.
   function setOptions(options: ChangedOptions): void {
     const changed = changedOptions(settle(options));
     shared({ options: changed });
@@ -389,7 +388,7 @@ export function createPlayground(path?: string) {
     keeper.changed();
   }
 
-  // Replaces the code as one undoable edit (FR-027, FR-057, FR-080). The
+  // Replaces the code as one undoable edit (PLAY-027, PLAY-057, PLAY-080). The
   // options aren't in the editor's history, so the message's Undo puts them back
   // itself; the editor's own undo takes back the code alone.
   function replaceCode(code: string, options: ChangedOptions): void {
@@ -401,7 +400,7 @@ export function createPlayground(path?: string) {
   }
 
   // An example replaces the code and sets any option it needs as one undoable
-  // edit, and says so with Undo (FR-027). The visitor's other options stay.
+  // edit, and says so with Undo (PLAY-027). The visitor's other options stay.
   function chooseExample(example: Example): void {
     if (engine === null || asks(() => chooseExample(example))) return;
     replaceCode(example.code, { ...s.get().options, ...example.options });
@@ -410,11 +409,11 @@ export function createPlayground(path?: string) {
     requestAnimationFrame(focusEditor);
   }
 
-  // Reset (FR-080): Welcome and the defaults come back; the code is no longer kept.
-  // The open file closes unwritten (010-files-app FR-056). A file's window is left
+  // Reset (PLAY-080): Welcome and the defaults come back; the code is no longer kept.
+  // The open file closes unwritten (FILES-056). A file's window is left
   // as it is, and its Reset sets the defaults alone.
   function resetPlayground(): void {
-    // In a file's window only the settings reset; its text and file stay (FR-056).
+    // In a file's window only the settings reset; its text and file stay (FILES-056).
     if (me !== plain) {
       setOptions({});
       showMessage('done', 'fileResetDone');
@@ -424,21 +423,21 @@ export function createPlayground(path?: string) {
     closeFile();
     runner.stopRun();
     replaceCode(startingExample().code, {});
-    // The plain code is no longer kept; each file's draft stays (FR-056).
+    // The plain code is no longer kept; each file's draft stays (FILES-056).
     keeper.flush();
     s.update({ example: startingExample().id });
     showMessage('done', 'resetDone', ['undo']);
   }
 
-  // A link read on load (contracts/share-link.md Opening a link), once the
+  // A link read on load (playground contracts/share-link.md Opening a link), once the
   // editor is ready: shared code replaces the editor's as one undoable edit;
   // a broken link shows the starting example and leaves kept code alone, with
-  // Undo where the Playground held the visitor's code (FR-056, T238).
-  // Nothing here runs the code (FR-053).
+  // Undo where the Playground held the visitor's code (PLAY-056).
+  // Nothing here runs the code (PLAY-053).
   function openPendingLink(): void {
     const link = s.get().pendingLink;
     if (engine === null || link.kind === 'none' || asks(openPendingLink)) return;
-    // The link's code has no file (010-files-app FR-056).
+    // The link's code has no file (FILES-056).
     closeFile();
     s.update({ pendingLink: { kind: 'none' } });
     const had = worthKeeping(engine.getCode(), s.get().options, startingExample().code);
@@ -448,7 +447,7 @@ export function createPlayground(path?: string) {
       showMessage('info', had ? 'sharedReplaced' : 'sharedOpened', had ? ['undo', 'run'] : ['run']);
       if (link.unknown.length > 0) notice('info', 'unknownOptions', { n: link.unknown.length, names: link.unknown.join(', ') }, true);
     } else if (link.kind === 'broken') {
-      // The starting example is shown, not chosen, so kept code stays (FR-056).
+      // The starting example is shown, not chosen, so kept code stays (PLAY-056).
       replaceCode(startingExample().code, {});
       keeper.cancel();
       undoable = had;
@@ -461,13 +460,13 @@ export function createPlayground(path?: string) {
     requestAnimationFrame(focusEditor);
   }
 
-  // Keys short as the os script's budget asks (SC-013); components name them
+  // Keys short as the os script's budget asks (TERM-070); components name them
   // in full where they take them from `usePlayground()`.
   const me = {
     // The window's session.
     s,
     // What this window adds to its DOM ids, so two windows repeat none
-    // (010-files-app FR-050): nothing for the first.
+    // (FILES-050): nothing for the first.
     i: models ? `-${models}` : '',
     // The engine, once this window's editor is ready, and a listener for that.
     e: () => engine,
@@ -482,7 +481,7 @@ export function createPlayground(path?: string) {
     // Start, and Retry.
     b: start,
     y: () => (startAgain !== null ? startAgain() : requestRetry()),
-    // Run, Stop (FR-038), whether a run goes on, Keep waiting.
+    // Run, Stop (PLAY-038), whether a run goes on, Keep waiting.
     r: runCode,
     t: () => runner.stopRun(),
     g: runner.runGoing,
@@ -512,7 +511,7 @@ export function createPlayground(path?: string) {
       waitingNotices = waitingNotices.filter((waits) => waits.text !== 'unknownOptions');
       dismissMessage();
     },
-    // Share (FR-052, FR-055): a link to the code and its changed options,
+    // Share (PLAY-052, PLAY-055): a link to the code and its changed options,
     // copied; in a field to copy by hand when the clipboard refuses; or, when
     // too long, an offer to copy the code itself.
     async sc(): Promise<void> {
@@ -533,7 +532,7 @@ export function createPlayground(path?: string) {
       }
       showMessage('done', 'linkCopied', canShareWith(result.link) ? ['share-with'] : [], { n: differingNames(options).length });
     },
-    // Share with… (FR-052): the device's own sharing, with the link alone.
+    // Share with… (PLAY-052): the device's own sharing, with the link alone.
     sw(): void {
       const link = sharedLink;
       if (link === null) return;
@@ -542,7 +541,7 @@ export function createPlayground(path?: string) {
         if (!isCancel(error)) showMessage('info', 'linkField', [], undefined, link);
       });
     },
-    // Copy the code (FR-055).
+    // Copy the code (PLAY-055).
     async cc(): Promise<void> {
       if (engine === null) return;
       try {
@@ -559,16 +558,16 @@ export function createPlayground(path?: string) {
       s.update({ pendingLink: link });
       openPendingLink();
     },
-    // The window closed (FR-046): a download in progress stops when no other
+    // The window closed (PLAY-046): a download in progress stops when no other
     // window waits for it; the code is kept.
     cl(): void {
       runner.stopRun(true);
       // A file's window goes with its model and its kept unsaved text: the
-      // close question came first (010-files-app FR-055).
+      // close question came first (FILES-055).
       if (me !== plain) {
         delete drafts[s.get().file?.path!];
         // Its picker follows the file no more, so nothing reaches the
-        // disposed editor (FR-054).
+        // disposed editor (FILES-054).
         s.update({ file: null });
         engine?.dispose();
         all.delete(me);
@@ -602,7 +601,7 @@ export const usePlayground = () => useContext(Here) as Playground;
 // The plain Playground: the dock's, holding the kept code and shared links.
 export let plain: Playground = createPlayground();
 
-// Each file's window's Playground (plan.md "Playground instances"), made
+// Each file's window's Playground (FILES-050), made
 // when the window first shows and dropped when it closes.
 const instances = new Map<WindowId, Playground>();
 
@@ -611,7 +610,7 @@ export const of = (window: WindowId): Playground =>
 
 export const drop = (window: WindowId) => instances.delete(window);
 
-// `me`'s window now holds `path` (010-files-app FR-052, FR-054): its id
+// `me`'s window now holds `path` (FILES-052, FILES-054): its id
 // follows, and a clean window holding `path` closes. Save As made the plain
 // Playground a file's: the dock's next is a new one, from the starting code.
 function openElsewhere(me: Playground, path: string): boolean {
@@ -620,7 +619,7 @@ function openElsewhere(me: Playground, path: string): boolean {
 }
 
 // With no path the window lost its file: an id naming none, `playground:`
-// and a number, so the file's next window is a new one (FR-053, FR-054).
+// and a number, so the file's next window is a new one (FILES-053, FILES-054).
 let unnamed = 0;
 function moveTo(me: Playground, path?: string): void {
   const from = me === plain ? 'playground' : [...instances].find(([, each]) => each === me)?.[0];
@@ -639,10 +638,10 @@ function moveTo(me: Playground, path?: string): void {
 }
 
 // The link in the address, read once each and only on the desktop
-// (contracts/shell.md Opening from a link): Os.tsx calls it on load and when
+// (playground contracts/shell.md Opening from a link): Os.tsx calls it on load and when
 // the fragment changes, and the Playground's desktop content when it first
-// mounts, so a link opened on a phone opens once the shell widens (FR-061).
-// The phone's screen never decodes it (contracts/share-link.md Mobile).
+// mounts, so a link opened on a phone opens once the shell widens (PLAY-061).
+// The phone's screen never decodes it (playground contracts/share-link.md Mobile).
 let addressRead: string | null = null;
 
 export function readAddressLink(): void {
@@ -652,7 +651,7 @@ export function readAddressLink(): void {
   if (holdsLink(href)) void readLink(href).then(plain.rl);
 }
 
-// The link the phone's screen passes on (FR-059): the shared link it was
+// The link the phone's screen passes on (PLAY-059): the shared link it was
 // opened with, unchanged; the visitor's code, as Share makes it; or the
 // Playground with the starting example.
 export async function phoneLink(): Promise<{ link: string } | { tooLong: number; code: string }> {

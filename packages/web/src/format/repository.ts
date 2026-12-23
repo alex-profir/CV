@@ -1,5 +1,5 @@
 // Links into the site's repository at the commit the site was built from
-// (007 research R8, contracts/requirement-data.md Links). GitHub shows a
+// (inspector research R8, inspector contracts/requirement-data.md Links). GitHub shows a
 // Markdown file's source, where a line has an anchor, only with `?plain=1`.
 const withoutSlash = (repository: string) => repository.replace(/\/+$/, '');
 
@@ -11,8 +11,8 @@ export function fileUrl(repository: string, commit: string, path: string, line?:
   return `${url}${query}#${lineAnchor(line)}`;
 }
 
-// A spec's file in the repository, from its feature.
-export const specFile = (feature: string) => `specs/${feature}/spec.md`;
+// A spec's file in the repository, from its area.
+export const specFile = (area: string) => `specs/${area}.md`;
 
 // GitHub's anchor for a line. Kept apart from the `#`, so no string reads as
 // a hex color to the token check.

@@ -1,12 +1,12 @@
 import { describe, test } from 'vitest';
 
-test('second in this file 002-alpha-FR-001', () => {});
+test('second in this file ALPHA-001', () => {});
 
-describe('002-alpha-FR-004 group', () => {
+describe('ALPHA-004 group', () => {
   test('inherits the group', () => {});
 });
 
-test.skip('skipped 002-alpha-FR-002', () => {});
-test.todo('placeholder 002-alpha-FR-002');
+test.skip('skipped ALPHA-002', () => {});
+test.todo('placeholder ALPHA-002');
 
-test('first in this file covers 002-alpha-FR-001 for the ${shell}', () => {});
+test('first in this file covers ALPHA-001 for the ${shell}', () => {});

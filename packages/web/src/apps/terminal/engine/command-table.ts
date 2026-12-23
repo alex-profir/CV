@@ -1,7 +1,7 @@
-// The site's commands by name, with no code that runs them (006 FR-008): what
-// the page needs to word a reply (FR-016, FR-017). The commands themselves run
+// The site's commands by name, with no code that runs them (TERM-008): what
+// the page needs to word a reply (TERM-016, TERM-017). The commands themselves run
 // in the worker (engine/commands.ts), so the page's script doesn't carry them
-// (SC-013).
+// (TERM-070).
 import type { FullText } from '../../../shell-text.ts';
 import { text } from './block.ts';
 import type { Node, Tone } from './block.ts';
@@ -15,7 +15,7 @@ export type ArgKind = keyof FullText['terminal']['takes'];
 
 export type CommandRow = { name: CommandName; aliases: readonly string[]; args: ArgKind };
 
-// In `help`'s order (FR-008).
+// In `help`'s order (TERM-008).
 export const COMMAND_TABLE: readonly CommandRow[] = [
   { name: 'help', aliases: ['?'], args: 'optional-command' },
   { name: 'about', aliases: ['whoami'], args: 'none' },
@@ -43,7 +43,7 @@ export const COMMAND_TABLE: readonly CommandRow[] = [
   { name: 'exit', aliases: [], args: 'none' },
 ];
 
-// The row a name or alias names, matched in lower case (FR-007).
+// The row a name or alias names, matched in lower case (TERM-007).
 export const commandNamed = (word: string): CommandRow | null => {
   const typed = word.toLowerCase();
   return COMMAND_TABLE.find((row) => row.name === typed || row.aliases.includes(typed)) ?? null;

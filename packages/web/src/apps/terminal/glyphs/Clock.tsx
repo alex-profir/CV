@@ -1,4 +1,4 @@
-// The prompt's clock, `◷`, drawn rather than set in a font (006 research
+// The prompt's clock, `◷`, drawn rather than set in a font (terminal research
 // R16). It follows the text color, forced colors included.
 
 export function Clock() {

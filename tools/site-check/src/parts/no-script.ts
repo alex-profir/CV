@@ -1,4 +1,4 @@
-// The no-script part (research R14, FR-052, FR-014, FR-015): with scripting
+// The no-script part (cv-page research R14, PAGE-052, PAGE-014, PAGE-015): with scripting
 // off, `<main>` holds every shown field of the CV document in order, the
 // style sheet applied, and there's no control a script would have to make
 // work. The offline part reuses the field and style checks.
@@ -113,7 +113,7 @@ export async function unstyledDetail(page: Page, textIn = 'body'): Promise<strin
   return null;
 }
 
-// Controls and elements that only make sense with a script (FR-015).
+// Controls and elements that only make sense with a script (PAGE-015).
 const SCRIPT_ONLY = 'button, input, select, textarea, form, noscript, [contenteditable], [onclick]';
 
 export async function noScriptProblems(page: Page, fields: readonly ExpectedField[], pageLabel: string, variant: string): Promise<Problem[]> {
@@ -132,11 +132,11 @@ export async function noScriptProblems(page: Page, fields: readonly ExpectedFiel
   return problems;
 }
 
-// What a visitor could take for a control: 004's list, and the roles of the
+// What a visitor could take for a control: the CV page's list, and the roles of the
 // shell's menus and buttons.
 const CONTROLS = `${SCRIPT_ONLY}, [role="button"], [role="menubar"], [role="menu"], [role^="menuitem"]`;
 
-// The site root with scripting off (005 FR-049, contracts/cli.md Parts): the
+// The site root with scripting off (SHELL-049, os-shell contracts/cli.md Parts): the
 // site's name as its heading, a link to /cv, the style sheet applied, and no
 // control shown. The shell's markup is in the page for the script to
 // hydrate, so only what's rendered counts.

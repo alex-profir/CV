@@ -1,11 +1,11 @@
-// The site's commands as commands of the shell (006 research R29): one
+// The site's commands as commands of the shell (terminal research R29): one
 // just-bash custom command per row of the command table and per alias,
 // printing the text of its block, and wrappers of `cat`, `ls` and `jq` that
 // add what the site shows for their output. Each records the block it
 // printed with the exact text, so the interface can draw that text as the
-// block where it reaches the screen unchanged (FR-009, FR-015, FR-047). A
+// block where it reaches the screen unchanged (TERM-009, TERM-015, TERM-047). A
 // recording is made only here, from what the site printed, never from typed
-// or piped text (FR-018).
+// or piped text (TERM-018).
 import { defineCommand } from 'just-bash/browser';
 import { command, pathLine } from '../engine/block.ts';
 import type { Block, Effect, Node, Tone, VimFile } from '../engine/block.ts';
@@ -27,10 +27,10 @@ type Context = Parameters<ShellCommand['execute']>[1];
 type Output = Awaited<ReturnType<ShellCommand['execute']>>;
 
 // The names the site's commands run under in the shell where a builtin of
-// the same name would win: the adapter renames the typed word (research R29).
+// the same name would win: the adapter renames the typed word (terminal research R29).
 export const RENAMED: Readonly<Record<string, string>> = { help: `${MARK}help` };
 
-// The names `open` takes before a path (010-files-app FR-041).
+// The names `open` takes before a path (FILES-041).
 export const OPEN_APPS: ReadonlySet<string> = new Set(['cv', 'playground', 'about', 'files']);
 
 // What one line's run collects, and what it was sent with.
@@ -46,7 +46,7 @@ export type RunRecord = {
   pipedFunctions: number;
   // Set while `help <builtin>` asks just-bash's own `help` for its text.
   builtinHelp: boolean;
-  // A limit a command met without just-bash stopping the line (T315).
+  // A limit a command met without just-bash stopping the line.
   stopped: Limit | null;
   // When the line's time is up, by `Date.now()`, for what runs on its own (`jq`).
   deadline: number;
@@ -57,20 +57,20 @@ export type SiteShell = {
   fs: TerminalFs;
   run: () => RunRecord;
   limits: { output: number; pipe: number };
-  // A line's syntax tree, for the sole-command check (009 research R14).
+  // A line's syntax tree, for the sole-command check (terminal-node research R14).
   parse: (line: string) => unknown;
 };
 
 // Set by the adapter on a command whose output goes into a pipe: what it
-// prints there is text, never a block (research R29).
+// prints there is text, never a block (terminal research R29).
 export const PIPED = `${MARK}PIPED`;
 
 // Set by the adapter on a site command typed in another case, to the word as
-// typed: replies name it (FR-017).
+// typed: replies name it (TERM-017).
 export const TYPED = `${MARK}TYPED`;
 
 // The commands that print otherwise when their output doesn't reach the
-// screen: only these carry PIPED, so no other can show it (T299).
+// screen: only these carry PIPED, so no other can show it.
 export const SCREEN_COMMANDS: ReadonlySet<string> = new Set([...SITE_WORDS, 'cat', 'ls', 'jq']);
 
 // Standard input as text: just-bash hands it over as latin1 bytes.
@@ -97,13 +97,13 @@ function filesOf(context: RunContext): Map<string, File> {
 }
 
 // The vim view's effect: whether the text is JSON is settled here, where the
-// printer is, and stays for the view's life (research R47).
+// printer is, and stays for the view's life (terminal research R47).
 const vimEffect = (file: VimFile, pipe: string | null, text: string): Effect => ({ kind: 'vim', file, pipe, text, type: 'error' in printJson(text) ? 'text' : 'json' });
 
 const ok = (stdout = '', stderr = '', exitCode = 0): Output => ({ stdout, stderr, exitCode });
 
 // `help`'s standard group: the standard commands and builtins the table
-// doesn't list, in name order (research R32).
+// doesn't list, in name order (terminal research R32).
 const SITE = new Set<string>(SITE_WORDS);
 const BUILTINS = new Set<string>(SHELL_BUILTINS);
 export const STANDARD_GROUP: readonly string[] = [...new Set<string>([...STANDARD_COMMANDS, ...SHELL_BUILTINS])].filter((name) => !SITE.has(name)).sort();
@@ -131,11 +131,11 @@ const literalName = (word: LineNode | undefined): string | null => {
 
 const PROGRAM_WORDS: ReadonlySet<string> = new Set(['node', 'ts-node', 'tsnode']);
 
-// The sole-command check (009 contracts/commands.md, research R14): one
+// The sole-command check (terminal-node contracts/commands.md, terminal-node research R14): one
 // statement, one pipeline, one simple command named literally `node`, `ts-node`
 // or `tsnode`, with no redirection, no background and no substitution in its
-// words. Assignments before it are allowed. A later feature replaces this one
-// function to let a program wait on its host.
+// words. Assignments before it are allowed. To let a program wait on its host,
+// replace this one function.
 export function isSoleCommand(script: unknown): boolean {
   const statements = (script as { statements?: LineNode[] }).statements ?? [];
   if (statements.length !== 1 || statements[0]!['background'] === true) return false;
@@ -150,7 +150,7 @@ export function isSoleCommand(script: unknown): boolean {
 }
 
 // Whether one of these commands is anywhere in a line, in any list, loop, function
-// or substitution, reached or not. A line checks this before any of it runs (FR-006).
+// or substitution, reached or not. A line checks this before any of it runs (NODE-006).
 export function holdsProgram(node: unknown): boolean {
   if (Array.isArray(node)) return node.some(holdsProgram);
   if (node === null || typeof node !== 'object') return false;
@@ -164,8 +164,8 @@ export function holdsProgram(node: unknown): boolean {
 
 type ProgramLine = { answer: Output } | { script: string | null; code: string | null; print: boolean; args: string[] };
 
-// `node`'s and `ts-node`'s words (009 contracts/commands.md). Only `node` takes
-// `-e` and `-p` (FR-003), and an option after the script is the program's.
+// `node`'s and `ts-node`'s words (terminal-node contracts/commands.md). Only `node` takes
+// `-e` and `-p` (NODE-003), and an option after the script is the program's.
 function readProgramLine(args: readonly string[], command: 'node' | 'ts-node', text: RunContext['text']): ProgramLine {
   const words = text.terminal.nodeCommand;
   const bad = (option: string): ProgramLine => ({ answer: ok('', `${fill(words.badOption, { option })}\n`, 9) });
@@ -200,7 +200,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
   const emit = (ctx: Context, result: SiteRun): Output => {
     const run = shell.run();
     // `clear` empties the screen, so only where its output would reach it
-    // (T303); what came before it goes, at its place in the line (T298).
+    //; what came before it goes, at its place in the line.
     if (result.effect?.kind === 'clear') {
       if (piped(ctx)) return ok();
       run.recorded.length = 0;
@@ -222,7 +222,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
   const typedAs = (word: string, ctx: Context) => ctx.env.get(TYPED) ?? word;
 
   // `help <name>` for a standard command is its `--help`, for a builtin
-  // the shell's own help (research R32).
+  // the shell's own help (terminal research R32).
   const standardHelp = (args: readonly string[], ctx: Context): Promise<Output> | null => {
     const name = args.length === 1 ? args[0]! : null;
     if (name === null || SITE.has(name.toLowerCase()) || !STANDARD_GROUP.includes(name)) return null;
@@ -235,8 +235,8 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     });
   };
 
-  // bash's `history -d`, `-w` and its wrong words (T372). `-w` writes to the
-  // visitor's own files, so to what goes when the session does (FR-021); `-c`
+  // bash's `history -d`, `-w` and its wrong words. `-w` writes to the
+  // visitor's own files, so to what goes when the session does (TERM-021); `-c`
   // and the count are the table's.
   const historyOption = async (args: readonly string[], ctx: Context): Promise<Output | null> => {
     const run = shell.run();
@@ -263,7 +263,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     return null;
   };
 
-  // `open` with a path (010-files-app FR-041, contracts/terminal.md): an app's
+  // `open` with a path (FILES-041, terminal contracts/terminal.md): an app's
   // name wins; a path under home opens where kinds.ts says; one with nothing
   // there names it, then the names `open` takes. Null leaves it to the
   // command's own run: an app's name, or a path outside home.
@@ -286,7 +286,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     [row.name, ...row.aliases].map((word) =>
       defineCommand(RENAMED[word] ?? word, async (args, ctx) => {
         const typed = typedAs(word, ctx);
-        // A wrong option gets bash's error (FR-017).
+        // A wrong option gets bash's error (TERM-017).
         const answered = row.name === 'history' ? await historyOption(args, ctx) : null;
         if (answered !== null) return answered;
         const wrong = row.name === 'history' ? args.find((arg) => /^-./.test(arg) && arg !== '-c') : undefined;
@@ -300,7 +300,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     ),
   );
 
-  // `vim <path>` or `vim -` with input (FR-058).
+  // `vim <path>` or `vim -` with input (TERM-058).
   const vim = defineCommand('vim', async (args, ctx) => {
     const run = shell.run();
     const { replies } = shell.context.text.terminal;
@@ -316,7 +316,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     const typed = args[0]!;
     const path = shell.fs.canonical(ctx.fs.resolvePath(ctx.cwd, typed));
     const stat = await shell.fs.stat(path).catch(() => null);
-    // A path with nothing there opens empty, as vim does (research R49).
+    // A path with nothing there opens empty, as vim does (terminal research R49).
     if (stat === null) {
       run.effects.push(vimEffect({ name: shownPath(typed), path, readonly: false, new: true }, null, ''));
       return ok();
@@ -327,11 +327,11 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     return ok();
   });
 
-  // `cv`: `cat cv.json | jq | vim -` from the home folder (FR-059).
+  // `cv`: `cat cv.json | jq | vim -` from the home folder (TERM-059).
   const cv = defineCommand('cv', async (args, ctx) => {
     if (args.length > 0) return usageOf(typedAs('cv', ctx), 'cv');
     const run = shell.run();
-    // Going to a pipe, a file or a `$(…)`: the JSON, and no view (T303).
+    // Going to a pipe, a file or a `$(…)`: the JSON, and no view.
     if (piped(ctx)) return ctx.exec!(CV_PRINT, { cwd: HOME, env: { [PIPED]: '1' } });
     run.pipe = CV_PIPE;
     try {
@@ -378,7 +378,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
 
   // just-bash's `cp` and `mv` name only the source of a refused copy or
   // move (`cp: cannot copy 'skills': Permission denied`); GNU's name where
-  // it was going too, so the protected path is named as typed (FR-049,
+  // it was going too, so the protected path is named as typed (TERM-049,
   // research G20).
   const destinationMessage = (name: 'cp' | 'mv') =>
     defineCommand(name, async (args, ctx) => {
@@ -402,7 +402,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     });
 
   // `cat`: each protected file it prints whole is recorded as its block
-  // (FR-047).
+  // (TERM-047).
   const cat = defineCommand('cat', async (args, ctx) => {
     const result = await folderMessage(await ctx.origCommand!(args), ctx);
     if (result.exitCode !== 0 || args.length === 0 || args.some((arg) => arg.startsWith('-'))) return result;
@@ -418,13 +418,13 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
   });
 
   // `ls`: a listing whose names are controls, a folder running `ls` on it
-  // and a file `cat`, in the design's order for the home folder (FR-043,
-  // FR-050). Plain, it draws columns; with any option or several paths, each
-  // line as GNU's text has it (T327).
+  // and a file `cat`, in the design's order for the home folder (TERM-043,
+  // TERM-050). Plain, it draws columns; with any option or several paths, each
+  // line as GNU's text has it.
   // `ls -l`: just-bash gives every entry `user user` and its own modes
   // (research G7); the owner is `root` for a protected entry, which is read
-  // only, and `guest` for the visitor's (FR-049, research R28). A folder has
-  // GNU's size and links, and each column is as wide as its widest (T329).
+  // only, and `guest` for the visitor's (TERM-049, terminal research R28). A folder has
+  // GNU's size and links, and each column is as wide as its widest.
   // Mode, links, owner, group, size, date, name.
   const LONG_LINE = /^([-dl])([-rwx]{9}) +(\d+) (\S+) +(\S+) +(\S+) (\S+ +\d+ +(?:\d\d:\d\d|\d{4})) (.+)$/;
   const CONTROL = (path: string, label: string, folder: boolean) => (folder ? command(pathLine('ls', shownPath(path)), 'inline', { label, req: 'ls', tone: 'folder' }) : command(pathLine('cat', shownPath(path)), 'inline', { label, req: 'ls' }));
@@ -608,7 +608,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     return changed ? ({ ...result, stdout, stdoutKind: undefined, stdoutEncoding: undefined } as Output) : result;
   });
 
-  // `jq`, the site's own (research R53, G39): what it printed, when it is one
+  // `jq`, the site's own (terminal research R53, G39): what it printed, when it is one
   // JSON value, as JSON rows (R31).
   const jq = defineCommand('jq', async (args, ctx) => {
     if (args.includes('--help') || args.includes('-h')) return ctx.origCommand!(['--help']);
@@ -641,7 +641,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
 
   // `rm -r` walks its targets itself, deepest first: the visitor's entries
   // go, and each protected file left says why, once. just-bash's refuses
-  // the whole tree, in silence under -f (research R28). Without -r, and for
+  // the whole tree, in silence under -f (terminal research R28). Without -r, and for
   // `--help`, it is just-bash's `rm` (research G18).
   const rm = defineCommand('rm', async (args, ctx) => {
     if (args.includes('--help')) return ok(helpText('rm', MISSING_HELP.rm!));
@@ -652,7 +652,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
     const targets = end < 0 ? args.filter((arg) => !options.includes(arg)) : [...args.slice(0, end).filter((arg) => !options.includes(arg)), ...args.slice(end + 1)];
     if (!has('r', '--recursive') && !has('R', '--recursive')) {
       if (!force) return ctx.origCommand!(args);
-      // `-f` silences a missing file, and only that (T330): just-bash's says
+      // `-f` silences a missing file, and only that: just-bash's says
       // nothing of a refusal.
       const there: string[] = [];
       for (const target of targets) if ((await shell.fs.stat(shell.fs.canonical(ctx.fs.resolvePath(ctx.cwd, target))).catch(() => null)) !== null) there.push(target);
@@ -711,7 +711,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
   });
 
   // What the adapter's redirect guard runs in place of a command whose
-  // output would go to a protected path: bash's message (research R28, G1).
+  // output would go to a protected path: bash's message (terminal research R28, G1).
 
   // `printf` and `echo -e` with a byte that isn't valid UTF-8: just-bash prints
   // it as a character, so as two bytes (research G21). The byte is masked for
@@ -738,7 +738,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
   const masked = (arg: string) => arg.replace(/\\x([89a-fA-F][0-9a-fA-F])|\\0?([23][0-7]{2})/g, (_, hex?: string, octal?: string) => String.fromCharCode(0xf700 + Number.parseInt(hex ?? octal!, hex === undefined ? 8 : 16)));
   const byteExact = (name: string, reads: (args: readonly string[]) => boolean) =>
     defineCommand(name, async (args, ctx) => {
-      // bash's usage and its words for a format it can't read (T372).
+      // bash's usage and its words for a format it can't read.
       if (name === 'printf' && (args.length === 0 || (args.length === 1 && args[0] === '--'))) return ok('', 'printf: usage: printf [-v var] format [arguments]\n', 2);
       const formatAt = name !== 'printf' ? -1 : args[0] === '-v' ? 2 : args[0] === '--' ? 1 : 0;
       const bad = formatAt < 0 ? null : badFormat(args[formatAt] ?? '');
@@ -749,10 +749,10 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
       // Its length modifiers mean nothing to bash, and just-bash refuses them.
       const typed = formatAt < 0 || args[formatAt] === undefined ? args : args.toSpliced(formatAt, 1, args[formatAt]!.replace(/%%|(%[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*)?)?)[hlLjzt]+/g, (whole, start?: string) => start ?? whole));
       // A width, a precision and `%c` count bytes in bash, so each byte is a
-      // character for just-bash (T394).
+      // character for just-bash.
       const inBytes = name === 'printf' && args[0] !== '-v' && BYTE_COUNTED.test(typed[formatAt] ?? '') && typed.some((arg) => /[^\x00-\x7f]/.test(arg));
       const mask = inBytes ? typed.map((arg, at) => (at === formatAt ? arg.replace(/%%|%([-+ #0]*(?:\d+|\*)?)c/g, (whole, width?: string) => (width === undefined ? whole : `%${width}.${1}s`)) : arg)).map((arg) => masked(arg).replace(/[^\x00-\x7f\uF700-\uF7FF]/gu, (char) => [...new TextEncoder().encode(char)].map((byte) => String.fromCharCode(0xf700 + byte)).join(''))) : reads(typed) ? typed.map(masked) : typed;
-      // bash's builtin names itself as the shell (T305).
+      // bash's builtin names itself as the shell.
       const named = (result: Output) => (name === 'printf' ? { ...result, stderr: result.stderr.replace(/^printf: /gm, 'bash: printf: ') } : result);
       if (mask.every((arg, index) => arg === typed[index])) return named(await ctx.origCommand!(typed));
       const result = named(await ctx.origCommand!(mask));
@@ -764,7 +764,7 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
       }
     });
 
-  // `node`, `ts-node` and `tsnode` (009 research R6): a line that passes the check
+  // `node`, `ts-node` and `tsnode` (terminal-node research R6): a line that passes the check
   // ends at once, with a `program` effect, so the shell's limits never touch it.
   const programs = (['node', 'ts-node', 'tsnode'] as const).map((word) =>
     defineCommand(word, async (args, ctx) => {
@@ -822,11 +822,11 @@ export function siteCommands(shell: SiteShell): ShellCommand[] {
         passing = name;
         return ctx.exec!(`/usr/bin/${name} ${each.map(shellWord).join(' ')}`, { cwd: ctx.cwd, stdin: input, env: Object.fromEntries(ctx.env) }) as Promise<Output>;
       }, shell.fs)) as Output & { internalOutputAccounting?: unknown };
-      // What it wrote to `/dev/stdout` and the like, by name (T332).
+      // What it wrote to `/dev/stdout` and the like, by name.
       const streamed = shell.fs.takeStreamed();
       const whole = streamed.stdout === '' && streamed.stderr === '' ? result : { ...result, stdout: `${result.stdout}${streamed.stdout}`, stderr: `${result.stderr}${streamed.stderr}` };
       // just-bash's redirects can't count a command's bytes beside an error, and
-      // drop the line (T347, research G34): the same output, as text.
+      // drop the line (research G34): the same output, as text.
       return whole.stderr !== '' && (whole.stdoutKind === 'bytes' || whole.stdoutEncoding === 'binary') ? { ...whole, stdout: stdoutText(whole), stdoutKind: undefined, stdoutEncoding: undefined } as Output : whole;
     });
   return [...own.map((command) => (GNU[command.name] === undefined ? command : fixed(command.name, (args, ctx) => command.execute(args, ctx)))), ...Object.keys(GNU).filter((name) => !own.some((command) => command.name === name)).map((name) => fixed(name, (args, ctx) => ctx.origCommand!(args)))];

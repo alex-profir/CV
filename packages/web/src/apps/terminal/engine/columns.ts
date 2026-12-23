@@ -1,5 +1,5 @@
-// A second Tab's list, laid out as readline lays it out (006 research R44,
-// data-model.md Completion): as many columns as fit `width` characters, each
+// A second Tab's list, laid out as readline lays it out (terminal research R44,
+// terminal data-model.md Completion): as many columns as fit `width` characters, each
 // the longest name plus 2, filled down, the last column unpadded. A folder's
 // `/` is printed but not measured, as readline measures the name alone.
 

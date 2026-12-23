@@ -1,1 +1,1 @@
-export const BetaTwo = () => <p data-req="002-example-FR-004" />;
+export const BetaTwo = () => <p data-req="EXAMPLE-004" />;

@@ -1,4 +1,4 @@
-// The runner's two scripts (008 research R17, R18, contracts/runner.md The
+// The runner's two scripts (playground research R17, R18, playground contracts/runner.md The
 // frame): the bootstrap, the frame's one script, and the runtime, the first
 // part of the worker's script, each bundled to classic script text before
 // the engine build, which imports them from `virtual:playground-runner` with
@@ -20,7 +20,7 @@ const RESOLVED = `\0${RUNNER_MODULE}`;
 
 const PROGRAM_RUNTIME = path.resolve(import.meta.dirname, '../src/apps/terminal/program/runtime/main.ts');
 
-// The types `ts-node` checks against (research R12), as text.
+// The types `ts-node` checks against (terminal-node research R12), as text.
 const NODE_TYPES_FILE = path.resolve(import.meta.dirname, '../src/apps/terminal/program/runtime/node.d.ts');
 export const PROGRAM_MODULE = 'virtual:terminal-program';
 const PROGRAM_RESOLVED = `\0${PROGRAM_MODULE}`;
@@ -59,7 +59,7 @@ export async function bundleRunner(): Promise<RunnerScripts> {
   return scripts;
 }
 
-// A program's scripts (009 research R2, R13): 008's bootstrap, unchanged, with
+// A program's scripts (terminal-node research R2, R13): the Playground's bootstrap, unchanged, with
 // the program's policy, and the runtime, with what it bundles for its licenses.
 export async function bundleProgram(): Promise<{ scripts: RunnerScripts & { nodeTypes: string }; modules: readonly string[] }> {
   const bootstrap = await scriptText('bootstrap.ts');

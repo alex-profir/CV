@@ -1,4 +1,4 @@
-// The site and the design tokens (spec US6): every token in the export is
+// The site and the design tokens: every token in the export is
 // read by the site, the site source holds no skip marker for either check,
 // and the not-found page uses only token values, as /cv does.
 import fs from 'node:fs';
@@ -57,7 +57,7 @@ function readByCss(css: string): Set<string> {
   );
 }
 
-// Breakpoints are read as custom media, or since 005 as container
+// Breakpoints are read as custom media, or since the shell as container
 // queries, which the build replaces with the token's value: `(width>=900px)`
 // in the built CSS.
 function readAsMedia(css: string): Set<string> {
@@ -70,7 +70,7 @@ function readAsMedia(css: string): Set<string> {
 }
 
 // The tokens a set of read tokens refers to, directly or through others.
-// Since 012's presets a name can be in several sets (one per palette), so
+// Since Settings' presets a name can be in several sets (one per palette), so
 // every set's token of a name is followed.
 function withReferences(read: Set<string>): Set<string> {
   const all = new Set(read);
@@ -89,7 +89,7 @@ function withReferences(read: Set<string>): Set<string> {
 }
 
 // The tokens the shell's scripts read, all through `src/os/metrics.ts`
-// (005 research R7): each is named there as a string.
+// (os-shell research R7): each is named there as a string.
 const METRICS_FILE = 'packages/web/src/os/metrics.ts';
 
 function readByMetrics(): Set<string> {
@@ -99,7 +99,7 @@ function readByMetrics(): Set<string> {
 }
 
 // The tokens the Playground's editor theme reads in script, all through
-// `theme-values.ts` (008 research R22): Monaco's theme needs its colors and
+// `theme-values.ts` (playground research R22): Monaco's theme needs its colors and
 // sizes as values, so each is named there as a string.
 const THEME_FILE = 'packages/web/src/apps/playground/theme-values.ts';
 
@@ -115,25 +115,24 @@ function readTokens(): Set<string> {
   return withReferences(new Set([...readByCss(css), ...readAsMedia(css), ...readByMetrics(), ...readByEditorTheme(), ...fonts.families.map((entry) => entry.token)]));
 }
 
-describe('004-cv-page-FR-043: the export holds the approved tokens, and the site reads every one', () => {
-  test('every token in the export is read: in the built CSS, by the shell metrics or the editor theme (008), through a token that refers to it, or in fonts.json', () => {
+describe('PAGE-043: the export holds the approved tokens, and the site reads every one', () => {
+  test('every token in the export is read: in the built CSS, by the shell metrics or the editor theme (the Playground), through a token that refers to it, or in fonts.json', () => {
     const read = readTokens();
     expect(EXPORT_TOKENS.length).toBeGreaterThan(0);
     expect(EXPORT_TOKENS.map((token) => token.name).filter((name) => !read.has(name))).toEqual([]);
   });
 
-  // 006-terminal-FR-031: the Terminal's tokens (006 T005) are each read by
+  // TERM-031: the Terminal's tokens are each read by
   // a style sheet or by `metrics.ts`, not only listed in the export.
-  test('006-terminal-FR-031: every token the Terminal added is read by a style sheet or by metrics.ts', () => {
+  test('TERM-031: every token the Terminal added is read by a style sheet or by metrics.ts', () => {
     const read = readTokens();
     const terminal = EXPORT_TOKENS.map((token) => token.name).filter((name) => /terminal|pocket|command-line/.test(name));
     expect(terminal.length).toBeGreaterThan(40);
     expect(terminal.filter((name) => !read.has(name))).toEqual([]);
   });
 
-  // The amendment's tokens (006 T131): the cursor's letter, the selection
-  // and the blink, each read by a style sheet or by `metrics.ts`.
-  test('006-terminal-FR-031: every token the 2026-10-29 amendment added is read', () => {
+  // The cursor's letter, the selection and the blink, each read by a style sheet or by `metrics.ts`.
+  test('TERM-031: the tokens of the cursor’s letter, the selection and the blink are read', () => {
     const read = readTokens();
     expect(['color.terminal-cursor-text', 'color.terminal-selection', 'color.terminal-selection-text'].filter((name) => !read.has(name))).toEqual([]);
     // The motion tokens aren't in the Penpot export: read by name.
@@ -141,8 +140,8 @@ describe('004-cv-page-FR-043: the export holds the approved tokens, and the site
     expect(fs.readFileSync(path.join(REPO_ROOT, METRICS_FILE), 'utf8')).toContain("ms('motion.duration.cursor-idle')");
   });
 
-  test("the export holds design/review.md's five colors, compared without regard to case", () => {
-    const review = fs.readFileSync(path.join(REPO_ROOT, 'specs/004-cv-page/design/review.md'), 'utf8');
+  test("the export holds design/cv-page/review.md's five colors, compared without regard to case", () => {
+    const review = fs.readFileSync(path.join(REPO_ROOT, 'design/cv-page/review.md'), 'utf8');
     const bullet = /^- \*\*Color\*\*:[\s\S]*?(?=\n- |\n\n)/m.exec(review)?.[0] ?? '';
     const reviewColors = [...bullet.matchAll(/`(#[0-9A-Fa-f]{6})`/g)].map((match) => match[1]!.toLowerCase());
     expect(reviewColors).toHaveLength(5);
@@ -150,7 +149,7 @@ describe('004-cv-page-FR-043: the export holds the approved tokens, and the site
     for (const color of reviewColors) expect(exported, color).toContain(color);
   });
 
-  test('the motion token source is 003’s, with the cursor’s two durations 006 added, and the theme change’s and the held-back layout’s reveal 012 added', () => {
+  test('the motion token source holds the first tokens, with the cursor’s two durations the Terminal added, and the theme change’s and the held-back layout’s reveal Settings added', () => {
     expect(tokensOf(readJson(MOTION_FILE)).map(({ name, value }) => [name, value])).toEqual([
       ['motion.duration.fast', '150ms'],
       ['motion.duration.base', '250ms'],
@@ -181,17 +180,17 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-// The shell's tokens, as the design proposed them (005 design/mockup), with
-// the desktop height renamed (research R7): 85, then 7 for the dock's glass
-// in the amendment of 2026-10-28 (FR-068), less the dock's sheen and its base colour, which
-// 012-settings' liquid glass retired (FR-068 as amended 2026-12-16).
-const SHELL_TOKENS_FILE = 'specs/005-os-shell/design/mockup/proposed-tokens.css';
+// The shell's tokens, as the design proposed them (design/os-shell), with
+// the desktop height renamed (os-shell research R7): 85, then 7 for the dock's glass
+// added on 2026-10-28 (SHELL-068), less the dock's sheen and its base colour, which
+// Settings' liquid glass retired (SHELL-068).
+const SHELL_TOKENS_FILE = 'design/os-shell/proposed-tokens.css';
 
-describe('005-os-shell-FR-045: every one of the shell tokens is read by a style sheet or by the metrics', () => {
+describe('SHELL-045: every one of the shell tokens is read by a style sheet or by the metrics', () => {
   test('the 90 tokens the design added and still in use are in the export, and each is read', () => {
     const css = fs.readFileSync(path.join(REPO_ROOT, SHELL_TOKENS_FILE), 'utf8');
     const names = new Set([...css.matchAll(/^\s*(--token-[a-z0-9-]+)\s*:/gm)].map((match) => match[1]!));
-    // Unique names: since 012 each preset's set repeats the shell's swapped colours.
+    // Unique names: since Settings each preset's set repeats the shell's swapped colours.
     const shell = [...new Set(EXPORT_TOKENS.filter((token) => names.has(codeName(token.name))).map((token) => token.name))];
     expect(shell).toHaveLength(90);
     const read = readTokens();
@@ -199,7 +198,7 @@ describe('005-os-shell-FR-045: every one of the shell tokens is read by a style 
   });
 });
 
-describe('004-cv-page-FR-044: the site reads every design value from tokens, with no exception', () => {
+describe('PAGE-044: the site reads every design value from tokens, with no exception', () => {
   test('no file under packages/web/src or packages/web/scripts holds a skip marker for either check', () => {
     const files = [...sourceFiles('packages/web/src'), ...sourceFiles('packages/web/scripts')];
     expect(files.length).toBeGreaterThan(10);
@@ -265,7 +264,7 @@ function nonTokenValues(values: { element: string; property: string; value: stri
     .map(({ element, property, value }) => `${element} ${property}: ${value}`);
 }
 
-describe('004-cv-page-FR-019: the not-found page meets the token requirements of /cv', () => {
+describe('PAGE-019: the not-found page meets the token requirements of /cv', () => {
   test('on the not-found page and on /cv, at 375 and 1440 px, every computed color and font family is a token value', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/missing-page', '/cv']) {

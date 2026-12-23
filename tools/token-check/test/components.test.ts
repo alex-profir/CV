@@ -36,7 +36,7 @@ const local = (tsx: string, name: string) =>
 // A component returning one element.
 const component = (element: string) => `export function Card() {\n  return ${element};\n}\n`;
 
-describe('003-design-tokens-FR-026: every token name a component reads exists', () => {
+describe('TOKENS-026: every token name a component reads exists', () => {
   test('a misspelled token name in a string is reported at the name', () => {
     const tsx = "export const raw = 'var(--token-color-text-primray)';\n";
     expect(check(tsx)).toEqual([unknown(tsx, '--token-color-text-primray')]);
@@ -52,7 +52,7 @@ describe('003-design-tokens-FR-026: every token name a component reads exists', 
   });
 });
 
-describe('003-design-tokens-FR-051: local variables in components stay out of the token namespace', () => {
+describe('TOKENS-051: local variables in components stay out of the token namespace', () => {
   test('a style key in the token namespace is reported', () => {
     const tsx = component("<div style={{ '--token-x': 'var(--token-space-4)' }} />");
     expect(check(tsx)).toEqual([local(tsx, '--token-x')]);
@@ -68,7 +68,7 @@ describe('003-design-tokens-FR-051: local variables in components stay out of th
   });
 });
 
-describe('003-design-tokens-FR-028: literal design values in components are reported', () => {
+describe('TOKENS-028: literal design values in components are reported', () => {
   test('an inline style', () => {
     const tsx = component("<div style={{ background: '#00000080' }} />");
     expect(check(tsx)).toEqual([literal(tsx, 'color', '#00000080')]);
@@ -130,14 +130,14 @@ describe('003-design-tokens-FR-028: literal design values in components are repo
   });
 });
 
-describe('003-design-tokens-FR-030: named colors in components are reported', () => {
+describe('TOKENS-030: named colors in components are reported', () => {
   test('a CSS named color in a style prop', () => {
     const tsx = component("<p style={{ color: 'tomato' }} />");
     expect(check(tsx)).toEqual([literal(tsx, 'color', 'tomato')]);
   });
 });
 
-describe('003-design-tokens-FR-053: plain numbers in style props follow React DOM', () => {
+describe('TOKENS-053: plain numbers in style props follow React DOM', () => {
   test('a length and a duration are reported', () => {
     const tsx = component('<div style={{ padding: 12, animationDuration: 300 }} />');
     expect(check(tsx)).toEqual([number(tsx, 'length', '12', '12'), number(tsx, 'duration', '300', '300')]);
@@ -153,7 +153,7 @@ describe('003-design-tokens-FR-053: plain numbers in style props follow React DO
   });
 });
 
-describe('003-design-tokens-FR-055: SVG color, stroke width, font and size attributes are read, geometry is not', () => {
+describe('TOKENS-055: SVG color, stroke width, font and size attributes are read, geometry is not', () => {
   test('an icon with geometry reports only its stroke width and its size', () => {
     const tsx = component('<svg viewBox="0 0 24 24" width={24}><circle r={4} strokeWidth={2} /><path d="M0 0h24" /></svg>');
     expect(check(tsx)).toEqual([number(tsx, 'length', '24}', '24'), number(tsx, 'length', '2}', '2')]);
@@ -176,14 +176,14 @@ describe('003-design-tokens-FR-055: SVG color, stroke width, font and size attri
   });
 });
 
-describe('003-design-tokens-FR-056: system colors in components are reported', () => {
+describe('TOKENS-056: system colors in components are reported', () => {
   test('a system color inline', () => {
     const tsx = component("<p style={{ color: 'Canvas' }} />");
     expect(check(tsx)).toEqual([literal(tsx, 'color', 'Canvas')]);
   });
 });
 
-describe('003-design-tokens-FR-057: no comment switches the search off in a component', () => {
+describe('TOKENS-057: no comment switches the search off in a component', () => {
   test.each([['a line comment', '// token-check: ignore'], ['a linter comment', '/* eslint-disable */']])('%s', (_name, comment) => {
     const tsx = `${comment}\n${component("<div style={{ padding: '12px' }} />")}`;
     expect(check(tsx)).toEqual([literal(tsx, 'length', '12px')]);

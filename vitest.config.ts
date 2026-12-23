@@ -9,20 +9,20 @@ import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
 const TEST_LOCK = 'tools/test-lock/src/test-lock.ts';
 
 // No `tags` are declared: a tag carrying `skip` or `todo` would skip tests in
-// a way the traceability check can't see (research R3).
+// a way the traceability check can't see (traceability research R3).
 export default defineConfig({
-  // The Terminal's spec list, as the site's build serves it (006 research R10),
+  // The Terminal's spec list, as the site's build serves it (terminal research R10),
   // and the moving wallpaper's shader, as its bundle's build loads it
-  // (012-settings research R10).
+  // (settings research R10).
   plugins: [specListPlugin(), cvTypesPlugin(), wgslVitePlugin()],
   // TSX test files use React's automatic JSX runtime, as `tsconfig.json` does
-  // for `tsc` (004 research R2).
+  // for `tsc` (cv-page research R2).
   oxc: {
     jsx: { runtime: 'automatic', importSource: 'react' },
   },
-  // Two projects, and every test file is in exactly one (research R14). The
+  // Two projects, and every test file is in exactly one (traceability research R14). The
   // full set, `npm test`, is both; the fast set, `npm run test:fast`, is
-  // `fast`, which pull requests run (FR-030). Each project writes out its own
+  // `fast`, which pull requests run (TRACE-030). Each project writes out its own
   // include and exclude, so nothing inherited can widen `fast`. Both inherit
   // the plugins and `oxc` options above.
   test: {
@@ -43,7 +43,7 @@ export default defineConfig({
           include: TEST_INCLUDE_GLOBS,
           exclude: [...TEST_EXCLUDE_GLOBS, ...FAST_TEST_GLOBS, ...LEFT_OUT_HERE],
           // Builds the site once per run into a temporary directory, for the
-          // page tests (004 research R21). A run of `fast` alone never starts it.
+          // page tests (cv-page research R21). A run of `fast` alone never starts it.
           globalSetup: [TEST_LOCK, 'packages/web/test/helpers/site.ts'],
           // Vitest's 1 s for a poll can pass with the page simply not yet
           // answering when other browsers are at work; a poll ends when it

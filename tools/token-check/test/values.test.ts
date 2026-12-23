@@ -18,7 +18,7 @@ function invalid(root: string) {
     .map(({ subject, detail }) => ({ subject, detail }));
 }
 
-// Accepted and rejected forms of each type (data-model.md, Value rules).
+// Accepted and rejected forms of each type (tokens data-model.md, Value rules).
 const FORMS: Record<string, { accepted: unknown[]; rejected: unknown[] }> = {
   color: {
     accepted: ['#fff', '#ffff', '#1f1d1a', '#1f1d1a80', 'rgb(0, 0, 0)', 'rgb(0 0 0 / 50%)', 'rgba(255, 0, 0, 0.5)', 'hsl(120, 50%, 50%)', 'hsla(120deg 50% 50% / 0.5)', 'RebeccaPurple', 'rgba(#1f1d1a, 0.5)'],
@@ -48,7 +48,7 @@ const FORMS: Record<string, { accepted: unknown[]; rejected: unknown[] }> = {
   },
 };
 
-describe('003-design-tokens-FR-014: every value is one Penpot accepts for its type', () => {
+describe('TOKENS-014: every value is one Penpot accepts for its type', () => {
   for (const [type, { accepted, rejected }] of Object.entries(FORMS)) {
     test(`${type} accepts its forms and rejects others`, () => {
       for (const value of accepted) expect(valueProblem(type, value, 'x'), JSON.stringify(value)).toBeNull();
@@ -110,7 +110,7 @@ describe('003-design-tokens-FR-014: every value is one Penpot accepts for its ty
   });
 });
 
-describe('003-design-tokens-FR-019: colors with transparency are accepted in every form', () => {
+describe('TOKENS-019: colors with transparency are accepted in every form', () => {
   test('hex with alpha, rgba() and hsla() are accepted', () => {
     for (const value of ['#0008', '#00000080', 'rgba(0, 0, 0, 0.5)', 'hsla(0, 0%, 0%, 0.5)']) expect(valueProblem('color', value, 'x')).toBeNull();
   });
@@ -123,7 +123,7 @@ describe('003-design-tokens-FR-019: colors with transparency are accepted in eve
   });
 });
 
-describe('003-design-tokens-FR-045: motion values follow their own rules', () => {
+describe('TOKENS-045: motion values follow their own rules', () => {
   // The sample motion source with tokens added to its durations and easing
   // curves.
   function withMotion(durations: Record<string, unknown>, easings: Record<string, unknown> = {}) {

@@ -1,4 +1,4 @@
-// Errors as Node shows them (009 FR-017, FR-018, research R5). A stack is read per
+// Errors as Node shows them (NODE-017, NODE-018, terminal-node research R5). A stack is read per
 // engine into frames; the runtime's frames go; a frame in a known file prints as
 // `at name (path:line:col)`, its place in the visitor's source.
 import { inspect } from 'node-inspect-extracted';
@@ -7,7 +7,7 @@ import { headerLine } from './coded.ts';
 export const VERSION_LINE = 'node v26.0.0 (browser runtime, not Node.js)';
 
 // A file's name as a `sourceURL` can hold it: engines ignore one with a space or a
-// quote (FR-017, FR-020). Frames give it back through `fileOf`.
+// quote (NODE-017, NODE-020). Frames give it back through `fileOf`.
 export const sourceName = (path: string) => path.replace(/[%\s"']/g, (character) => `%${character.charCodeAt(0).toString(16).padStart(2, '0')}`);
 const fileOf = (name: string) => name.replace(/%([0-9a-f]{2})/g, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)));
 
@@ -28,7 +28,7 @@ const FIREFOX_FRAME = /^(.*?)@(.*?):(\d+):(\d+)$/;
 const isV8 = (stack: string) => /^\s+at /m.test(stack);
 
 // `classes`: the runtime's classes by the names they have once bundled, and those
-// that Node's own frames would show (FR-020).
+// that Node's own frames would show (NODE-020).
 export function createErrors(sources: Map<string, Source>, entry: () => string | null, loading: () => string | null, classes: () => Readonly<Record<string, string>> = () => ({})) {
   const place = (frame: Frame): Frame | null => {
     const source = sources.get(frame.file);
@@ -128,7 +128,7 @@ export function createErrors(sources: Map<string, Source>, entry: () => string |
   }
 
   // Where to point: the top frame, else on WebKit the error's own `line` and
-  // `column`, in the file being loaded or the entry file (research R5).
+  // `column`, in the file being loaded or the entry file (terminal-node research R5).
   function topPlace(value: Error, stack: string): { file: string; line: number; column: number } | null {
     const top = frames(stack)[0];
     if (top !== undefined) return top;
@@ -151,7 +151,7 @@ export function createErrors(sources: Map<string, Source>, entry: () => string |
     return `${at.file}:${at.line}\n${code}\n${' '.repeat(marker)}^\n\n`;
   }
 
-  // The whole form of an uncaught error (contracts/commands.md Formats).
+  // The whole form of an uncaught error (terminal-node contracts/commands.md Formats).
   function uncaughtText(value: unknown): string {
     // Nothing says where a value that is no error was thrown (Known differences).
     if (!(value instanceof Error)) return `${typeof value === 'object' && value !== null ? inspect(value) : String(value)}\n\n${VERSION_LINE}\n`;

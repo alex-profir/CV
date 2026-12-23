@@ -1,4 +1,4 @@
-// The report's text (contracts/cli.md Report format), on hand-built reports.
+// The report's text (cv-page contracts/cli.md Report format), on hand-built reports.
 import { describe, expect, test } from 'vitest';
 import { PARTS, renderProblem, renderReport, sortProblems } from '../src/report.ts';
 import type { CheckResult, Part, Problem, Report } from '../src/report.ts';
@@ -29,7 +29,7 @@ const LOW_SCORE = problem('lighthouse', '/cv', 'mobile', 'low-score', 'performan
 
 const across = (part: Part, variants: string[], pages = ['/cv', '/missing-page']) => pages.flatMap((page) => variants.map((variant) => pass(part, page, variant)));
 
-// contracts/cli.md's summary example, with the parts it elides written out.
+// cv-page contracts/cli.md's summary example, with the parts it elides written out.
 const EXAMPLE: Report = {
   siteDir: 'packages/web/dist/site',
   version: '1a2b3c4d5e6f7a8b',
@@ -103,7 +103,7 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
   return copy;
 }
 
-describe('004-cv-page-FR-058: every failure names the check, the page, the variant and what failed, and every run ends with a summary', () => {
+describe('PAGE-058: every failure names the check, the page, the variant and what failed, and every run ends with a summary', () => {
   test('a problem line is <part> <page> <variant> <type> <subject>: <detail>', () => {
     expect(renderProblem(LOW_SCORE)).toBe('lighthouse /cv mobile low-score performance: 85 (runs 84, 85, 87); needs 90');
     expect(renderProblem(problem('content', '-', '-', 'unsupported-field', 'basics.phone', "/cv doesn't show this field"))).toBe("content - - unsupported-field basics.phone: /cv doesn't show this field");
@@ -143,7 +143,7 @@ describe('004-cv-page-FR-058: every failure names the check, the page, the varia
     expect(PARTS[0]).toBe('content');
   });
 
-  test("the summary is byte for byte contracts/cli.md's example for the same report", () => {
+  test("the summary is byte for byte cv-page contracts/cli.md's example for the same report", () => {
     expect(renderReport(EXAMPLE)).toBe(EXAMPLE_TEXT);
   });
 

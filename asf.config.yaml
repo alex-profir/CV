@@ -12,7 +12,7 @@ paths:
 
 # Specs on or off.
 specs:
-  enabled: false  # until the specs are in asf's format; the plan's "## Done means" says what done is
+  enabled: true   # false = no specs; the plan's "## Done means" says what done is
 
 # Where tickets live.
 tickets:

@@ -1,4 +1,4 @@
-// The modes part's page measurements (FR-030, FR-031): with forced colors,
+// The modes part's page measurements (PAGE-030, PAGE-031): with forced colors,
 // separators, links and the focus outline stay visible and nothing relies on
 // a background image; and no element moves, with or without reduced motion.
 import type { Page } from 'playwright';
@@ -82,7 +82,7 @@ export async function forcedColorsProblems(page: Page, pageLabel: string): Promi
 }
 
 // Every element's computed transition and animation durations must be 0
-// (FR-031). `variant` is `reduced-motion` or `-`.
+// (PAGE-031). `variant` is `reduced-motion` or `-`.
 export async function motionProblems(page: Page, pageLabel: string, variant: string): Promise<Problem[]> {
   const found = await page.evaluate(() => {
     const describe = (element: Element, pseudo = '') => {
@@ -108,7 +108,7 @@ export async function motionProblems(page: Page, pageLabel: string, variant: str
   return problems(found, pageLabel, variant);
 }
 
-// ---- The site root (005 FR-046, FR-047, contracts/cli.md Parts) -----------
+// ---- The site root (SHELL-046, SHELL-047, os-shell contracts/cli.md Parts) -----------
 
 type Edge = { width: number; color: string };
 
@@ -148,7 +148,7 @@ async function edgeProblems(page: Page, selector: string, found: Found[]): Promi
   for (const { subject, edge } of list) if (edge === null) found.push({ type: 'invisible-edge', subject, detail: 'no border in forced colors' });
 }
 
-// On the root opened with forced colors active, after hydration: 004's
+// On the root opened with forced colors active, after hydration: the CV page's
 // checks on the first state and on the CV app, and on the desktop a border
 // on the windows, a menu, the dock, the pad and the menu bar, and the
 // focused window told apart from the others by its border.
@@ -187,10 +187,10 @@ export async function shellForcedColorsProblems(page: Page, shell: 'desktop' | '
   return problems(found, pageLabel, variant);
 }
 
-// What must stay visible in the Terminal in forced colors (006 FR-033):
+// What must stay visible in the Terminal in forced colors (TERM-033):
 // each is drawn by its text, a border, an outline or a system color the
 // design keeps, never by a background image or an author color alone. The
-// command line's field is unseen and has no box (FR-072): its mirror draws
+// command line's field is unseen and has no box (TERM-072): its mirror draws
 // the typed text.
 const TERMINAL_SHOWN: Record<'desktop' | 'mobile', readonly string[]> = {
   desktop: ['#os .terminal .prompt', TERMINAL.cursorMirror, '#os .terminal .cursor-block', '#os .terminal .command-chip'],
@@ -225,11 +225,11 @@ async function terminalForcedColors(page: Page, shell: 'desktop' | 'mobile', fou
   await page.locator(TERMINAL.commandLine).focus();
   await page.keyboard.type('help');
   await shownProblems(page, TERMINAL_SHOWN[shell], found);
-  // The cursor filled and steady with focus, hollow without (006 FR-033).
+  // The cursor filled and steady with focus, hollow without (TERM-033).
   const focused = await cursorStyle(page);
   if (focused === null || !focused.focused || !focused.filled) found.push({ type: 'invisible', subject: 'span.cursor-block', detail: 'the filled cursor is not shown in forced colors' });
   else if (focused.blinking) found.push({ type: 'blinking', subject: 'span.cursor-block', detail: 'blinks in forced colors' });
-  // With a line typed Tab completes, so Escape first (FR-026).
+  // With a line typed Tab completes, so Escape first (TERM-026).
   await page.keyboard.press('Escape');
   await page.keyboard.press('Tab');
   const hollow = await cursorStyle(page);
@@ -332,8 +332,8 @@ async function movedSince(page: Page, action: string, found: Found[]): Promise<v
   }
 }
 
-// On the root opened with reduced motion, after hydration: 004's check of
-// the computed durations, then the actions FR-046 names, each by a click or
+// On the root opened with reduced motion, after hydration: the CV page's check of
+// the computed durations, then the actions SHELL-046 names, each by a click or
 // a tap. Any element that moves or scales is reported; a fade is allowed.
 export async function shellMotionProblems(page: Page, shell: 'desktop' | 'mobile', pageLabel: string, variant: string): Promise<Problem[]> {
   const found: Found[] = (await motionProblems(page, pageLabel, variant)).map(({ type, subject, detail }) => ({ type, subject, detail }));
@@ -372,8 +372,7 @@ export async function shellMotionProblems(page: Page, shell: 'desktop' | 'mobile
   return problems(found, pageLabel, variant);
 }
 
-// Showing and leaving each spec view with reduced motion (007 FR-022,
-// SC-010): nothing moves or scales, nothing fades, and no view transition
+// Showing and leaving each spec view with reduced motion (INSPECT-022): nothing moves or scales, nothing fades, and no view transition
 // starts.
 async function inspectorMotion(page: Page, shell: 'desktop' | 'mobile', found: Found[]): Promise<void> {
   await page.evaluate(() => {
@@ -406,7 +405,7 @@ async function inspectorMotion(page: Page, shell: 'desktop' | 'mobile', found: F
   if (transitions > 0) found.push({ type: 'moved', subject: 'document', detail: `started ${transitions} view ${transitions === 1 ? 'transition' : 'transitions'} while showing or leaving specs with reduced motion` });
 }
 
-// The Terminal's cursors never blink (006 FR-032): no element in it runs an
+// The Terminal's cursors never blink (TERM-032): no element in it runs an
 // animation that repeats for ever.
 async function blinkProblems(page: Page, found: Found[]): Promise<void> {
   const blinking = await page.evaluate(() =>
@@ -420,13 +419,13 @@ async function blinkProblems(page: Page, found: Found[]): Promise<void> {
   for (const subject of new Set(blinking)) found.push({ type: 'blinking', subject, detail: 'repeats an animation for ever, so it blinks' });
 }
 
-// How long the focused cursor blinks after the last key press (006 FR-032),
+// How long the focused cursor blinks after the last key press (TERM-032),
 // and the time the check gives it beyond that to stop.
 const CURSOR_IDLE_MS = Number.parseFloat(tokenValue('motion.duration.cursor-idle'));
 
 const STOP_SLACK_MS = 500;
 
-// Without reduced motion (006 FR-032): the focused cursor blinks after a key
+// Without reduced motion (TERM-032): the focused cursor blinks after a key
 // press, and has stopped, filled, once the idle time has passed since the
 // last one.
 export async function cursorBlinkProblems(page: Page, shell: 'desktop' | 'mobile', pageLabel: string, variant: string): Promise<Problem[]> {
@@ -447,11 +446,11 @@ export async function cursorBlinkProblems(page: Page, shell: 'desktop' | 'mobile
   return problems(found, pageLabel, variant);
 }
 
-// ---- The inspector (007 FR-023) ---------------------------------------------
+// ---- The inspector (INSPECT-023) ---------------------------------------------
 
-// A spec view's controls, status chips and notes, each kept by its border
+// A spec view's controls, planned chips and notes, each kept by its border
 // in forced colors, as the shell's windows are.
-const SPEC_EDGED = (view: InspectorView) => [`${INSPECTOR.specView(view)} button`, `${INSPECTOR.specView(view)} .status`, `${INSPECTOR.specView(view)} .spec-note`];
+const SPEC_EDGED = (view: InspectorView) => [`${INSPECTOR.specView(view)} button`, `${INSPECTOR.specView(view)} .planned`, `${INSPECTOR.specView(view)} .spec-note`];
 
 // Forced colors in a state showing `view`'s specs: the page's own checks
 // (no background image, separators, underlined links, the focus outline)

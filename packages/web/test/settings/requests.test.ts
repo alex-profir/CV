@@ -1,4 +1,4 @@
-// The settings never leave the browser (012-settings US1, FR-065, SC-010):
+// The settings never leave the browser (SETTINGS-065):
 // a visit in which every setting is changed from its default, then reloaded
 // and used, makes no request whose address, headers or body holds a value
 // chosen or the key they are kept under, and sets no cookie.
@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 120_000 });
 // Values unlike any word a request would carry by chance, and the key.
 const CHOSEN = ['violet', 'still', 'reduce', 'solid', 'largest', 'cv-settings'];
 
-describe('012-settings-FR-065: no request carries a setting', () => {
+describe('SETTINGS-065: no request carries a setting', () => {
   test('with every setting changed, no request of the visit, nor of a reload, holds a chosen value', async () => {
     const seen: Request[] = [];
     // The switch can't be turned off where the wallpaper can't move, as in

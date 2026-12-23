@@ -1,5 +1,5 @@
 // Research R17 and R24, verified first in implementation: the runner's frame
-// (contracts/runner.md) on a fixture page, in the engine `PLAYGROUND_ENGINE`
+// (playground contracts/runner.md) on a fixture page, in the engine `PLAYGROUND_ENGINE`
 // chooses (Chromium by default; `npm run test:engines` runs Firefox and
 // WebKit). Structural: the runner's own tests cover the requirements.
 import fs from 'node:fs';
@@ -76,7 +76,7 @@ const STORAGE_PROBE = `async function main(send) {
   send(result);
 }`;
 
-describe('the runner frame (research R17)', () => {
+describe('the runner frame (playground research R17)', () => {
   test('the blob worker starts in the sandboxed frame, and the code gets none of the site\'s storage, cookies or page, and keeps nothing', { timeout: 60_000 }, async () => {
     const { page } = await openProbe();
     await page.context().addCookies([{ name: 'site', value: 'kept', domain: '127.0.0.1', path: '/' }]);
@@ -154,9 +154,9 @@ describe('the runner frame (research R17)', () => {
     expect(data[0]!.headers.origin).toBe('null');
     expect(data[0]!.headers.cookie).toBeUndefined();
     // This bare frame has no runtime. With `credentials: 'include'`, Firefox
-    // and WebKit send the site's cookie to another port on its host (recorded
-    // in T025), which is why the runtime forces them off: network.test.ts
-    // proves that in all three (FR-041).
+    // and WebKit send the site's cookie to another port on its host,
+    // which is why the runtime forces them off: network.test.ts
+    // proves that in all three (PLAY-041).
     for (const request of sameHost.requests) {
       expect(request.headers.origin).toBe('null');
       if (engine() === 'chromium') expect(request.headers.cookie ?? '').not.toContain('site=kept');
@@ -165,9 +165,9 @@ describe('the runner frame (research R17)', () => {
   });
 });
 
-// The amendment of FR-045 (2026-10-30): the page may crash when the browser
+// PLAY-045: the page may crash when the browser
 // ends it. Chromium does; a page that lives on must still work.
-describe('a run that runs out of memory (research R24)', () => {
+describe('a run that runs out of memory (playground research R24)', () => {
   test('code that grows memory until it fails ends its run with the page answering within 100 ms and a new frame running, or the browser crashes the page', { timeout: 180_000 }, async () => {
     const { page } = await openProbe();
     let crashed = false;

@@ -16,7 +16,7 @@ export type Resolved = { name: string; type: string | null; value: unknown; defi
 export type Resolution = Map<string, Map<string, Resolved>>;
 
 // Types whose values can hold arithmetic, and the units each allows
-// (research R7).
+// (tokens research R7).
 const LENGTH_UNITS = ['px', '%'];
 const MATH_UNITS: Record<string, string[]> = {
   dimension: LENGTH_UNITS,
@@ -116,10 +116,10 @@ function cycles(graph: Map<string, string[]>): { members: Set<string>; cycles: s
 
 const describe = (value: unknown) => (typeof value === 'string' ? value : typeof value === 'number' ? String(value) : JSON.stringify(value));
 
-// Resolves one source over its combinations (research R6, R7, R8; FR-009,
-// FR-010, FR-014, FR-015, FR-017). A reference resolves only against the
+// Resolves one source over its combinations (tokens research R6, R7, R8; TOKENS-009,
+// TOKENS-010, TOKENS-014, TOKENS-015, TOKENS-017). A reference resolves only against the
 // same source. `otherNames` holds the other source's names when it's
-// checked: a reference to one of them is `cross-source-reference` (FR-046).
+// checked: a reference to one of them is `cross-source-reference` (TOKENS-046).
 export function resolveSource(
   read: SourceRead,
   combinations: Combination[],
@@ -144,7 +144,7 @@ export function resolveSource(
       }
     }
 
-    // Two enabled sets defining one name with different types (FR-017).
+    // Two enabled sets defining one name with different types (TOKENS-017).
     for (const [name, winner] of merged) {
       const other = (candidates.get(name) ?? []).findLast((candidate) => candidate.set !== winner.set && candidate.type !== null && winner.type !== null && candidate.type !== winner.type);
       if (other === undefined) continue;
@@ -169,7 +169,7 @@ export function resolveSource(
       }
     }
 
-    // Loops (FR-010).
+    // Loops (TOKENS-010).
     const graph = new Map([...merged].map(([name, definition]) => [name, definition.references.filter((reference) => merged.has(reference))]));
     const found = cycles(graph);
     for (const cycle of found.cycles) {

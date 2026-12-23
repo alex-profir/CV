@@ -1,5 +1,5 @@
-// The keyboard part on fixture sites (research R15), and the Terminal's flow
-// on the real build and on copies with one fault (006 contracts/cli.md).
+// The keyboard part on fixture sites (cv-page research R15), and the Terminal's flow
+// on the real build and on copies with one fault (terminal contracts/cli.md).
 import { describe, expect, test, vi } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { renderProblem } from '../src/report.ts';
@@ -14,7 +14,7 @@ const TERMINAL_FILE = 'packages/web/src/apps/terminal/Terminal.tsx';
 
 const TERMINAL_VARIANT = 'desktop/terminal-keyboard/1440px';
 
-describe('004-cv-page-FR-054: every link is reached by keyboard, in reading order, with a visible focus indicator', () => {
+describe('PAGE-054: every link is reached by keyboard, in reading order, with a visible focus indicator', () => {
   test('no-focus-outline/ fails, naming every link on both pages', async () => {
     const report = await runCheck(fixture('no-focus-outline'), { parts: ['keyboard'] });
     const lines = report.problems.map(renderProblem);
@@ -49,7 +49,7 @@ describe('004-cv-page-FR-054: every link is reached by keyboard, in reading orde
   });
 });
 
-describe("006-terminal-FR-039: the Terminal's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
+describe("TERM-039: the Terminal's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
   test('on the real build the flow passes, with the cursor, the Linux keys, select all and Ctrl+C after exit', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['keyboard'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -69,7 +69,7 @@ describe("006-terminal-FR-039: the Terminal's keyboard flow runs at 1440 × 900,
   });
 });
 
-// FR-039's added steps (2026-10-29): a copy with one fault fails at the step
+// TERM-039's added steps (2026-10-29): a copy with one fault fails at the step
 // that shows it.
 const TERMINAL_STYLES = 'packages/web/src/apps/terminal/terminal.css';
 
@@ -80,7 +80,7 @@ const terminalLines = async (edit: (copy: string) => void) => {
 
 const stepLine = (type: string, label: string, detail: string) => new RegExp(`^keyboard / ${TERMINAL_VARIANT} ${type} step \\d+ "${label}": ${detail}$`);
 
-describe("006-terminal-FR-039 and SC-015: the flow's new steps check the cursor, the line's keys, select all and Ctrl+C", () => {
+describe("TERM-039: the flow's new steps check the cursor, the line's keys, select all and Ctrl+C", () => {
   test('a copy whose focused command line has an outline fails with outline, naming the step', async () => {
     const lines = await terminalLines((copy) => replaceIn(copy, TERMINAL_STYLES, '#os .command-line:focus-visible {\n  outline: none;\n}', '#os .command-line:focus-visible {\n  outline: 2px solid red;\n}'));
     expect(lines.length).toBeGreaterThan(0);
@@ -115,7 +115,7 @@ describe("006-terminal-FR-039 and SC-015: the flow's new steps check the cursor,
   });
 });
 
-describe('006-terminal-FR-039 and SC-016: the flow proves Tab, the ways out and the editor', () => {
+describe('TERM-039: the flow proves Tab, the ways out and the editor', () => {
   const COMMAND_LINE = 'packages/web/src/apps/terminal/CommandLine.tsx';
   const VIM_VIEW = 'packages/web/src/apps/terminal/VimView.tsx';
   const problems = async (root: string) => (await runCheck(root, { parts: ['keyboard'] })).problems.filter((problem) => problem.variant === TERMINAL_VARIANT).map(renderProblem);
@@ -142,7 +142,7 @@ describe('006-terminal-FR-039 and SC-016: the flow proves Tab, the ways out and 
   });
 });
 
-describe('005-os-shell-FR-063 005-os-shell-FR-065: the keyboard flow minimizes and maximizes by the window menu, and the two keys change nothing', () => {
+describe('SHELL-063 SHELL-065: the keyboard flow minimizes and maximizes by the window menu, and the two keys change nothing', () => {
   test('on the real build the flow passes', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['keyboard'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -163,7 +163,7 @@ const FOCUS_FILE = 'packages/web/src/os/focus.ts';
 
 const INSPECTOR_VARIANT = 'desktop/inspector-keyboard/1440px';
 
-describe("007-requirement-inspector-FR-032: the inspector's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
+describe("INSPECT-032: the inspector's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
   test('on the real build the flow passes', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['keyboard'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -181,7 +181,7 @@ describe("007-requirement-inspector-FR-032: the inspector's keyboard flow runs a
 
 const PLAYGROUND_VARIANT = 'desktop/playground-keyboard/1440px';
 
-describe("008-typescript-playground-FR-077: the Playground's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
+describe("PLAY-077: the Playground's keyboard flow runs at 1440 × 900, checking focus and its indicator at each step", () => {
   test('on the real build the flow passes', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['keyboard'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -195,8 +195,8 @@ describe("008-typescript-playground-FR-077: the Playground's keyboard flow runs 
   });
 });
 
-describe("010-files-app-FR-071: Files' keyboard flow runs in each shell, checking focus and its indicator at each step", () => {
-  // The real build passes it: 005-os-shell-FR-057's test in shell.test.ts
+describe("FILES-071: Files' keyboard flow runs in each shell, checking focus and its indicator at each step", () => {
+  // The real build passes it: SHELL-057's test in shell.test.ts
   // expects `desktop/files-keyboard/1440px pass` and `mobile/files-keyboard/375px pass`.
   test('a copy where closing the preview leaves focus on the page fails, naming the step, in each shell', async () => {
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/files/Files.tsx', "    (into ?? box?.querySelector<HTMLElement>('[data-focus-home]'))?.focus();\n", ''));

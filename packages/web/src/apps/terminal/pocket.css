@@ -1,6 +1,6 @@
-/* The pocket terminal (006 research R18, design/wireframes.md Mobile shell):
+/* The pocket terminal (terminal research R18, design/terminal/wireframes.md Mobile shell):
    the Terminal in a drawn case on a phone, its screen recessed, with big
-   keys below it in portrait and beside it in landscape (FR-051, FR-052).
+   keys below it in portrait and beside it in landscape (TERM-051, TERM-052).
    Every value is a token. */
 
 .full-screen .view-content:has(> .pocket) {
@@ -102,7 +102,7 @@
 /* As many columns as fit keys that hold their longest label, `projects`,
    eight monospace characters (4.8 times the font size, with room to spare),
    on one line at the text size chosen: four on most phones, fewer on a
-   narrow one or with larger text (012-settings FR-073). */
+   narrow one or with larger text (SETTINGS-073). */
 .pocket-keys,
 .pocket-strip {
   display: grid;
@@ -112,7 +112,7 @@
 
 /* The keyboard open: the Tab key, or Esc, alone at the right, in the column
    the keys give it; the row's gap counts in the height the screen gives the
-   strip (FR-078). */
+   strip (TERM-078). */
 .pocket-strip {
   margin-block-start: calc(-1 * var(--token-space-2));
   padding-block-start: var(--token-space-2);
@@ -148,7 +148,7 @@
   touch-action: manipulation;
 }
 
-/* While a program runs (009 FR-039). */
+/* While a program runs (NODE-039). */
 .pocket-key.pocket-key-stop {
   background: var(--token-color-terminal-error);
   color: var(--token-color-terminal-user-text);
@@ -174,7 +174,7 @@
   }
 }
 
-/* The keyboard open: the keys and the case's foot make room (FR-053). */
+/* The keyboard open: the keys and the case's foot make room (TERM-053). */
 .pocket[data-keyboard] :is(.pocket-keys, .pocket-foot) {
   display: none;
 }
@@ -207,7 +207,7 @@
   }
 }
 
-/* Landscape: the keys in 2 columns of 4 beside the screen (FR-052). */
+/* Landscape: the keys in 2 columns of 4 beside the screen (TERM-052). */
 @media (orientation: landscape) {
   .pocket {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -243,7 +243,7 @@
   }
 }
 
-/* ---- Modes (FR-033, research R19) ------------------------------------- */
+/* ---- Modes (TERM-033, terminal research R19) ------------------------------------- */
 
 /* Less transparency, and forced colors: the case and its screen are solid,
    with no sheen; in forced colors, outlined in system colors. */

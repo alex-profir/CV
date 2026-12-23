@@ -1,10 +1,10 @@
-// An app full screen (005 contracts/shell.md Mobile shell, research R11,
-// FR-032 to FR-034): a header with Home and the app's name, which stays at
+// An app full screen (os-shell contracts/shell.md Mobile shell, os-shell research R11,
+// SHELL-032 to SHELL-034): a header with Home and the app's name, which stays at
 // the top, then the view, which scrolls on its own and is the CV's layout
 // container. Reopened in the same visit, it is back where it was, set
 // before the browser paints. "Show specs" sits at the header's right
 // while the view shows its app, and the title says when it shows its specs
-// (007 contracts/inspector.md).
+// (inspector contracts/inspector.md).
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { ViewId } from '@cv/os-core';
 import { ShowSpecs } from '../../inspector/ShowSpecs.tsx';
@@ -19,7 +19,7 @@ export const appTitleId = (view: string) => `app-title-${view}`;
 
 // When Home, the name and Specs can't share a line with the name centred
 // (200% text zoom on a 320 px phone, say), each takes a row of its own, in
-// their order (012-settings FR-073, design/wireframes.md P14). The three keep
+// their order (SETTINGS-073, design/os-shell/wireframes.md). The three keep
 // their widths in either layout, so the choice never flips back and forth.
 function stackTitle(header: HTMLElement): () => void {
   const [home, title, specs] = header.children as unknown as HTMLElement[];
@@ -52,15 +52,15 @@ export function FullScreenView({ view, state, dispatch, apps, resume, siteData, 
   useLayoutEffect(() => stackTitle(header.current!), [specs]);
   const name = viewName(view);
   return (
-    <section ref={section} className="full-screen" aria-labelledby={appTitleId(view)} data-view={view} data-req="005-os-shell-FR-032 005-os-shell-FR-034">
+    <section ref={section} className="full-screen" aria-labelledby={appTitleId(view)} data-view={view} data-req="SHELL-032 SHELL-034">
       <header ref={header} className="app-header">
-        <button type="button" className="home-button" onClick={onHome} data-req="005-os-shell-FR-033 005-os-shell-FR-034">
+        <button type="button" className="home-button" onClick={onHome} data-req="SHELL-033 SHELL-034">
           <HomeChevron />
           {siteText.mobile.home}
         </button>
-        <div className="app-title" id={appTitleId(view)} tabIndex={-1} data-req="005-os-shell-FR-040">
+        <div className="app-title" id={appTitleId(view)} tabIndex={-1} data-req="SHELL-040">
           {/* Named `[view] · Specs`: the suffix shows in capitals, so the
-              whole title is read from the hidden text (007
+              whole title is read from the hidden text (inspector
               contracts/inspector.md). */}
           {specs === undefined ? (
             name
@@ -68,7 +68,7 @@ export function FullScreenView({ view, state, dispatch, apps, resume, siteData, 
             <>
               <span aria-hidden="true">{name}</span>
               <span className="visually-hidden">{viewTitle(view)}</span>
-              <span className="title-suffix" aria-hidden="true" data-req="007-requirement-inspector-FR-002">
+              <span className="title-suffix" aria-hidden="true" data-req="INSPECT-002">
                 {siteText.inspector.headerSuffix}
               </span>
             </>
@@ -76,7 +76,7 @@ export function FullScreenView({ view, state, dispatch, apps, resume, siteData, 
         </div>
         {specs === undefined && <ShowSpecs view={view} name={name} shell="mobile" dispatch={dispatch} />}
       </header>
-      <div ref={content} className="view-content" data-req="005-os-shell-FR-034">
+      <div ref={content} className="view-content" data-req="SHELL-034">
         <View view={view} apps={apps} resume={resume} siteData={siteData} shell="mobile" mac={mac} dispatch={dispatch} onHome={onHome} showingSpecs={specs !== undefined} name={name} />
       </div>
     </section>

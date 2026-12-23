@@ -1,4 +1,4 @@
-// How fast the runtime may tell the page anything (009 research R7, FR-009, FR-024):
+// How fast the runtime may tell the page anything (terminal-node research R7, NODE-009, NODE-024):
 // past an allowance by the clock, the program waits, as a program does on a real
 // terminal, and what it wrote goes as it writes it. Nothing is ever held back, since
 // a blocked loop could never send it and a stop would lose it. In Chromium, Firefox

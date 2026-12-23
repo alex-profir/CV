@@ -1,4 +1,4 @@
-// The editor with a screen reader (spec US6, FR-063): it is named and
+// The editor with a screen reader (PLAY-063): it is named and
 // described, its code is read line by line, the next error reaches a live
 // region, the type under the cursor takes focus to be read, and suggestions
 // are a list moved through by its active descendant.
@@ -24,7 +24,7 @@ const liveText = (page: Page) =>
       .join('\n'),
   );
 
-describe('008-typescript-playground-FR-063: the editor is named, read line by line, and tells errors, types and suggestions', () => {
+describe('PLAY-063: the editor is named, read line by line, and tells errors, types and suggestions', () => {
   test('the output panes are named in site text, not by code words', async () => {
     const page = await openPlaygroundPage();
     for (const [pane, name] of [['javascript', siteText.playground.panes.javascript], ['declarations', siteText.playground.panes.declarations]] as const) {
@@ -104,7 +104,7 @@ describe('008-typescript-playground-FR-063: the editor is named, read line by li
   });
 });
 
-describe('008-typescript-playground-FR-064: each summary counts only the entries since the last', () => {
+describe('PLAY-064: each summary counts only the entries since the last', () => {
   // Throttled too: on a busy page a summary and the run's end came before one
   // render, and the summary was lost.
   for (const rate of [1, 20]) test(`the summaries add up to what was logged, rather than each giving the running total, at ${rate}× CPU`, async () => {
@@ -116,7 +116,7 @@ describe('008-typescript-playground-FR-064: each summary counts only the entries
     await page.evaluate(() => {
       const said: string[] = [];
       (window as unknown as { said: string[] }).said = said;
-      const region = document.querySelector('#os [role="status"][data-req="005-os-shell-FR-041"]')!;
+      const region = document.querySelector('#os [role="status"][data-req="SHELL-041"]')!;
       new MutationObserver(() => said.push(region.textContent ?? '')).observe(region, { childList: true, subtree: true, characterData: true });
     });
     await run(page, { timeout: 60_000 });

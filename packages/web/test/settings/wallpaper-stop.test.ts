@@ -1,12 +1,12 @@
-// Where the balls stop (012-settings US2, FR-032, FR-039, FR-042,
-// contracts/wallpaper.md Where the balls stop, Held still) on the real build.
+// Where the balls stop (SETTINGS-032, SETTINGS-039, SETTINGS-042,
+// settings contracts/wallpaper.md Where the balls stop, Held still) on the real build.
 // Headless Chromium has no WebGPU adapter, so the page has a stand-in one and
 // the wallpaper's bundle is replaced by a stub that draws nothing: its halt
 // ends at 25% 37.5% after 300 ms, and its balls are at 40% 20% before. Turned
 // off, the drawing is held at the halt's place, which the glow variables
 // take; with motion reduced, held at once at the balls' place; turned on
 // again, the same drawing moves on; a reload starts from the kept place too
-// (FR-045), which the session holds.
+// (SETTINGS-045), which the session holds.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { openShell, openShellHeld, settle } from '../helpers/shell.ts';
@@ -74,7 +74,7 @@ async function turnOff(page: Page, phone: boolean): Promise<void> {
   else await control.click();
 }
 
-describe('012-settings-FR-042 012-settings-FR-032: turned off, the balls halt and are held where they stopped, which the glow variables take', () => {
+describe('SETTINGS-042 SETTINGS-032: turned off, the balls halt and are held where they stopped, which the glow variables take', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop', false],
     ['phone', PHONE, '#os .home', true],
@@ -92,7 +92,7 @@ describe('012-settings-FR-042 012-settings-FR-032: turned off, the balls halt an
   });
 });
 
-describe('012-settings-FR-039: with motion reduced, the balls are held at once where they are', () => {
+describe('SETTINGS-039: with motion reduced, the balls are held at once where they are', () => {
   test('the system asking for reduced motion writes the balls\' place, not a halt\'s, and keeps the canvas', async () => {
     const page = await openShell(stubbed(DESKTOP));
     await live(page);
@@ -103,7 +103,7 @@ describe('012-settings-FR-039: with motion reduced, the balls are held at once w
   });
 });
 
-describe('012-settings-FR-032 012-settings-FR-045: turned on again the same drawing moves on; a reload starts where they stopped', () => {
+describe('SETTINGS-032 SETTINGS-045: turned on again the same drawing moves on; a reload starts where they stopped', () => {
   test('on again moves the held drawing, with no second start; after a reload the glows and the start are at the halt\'s place', async () => {
     const page = await openShell(stubbed(DESKTOP));
     await live(page);
@@ -126,7 +126,7 @@ describe('012-settings-FR-032 012-settings-FR-045: turned on again the same draw
   });
 });
 
-describe('012-settings-FR-045: the balls carry on from the session', () => {
+describe('SETTINGS-045: the balls carry on from the session', () => {
   test('leaving the page keeps the moving balls\' place, velocity and clock', async () => {
     const page = await openShell(stubbed(DESKTOP));
     await live(page);
@@ -166,7 +166,7 @@ const RECORD_SWAP = (selector: string) => {
   requestAnimationFrame(frame);
 };
 
-describe('012-settings-FR-046 012-settings-FR-042: the canvas replaces the still glows in one frame, with no fade, and turning off swaps nothing', () => {
+describe('SETTINGS-046 SETTINGS-042: the canvas replaces the still glows in one frame, with no fade, and turning off swaps nothing', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop', false],
     ['phone', PHONE, '#os .home', true],

@@ -1,7 +1,7 @@
-/* The Terminal (006 design/README.md The glass, design/wireframes.md): the
+/* The Terminal (design/terminal/README.md The glass, design/terminal/wireframes.md): the
    window's glass and everything inside it. Every value is a token. Output
-   wraps and never scrolls sideways (FR-023); nothing blinks or types out
-   (FR-032). */
+   wraps and never scrolls sideways (TERM-023); nothing blinks or types out
+   (TERM-032). */
 
 /* ---- The glass window ------------------------------------------------- */
 
@@ -30,7 +30,7 @@
   background: none;
 }
 
-/* ---- The icon (FR-001, FR-031) ---------------------------------------- */
+/* ---- The icon (TERM-001, TERM-031) ---------------------------------------- */
 
 .terminal-glyph .terminal-tile {
   rx: var(--token-radius-icon);
@@ -100,7 +100,7 @@
 }
 
 /* A selection in the output, and the line's in the mirror, in the
-   terminal's selection colors (research R36). */
+   terminal's selection colors (terminal research R36). */
 .terminal ::selection,
 .cursor-selected {
   background: var(--token-color-terminal-selection);
@@ -108,7 +108,7 @@
 }
 
 /* A link is a target of a control row's height, and still wraps inside
-   its line (FR-034, FR-023). */
+   its line (TERM-034, TERM-023). */
 .terminal a {
   display: inline-block;
   max-inline-size: 100%;
@@ -134,7 +134,7 @@
   margin-block-end: var(--token-space-4);
 }
 
-/* ---- Command controls (FR-015, FR-034) -------------------------------- */
+/* ---- Command controls (TERM-015, TERM-034) -------------------------------- */
 
 .command-chip,
 .command-inline {
@@ -245,7 +245,7 @@
 }
 
 .out-specs {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
 /* Each row is a list item that keeps to the list's columns. */
@@ -263,7 +263,7 @@
   list-style: none;
 }
 
-/* Printed text keeps its spaces and tabs, and still wraps (FR-023). */
+/* Printed text keeps its spaces and tabs, and still wraps (TERM-023). */
 .out-stream {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -276,7 +276,7 @@
 }
 
 /* `help`'s standard group: the heading bold, then the names two spaces
-   apart, each a 24 px target (FR-008, FR-034, FR-068). */
+   apart, each a 24 px target (TERM-008, TERM-034, TERM-068). */
 .out-standard-heading .tone-primary {
   font-weight: var(--token-font-weight-semibold);
 }
@@ -290,13 +290,13 @@
   white-space: pre-wrap;
 }
 
-/* A wrapped line's next rows start past its own text (FR-063). */
+/* A wrapped line's next rows start past its own text (TERM-063). */
 .out-json .json-row {
   padding-inline-start: var(--wrap);
   text-indent: calc(var(--indent) - var(--wrap));
 }
 
-/* Tones only color the words; the words carry the meaning (FR-031). */
+/* Tones only color the words; the words carry the meaning (TERM-031). */
 .tone-primary {
   color: var(--token-color-terminal-text);
 }
@@ -317,11 +317,7 @@
   color: var(--token-color-terminal-error);
 }
 
-.tone-approved {
-  color: var(--token-color-terminal-approved);
-}
-
-.tone-draft {
+.tone-planned {
   color: var(--token-color-terminal-draft);
 }
 
@@ -342,7 +338,7 @@
   color: var(--token-color-vim-punctuation);
 }
 
-/* ---- The command line and its cursor (FR-032, FR-072) ---------------- */
+/* ---- The command line and its cursor (TERM-032, TERM-072) ---------------- */
 
 .prompt-line {
   display: flex;
@@ -351,13 +347,13 @@
 }
 
 /* The field's name and hint are for screen readers: select all and a copy
-   leave them out (FR-075). */
+   leave them out (TERM-075). */
 .prompt-line .visually-hidden {
   user-select: none;
 }
 
 /* The mirror sets the field's height, wrapping a long line; the input lies
-   over it, so no rule places a box out of the page's order (004 FR-027). */
+   over it, so no rule places a box out of the page's order (PAGE-027). */
 .command-field {
   position: relative;
   flex: 1;
@@ -387,7 +383,7 @@
 }
 
 /* No box, focused or not: the cursor is the command line's focus indicator,
-   so the shell's focus outline is off for it alone (research R36). */
+   so the shell's focus outline is off for it alone (terminal research R36). */
 #os .command-line:focus-visible {
   outline: none;
 }
@@ -412,7 +408,7 @@
 }
 
 /* Past the line's end the block holds no text, so a copy of the Terminal's
-   text has none (FR-075); generated content is never copied. */
+   text has none (TERM-075); generated content is never copied. */
 .cursor-block[data-end]::before {
   content: '\a0';
 }
@@ -449,7 +445,7 @@
   }
 }
 
-/* ---- The vim view (FR-058 to FR-065) ---------------------------------- */
+/* ---- The vim view (TERM-058 to TERM-065) ---------------------------------- */
 
 .vim {
   display: flex;
@@ -507,7 +503,7 @@
   outline-offset: calc(-1 * (var(--token-border-thick) + var(--token-border-thin)));
 }
 
-/* Insert mode's real text field (research R48): over the text and
+/* Insert mode's real text field (terminal research R48): over the text and
    transparent, as the command line is over its mirror; clicks go through to
    the text, which moves the cursor. Its focus outline is the view's. */
 .vim-insert {
@@ -697,7 +693,7 @@
   gap: var(--token-space-2);
 }
 
-/* ---- Modes (FR-033, research R19) ------------------------------------- */
+/* ---- Modes (TERM-033, terminal research R19) ------------------------------------- */
 
 /* Less transparency, and forced colors: the glass is solid, with no blur,
    sheen or rim light. */
@@ -718,7 +714,7 @@
   }
 
   /* The command line has no box here either: the cursor is its focus
-     indicator (FR-072, research R36). */
+     indicator (TERM-072, terminal research R36). */
   .command-field,
   .command-line {
     border: none;
@@ -727,7 +723,7 @@
   }
 
   .terminal,
-  .terminal :is(.tone-primary, .tone-secondary, .tone-dim, .tone-heading, .tone-error, .tone-approved, .tone-draft, .prompt, .prompt-path) {
+  .terminal :is(.tone-primary, .tone-secondary, .tone-dim, .tone-heading, .tone-error, .tone-planned, .prompt, .prompt-path) {
     color: CanvasText;
   }
 
@@ -793,7 +789,7 @@
     background: Canvas;
   }
 
-  /* The code says what a message is, not its color (FR-033). */
+  /* The code says what a message is, not its color (TERM-033). */
   .vim-message-text[data-tone] {
     color: CanvasText;
   }
@@ -831,7 +827,7 @@
   }
 }
 
-/* ---- A second Tab's list (FR-076) ------------------------------------- */
+/* ---- A second Tab's list (TERM-076) ------------------------------------- */
 
 .completion-row {
   white-space: pre;

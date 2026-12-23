@@ -1,5 +1,5 @@
 // What the server sends: the whole CV in the HTML, no control that needs a
-// script, and nothing loaded from another site (contracts/page.md Document).
+// script, and nothing loaded from another site (cv-page contracts/page.md Document).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -16,7 +16,7 @@ const builtFiles = () => {
   return manifest.files.map((file) => ({ ...file, text: fs.readFileSync(path.join(dir, file.path)).toString('utf8') }));
 };
 
-describe('004-cv-page-FR-014: the full content of /cv is in the page the server sends', () => {
+describe('PAGE-014: the full content of /cv is in the page the server sends', () => {
   test('cv.html, loaded with scripting off, holds every shown field of the real CV in order', async () => {
     const { url } = await serveBuilt();
     const page = await openPage(`${url}/cv`, { width: 1440, javaScriptEnabled: false });
@@ -30,7 +30,7 @@ describe('004-cv-page-FR-014: the full content of /cv is in the page the server 
   });
 });
 
-describe('004-cv-page-FR-015: no page shows a control that needs a script', () => {
+describe('PAGE-015: no page shows a control that needs a script', () => {
   test('neither page holds a button, a form control or a noscript element', async () => {
     for (const file of ['cv.html', '404.html']) {
       const page = await openHtml(fs.readFileSync(path.join(builtSite().dir, file), 'utf8'));
@@ -39,10 +39,10 @@ describe('004-cv-page-FR-015: no page shows a control that needs a script', () =
   });
 });
 
-describe('004-cv-page-FR-016: every page loads everything it uses from the site itself', () => {
+describe('PAGE-016: every page loads everything it uses from the site itself', () => {
   const local = (address: string) => (address.startsWith('/') && !address.startsWith('//')) || address.startsWith('data:');
   // A style sheet's `url(#id)` names an element of the page, such as the
-  // dock lens's SVG filter (005-os-shell-FR-068), and loads nothing.
+  // dock lens's SVG filter (SHELL-068), and loads nothing.
   const inPage = (address: string) => /^#[\w-]+$/.test(address);
   // The canonical link names the page's own address at the domain
   // (site.json's `origin`); it identifies the page and loads nothing.

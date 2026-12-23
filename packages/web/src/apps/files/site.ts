@@ -1,4 +1,4 @@
-// What Files' bundle knows of the page (010-files-app research R9): the host
+// What Files' bundle knows of the page (files research R9): the host
 // `mount` was given, and the site's own tree, built once with the Terminal's
 // `buildFileSystem` from the CV document and site data the shell lends and
 // the spec list, so Files' names can't differ from `ls`.
@@ -36,7 +36,7 @@ export { specList };
 
 // Every spec's text, fetched once in a visit from `#os`'s `data-spec-text`,
 // the first time a spec opens. Here, not in the `os` script, which has no
-// room to spare (research R1).
+// room to spare (files research R1).
 let specs: Promise<Readonly<Record<string, string>>> | null = null;
 export function specText(): Promise<Readonly<Record<string, string>>> {
   specs ??= fetch(document.getElementById('os')?.dataset['specText'] ?? '').then((response) => {

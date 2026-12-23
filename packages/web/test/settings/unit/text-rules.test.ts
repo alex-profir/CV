@@ -1,4 +1,4 @@
-// Text size by overriding the font size tokens (012-settings research R6).
+// Text size by overriding the font size tokens (settings research R6).
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { themeValues, tokenTypes } from '@cv/tokens';
@@ -13,7 +13,7 @@ function declarations(selector: string): Record<string, string> {
   return Object.fromEntries(body.split(';').map((part) => part.trim()).filter(Boolean).map((part) => [part.slice(0, part.indexOf(':')).trim(), part.slice(part.indexOf(':') + 1).trim()]));
 }
 
-describe('012-settings-FR-052: Larger and Largest scale every font size and nothing else', () => {
+describe('SETTINGS-052: Larger and Largest scale every font size and nothing else', () => {
   test('every font size token and typography font size, times 1.15 and 1.30, and no other property', () => {
     const sizes: Record<string, string> = {};
     for (const [name, type] of Object.entries(tokenTypes as Record<string, string>)) {

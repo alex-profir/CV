@@ -70,7 +70,7 @@ function sampleFiles(dir: string): Record<string, string> {
   return files;
 }
 
-describe('002-cv-content-FR-004: site-only data lives in its own document', () => {
+describe('CONTENT-004: site-only data lives in its own document', () => {
   test('the report lists the site data document on its own', () => {
     const report = runCheck(REPO_ROOT);
     expect(report.documents).toContainEqual({ label: 'Site data document', file: SITE_FILE, state: 'checked' });
@@ -85,7 +85,7 @@ describe('002-cv-content-FR-004: site-only data lives in its own document', () =
   });
 });
 
-describe('002-cv-content-FR-005: site data follows its written rules', () => {
+describe('CONTENT-005: site data follows its written rules', () => {
   test('the real rules declare draft-07 and are used', () => {
     const rules = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, RULES_FILE), 'utf8'));
     expect(rules.$schema).toBe('http://json-schema.org/draft-07/schema#');
@@ -140,7 +140,7 @@ describe('002-cv-content-FR-005: site data follows its written rules', () => {
   });
 });
 
-describe('002-cv-content-FR-006: references use only fields the CV already has', () => {
+describe('CONTENT-006: references use only fields the CV already has', () => {
   test('every identifying field is a field of its list in JSON Resume 1.3.1', () => {
     const { schema } = loadOfficialSchema() as { schema: Json };
     for (const [name, kind] of Object.entries(ENTRY_KINDS)) {
@@ -156,7 +156,7 @@ describe('002-cv-content-FR-006: references use only fields the CV already has',
   });
 });
 
-describe('002-cv-content-FR-017: site data has no field its rules leave out', () => {
+describe('CONTENT-017: site data has no field its rules leave out', () => {
   test('an undefined field is rejected at the top level and nested', () => {
     const { siteText, report } = check({ extra: true, contact: { links: { home: 'https://ioana.cv.test/', blog: 'x' } } });
     expect(report.problems).toEqual([
@@ -176,7 +176,7 @@ describe('002-cv-content-FR-017: site data has no field its rules leave out', ()
   });
 });
 
-describe('002-cv-content-FR-018: every reference names an entry that exists', () => {
+describe('CONTENT-018: every reference names an entry that exists', () => {
   test('the references sample passes', () => {
     expect(runCheck(REFERENCES).problems).toEqual([]);
   });
@@ -237,7 +237,7 @@ describe('002-cv-content-FR-018: every reference names an entry that exists', ()
   });
 });
 
-describe('002-cv-content-FR-019: a reference to an entry listed twice is ambiguous', () => {
+describe('CONTENT-019: a reference to an entry listed twice is ambiguous', () => {
   test('ambiguous-reference on site data and duplicate-entry on the CV', () => {
     const resume = resumeWith((r) => {
       r.projects = [

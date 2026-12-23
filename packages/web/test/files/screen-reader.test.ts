@@ -1,4 +1,4 @@
-// Files with a screen reader (010-files-app US5, FR-036; research R16) at
+// Files with a screen reader (FILES-036; files research R16) at
 // 1440 px: one list box with one Tab stop and `aria-activedescendant`; each
 // option named by its name, kind and "read only"; a folder opening says its
 // place and count; making, renaming, deleting, saving and resetting say what
@@ -32,7 +32,7 @@ async function select(page: Page, path: string): Promise<void> {
 // The text the shell's status region showed last.
 const last = async (page: Page) => (await page.evaluate(() => (window as unknown as { heard: string[] }).heard.slice())).at(-1);
 
-describe('010-files-app-FR-036: Files is read as one list, and says what it does', () => {
+describe('FILES-036: Files is read as one list, and says what it does', () => {
   test('one list box, one Tab stop, its active option named; names with kind and read only', async () => {
     const page = await open();
     const list = page.locator(LIST);
@@ -42,8 +42,8 @@ describe('010-files-app-FR-036: Files is read as one list, and says what it does
     await select(page, `${HOME}/a.txt`);
     const active = await list.getAttribute('aria-activedescendant');
     expect(await page.locator(`#${active}`).getAttribute('data-path')).toBe(`${HOME}/a.txt`);
-    // An option's name is its text in the order shown (WCAG 2.5.3, 004
-    // FR-027): name, kind, read only, size and day.
+    // An option's name is its text in the order shown (WCAG 2.5.3, 
+    // PAGE-027): name, kind, read only, size and day.
     expect(await optionName(page, row(`${HOME}/a.txt`))).toBe(`a.txt ${filesText.kinds.text} 3 B Jan 15`);
     expect(await optionName(page, row(`${HOME}/work`))).toBe(`work ${filesText.kinds.folder} ${filesText.readOnly}`);
   });

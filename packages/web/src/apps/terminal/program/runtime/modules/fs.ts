@@ -1,4 +1,4 @@
-// `fs`, `fs/promises` and `fs.promises` (009 research R10, FR-029, FR-030): on the
+// `fs`, `fs/promises` and `fs.promises` (terminal-node research R10, NODE-029, NODE-030): on the
 // program's own copy of the files, in Node's error form. Its sync forms are the
 // code; the callback and promise forms call them.
 import type { Buffer as BufferType } from 'node:buffer';
@@ -139,7 +139,7 @@ export function createFs(files: Files, loop: Loop, path: Path, Buffer: BufferCla
     return new Stats(node);
   };
 
-  // Standard input reads as already ended (FR-016).
+  // Standard input reads as already ended (NODE-016).
   const isStdin = (given: unknown) => given === 0 || given === '/dev/stdin';
 
   const sync = {

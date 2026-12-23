@@ -27,7 +27,7 @@ const problems = (motion: object) => runCheck(tokenProject({ motion })).problems
 
 const summary = (motion: object) => problems(motion).map(({ type, subject, detail }) => ({ type, subject, detail }));
 
-describe('003-design-tokens-FR-042: the motion source holds only durations and easing curves', () => {
+describe('TOKENS-042: the motion source holds only durations and easing curves', () => {
   test('a color belongs in Penpot', () => {
     const motion = motionSample((value) => (value.motion.color = { flash: token('#ff0000', 'color') }));
     expect(problems(motion)).toEqual([
@@ -57,7 +57,7 @@ describe('003-design-tokens-FR-042: the motion source holds only durations and e
   });
 });
 
-describe('003-design-tokens-FR-043: the motion source is laid out like the export', () => {
+describe('TOKENS-043: the motion source is laid out like the export', () => {
   test('the starter motion source passes', () => {
     const motion = fs.readFileSync(path.join(REPO_ROOT, MOTION_FILE), 'utf8');
     expect(runCheck(tokenProject({ motion })).problems).toEqual([]);
@@ -96,7 +96,7 @@ describe('003-design-tokens-FR-043: the motion source is laid out like the expor
   });
 });
 
-describe('003-design-tokens-FR-044: the motion source is checked like the export', () => {
+describe('TOKENS-044: the motion source is checked like the export', () => {
   test('an unused set', () => {
     const motion = motionSample((value) => {
       value.drafts = {};

@@ -1,4 +1,4 @@
-// The Playground test helper (008 research R25), on 005's shell helper: it
+// The Playground test helper (playground research R25), on the shell's shell helper: it
 // opens the Playground from the dock as a visitor does, waits for the editor,
 // puts code in it by pasting or typing, runs and stops it, and reads the
 // panes. Every Playground browser test uses it.
@@ -96,7 +96,7 @@ export async function documentStart(page: Page): Promise<string> {
 }
 
 // Focuses the editor by a click on its text: the only Playground's, or the
-// one inside `root`, such as a file's window (010-files-app FR-050).
+// one inside `root`, such as a file's window (FILES-050).
 export async function focusEditor(page: Page, root = PLAYGROUND): Promise<void> {
   await page.locator(`${root} .playground-editor .view-lines`).click();
 }
@@ -274,7 +274,7 @@ export async function holdTypeScript(page: Page, only: string | null = null): Pr
   };
 }
 
-// A link as contracts/share-link.md writes it, made here from the content's
+// A link as playground contracts/share-link.md writes it, made here from the content's
 // JSON, so the page's reading is checked against the contract.
 export function linkFrom(origin: string, json: string): string {
   const payload = deflateRawSync(Buffer.from(json, 'utf8')).toString('base64url');
@@ -292,7 +292,7 @@ export type EngineManifest = {
   total: number;
 };
 
-// The built engine's `files.json` (data-model.md EngineManifest), read from
+// The built engine's `files.json` (playground data-model.md EngineManifest), read from
 // the built site: the one place a test gets the engine's files and sizes.
 export function engineManifest(site: BuiltSite): EngineManifest {
   const manifest = site.manifest.files.find((file) => /^\/playground\/[\da-f]+\/files\.json$/.test(file.path));

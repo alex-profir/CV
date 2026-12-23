@@ -18,7 +18,7 @@ function resumeWith(change: (resume: Json) => void): Json {
   return resume;
 }
 
-describe('002-cv-content-FR-007: values must match the official schema', () => {
+describe('CONTENT-007: values must match the official schema', () => {
   test('a section of the wrong type is a schema-violation at the value', () => {
     const resume = resumeWith((r) => (r.work = { name: 'Testing Works' }));
     const text = `${JSON.stringify(resume, null, 2)}\n`;
@@ -41,7 +41,7 @@ describe('002-cv-content-FR-007: values must match the official schema', () => {
   });
 });
 
-describe('002-cv-content-FR-028: every problem is reported in one run', () => {
+describe('CONTENT-028: every problem is reported in one run', () => {
   test('problems of eight types are all reported', () => {
     const resume = resumeWith((r) => {
       r.basics.picture = 'https://cdn.test/me.jpg';
@@ -96,7 +96,7 @@ describe('002-cv-content-FR-028: every problem is reported in one run', () => {
   });
 });
 
-describe('002-cv-content-FR-032: a missing document fails the check', () => {
+describe('CONTENT-032: a missing document fails the check', () => {
   for (const [name, file, options] of [
     ['CV document', RESUME_FILE, { resume: null }],
     ['site data document', SITE_FILE, { site: null }],

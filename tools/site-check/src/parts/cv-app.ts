@@ -1,6 +1,6 @@
-// The cv-app part (005 contracts/cli.md Parts, FR-058): the CV app opened in
+// The cv-app part (os-shell contracts/cli.md Parts, SHELL-058): the CV app opened in
 // each shell holds every shown field of the CV document, in /cv's order. The
-// expected fields are 004's, read from the CV document, and the app's text
+// expected fields are the CV page's, read from the CV document, and the app's text
 // is read as the no-script part reads `<main>`.
 import type { Page } from 'playwright';
 import type { ExpectedField } from '../expected.ts';

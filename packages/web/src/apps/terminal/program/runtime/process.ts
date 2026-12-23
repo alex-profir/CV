@@ -1,4 +1,4 @@
-// `process` (009 contracts/node-api.md, FR-012, FR-015, FR-016).
+// `process` (terminal-node contracts/node-api.md, NODE-012, NODE-015, NODE-016).
 import { coded, invalidArgument } from './coded.ts';
 import { EventEmitter } from './modules/events.ts';
 import type { Loop } from './loop.ts';
@@ -72,7 +72,7 @@ export function createProcess(deps: ProcessDeps) {
     end() {},
   });
 
-  // Standard input: already ended (FR-016). `end` and `close` come a tick after
+  // Standard input: already ended (NODE-016). `end` and `close` come a tick after
   // anyone listens, and nothing is ever read.
   class Stdin extends EventEmitter {
     fd = 0;
@@ -216,7 +216,7 @@ export function createProcess(deps: ProcessDeps) {
     },
   });
 
-  // Tells the page when a SIGINT handler comes or goes (research R8).
+  // Tells the page when a SIGINT handler comes or goes (terminal-node research R8).
   let handled = false;
   const told = () => {
     const now = process.listenerCount('SIGINT') > 0;

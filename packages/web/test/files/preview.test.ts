@@ -1,6 +1,6 @@
-// The preview (010-files-app US1, FR-013, FR-014): `readme` shows what `cat`
+// The preview (FILES-013, FILES-014): `readme` shows what `cat`
 // prints, as selectable text with no editor; a spec shows the heading `cat`
-// shows for it, then its spec.md byte for byte, its comments as text; after
+// shows for it, then its file byte for byte, never as markup; after
 // one online visit the same spec reads offline.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,8 +14,9 @@ import { catOf, DESKTOP, HOME, openEntry, openFiles, openFilesPage, PREVIEW } fr
 
 vi.setConfig({ testTimeout: 180_000 });
 
-const SPEC = '010-files-app';
-const specFile = () => fs.readFileSync(path.resolve(import.meta.dirname, `../../../../specs/${SPEC}/spec.md`), 'utf8');
+// It writes `<command>` and `<path>`, which markup would take for elements.
+const SPEC = 'terminal.md';
+const specFile = () => fs.readFileSync(path.resolve(import.meta.dirname, `../../../../specs/${SPEC}`), 'utf8');
 
 const textOf = (page: Page) => page.locator(`${PREVIEW} pre.files-text`).evaluate((pre) => pre.textContent ?? '');
 
@@ -25,7 +26,7 @@ async function openSpec(page: Page): Promise<void> {
   await expect.poll(async () => (await textOf(page)).length).toBeGreaterThan(1_000);
 }
 
-describe('010-files-app-FR-013: other files open in the preview as `cat` shows them, as text and read only', () => {
+describe('FILES-013: other files open in the preview as `cat` shows them, as text and read only', () => {
   test('readme reads as `cat readme` prints it, selectable, with no editor and "Read only" in words', async () => {
     const page = await openFilesPage(DESKTOP);
     await openEntry(page, `${HOME}/readme`);
@@ -37,27 +38,24 @@ describe('010-files-app-FR-013: other files open in the preview as `cat` shows t
   });
 });
 
-describe("010-files-app-FR-014: a spec's file shows the heading `cat` shows, then its full text as written", () => {
-  test("the heading holds what `cat` prints for the spec and its repository link; the text is spec.md byte for byte, comments as text", async () => {
+describe("FILES-014: a spec's file shows the heading `cat` shows, then its full text as written", () => {
+  test("the heading holds what `cat` prints for the spec and its repository link; the text is the file byte for byte, never as markup", async () => {
     const page = await openFilesPage(DESKTOP);
     await openSpec(page);
-    const entry = readSpecList().find((spec) => spec.folder === SPEC)!;
+    const entry = readSpecList().find((spec) => spec.file === SPEC)!;
     const printed = await catOf(`~/specs/${SPEC}`);
     const heading = page.locator(`${PREVIEW} .files-spec-heading`);
     const parts = {
-      number: await heading.locator('.files-spec-number').textContent(),
       name: await heading.locator('.files-spec-name').textContent(),
-      status: await heading.locator('.files-spec-status').textContent(),
       count: await heading.locator('.files-spec-count').textContent(),
     };
-    expect(parts.number).toBe(entry.number);
     expect(parts.name).toBe(entry.name);
     for (const part of Object.values(parts)) expect(printed, part!).toContain(part!);
-    expect(await heading.locator('a.files-spec-link').getAttribute('href')).toBe(`${siteData.repository}/blob/main/specs/${SPEC}/spec.md`);
+    expect(await heading.locator('a.files-spec-link').getAttribute('href')).toBe(`${siteData.repository}/blob/main/specs/${SPEC}`);
 
     const text = specFile();
     expect(await textOf(page)).toBe(text);
-    expect(text).toContain('<!--');
+    expect(text).toContain('help <command>');
     expect(await page.locator(`${PREVIEW} pre.files-text`).evaluate((pre) => pre.children.length)).toBe(0);
   });
 

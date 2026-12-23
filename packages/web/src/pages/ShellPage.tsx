@@ -1,4 +1,4 @@
-// The site root's document (005 contracts/shell.md Document, research R1,
+// The site root's document (os-shell contracts/shell.md Document, os-shell research R1,
 // R2). The document and the no-script page are static markup; `osHtml` is
 // the shell, rendered by React's renderToString so the client can hydrate
 // it inside `#os`.
@@ -9,7 +9,7 @@ import type { PageAssets, PageIdentity } from './Document.tsx';
 // The page's only inline script, the first thing in <head>. It picks the
 // shell from the space available before the first paint, then records the
 // first home screen icon tapped while the shell's script is still loading,
-// so that tap isn't lost (FR-004; `Os` replays it once hydrated).
+// so that tap isn't lost (SHELL-004; `Os` replays it once hydrated).
 export function shellPicker(query: string): string {
   return [
     `document.documentElement.setAttribute("data-shell",matchMedia(${JSON.stringify(query)}).matches?"desktop":"mobile");`,
@@ -23,7 +23,7 @@ export function shellPicker(query: string): string {
 }
 
 // The document with the picker as <head>'s first child, followed in the same
-// script by the settings' inline script (012-settings research R3), which
+// script by the settings' inline script (settings research R3), which
 // sets the kept settings as the root's attributes before the first paint.
 // React places the charset, viewport and title first in any head it renders,
 // so the script is added to the rendered markup instead.
@@ -75,7 +75,7 @@ export function ShellPage({
         {noScript}
         <div
           id="os"
-          data-req="005-os-shell-FR-001 005-os-shell-FR-002 005-os-shell-FR-004"
+          data-req="SHELL-001 SHELL-002 SHELL-004"
           data-requirements={assets.requirements}
           data-playground={assets.playground?.manifest}
           data-playground-bytes={assets.playground?.bytes}

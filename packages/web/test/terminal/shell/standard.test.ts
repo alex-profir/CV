@@ -1,4 +1,4 @@
-// The standard commands and `help` (006 research R32): just-bash registers
+// The standard commands and `help` (terminal research R32): just-bash registers
 // only STANDARD_COMMANDS and the site's commands, each answers `--help`,
 // the rest is "command not found", and `help` lists every name that runs.
 import { describe, expect, test } from 'vitest';
@@ -11,7 +11,7 @@ import { fullText } from '../../../src/shell-text.ts';
 import { runLine, shellFor } from './context.ts';
 import type { TestShell } from './context.ts';
 
-// FR-068's names, and `yes`.
+// TERM-068's names, and `yes`.
 const FR_068 = ['echo', 'printf', 'grep', 'head', 'tail', 'wc', 'sort', 'uniq', 'cut', 'tr', 'sed', 'awk', 'find', 'tree', 'cp', 'mv', 'rm', 'mkdir', 'touch', 'tee', 'xargs', 'diff', 'seq', 'date', 'env', 'which', 'basename', 'dirname', 'true', 'false', 'yes'];
 
 // What `type -t` says of a name: file, builtin, keyword or nothing.
@@ -29,7 +29,7 @@ async function standardGroup(shell: TestShell): Promise<string[]> {
   return group!.cells.map((cell) => (cell.kind === 'command' ? (cell.label ?? cell.line) : ''));
 }
 
-describe('006-terminal-FR-068: the standard commands', () => {
+describe('TERM-068: the standard commands', () => {
   test.each(FR_068.filter((name) => !['echo', 'true', 'false'].includes(name)))('%s answers --help with status 0', async (name) => {
     const result = await runLine(shellFor('every-field'), `${name} --help`);
     expect(result.status).toBe(0);
@@ -81,7 +81,7 @@ describe('006-terminal-FR-068: the standard commands', () => {
   });
 });
 
-describe('006-terminal-FR-008: help lists every command, the standard group included', () => {
+describe('TERM-008: help lists every command, the standard group included', () => {
   test('the standard group lists STANDARD_COMMANDS and SHELL_BUILTINS less the table’s names, in name order', async () => {
     const shell = shellFor('every-field');
     const table = new Set<string>(SITE_WORDS);
@@ -89,7 +89,7 @@ describe('006-terminal-FR-008: help lists every command, the standard group incl
     expect(await standardGroup(shell)).toEqual(expected);
     const { standard } = fullText.terminal;
     const text = (await runLine(shell, 'help')).stdout;
-    // The heading and its note share one line, two spaces apart (design/wireframes.md).
+    // The heading and its note share one line, two spaces apart (design/terminal/wireframes.md).
     expect(text).toContain(`\n${standard.heading}  ${standard.note}\n`);
   });
 
@@ -104,7 +104,7 @@ describe('006-terminal-FR-008: help lists every command, the standard group incl
   });
 
   // Each name `type` knows runs, and each that doesn't run `type` doesn't know
-  // (T336).
+  //.
   test.each([...NAMED_NOT_RUN])('%s isn’t found by type, type -t, command -v or command -V, and doesn’t run', async (name) => {
     const shell = shellFor('every-field');
     const shown = await runLine(shell, `type ${name}`);
@@ -134,12 +134,11 @@ describe('006-terminal-FR-008: help lists every command, the standard group incl
     expect((await runLine(shellFor('every-field'), 'command -v help')).stdout).toBe('help\n');
   });
 
-  test('select and coproc, which just-bash can’t parse, aren’t keywords (research R43)', () => {
+  test('select and coproc, which just-bash can’t parse, aren’t keywords (terminal research R43)', () => {
     expect(SHELL_KEYWORDS as readonly string[]).not.toContain('select');
     expect(SHELL_KEYWORDS as readonly string[]).not.toContain('coproc');
   });
 
-  // T338.
   test.each(STANDARD_COMMANDS.flatMap((name) => ['-n', '-d', '-P', '-s', '-I', '-L', '-a', '-E', '-e', '-f', '-m', '-A', '-k', '-t', '-o', '-c', '-u', '-v', '-F', '-N', '--', '--nope'].map((option) => [name, option] as const)))('%s %s prints no JavaScript error', async (name, option) => {
     const result = await runLine(shellFor('every-field'), `${name} ${option} </dev/null`);
     expect(`${result.stdout}${result.stderr}`).not.toMatch(/Cannot read prop|is not a function|undefined|TypeError|ReferenceError|RangeError/);
@@ -169,8 +168,8 @@ describe('006-terminal-FR-008: help lists every command, the standard group incl
   });
 });
 
-describe('006-terminal-FR-017: a standard command’s wrong option gives its own message', () => {
-  test('date reads the same in any zone: its dates are UTC, each side of Greenwich (T321)', async () => {
+describe('TERM-017: a standard command’s wrong option gives its own message', () => {
+  test('date reads the same in any zone: its dates are UTC, each side of Greenwich', async () => {
     const zone = process.env.TZ;
     try {
       for (const name of ['Asia/Tokyo', 'America/Los_Angeles']) {
@@ -186,7 +185,7 @@ describe('006-terminal-FR-017: a standard command’s wrong option gives its own
     }
   });
 
-  test('find -delete on a protected file, cp and mv of a file on itself, and uniq’s OUTPUT (T322)', async () => {
+  test('find -delete on a protected file, cp and mv of a file on itself, and uniq’s OUTPUT', async () => {
     const shell = shellFor('every-field');
     expect((await runLine(shell, 'find about -delete')).stderr).toBe('find: cannot delete ‘about’: Permission denied\n');
     expect((await runLine(shell, 'touch a; mv a a')).stderr).toBe("mv: 'a' and 'a' are the same file\n");
@@ -207,7 +206,7 @@ describe('006-terminal-FR-017: a standard command’s wrong option gives its own
   });
 });
 
-describe('006-terminal-FR-068: the builtins answer --help as bash does', () => {
+describe('TERM-068: the builtins answer --help as bash does', () => {
   test.each([...SHELL_BUILTINS.filter((name) => ![':', '[', 'echo', 'false', 'test', 'true'].includes(name)), 'pwd', 'history'])('%s --help prints help %s’s text, with status 2', async (name) => {
     const shell = shellFor('every-field');
     const help = await runLine(shell, `help ${name}`);

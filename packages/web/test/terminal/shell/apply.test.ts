@@ -1,5 +1,5 @@
-// What a program changed, applied when it ends (009 contracts/program.md, research
-// R10), through `TerminalFs`, which checks the rules again.
+// What a program changed, applied when it ends (terminal-node contracts/program.md,
+// terminal-node research R10), through `TerminalFs`, which checks the rules again.
 import { describe, expect, test } from 'vitest';
 import { shellFor } from './context.ts';
 import { createShellClient } from '../../../src/apps/terminal/shell-client.ts';
@@ -13,7 +13,7 @@ const HOME = '/home/guest';
 
 const lines = async (shell: ReturnType<typeof shellFor>, line: string) => (await shell.run({ id: 1, line, state: INITIAL_STATE, history: [] })).stdout;
 
-describe('009-terminal-node-FR-029: changes go through the same rules', () => {
+describe('NODE-029: changes go through the same rules', () => {
   test('a forged change to a protected file changes nothing, and the rest are kept', async () => {
     const shell = shellFor('every-field');
     const before = await lines(shell, 'cat cv.json');
@@ -46,7 +46,7 @@ describe('009-terminal-node-FR-029: changes go through the same rules', () => {
   });
 });
 
-describe('009-terminal-node-FR-030: what a program wrote is there once it ends', () => {
+describe('NODE-030: what a program wrote is there once it ends', () => {
   test('files, folders, removals and binary files, for the shell and its answer', async () => {
     const shell = shellFor('every-field');
     await lines(shell, 'echo gone > old.txt; mkdir olddir');
@@ -87,7 +87,7 @@ describe('009-terminal-node-FR-030: what a program wrote is there once it ends',
   });
 });
 
-describe('009-terminal-node-FR-030 and 009-terminal-node-FR-029: the end state is what the program saw', () => {
+describe('NODE-030 and NODE-029: the end state is what the program saw', () => {
   // The latest of each, as the page keeps them, from what the shell held at the start.
   const applied = async (shell: ReturnType<typeof shellFor>, start: readonly string[], steps: readonly FileChange[]) => {
     const changes = createChanges(new Set(start.map((name) => `${HOME}/${name}`)));

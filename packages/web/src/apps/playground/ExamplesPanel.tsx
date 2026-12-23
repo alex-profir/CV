@@ -1,4 +1,4 @@
-// The examples panel (FR-027, FR-028, FR-031), under its button: the
+// The examples panel (PLAY-027, PLAY-028, PLAY-031), under its button: the
 // examples by group, each a button with its title and description, the one
 // the code came from marked current, and the design's note. Choosing one
 // replaces the code and its options as one undoable edit. Focus moves to the
@@ -54,7 +54,7 @@ export function ExamplesPanel() {
     closeExamplesPanel(s);
   };
   return (
-    <section ref={panel} id={EXAMPLES_PANEL_ID + x} className="examples-panel" aria-labelledby={`playground-examples-heading${x}`} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031">
+    <section ref={panel} id={EXAMPLES_PANEL_ID + x} className="examples-panel" aria-labelledby={`playground-examples-heading${x}`} onKeyDown={onKeyDown} data-req="PLAY-027 PLAY-028 PLAY-031">
       <h2 id={`playground-examples-heading${x}`} className="visually-hidden">
         {words.heading}
       </h2>

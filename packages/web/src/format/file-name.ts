@@ -1,7 +1,7 @@
-// The CV PDF's suggested file name (011 research R10, data-model.md File
+// The CV PDF's suggested file name (cv-pdf research R10, cv-pdf data-model.md File
 // name): the CV document's name, its words joined by hyphens, then
 // `-CV.pdf`. Accented letters are kept. The name is only ever read from the
-// CV document, never written here (Constitution IV).
+// CV document, never written here.
 import { siteText } from '../site-text.ts';
 
 // Characters no common file system takes in a name, and control characters.

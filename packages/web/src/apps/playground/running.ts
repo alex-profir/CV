@@ -1,9 +1,9 @@
-// A run of the code, on the page's side (data-model.md Run, its State
-// transitions and the stuck transitions; FR-032 to FR-051): the run in the
+// A run of the code, on the page's side (playground data-model.md Run, its State
+// transitions and the stuck transitions; PLAY-032 to PLAY-051): the run in the
 // session, its logs, the stuck popup's state, and the announcements. It
 // lives outside React, as the session does, so a run goes on while the
-// window's content unmounts for Show specs or a shell switch (FR-005,
-// FR-061), and the popup waits until the window is on screen (FR-050).
+// window's content unmounts for Show specs or a shell switch (PLAY-005,
+// PLAY-061), and the popup waits until the window is on screen (PLAY-050).
 import { counted, fill, siteText } from '../../site-text.ts';
 import { announce } from '../../os/announce.ts';
 import type { Engine, RunHandle } from './engine/contract.ts';
@@ -14,17 +14,17 @@ import type { LogBook, LogEntry, Run, RunOutcome } from './types.ts';
 const words = siteText.playground;
 
 // The stuck popup comes when a run hasn't paused for this long, and again
-// this long after Keep waiting (FR-048, FR-049).
+// this long after Keep waiting (PLAY-048, PLAY-049).
 export const STUCK_SECONDS = 5;
 const STUCK_MS = STUCK_SECONDS * 1000;
 
 // How often the run's state is looked at, and announcements at most once
-// a second (FR-064, FR-066).
+// a second (PLAY-064, PLAY-066).
 const TICK_MS = 100;
 const ANNOUNCE_MS = 1000;
 
-// The logs are drawn at most this often, however fast they come (FR-040,
-// FR-044). The newest stay in `waitingLogs` until then.
+// The logs are drawn at most this often, however fast they come (PLAY-040,
+// PLAY-044). The newest stay in `waitingLogs` until then.
 const DRAW_MS = 250;
 
 // Seconds as the design writes them: one decimal, or two under a tenth.
@@ -33,7 +33,7 @@ export function seconds(ms: number): string {
   return s < 0.1 ? s.toFixed(2) : s.toFixed(1);
 }
 
-// The toolbar's words for the run (FR-036), and its end note's.
+// The toolbar's words for the run (PLAY-036), and its end note's.
 export function runStateText(run: Run, now: number): string {
   const forms = words.runState;
   if (run.outcome !== null) return outcomeText(run.outcome);
@@ -59,9 +59,9 @@ export function outcomeText(outcome: RunOutcome): string {
   }
 }
 
-// One window's runs (010-files-app plan.md "Playground instances"): its own
+// One window's runs (FILES-050): its own
 // sandbox, logs and stuck popup, so Stop in one window leaves another's run
-// alone. `onScreen` says whether its window is on screen (FR-050).
+// alone. `onScreen` says whether its window is on screen (PLAY-050).
 export function createRunner(session: Store, onScreen: () => boolean) {
   let handle: RunHandle | null = null;
   let runIds = 0;
@@ -139,7 +139,7 @@ export function createRunner(session: Store, onScreen: () => boolean) {
     ticker = null;
   }
 
-  // Runs the code (FR-032): any run going ends first; the logs empty and open.
+  // Runs the code (PLAY-032): any run going ends first; the logs empty and open.
   function startRun(engine: Engine, cv: unknown): void {
     stopRun();
     runIds += 1;
@@ -159,7 +159,7 @@ export function createRunner(session: Store, onScreen: () => boolean) {
         onStarted: ({ errors }) => {
           if (!isCurrent(id)) return;
           updateRun(id, () => ({ state: 'running' }));
-          // The first entry says whether the code has errors (FR-033).
+          // The first entry says whether the code has errors (PLAY-033).
           addEntries([{ id: 0, level: 'note', values: [], note: errors > 0 ? { key: 'errorsNote', n: errors } : { key: 'noErrors' } }]);
         },
         onLogs: ({ entries, dropped, cleared }) => {
@@ -175,7 +175,7 @@ export function createRunner(session: Store, onScreen: () => boolean) {
           if (!isCurrent(id)) return;
           const was = session.get().run?.stuck;
           updateRun(id, (current) => (since === null ? { blockedSince: null, stuck: 'no', askAgainAt: null } : { blockedSince: since, state: 'running', stuck: current.stuck }));
-          // The popup closes by itself when the code pauses (FR-049).
+          // The popup closes by itself when the code pauses (PLAY-049).
           if (since === null && was === 'shown') announce(words.announce.runningAgain);
         },
         onEnded: (outcome) => {
@@ -197,9 +197,9 @@ export function createRunner(session: Store, onScreen: () => boolean) {
     return run !== null && run.outcome === null;
   };
 
-  // Stop (FR-038), and Run again, Reset, the window's close and leaving the
+  // Stop (PLAY-038), and Run again, Reset, the window's close and leaving the
   // page: the run ends at once. `silent` for the close and the page's end,
-  // which log nothing (data-model.md Run).
+  // which log nothing (playground data-model.md Run).
   function stopRun(silent = false): void {
     const going = handle;
     handle = null;
@@ -211,7 +211,7 @@ export function createRunner(session: Store, onScreen: () => boolean) {
     going.stop();
   }
 
-  // Keep waiting, or Escape on the popup (FR-049): asked again 5 s on.
+  // Keep waiting, or Escape on the popup (PLAY-049): asked again 5 s on.
   function keepWaiting(): void {
     const run = session.get().run;
     if (run === null || run.stuck !== 'shown') return;

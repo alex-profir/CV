@@ -26,8 +26,8 @@ import { fixture } from '../../helpers/fixtures.ts';
 import type { FixtureName } from '../../helpers/fixtures.ts';
 
 export const SPECS: SpecList = [
-  { number: '001', folder: '001-first-thing', name: 'First Thing', status: 'Approved', requirements: 12 },
-  { number: '002', folder: '002-second-thing', name: 'Second Thing', status: 'Draft', requirements: 3 },
+  { file: 'first-thing.md', name: 'First Thing', requirements: 12, planned: 0 },
+  { file: 'second-thing.md', name: 'Second Thing', requirements: 3, planned: 2 },
 ];
 
 export const FORMAT = { dateRange, locationLine, withoutScheme };

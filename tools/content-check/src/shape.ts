@@ -1,6 +1,6 @@
 type SchemaNode = Record<string, any>;
 
-// The keywords the generator understands (contracts/site-data-rules.md).
+// The keywords the generator understands (content contracts/site-data-rules.md).
 // Validation-only keywords and annotations don't change a type.
 const SUPPORTED = new Set([
   '$schema',
@@ -154,8 +154,8 @@ function generateRoot(rootName: string, root: SchemaNode, names: Map<string, Sch
   return blocks;
 }
 
-// TypeScript for both derived schemas (research R10,
-// contracts/content-package.md Generated file). Deterministic: no timestamps.
+// TypeScript for both derived schemas (content research R10,
+// content contracts/content-package.md Generated file). Deterministic: no timestamps.
 export function generateShape(schemas: { resume: object; site: object }): string {
   const names = new Map<string, SchemaNode>();
   const blocks = [

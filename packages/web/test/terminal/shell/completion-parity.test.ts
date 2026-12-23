@@ -1,4 +1,4 @@
-// Parity with bash's readline (006 SC-017, research R45): the Terminal's file
+// Parity with bash's readline (TERM-084, terminal research R45): the Terminal's file
 // system for the real CV plus a few visitor files, written to a temporary
 // folder, and partly typed lines completed by the Terminal and by real bash
 // 5, driven through a pseudo-terminal by readline-driver.py. The same
@@ -30,7 +30,7 @@ const LINES: readonly string[] = [
   'experi', // an alias
   'expo', // a builtin
   'whil', // a keyword
-  'if ca', // T393: after a keyword, files
+  'if ca', // after a keyword, files
   'then ca',
   'while ca',
   '! ca',
@@ -159,7 +159,7 @@ function listed(answer: Answer): string[] {
   return rows.slice(1, -1).map((row) => row.trimEnd());
 }
 
-describe('006-terminal SC-017: Tab gives what bash’s readline gives', () => {
+describe('TERM-084: Tab gives what bash’s readline gives', () => {
   test('at least 20 lines', () => {
     expect(LINES.length).toBeGreaterThanOrEqual(20);
   });

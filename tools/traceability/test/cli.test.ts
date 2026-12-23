@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { REQUIRED_NODE_MAJOR, nodeVersionProblem } from '../src/node-version.js';
-import { CLI_PATH, REPO_ROOT, makeProject, runCli } from './helpers/project.ts';
+import { CLI_PATH, REPO_ROOT, makeProject, runCli, specText } from './helpers/project.ts';
 
 const PACKAGE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 const SCRIPT: string = PACKAGE.scripts.traceability;
 
-describe('001-requirement-traceability-FR-026: one local command gives the same report as a direct run', () => {
+describe('TRACE-026: one local command gives the same report as a direct run', () => {
   test('npm run traceability and the CLI print the same report with the same exit code', { timeout: 30_000 }, () => {
     const viaNpm = spawnSync('npm', ['run', '--silent', 'traceability'], { cwd: REPO_ROOT, encoding: 'utf8' });
     const direct = runCli(REPO_ROOT);
@@ -18,7 +18,7 @@ describe('001-requirement-traceability-FR-026: one local command gives the same 
   });
 });
 
-describe('001-requirement-traceability-FR-027: the check makes no network requests', () => {
+describe('TRACE-027: the check makes no network requests', () => {
   test('the script runs under the permission model with no network grant', () => {
     expect(SCRIPT).toContain('--permission');
     expect(SCRIPT).toContain('--allow-fs-read=');
@@ -30,12 +30,12 @@ describe('001-requirement-traceability-FR-027: the check makes no network reques
 
   test('the check completes under those grants', () => {
     const root = makeProject({
-      'specs/002-example/spec.md': '**Status**: Approved\n\n### Functional Requirements\n\n- **FR-001**: One.\n',
-      'src/example.test.ts': "test('002-example-FR-001', () => {});\n",
+      'specs/example.md': specText('EX', ['EX-001 One']),
+      'src/example.test.ts': "test('EX-001', () => {});\n",
     });
     const result = runCli(root);
     expect(result.status).toBe(0);
-    expect(result.stdout.endsWith('\nPASS: the 1 active requirement in 1 approved spec is covered.\n')).toBe(true);
+    expect(result.stdout.endsWith('\nPASS: the 1 active requirement in 1 spec is covered.\n')).toBe(true);
   });
 
   // Port 2 because fetch refuses ports on its bad-ports list, such as 9, before
@@ -92,7 +92,7 @@ describe('command usage', () => {
   });
 });
 
-describe('seeded sample project (SC-001)', () => {
+describe('seeded sample project (TRACE-021)', () => {
   test('reports every seeded problem and nothing else', () => {
     const seeded = path.join(REPO_ROOT, 'tools/traceability/test/__fixtures__/seeded');
     const result = runCli(seeded);

@@ -1,4 +1,4 @@
-// `events` (009 contracts/node-api.md): `EventEmitter`, as Node's behaves.
+// `events` (terminal-node contracts/node-api.md): `EventEmitter`, as Node's behaves.
 import { inspect } from 'node-inspect-extracted';
 import { coded, invalidArgument } from '../coded.ts';
 

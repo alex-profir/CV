@@ -1,4 +1,4 @@
-// A name's type and documentation (spec US1): pointing at it, or asking with
+// A name's type and documentation: pointing at it, or asking with
 // the keyboard, shows TypeScript's quick info for it.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -24,7 +24,7 @@ async function ready(page: Page): Promise<void> {
   await waitChecked(page);
 }
 
-describe('008-typescript-playground-FR-017: a name shows its type and documentation, as TypeScript describes it', () => {
+describe('PLAY-017: a name shows its type and documentation, as TypeScript describes it', () => {
   test('pointing at a name shows its quick info', async () => {
     const page = await openPlaygroundPage();
     await ready(page);

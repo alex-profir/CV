@@ -1,4 +1,4 @@
-// The harness itself (T012): what a browser's worker doesn't have isn't there,
+// The harness itself: what a browser's worker doesn't have isn't there,
 // so it can't hide a name the runtime forgot.
 import { describe, expect, test } from 'vitest';
 import { comparable, runProgram, request, underNode } from './helpers/harness.ts';
@@ -14,7 +14,7 @@ const STUB = `
   });
 `;
 
-describe('009-terminal-node SC-006: the harness runs the runtime with only what a browser worker offers', () => {
+describe('NODE-008: the harness runs the runtime with only what a browser worker offers', () => {
   test("Node's own names are undefined in its context", async () => {
     const run = await runProgram(request({}), { runtime: STUB });
     expect(run.messages[0]!['found']).toEqual(Object.fromEntries(NAMES.map((name) => [name, 'undefined'])));

@@ -3,7 +3,7 @@ import type { Location } from '../../traceability/src/report.ts';
 
 export type { Location };
 
-// The problem types, in report order (data-model.md, Problem).
+// The problem types, in report order (tokens data-model.md, Problem).
 export const PROBLEM_TYPES = [
   'unreadable-file',
   'missing-file',
@@ -36,7 +36,7 @@ export type Problem = { type: ProblemType; subject: string; location: Location; 
 
 export type SourceState = 'checked' | 'missing' | 'unreadable';
 
-// The check's parts, in summary order (data-model.md, Check parts).
+// The check's parts, in summary order (tokens data-model.md, Check parts).
 export const PARTS = [
   'export rules',
   'motion rules',
@@ -73,7 +73,7 @@ export type Report = {
 };
 
 // By file in code-unit order, then line, column, type order and subject
-// (FR-037).
+// (TOKENS-037).
 export function sortProblems(problems: Problem[]): Problem[] {
   return [...problems].sort(
     (a, b) =>
@@ -102,7 +102,7 @@ function resultLine(report: Report): string {
   return report.checksNotRun.length > 0 ? `${found} Some checks could not run.` : found;
 }
 
-// The report text defined in contracts/cli.md.
+// The report text defined in tokens contracts/cli.md.
 export function renderReport(report: Report): string {
   const row = (label: string, value: string | number) => `${`  ${label}:`.padEnd(LABEL_WIDTH)}${value}`;
   const counts = new Map<ProblemType, number>(PROBLEM_TYPES.map((type) => [type, 0]));

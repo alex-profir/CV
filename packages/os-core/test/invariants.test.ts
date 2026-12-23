@@ -1,4 +1,4 @@
-// The OS state's invariants (data-model.md Invariants) hold after every
+// The OS state's invariants (os-shell data-model.md Invariants) hold after every
 // action: on named scenarios, and on generated sequences from a seeded
 // generator, so every run checks the same sequences.
 import { describe, expect, test } from 'vitest';
@@ -28,7 +28,7 @@ function randomAction(random: () => number, state: OsState, views: readonly View
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(random() * list.length)]!;
   const view = pick(views);
   const number = (low: number, high: number) => Math.round(low + random() * (high - low));
-  // 007's two actions join the pool only when asked, so 005's and 006's runs
+  // the inspector's two actions join the pool only when asked, so the shell's and the Terminal's runs
   // stay the sequences they were.
   if (withSpecs && random() < 0.2) {
     return random() < 0.5 ? { type: 'showSpecs', view, appScroll: number(0, 5000) } : { type: 'showApp', view };
@@ -73,7 +73,7 @@ function randomAction(random: () => number, state: OsState, views: readonly View
   }
 }
 
-describe('005-os-shell-FR-017: one focused window, in front, and every other invariant, after any actions', () => {
+describe('SHELL-017: one focused window, in front, and every other invariant, after any actions', () => {
   test('named scenarios keep every invariant at each step', () => {
     const steps: OsAction[] = [
       { type: 'open', view: 'about' },
@@ -120,7 +120,7 @@ describe('005-os-shell-FR-017: one focused window, in front, and every other inv
   });
 });
 
-describe('006-terminal-FR-003: the invariants hold with three views, as with two', () => {
+describe('TERM-003: the invariants hold with three views, as with two', () => {
   test('500 generated sequences of 40 actions over the CV, the Terminal and About keep every invariant', () => {
     const random = generator(20261028);
     for (let sequence = 0; sequence < 500; sequence += 1) {
@@ -160,7 +160,7 @@ describe('006-terminal-FR-003: the invariants hold with three views, as with two
   });
 });
 
-describe('007-requirement-inspector-FR-004: the invariants hold with showSpecs and showApp in the pool', () => {
+describe('INSPECT-004: the invariants hold with showSpecs and showApp in the pool', () => {
   test('500 generated sequences of 40 actions over three views, with the two actions added, keep every invariant', () => {
     const random = generator(20261029);
     // How many steps ended with a view showing its specs, so the runs are
@@ -185,7 +185,7 @@ describe('007-requirement-inspector-FR-004: the invariants hold with showSpecs a
   });
 });
 
-describe('008-typescript-playground-FR-003: the invariants hold with four views', () => {
+describe('PLAY-003: the invariants hold with four views', () => {
   test('500 generated sequences of 40 actions over four views, the spec actions included, keep every invariant', () => {
     const random = generator(20261030);
     for (let sequence = 0; sequence < 500; sequence += 1) {

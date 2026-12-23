@@ -1,5 +1,5 @@
-// The wallpaper's bundle (012-settings research R1, R5, R9, R10,
-// contracts/wallpaper.md The bundle, Held still), loaded by the starter
+// The wallpaper's bundle (settings research R1, R5, R9, R10,
+// settings contracts/wallpaper.md The bundle, Held still), loaded by the starter
 // wherever the wallpaper can be drawn. It puts one canvas, a quarter of the
 // screen's size and scaled up by CSS, in the shell's host, and runs the
 // physics into the renderer each frame: pointers anywhere on the page push the
@@ -9,10 +9,10 @@
 // frame. Held still (off, or motion reduced), it draws the frame at the held
 // place and stops, and draws again only for a resize or a theme change; moving
 // again goes on from the held body, so the still wallpaper and the moving one
-// are one drawing (FR-032, FR-039, FR-041). Where the browser can't bend what
+// are one drawing (SETTINGS-032, SETTINGS-039, SETTINGS-041). Where the browser can't bend what
 // is behind the dock, it draws the glows bent under the dock as its lens
 // would, moving or held, and nothing bent while a window is behind the dock
-// or transparency is reduced (FR-083).
+// or transparency is reduced (SETTINGS-083).
 import { bendsContent } from '../os/lens.ts';
 import { balls, calm, CONSTANTS, create, halted, kept, position, resize, step } from './physics.ts';
 import type { Kept, Pointer, Vec2 } from './physics.ts';
@@ -28,15 +28,15 @@ export type Handle = {
   drawn: Promise<void>;
   stop(): void;
   // Eases the balls to a halt, no drift and no push, and settles with where
-  // ball a stopped, as fractions of the screen; they are held there (FR-042).
+  // ball a stopped, as fractions of the screen; they are held there (SETTINGS-042).
   settle(): Promise<Vec2>;
-  // Holds the balls at once where they are (FR-039) and gives the place.
+  // Holds the balls at once where they are (SETTINGS-039) and gives the place.
   hold(): Vec2;
   // Moves again from where the balls are held; the first frame is the held one.
   move(): void;
-  // Where ball a is now, as fractions of the screen (FR-039).
+  // Where ball a is now, as fractions of the screen (SETTINGS-039).
   position(): Vec2;
-  // The place, velocity and clock, for the session (FR-045).
+  // The place, velocity and clock, for the session (SETTINGS-045).
   balls(): Kept;
 };
 
@@ -45,9 +45,9 @@ export type StartOptions = {
   // Called when the device is lost: the wallpaper is unavailable.
   onLost(): void;
   // Where ball a starts, as fractions of the screen, how fast it moves and
-  // the drift's clock: the still glows' place, or the session's (FR-045).
+  // the drift's clock: the still glows' place, or the session's (SETTINGS-045).
   kept?: Kept;
-  // Starts held still: off, or motion reduced (contracts/wallpaper.md Held still).
+  // Starts held still: off, or motion reduced (settings contracts/wallpaper.md Held still).
   held?: boolean;
   // vgpu's mock `init`, in a test.
   init?: RendererOptions['init'];
@@ -101,7 +101,7 @@ export async function start(host: HTMLElement, options: StartOptions): Promise<H
   const drawn = new Promise<void>((resolve) => (drew = resolve));
 
   // The dock's lens, drawn here only where the browser can't bend content
-  // and this shell has a dock (FR-083).
+  // and this shell has a dock (SETTINGS-083).
   const desktop = bendsContent() ? null : host.closest('.desktop');
   const dock = desktop?.querySelector<HTMLElement>('.dock') ?? null;
   const solid = matchMedia('(prefers-reduced-transparency: reduce)');

@@ -1,4 +1,4 @@
-// Tab's completer (006 research R43): each row of R43's table, on the
+// Tab's completer (terminal research R43): each row of R43's table, on the
 // Terminal's file system for the real CV.
 import { beforeEach, describe, expect, test } from 'vitest';
 import { completeLine, runLine, shellFor } from './context.ts';
@@ -16,8 +16,8 @@ async function tab(line: string, cursor = line.length) {
 }
 const names = async (line: string) => (await completeLine(shell, line)).matches.map((match) => match.name);
 
-describe('006-terminal-FR-076: what Tab inserts, as bash’s readline does', () => {
-  // T371, from a real bash on a terminal.
+describe('TERM-076: what Tab inserts, as bash’s readline does', () => {
+  // From a real bash on a terminal.
   test('`${name` completes names, closed as bash closes them', async () => {
     await runLine(shell, 'f1=1; f2=2; fone=1');
     expect(await tab('echo ${f')).toBe('echo ${f');
@@ -44,10 +44,10 @@ describe('006-terminal-FR-076: what Tab inserts, as bash’s readline does', () 
     ['after &&', 'ls && wc', 'ls && wc '],
     ['after ||', 'ls || wc', 'ls || wc '],
     ['after (', '(wc', '(wc '],
-    ['after then, files, not commands (T393)', 'if true; then wc', 'if true; then wc'],
-    ['after do, files, not commands (T393)', 'for x in a; do wc', 'for x in a; do wc'],
-    ['a word that starts with { is no command (T393)', 'ls {a', 'ls {a'],
-    ['{ alone starts a command (T393)', '{ wc', '{ wc '],
+    ['after then, files, not commands', 'if true; then wc', 'if true; then wc'],
+    ['after do, files, not commands', 'for x in a; do wc', 'for x in a; do wc'],
+    ['a word that starts with { is no command', 'ls {a', 'ls {a'],
+    ['{ alone starts a command', '{ wc', '{ wc '],
     ['no match changes nothing', 'xyz', 'xyz'],
     ['a command and the folder of its name: no mark', 'wo', 'work'],
   ])('%s: %s', async (_rule, typed, expected) => {
@@ -79,7 +79,7 @@ describe('006-terminal-FR-076: what Tab inserts, as bash’s readline does', () 
   });
 });
 
-describe('006-terminal-FR-076: the matches', () => {
+describe('TERM-076: the matches', () => {
   test('several matches with nothing to add insert nothing, and list by name', async () => {
     expect((await completeLine(shell, 'ca')).insert).toBe('');
     expect(await names('ca')).toEqual(['case', 'cat']);
@@ -123,7 +123,7 @@ describe('006-terminal-FR-076: the matches', () => {
   });
 });
 
-describe('010-files-app-FR-041: Tab after `open` offers the apps’ names and paths', () => {
+describe('FILES-041: Tab after `open` offers the apps’ names and paths', () => {
   test('`open ` lists the names beside home’s entries, once each; `open f` completes files; `open w` the folder', async () => {
     const listed = await names('open ');
     expect(listed.filter((name) => ['cv', 'playground', 'about', 'files'].includes(name))).toEqual(['about', 'cv', 'files', 'playground']);

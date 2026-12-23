@@ -1,4 +1,4 @@
-// The kept preferences on the first paint (012-settings US3, FR-053) on the
+// The kept preferences on the first paint (SETTINGS-053) on the
 // real build: Largest text and Solid transparency are on the root before
 // anything is painted, so no frame shows the defaults first.
 import { describe, expect, test, vi } from 'vitest';
@@ -25,7 +25,7 @@ const RECORD_FRAMES = () => {
 
 const recorded = (page: Page) => page.evaluate(() => (window as unknown as { frames: Frame[] }).frames.slice());
 
-describe('012-settings-FR-053: each preference applies at once and is on the first paint of a reload', () => {
+describe('SETTINGS-053: each preference applies at once and is on the first paint of a reload', () => {
   test('kept Largest and Solid are on every frame from the first, the text already at its larger size', async () => {
     const plain = await openShell({ ...DESKTOP, beforeGoto: async (target) => void (await target.addInitScript(RECORD_FRAMES)) });
     const plainSize = (await recorded(plain))[0]!.size;

@@ -1,5 +1,5 @@
 // `npm run verify`: the quick checks and the tests a change touches, before
-// pushing (FR-038, FR-039). It takes any working copy, and it stops at the
+// pushing (TRACE-038, TRACE-039). It takes any working copy, and it stops at the
 // first failure. Nothing can be signed off from it, and nothing requires it.
 import fs from 'node:fs';
 import path from 'node:path';

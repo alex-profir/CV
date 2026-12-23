@@ -1,4 +1,4 @@
-// What the page accepts from the worker (contracts/runner.md): the shapes the
+// What the page accepts from the worker (playground contracts/runner.md): the shapes the
 // runtime makes pass, everything else is dropped.
 import { describe, expect, test } from 'vitest';
 import { formatEntry } from '../../../src/apps/playground/engine/runner/format.ts';
@@ -6,7 +6,7 @@ import { isCount, isPlace, isWorkerEntry, workerEntries } from '../../../src/app
 
 const entry = (values: unknown, more: object = {}) => ({ id: 1, level: 'log', values, ...more });
 
-describe('008-typescript-playground-FR-040: nothing the worker sends is trusted', () => {
+describe('PLAY-040: nothing the worker sends is trusted', () => {
   test('everything the formatter makes passes, at its deepest and widest', () => {
     const deep = { a: { b: { c: { d: { e: { f: 1 } } } } } };
     const wide = Array.from({ length: 500 }, (_, index) => index);
@@ -54,7 +54,7 @@ describe('008-typescript-playground-FR-040: nothing the worker sends is trusted'
 
   test('a batch keeps its good entries; anything else as a batch is none', () => {
     const good = entry([{ t: 'null' }]);
-    // A refused entry keeps its place, shortened (FR-034).
+    // A refused entry keeps its place, shortened (PLAY-034).
     const refused = { id: 0, level: 'log', values: [{ t: 'deep' }] };
     expect(workerEntries([good, { t: 'arr' }, 7])).toEqual([good, refused, refused]);
     expect(workerEntries('nope')).toEqual([]);

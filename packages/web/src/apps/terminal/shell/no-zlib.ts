@@ -1,4 +1,4 @@
-// `node:zlib` for the worker build (006 research R34): just-bash's browser
+// `node:zlib` for the worker build (terminal research R34): just-bash's browser
 // build imports it for `gzip` and `tar`, which the Terminal leaves out
 // (R32). Each function throws, so the worker ships no Node code.
 const missing = (name: string) => (): never => {

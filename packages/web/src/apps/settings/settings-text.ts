@@ -1,14 +1,14 @@
-// The words only Settings' bundle shows (012-settings design/wireframes.md
-// Site text, contracts/settings-app.md Words). Patterns hold `{key}`
+// The words only Settings' bundle shows (design/settings/wireframes.md
+// Site text, settings contracts/settings-app.md Words). Patterns hold `{key}`
 // placeholders, filled by `fill`. The app's name, the site menu's item and
 // the loader's failure line are in site-text.ts, because the `os` script
 // shows them; Reset my files' dialog is Files' own, with its own words.
 export const settingsText = Object.freeze({
   label: 'Settings',
-  // The sections, in order (FR-003), and the phone's Back row.
+  // The sections, in order (SETTINGS-003), and the phone's Back row.
   sections: { appearance: 'Appearance', accessibility: 'Accessibility', data: 'Data', about: 'About' },
   back: 'Settings',
-  // Appearance (D01 to D08).
+  // Appearance.
   theme: 'Theme',
   themeHint: 'Colours the wallpaper and the accents of the shell and its apps. The CV keeps its own look.',
   presets: { graphite: 'Graphite', ocean: 'Ocean', ember: 'Ember', forest: 'Forest', violet: 'Violet' },
@@ -19,7 +19,7 @@ export const settingsText = Object.freeze({
     motion: 'Turned off because motion is reduced.',
     graphics: "This browser can't draw the moving wallpaper.",
   },
-  // Accessibility (D09 to D11).
+  // Accessibility.
   motion: 'Motion',
   motionValues: { system: 'Follow system', reduce: 'Always reduce' },
   motionBySystem: 'Reduced by your system',
@@ -31,14 +31,14 @@ export const settingsText = Object.freeze({
   text: 'Text size',
   textValues: { default: 'Default', larger: 'Larger', largest: 'Largest' },
   textHint: "Scales the text of the shell and its apps. The CV keeps your browser's text size.",
-  // Data (D12, D13).
+  // Data.
   data: {
     files: 'Your files',
     playground: 'Playground code and options',
     folders: { one: '{n} folder', other: '{n} folders' },
     fileCount: { one: '{n} file', other: '{n} files' },
     programs: { one: '{n} program', other: '{n} programs' },
-    // A count and a size, joined (D12).
+    // A count and a size, joined.
     withSize: '{count} · {size}',
     kilobytes: '{n} KB',
     nothing: 'nothing saved',
@@ -53,16 +53,16 @@ export const settingsText = Object.freeze({
     label: 'Reset settings',
     hint: 'Puts every setting back: Graphite, moving wallpaper on, motion and transparency following your system, text size Default.',
     button: 'Reset settings…',
-    // The dialog (D15).
+    // The dialog.
     heading: 'Reset settings?',
     body: "Theme goes back to Graphite, the moving wallpaper turns on, motion and transparency follow your system and text size is Default. Your files and the Playground's code are not touched.",
     keep: 'Keep my settings',
     confirm: 'Reset settings',
   },
-  // The not-kept notice (D16), only in Data.
+  // The not-kept notice, only in Data.
   notKept: "This browser can't keep your settings. They work until you close this page.",
   dismiss: 'Dismiss',
-  // About (D17).
+  // About.
   about: {
     site: 'Site',
     cv: 'CV',

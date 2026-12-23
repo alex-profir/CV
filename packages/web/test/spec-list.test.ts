@@ -1,5 +1,5 @@
-// The spec list `specs` shows (006 research R10, contracts/site.md The spec
-// list): read when the site is built, with 001's own spec reader, so it
+// The spec list `specs` shows (terminal research R10, terminal contracts/site.md The spec
+// list): read when the site is built, with traceability's own spec reader, so it
 // can't drift from the repository or from the traceability check.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,67 +8,58 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { readSpecList } from '../scripts/spec-list.ts';
 import { runCheck } from '../../../tools/traceability/src/check.ts';
 import { REPO_ROOT, buildCopy, repoCopy } from './helpers/copy.ts';
+import { specFiles } from './helpers/specs.ts';
 
 const roots: string[] = [];
 afterAll(() => {
   for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
 });
 
-function spec(name: string, status: 'Approved' | 'Draft', requirements: string[]): string {
-  return [`# Feature Specification: ${name}`, '', `**Status**: ${status}`, '', '## Requirements *(mandatory)*', '', '### Functional Requirements', '', ...requirements, ''].join('\n');
-}
-
-// A repository of four spec folders: approved, draft, approved with a
-// removed requirement, and one without a spec.md.
+// A repository of three specs, one with a removed requirement and one with a
+// planned one, and a file in `specs/` that is no spec.
 function fixtureRepository(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-list-'));
   roots.push(root);
-  const write = (folder: string, text: string) => {
-    fs.mkdirSync(path.join(root, 'specs', folder), { recursive: true });
-    fs.writeFileSync(path.join(root, 'specs', folder, 'spec.md'), text);
-  };
-  write('010-gamma', spec('Gamma Thing', 'Approved', ['- **FR-001**: It MUST be.', '- ~~**FR-002**~~: Removed 2026-10-01 - not needed.', '- **FR-003**: It MUST stay.']));
-  write('002-beta', spec('Beta Thing', 'Draft', ['- **FR-001**: It MAY be.']));
-  write('001-alpha', spec('Alpha Thing', 'Approved', ['- **FR-001**: It MUST be.', '- **FR-002**: It MUST be too.']));
-  fs.mkdirSync(path.join(root, 'specs', '003-no-spec'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'specs', '003-no-spec', 'notes.md'), '# Notes\n');
+  fs.mkdirSync(path.join(root, 'specs'));
+  const write = (file: string, lines: string[]) => fs.writeFileSync(path.join(root, 'specs', file), `${lines.join('\n')}\n`);
+  write('gamma.md', ['# Gamma Thing', 'prefix: GAMMA', '', '### GAMMA-001 One', 'It MUST be.', '', '### GAMMA-002 (removed)', '', '### GAMMA-003 Three', 'It MUST stay.']);
+  write('beta.md', ['# Beta Thing', 'prefix: BETA', '', '### BETA-001 One', 'It MUST be.', '', '### BETA-002 Two · planned → DEMO-7', 'It MUST come.']);
+  write('alpha.md', ['# Alpha Thing', 'prefix: ALPHA', '', '### ALPHA-001 One', 'It MUST be.', '', '### ALPHA-002 Two', 'It MUST be too.']);
+  write('README.md', ['# Notes']);
   return root;
 }
 
-const approved = (list: ReturnType<typeof readSpecList>) => list.filter((entry) => entry.status === 'Approved');
-const activeIn = (list: ReturnType<typeof readSpecList>) => approved(list).reduce((sum, entry) => sum + entry.requirements, 0);
+const sum = (list: ReturnType<typeof readSpecList>, count: 'requirements' | 'planned') => list.reduce((total, entry) => total + entry[count], 0);
 
-describe('006-terminal-FR-013: the spec list is read from the repository when the site is built', () => {
-  test('on a fixture repository: numbered order, names, statuses and active counts, as 001 reads them', () => {
+describe('TERM-013: the spec list is read from the repository when the site is built', () => {
+  test('on a fixture repository: file-name order, names, and active and planned counts, as traceability reads them', () => {
     const root = fixtureRepository();
     const list = readSpecList(root);
     expect(list).toEqual([
-      { number: '001', folder: '001-alpha', name: 'Alpha Thing', status: 'Approved', requirements: 2 },
-      { number: '002', folder: '002-beta', name: 'Beta Thing', status: 'Draft', requirements: 1 },
-      { number: '010', folder: '010-gamma', name: 'Gamma Thing', status: 'Approved', requirements: 2 },
+      { file: 'alpha.md', name: 'Alpha Thing', requirements: 2, planned: 0 },
+      { file: 'beta.md', name: 'Beta Thing', requirements: 1, planned: 1 },
+      { file: 'gamma.md', name: 'Gamma Thing', requirements: 2, planned: 0 },
     ]);
     const report = runCheck(root);
-    expect(approved(list)).toHaveLength(report.approvedSpecs);
-    expect(activeIn(list)).toBe(report.activeRequirements);
+    expect(list).toHaveLength(report.specs);
+    expect(sum(list, 'requirements')).toBe(report.activeRequirements);
+    expect(sum(list, 'planned')).toBe(report.plannedRequirements);
   });
 
-  test("on the real repository: every spec folder, and the counts npm run traceability gives", () => {
+  test('on the real repository: every spec, and the counts npm run traceability gives', () => {
     const list = readSpecList(REPO_ROOT);
-    const folders = fs
-      .readdirSync(path.join(REPO_ROOT, 'specs'))
-      .filter((folder) => /^\d+-/.test(folder) && fs.existsSync(path.join(REPO_ROOT, 'specs', folder, 'spec.md')))
-      .sort();
-    expect(list.map((entry) => entry.folder)).toEqual(folders);
+    expect(list.map((entry) => entry.file)).toEqual(specFiles(REPO_ROOT));
     const report = runCheck(REPO_ROOT);
-    expect(approved(list)).toHaveLength(report.approvedSpecs);
-    expect(activeIn(list)).toBe(report.activeRequirements);
-    expect(list.find((entry) => entry.folder === '006-terminal')).toMatchObject({ number: '006', name: 'The Terminal' });
+    expect(list).toHaveLength(report.specs);
+    expect(sum(list, 'requirements')).toBe(report.activeRequirements);
+    expect(sum(list, 'planned')).toBe(report.plannedRequirements);
+    expect(list.find((entry) => entry.file === 'terminal.md')).toMatchObject({ name: 'The Terminal' });
   });
 
   test('an empty specs folder fails the build with site build failed: the spec list is empty', () => {
     const root = repoCopy();
     roots.push(root);
-    for (const folder of fs.readdirSync(path.join(root, 'specs'))) fs.rmSync(path.join(root, 'specs', folder), { recursive: true, force: true });
+    for (const file of fs.readdirSync(path.join(root, 'specs'))) fs.rmSync(path.join(root, 'specs', file));
     const build = buildCopy(root);
     expect(build.status).toBe(2);
     expect(build.stderr).toBe('site build failed: the spec list is empty\n');

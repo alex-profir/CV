@@ -1,4 +1,4 @@
-// The examples (spec US3, SC-008, SC-014): the panel lists them by group;
+// The examples (PLAY-030, PLAY-089): the panel lists them by group;
 // choosing one replaces the code and options with Undo; every example checks
 // with no diagnostics and every one that runs to its end finishes with no
 // uncaught error; from a fresh open, an example runs in three actions.
@@ -15,7 +15,7 @@ const PANEL = `${PLAYGROUND} section.examples-panel`;
 
 const firstLine = (code: string) => code.split('\n')[0]!;
 
-describe('008-typescript-playground-FR-027: the examples panel lists the examples, and one replaces the code with Undo', () => {
+describe('PLAY-027: the examples panel lists the examples, and one replaces the code with Undo', () => {
   test('the panel lists every example by group, with its title and description, and the note', async () => {
     const page = await openPlaygroundPage();
     const list = examples(await onMac(page));
@@ -72,7 +72,7 @@ describe('008-typescript-playground-FR-027: the examples panel lists the example
     expect((await page.locator(MESSAGE).textContent())?.trim()).toContain(fill(siteText.playground.messages.exampleReplaced, { title: example.title }));
   });
 
-  test('from a fresh open, Examples, an example and Run are three actions (SC-014)', async () => {
+  test('from a fresh open, Examples, an example and Run are three actions (PLAY-089)', async () => {
     const page = await openPlaygroundPage();
     await page.locator(`${TOOLBAR} button.examples`).click();
     await page.locator(`${PANEL} button.example`).filter({ hasText: 'Catching errors' }).click();
@@ -82,7 +82,7 @@ describe('008-typescript-playground-FR-027: the examples panel lists the example
   });
 });
 
-describe('008-typescript-playground-FR-030: every example checks with no errors, and runs as it says (SC-008)', () => {
+describe('PLAY-030: every example checks with no errors, and runs as it says', () => {
   test('every example shows no diagnostics with the defaults and the current CV, and each that runs to its end finishes with no uncaught error', async () => {
     const page = await openPlaygroundPage();
     for (const example of examples(await onMac(page))) {

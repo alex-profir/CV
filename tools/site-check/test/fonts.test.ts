@@ -1,4 +1,4 @@
-// The fonts part on a fixture site (research R16).
+// The fonts part on a fixture site (cv-page research R16).
 import { describe, expect, test, vi } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { fontsIfThere } from '../src/parts/fonts.ts';
@@ -8,7 +8,7 @@ import { fixture } from './helpers/sites.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe("004-cv-page-FR-007: the site's fonts draw every character of the CV document", () => {
+describe("PAGE-007: the site's fonts draw every character of the CV document", () => {
   test('missing-glyph/ fails with missing-glyph, naming the character, the section and the element', async () => {
     const report = await runCheck(fixture('missing-glyph'), { parts: ['fonts'] });
     expect(report.problems.map(renderProblem)).toEqual([
@@ -23,7 +23,7 @@ describe("004-cv-page-FR-007: the site's fonts draw every character of the CV do
   });
 });
 
-describe('008-typescript-playground-FR-079: the checks measure the Playground in the fonts, layout and modes parts, and name each state', () => {
+describe('PLAY-079: the checks measure the Playground in the fonts, layout and modes parts, and name each state', () => {
   test('text the page took away since it was found has no fonts to check, and any other failure still stops the part', async () => {
     const answering = (error: Error) => ({ send: async () => Promise.reject(error) }) as unknown as Parameters<typeof fontsIfThere>[0];
     await expect(fontsIfThere(answering(new Error('cdpSession.send: Protocol error (CSS.getPlatformFontsForNode): Could not find node with given id')), 1)).resolves.toEqual([]);

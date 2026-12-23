@@ -1,9 +1,9 @@
-// The Key Entities table as data (FR-002, FR-005, data-model.md Supported
+// The supported content table as data (PAGE-002, PAGE-005, cv-page data-model.md Supported
 // content): what /cv shows, in the design's order. The site check's content
 // part reports anything in the CV document outside it.
 
 // The sections /cv shows after the basics block, in the design's order
-// (FR-001).
+// (PAGE-001).
 export const SUPPORTED_SECTIONS = ['work', 'skills', 'projects', 'education', 'languages', 'interests'] as const;
 
 export type SupportedSection = (typeof SUPPORTED_SECTIONS)[number];
@@ -22,7 +22,7 @@ export const SHOWN_FIELDS = Object.freeze({
   interests: Object.freeze(['name', 'keywords']),
 });
 
-// The other sections JSON Resume defines, not shown yet (FR-005).
+// The other sections JSON Resume defines, not shown yet (PAGE-005).
 export const UNSUPPORTED_SECTIONS = ['volunteer', 'awards', 'certificates', 'publications', 'references'] as const;
 
 // Top-level fields that describe the document, not the CV: neither shown

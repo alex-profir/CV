@@ -1,7 +1,7 @@
-// The terminal part (006 contracts/cli.md Parts and Tests): on the real
+// The terminal part (terminal contracts/cli.md Parts and Tests): on the real
 // build it passes in both shells; each copy with one fault fails with the
 // line that names it. Broken cases are copies of the repository with one
-// change, built (005 tasks.md Notes).
+// change, built.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Browser } from 'playwright';
@@ -49,7 +49,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-describe('006-terminal-FR-040: the terminal part runs every CV command, the JSON and the file system in both shells', () => {
+describe('TERM-040: the terminal part runs every CV command, the JSON and the file system in both shells', () => {
   test('on the real build the part passes, with one result per command, the JSON and the files, in each shell', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['terminal'] });
     expect(report.problems.map(renderProblem)).toEqual([]);
@@ -120,7 +120,7 @@ describe('006-terminal-FR-040: the terminal part runs every CV command, the JSON
   });
 });
 
-// The shell's lines (contracts/cli.md, added 2026-10-29), under
+// The shell's lines (terminal contracts/cli.md), under
 // `<shell>/terminal/shell/<width>px`.
 const ADAPTER = 'packages/web/src/apps/terminal/shell/adapter.ts';
 
@@ -129,7 +129,7 @@ const SHARED_OUTPUT = 'const shared = { id, stdout, stderr,';
 // A copy whose shell prints nothing for lines that start with `start`.
 const silent = (start: string) => (copy: string) => replaceIn(copy, ADAPTER, SHARED_OUTPUT, `const shared = { id, stdout: request.line.startsWith(${JSON.stringify(start)}) ? '' : stdout, stderr,`);
 
-describe("006-terminal-FR-040: the terminal part types the shell's lines in both shells, and names the line that differs", () => {
+describe("TERM-040: the terminal part types the shell's lines in both shells, and names the line that differs", () => {
   test('a copy where rm about succeeds fails, naming the line and about', async () => {
     const root = seededCopy((copy) =>
       replaceIn(copy, 'packages/web/src/apps/terminal/shell/fs.ts', '  override async rm(path: string, options?: RmOptions) {\n    const at = this.canonical(path);\n    this.guard(at);\n', '  override async rm(path: string, options?: RmOptions) {\n    const at = this.canonical(path);\n'),
@@ -142,7 +142,7 @@ describe("006-terminal-FR-040: the terminal part types the shell's lines in both
     }
   });
 
-  test('006-terminal-FR-040: a copy where :w writes a protected file fails, naming the line', async () => {
+  test('TERM-040: a copy where :w writes a protected file fails, naming the line', async () => {
     const root = seededCopy((copy) => {
       replaceIn(copy, 'packages/web/src/apps/terminal/shell/site-commands.ts', 'readonly: shell.fs.isProtected(path), new: false', 'readonly: false, new: false');
       replaceIn(copy, 'packages/web/src/apps/terminal/shell/adapter.ts', "if (stat?.isDirectory === true || fs.refusesWrite(path)) return refuse('cant-open');", "if (stat?.isDirectory === true) return refuse('cant-open');");
@@ -151,7 +151,7 @@ describe("006-terminal-FR-040: the terminal part types the shell's lines in both
     for (const variant of variants('shell')) expect(lines).toContainEqual(expect.stringMatching(new RegExp(`^terminal / ${variant} line-mismatch vim about :w: .+, where it should show E45$`)));
   });
 
-  test('006-terminal-FR-040: a copy where :wq loses the typed line fails, naming the shell and cat notes', async () => {
+  test('TERM-040: a copy where :wq loses the typed line fails, naming the shell and cat notes', async () => {
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/apps/terminal/session.ts', 'void write(next.write.path, next.write.text, next.write.force, next.write.own)', "void write(next.write.path, '', next.write.force, next.write.own)"));
     const lines = (await runCheck(root, { parts: ['terminal'] })).problems.map(renderProblem);
     for (const variant of variants('shell')) expect(lines).toContainEqual(expect.stringMatching(new RegExp(`^terminal / ${variant} line-mismatch cat notes: prints .+ after :wq, where it should print "a line of notes"$`)));
@@ -185,7 +185,7 @@ describe("006-terminal-FR-040: the terminal part types the shell's lines in both
   });
 });
 
-describe('006-terminal-FR-009: every CV command shows /cv\'s fields, in order, in both shells', () => {
+describe('TERM-009: every CV command shows /cv\'s fields, in order, in both shells', () => {
   test.each(SHELLS)('on the real build in the %s shell, each command\'s output holds terminalFields(resume, command)', async (shell) => {
     const root = realSiteProject();
     const server = await startServer({ siteDir: path.join(root, SITE_DIR), manifest: readManifest(root) });
@@ -217,7 +217,7 @@ describe('006-terminal-FR-009: every CV command shows /cv\'s fields, in order, i
   });
 });
 
-describe('006-terminal-FR-010: every word of the Terminal comes from the CV document or site text', () => {
+describe('TERM-010: every word of the Terminal comes from the CV document or site text', () => {
   test("a copy with the owner's email typed into siteText.terminal fails the content check, naming the file and line", () => {
     const root = repoCopy();
     replaceIn(root, 'packages/web/src/site-text.ts', '  terminal: {\n', `  terminal: {\n    owner: '${resume.basics.email}',\n`);
@@ -229,13 +229,9 @@ describe('006-terminal-FR-010: every word of the Terminal comes from the CV docu
   });
 });
 
-describe('006-terminal-FR-013: specs lists every spec folder of the repository, read at build time', () => {
-  test('a spec folder added in a copy shows in specs, and has its file in ~/specs', async () => {
-    const root = seededCopy((copy) => {
-      const folder = path.join(copy, 'specs/999-extra');
-      fs.mkdirSync(folder, { recursive: true });
-      fs.writeFileSync(path.join(folder, 'spec.md'), '# Feature Specification: Extra\n\n**Status**: Draft\n\n- **999-extra-FR-001**: The extra spec MUST exist.\n');
-    });
+describe('TERM-013: specs lists every spec of the repository, read at build time', () => {
+  test('a spec added in a copy shows in specs, and has its file in ~/specs', async () => {
+    const root = seededCopy((copy) => fs.writeFileSync(path.join(copy, 'specs/zz-extra.md'), '# Extra\nprefix: EXTRA\n\n### EXTRA-001 One\nThe extra spec MUST exist.\n'));
     const server = await startServer({ siteDir: path.join(root, SITE_DIR), manifest: readManifest(root) });
     onTestFinished(() => server.close());
     const context = await browser.newContext({ serviceWorkers: 'block', ...shellContext({ shell: 'desktop', ...SHELL_SIZES.desktop }) });
@@ -245,13 +241,13 @@ describe('006-terminal-FR-013: specs lists every spec folder of the repository, 
     await waitForShell(page);
     await openTerminal(page, 'desktop');
     const specs = await runCommand(page, 'specs');
-    expect(await specs.locator('.out-specs a[href$="/specs/999-extra/spec.md"]').count()).toBe(1);
+    expect(await specs.locator('.out-specs a[href$="/specs/zz-extra.md"]').count()).toBe(1);
     const report = await runCheck(root, { parts: ['terminal'] });
     expect(report.problems.filter((problem) => problem.variant.includes('/files/')).map(renderProblem)).toEqual([]);
   });
 });
 
-describe('008-typescript-playground-FR-087: the terminal part runs open playground in both shells', () => {
+describe('TERM-014: the terminal part runs open playground in both shells', () => {
   test('on the real build, open playground passes in each shell', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['terminal'] });
     const open = report.results.filter(({ variant }) => variant.includes('/terminal/open-playground/'));

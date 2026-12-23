@@ -1,4 +1,4 @@
-// The moving wallpaper during a theme change (012-settings US1, FR-020, the
+// The moving wallpaper during a theme change (SETTINGS-020, the
 // wallpaper's part) on the real build, with the real wallpaper bundle drawn
 // on vgpu's mock adapter: headless Chromium has no WebGPU adapter, so the
 // page has a stand-in one and a stand-in WebGPU canvas context, and the
@@ -33,7 +33,7 @@ const written = (floats: number[]): [Rgba, Rgba] =>
 const ocean = (): [Rgba, Rgba] => [presetRgba('ocean', 'color.wallpaper-glow'), presetRgba('ocean', 'color.wallpaper-glow-second')];
 const graphite = (): [Rgba, Rgba] => [presetRgba('graphite', 'color.wallpaper-glow'), presetRgba('graphite', 'color.wallpaper-glow-second')];
 
-describe('012-settings-FR-020: during a theme change the moving wallpaper takes the root’s glow colours each frame and ends on the new preset’s', () => {
+describe('SETTINGS-020: during a theme change the moving wallpaper takes the root’s glow colours each frame and ends on the new preset’s', () => {
   test('Ocean from Graphite: every frame’s written colours are the root’s computed ones of that frame, several between the presets, the last exactly Ocean’s', async () => {
     const page = await openShell(mocked(DESKTOP));
     await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });

@@ -1,6 +1,6 @@
-// About this site (005 contracts/shell.md Shared, FR-038): what the site is,
+// About this site (os-shell contracts/shell.md Shared, SHELL-038): what the site is,
 // a link to /cv and one to the repository, and on the desktop the keyboard
-// shortcuts with their notes (FR-029). The name comes from the CV document.
+// shortcuts with their notes (SHELL-029). The name comes from the CV document.
 import type { Resume, SiteData } from '@cv/content';
 import { SHORTCUTS, shortcutLabel } from '@cv/os-core';
 import { Arrow } from '../cv/Arrow.tsx';
@@ -12,7 +12,7 @@ type CommandId = keyof typeof siteText.about.commands;
 export function About({ resume, siteData, withShortcuts, mac }: { resume: Resume; siteData: SiteData; withShortcuts: boolean; mac: boolean }) {
   const repository = siteData.repository;
   return (
-    <div className="about-view" data-req="005-os-shell-FR-038">
+    <div className="about-view" data-req="SHELL-038">
       <h1>{siteText.about.heading}</h1>
       <p>{fill(siteText.about.paragraph, { name: siteName(resume) })}</p>
       <div className="about-links">
@@ -28,7 +28,7 @@ export function About({ resume, siteData, withShortcuts, mac }: { resume: Resume
         )}
       </div>
       {withShortcuts && (
-        <div className="about-shortcuts" data-req="005-os-shell-FR-029">
+        <div className="about-shortcuts" data-req="SHELL-029">
           <h2>{siteText.about.shortcutsHeading}</h2>
           <dl className="shortcuts">
             {SHORTCUTS.map((shortcut) => (

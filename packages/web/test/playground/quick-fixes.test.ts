@@ -1,4 +1,4 @@
-// Quick fixes (spec US1): the lightbulb on a fixable line, the fixes from
+// Quick fixes: the lightbulb on a fixable line, the fixes from
 // the keyboard, TypeScript's change when one is chosen, Undo taking it
 // back, and no fix that would import a package.
 import { describe, expect, test, vi } from 'vitest';
@@ -30,7 +30,7 @@ async function openFixes(page: Page): Promise<void> {
   await page.waitForSelector(MENU, { timeout: 10_000 });
 }
 
-describe('008-typescript-playground-FR-082: quick fixes as TypeScript offers them, without package imports', () => {
+describe('PLAY-082: quick fixes as TypeScript offers them, without package imports', () => {
   test('the lightbulb shows on a fixable line, and Ctrl+. lists Add missing properties', async () => {
     const page = await openPlaygroundPage();
     await onLine(page, CODE, 2, 7);

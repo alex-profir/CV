@@ -1,4 +1,4 @@
-// Tab on the real build (006 FR-076, research R44): the line after Tab, a
+// Tab on the real build (TERM-076, terminal research R44): the line after Tab, a
 // second Tab's list as output, the question at 100 matches, an answer that
 // arrives after another key dropped, and undo taking a completion back.
 import type { Page } from 'playwright';
@@ -12,7 +12,7 @@ vi.setConfig({ testTimeout: 120_000 });
 const value = (page: Page) => page.locator(COMMAND_LINE).inputValue();
 const caret = (page: Page) => page.locator(COMMAND_LINE).evaluate((input: HTMLInputElement) => input.selectionStart);
 
-describe('006-terminal-FR-076: Tab completes as bash does', () => {
+describe('TERM-076: Tab completes as bash does', () => {
   test('ab gives about with the caret after the space and focus kept; cat cv gives cat cv.json', async () => {
     const page = await openTerminalPage('desktop');
     await page.keyboard.type('ab');
@@ -134,7 +134,7 @@ describe('006-terminal-FR-076: Tab completes as bash does', () => {
   });
 });
 
-describe('006-terminal-FR-076: the list fits its screen', () => {
+describe('TERM-076: the list fits its screen', () => {
   for (const [shell, across] of [
     ['desktop', 7],
     ['mobile', 3],
@@ -160,7 +160,7 @@ describe('006-terminal-FR-076: the list fits its screen', () => {
   }
 });
 
-describe('006-terminal-FR-077: a completion is heard once, and the command line says how Tab works', () => {
+describe('TERM-077: a completion is heard once, and the command line says how Tab works', () => {
   const STATUS = '.terminal .terminal-status[role="status"]';
   const status = (page: Page) => page.locator(STATUS).evaluate((element) => ({ text: element.textContent ?? '', children: element.children.length }));
 

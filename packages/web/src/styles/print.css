@@ -1,4 +1,4 @@
-/* Print (004 research R9, contracts/page.md Print, FR-032 to FR-035). The
+/* Print (cv-page research R9, cv-page contracts/page.md Print, PAGE-032 to PAGE-035). The
    CV alone, in one column whatever the paper width, in the primary text
    color on no background. There is no @page rule: the browser's default
    margins, headers and footers stay the visitor's choice in the print
@@ -7,7 +7,7 @@
    rules, so a selector here that must win over one of global.css's is a
    little more specific than it. */
 @media print {
-  /* No site elements (FR-032). */
+  /* No site elements (PAGE-032). */
   footer,
   [data-site-element] {
     display: none;
@@ -19,7 +19,7 @@
     min-block-size: auto;
   }
 
-  /* The narrow layout at any paper width (FR-032). These undo the wide
+  /* The narrow layout at any paper width (PAGE-032). These undo the wide
      breakpoint's rules, as a wide sheet of paper can reach it. */
   /* The phone's side padding keeps the timeline's dots inside the page.
      The paper's own margin is above the first line. */
@@ -105,7 +105,7 @@
   }
 
   /* Text and links in the primary text color, on no background, so turning
-     background graphics on or off changes nothing (FR-035). Links keep
+     background graphics on or off changes nothing (PAGE-035). Links keep
      their underline, and chips, rules and the timeline keep their borders. */
   .role,
   .contact-label,
@@ -129,7 +129,7 @@
     background: none;
   }
 
-  /* A link's address after its text (FR-033). Every external link's text
+  /* A link's address after its text (PAGE-033). Every external link's text
      differs from its address: profiles and the website show it without
      its scheme, and entry links show a name. The email link's text is its
      address, and it isn't matched here, so it prints once. */
@@ -151,12 +151,12 @@
   }
 
   /* Addresses wrap anywhere, so none is cut off at the page edge
-     (FR-032). */
+     (PAGE-032). */
   main {
     overflow-wrap: anywhere;
   }
 
-  /* No heading ends a page (FR-034): a section's number and heading stay
+  /* No heading ends a page (PAGE-034): a section's number and heading stay
      with its first entry, and an entry's date, heading and organization
      stay together and with what follows. */
   h2,
@@ -196,7 +196,7 @@
   }
 
   /* An entry with no date starts on its heading, whose letters would reach
-     the page's top edge (FR-032): it gets some room, and its dot moves
+     the page's top edge (PAGE-032): it gets some room, and its dot moves
      down to stay on the heading. */
   .timeline > li > h3:first-child {
     padding-block-start: var(--token-space-1);

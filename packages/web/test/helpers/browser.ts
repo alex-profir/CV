@@ -1,8 +1,8 @@
-// Opens pages in Chromium for page tests (004 research R21). One browser per
+// Opens pages in Chromium for page tests (cv-page research R21). One browser per
 // test file, launched by the site check's launcher with its isolation flags
-// (research R17), and closed after the file. Each page gets its own context,
+// (cv-page research R17), and closed after the file. Each page gets its own context,
 // closed when the current test finishes. The Playground's engine-dependent
-// tests may ask for Firefox or WebKit instead (008 research R25), launched by
+// tests may ask for Firefox or WebKit instead (playground research R25), launched by
 // Playwright with no flags: those engines take none of Chromium's.
 import { afterAll, onTestFinished } from 'vitest';
 import { firefox, webkit } from 'playwright';

@@ -1,4 +1,4 @@
-// The engine's windows (010-files-app plan.md "Playground instances", FR-057)
+// The engine's windows (FILES-050, FILES-057)
 // on the built site at 1440 px: beside the plain Playground's engine, a second
 // one for a file's window, made through the engine's contract as the
 // Playground makes one, on the same Monaco and TypeScript worker. Each window's
@@ -62,7 +62,7 @@ const runSecond = (page: Page) =>
 
 const stopSecond = (page: Page) => page.evaluate(() => ((window as unknown as { second: { run: { stop(): void } } }).second.run.stop()));
 
-describe('010-files-app-FR-057: each Playground window compiles and runs its own file', () => {
+describe('FILES-057: each Playground window compiles and runs its own file', () => {
   test('`const x = 1` in two windows is no error in either', async () => {
     const page = await openPlaygroundPage();
     await setCode(page, 'const x = 1;');

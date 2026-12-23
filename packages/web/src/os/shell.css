@@ -1,4 +1,4 @@
-/* What both shells share (005 research R6): the page under the shell, the
+/* What both shells share (os-shell research R6): the page under the shell, the
    CV app, About this site, focus and the status region. Every value is a
    token. */
 
@@ -11,7 +11,7 @@ html[data-shell] body {
   line-height: var(--token-typography-body-line-height);
 }
 
-/* A kept layout (012-settings FR-077): the inline script marks the root, so
+/* A kept layout (SETTINGS-077): the inline script marks the root, so
    the pre-rendered CV window and the home screen wait unseen until the shell
    has restored the layout and removed the mark. If the shell's script never
    runs, CSS alone shows them after a delay. */
@@ -32,7 +32,7 @@ html[data-shell] body {
   cursor: pointer;
 }
 
-/* The focus indicator everywhere in the shell (FR-024): an outline, so
+/* The focus indicator everywhere in the shell (SHELL-024): an outline, so
    forced colors keep it, in the shell's accent. Inside the CV, /cv's own
    indicator applies. */
 #os :focus-visible {
@@ -44,14 +44,14 @@ html[data-shell] body {
   outline-color: var(--token-color-focus);
 }
 
-/* A title takes focus when its window or app opens (FR-040); it isn't a
+/* A title takes focus when its window or app opens (SHELL-040); it isn't a
    control, so it shows the indicator only from the keyboard. */
 #os .window-title:focus:not(:focus-visible),
 #os .app-title:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* ---- The CV app (FR-006 to FR-009) ----------------------------------- */
+/* ---- The CV app (SHELL-006 to SHELL-009) ----------------------------------- */
 
 /* The CV keeps /cv's light look inside the dark shell. */
 .cv-app {
@@ -70,7 +70,7 @@ html[data-shell] body {
   padding-block-end: var(--token-space-12);
 }
 
-/* The link to /cv, above the CV (FR-007). */
+/* The link to /cv, above the CV (SHELL-007). */
 .app-bar {
   padding: var(--token-space-1-5) var(--token-space-4);
   background: var(--token-color-title-bar);
@@ -87,7 +87,7 @@ html[data-shell] body {
   text-decoration-color: currentColor;
 }
 
-/* ---- About this site (FR-038) ---------------------------------------- */
+/* ---- About this site (SHELL-038) ---------------------------------------- */
 
 .about-view {
   padding: var(--token-space-6) var(--token-space-6) var(--token-space-8);
@@ -172,7 +172,7 @@ html[data-shell] body {
   padding-inline: var(--token-space-5);
 }
 
-/* ---- App icons (FR-044) ---------------------------------------------- */
+/* ---- App icons (SHELL-044) ---------------------------------------------- */
 
 .app-glyph .tile {
   rx: var(--token-radius-icon);

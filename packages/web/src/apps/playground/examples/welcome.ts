@@ -1,4 +1,4 @@
-// The starting example (FR-019, FR-028, research R20). Its key names follow
+// The starting example (PLAY-019, PLAY-028, playground research R20). Its key names follow
 // the visitor's system.
 import type { Example } from './types.ts';
 

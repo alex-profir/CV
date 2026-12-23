@@ -1,4 +1,4 @@
-// The timer functions (009 FR-012), `timers` and `timers/promises`.
+// The timer functions (NODE-012), `timers` and `timers/promises`.
 import { invalidArgument } from '../coded.ts';
 import type { Immediate, Loop, Timer } from '../loop.ts';
 

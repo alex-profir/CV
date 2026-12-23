@@ -1,4 +1,4 @@
-// The Playground in a window like every app (spec US1): it moves, resizes,
+// The Playground in a window like every app: it moves, resizes,
 // minimizes, maximizes and closes as the CV window does, opens at the
 // design's box beside the CV, full screen on a phone, and has its own menu.
 import { describe, expect, test, vi } from 'vitest';
@@ -35,7 +35,7 @@ async function menuEntries(page: Page): Promise<string[]> {
   return entries;
 }
 
-describe('008-typescript-playground-FR-003: the Playground opens in a window like every app, and full screen on a phone', () => {
+describe('PLAY-003: the Playground opens in a window like every app, and full screen on a phone', () => {
   test('at 1440 × 900 with the CV open it opens at 360, 88 in the desktop area, 1040 × 648, in front', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await openPlayground(page);
@@ -112,7 +112,7 @@ describe('008-typescript-playground-FR-003: the Playground opens in a window lik
     expect(at).toBeGreaterThan(0);
     const mac = await onMac(page);
     const run = mac ? 'Cmd+Enter' : 'Ctrl+Enter';
-    // Open…, Save and Save As… (010-files-app FR-050, design D17).
+    // Open…, Save and Save As… (FILES-050).
     const files = mac ? [`${menu.open} Cmd+O`, `${menu.save} Cmd+S`, `${menu.saveAs} Shift+Cmd+S`] : [`${menu.open} Ctrl+O`, `${menu.save} Ctrl+S`, `${menu.saveAs} Ctrl+Shift+S`];
     expect(entries.slice(0, at + 2)).toEqual([`${menu.run} ${run}`, menu.stop, '—', ...files, '—', menu.examples, menu.options, menu.share, '—', `${menu.palette} F1`, menu.keys, '—', menu.reset, '—', siteText.inspector.show, '—']);
     expect(entries.slice(at + 2)[0]).toMatch(new RegExp(`^${own.move}`));

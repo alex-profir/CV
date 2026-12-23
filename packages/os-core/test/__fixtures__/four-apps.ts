@@ -1,4 +1,4 @@
-// Four views (008): the CV, the Terminal and the Playground as apps, and
+// Four views (the Playground): the CV, the Terminal and the Playground as apps, and
 // About this site.
 import type { AppDeclaration, ReducerContext } from '../../src/index.ts';
 import { METRICS, TEXT, THREE_APPS } from '../helpers.ts';
@@ -9,12 +9,12 @@ export const FOUR_APPS: AppDeclaration[] = [...THREE_APPS, { id: 'playground', n
 
 export const FOUR_CONTEXT: ReducerContext = { apps: FOUR_APPS, metrics: METRICS, text: TEXT };
 
-// Five views (010): Files joins the apps.
+// Five views (Files): Files joins the apps.
 export const FIVE_APPS: AppDeclaration[] = [...FOUR_APPS, { id: 'files', name: 'Files', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
 
 export const FIVE_CONTEXT: ReducerContext = { apps: FIVE_APPS, metrics: METRICS, text: TEXT };
 
-// Six views (012): Settings joins the apps.
+// Six views (Settings): Settings joins the apps.
 export const SIX_APPS: AppDeclaration[] = [...FIVE_APPS, { id: 'settings', name: 'Settings', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
 
 export const SIX_CONTEXT: ReducerContext = { apps: SIX_APPS, metrics: METRICS, text: TEXT };

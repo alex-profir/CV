@@ -1,7 +1,7 @@
-// One work, project or education entry on the timeline (contracts/page.md):
+// One work, project or education entry on the timeline (cv-page contracts/page.md):
 // in DOM order, the date line, the h3, the organization or project details,
 // the text paragraphs, the highlights and the chips. Nothing is reordered by
-// CSS (FR-027).
+// CSS (PAGE-027).
 import type { ReactNode } from 'react';
 import { DateParts, DateRange } from './DateRange.tsx';
 import type { DateRange as DateRangeValue } from '../format/dates.ts';
@@ -13,7 +13,7 @@ import { joined, present } from './join.tsx';
 export type EntryParts = {
   range: DateRangeValue | null;
   // The h3's content, or null when the entry has no field for it: the h3
-  // then holds the date (contracts/page.md).
+  // then holds the date (cv-page contracts/page.md).
   heading: ReactNode | null;
   // `p.org` for work and education, `p.meta` for projects.
   detailsClass: 'org' | 'meta';

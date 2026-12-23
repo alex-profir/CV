@@ -1,14 +1,13 @@
-// Settings' icon in the dock and on the home screen (012-settings design
-// D20, review.md): an original glyph, a six-toothed white cog with soft
+// Settings' icon in the dock and on the home screen (design/settings/review.md): an original glyph, a six-toothed white cog with soft
 // teeth on a mid-grey tile with the shell's corners, the only grey tile in
 // the dock. Its colours come from the style sheet, through classes. Like
-// every app icon it is one of the shell's own SVG components (005 FR-044).
+// every app icon it is one of the shell's own SVG components (SHELL-044).
 import { useId } from 'react';
 
 export function SettingsIcon() {
   const gradient = `settings-tile-${useId()}`;
   return (
-    <svg className="app-glyph settings-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 012-settings-FR-001">
+    <svg className="app-glyph settings-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="SHELL-044 SETTINGS-001">
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="settings-grad-top" />

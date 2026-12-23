@@ -1,4 +1,4 @@
-/* The base styles every page shares (005 research R6): box sizing, resets,
+/* The base styles every page shares (os-shell research R6): box sizing, resets,
    links, the visually hidden helper and the focus outline. /cv's and the
    not-found page's sheet (global.css) and the shell's (os.css) import it.
    Every value is a token. */
@@ -41,15 +41,15 @@ a {
   text-underline-offset: var(--token-space-1);
 }
 
-/* An outline, not a shadow, so forced colors keep it (FR-029, FR-030). */
+/* An outline, not a shadow, so forced colors keep it (PAGE-029, PAGE-030). */
 a:focus-visible {
   outline: var(--token-border-thick) solid var(--token-color-focus);
   outline-offset: var(--token-space-0-5);
 }
 
-/* Standalone links are targets of at least size.target (FR-028). Their
+/* Standalone links are targets of at least size.target (PAGE-028). Their
    underline is a bottom border, so it runs under the arrow too, as in the
-   design. A border stays in forced colors (FR-030). */
+   design. A border stays in forced colors (PAGE-030). */
 .standalone,
 .contact-link {
   display: inline-flex;

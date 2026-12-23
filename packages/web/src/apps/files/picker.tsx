@@ -1,5 +1,5 @@
-// The picker bundle (010-files-app research R2, R14): the Playground's Open
-// and Save As dialogs, the unsaved question (D20), and the rules of its open
+// The picker bundle (files research R2, R14): the Playground's Open
+// and Save As dialogs, the unsaved question, and the rules of its open
 // file, loaded the first time the Playground needs them. Its one export,
 // `mount`, fills the React shim from the `os` script's React as Files'
 // bundle does, and works on the Playground through the `PickerLink` the `os`
@@ -28,13 +28,12 @@ export function mount(host: FilesHost): (link: PickerLink) => PickerFiles & { Op
   return (link) => windowFiles(host, link);
 }
 
-// One Playground window's files (010-files-app plan.md "Playground
-// instances"): the bundle mounts once a page, and each window lends its own
-// `PickerLink`.
+// One Playground window's files (FILES-050): the bundle mounts
+// once a page, and each window lends its own `PickerLink`.
 function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: typeof Open; SaveAs: typeof SaveAs } {
   const { store } = host;
   const { s: session, e: engine, m: message, w: withdraw, k: keep, f: focus, r: moveTo, o: openElsewhere } = link;
-  // Text whose file went elsewhere: unsaved with no file (FR-054).
+  // Text whose file went elsewhere: unsaved with no file (FILES-054).
   let orphan = false;
   // The unsaved question was answered: the action it held runs unasked.
   let passing = false;
@@ -46,7 +45,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     const now = code();
     return open === null ? orphan : now !== null && now !== open.saved;
   };
-  // `~/fizzbuzz.ts`, then ` · Unsaved changes` while unsaved (FR-051, FR-053).
+  // `~/fizzbuzz.ts`, then ` · Unsaved changes` while unsaved (FILES-051, FILES-053).
   const retitle = () => {
     const open = file();
     const mark = unsaved() ? UNSAVED : '';
@@ -61,8 +60,8 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
   const shut = () => show(null);
   const folderOf = (open: PlaygroundFile | null) => (open !== null && (parentOf(open.path) === HOME || store.entry(parentOf(open.path))?.kind === 'folder') ? parentOf(open.path) : HOME);
 
-  // D20 (FR-055): true when it asks, running `go` after Save or Don't save.
-  // Closing the window (D26) puts focus back in the editor after Cancel.
+  // The unsaved changes question (FILES-055): true when it asks, running `go` after Save or Don't save.
+  // Closing the window puts focus back in the editor after Cancel.
   const ask = (go: () => void, closing = false): boolean => {
     if (passing || !unsaved()) return false;
     const open = file();
@@ -79,7 +78,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
       <Frame
         heading={fill(filesText.unsavedHeading, { name: open === null ? filesText.noName : nameOf(open.path) })}
         text={filesText.unsavedText}
-        data-req="010-files-app-FR-055"
+        data-req="FILES-055"
         home={focus}
         toHome={closing}
         buttons={[
@@ -92,12 +91,12 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     return true;
   };
   // Saved, Saved As or Replaced: a file gone before is no longer news
-  // (010-files-app FR-054).
+  // (FILES-054).
   const saved = (path: string, text: string, after?: () => void) => {
     orphan = false;
     withdraw('fileGone');
     setFile({ path, saved: text, readOnly: false });
-    // The window is the file's now (FR-052).
+    // The window is the file's now (FILES-052).
     moveTo(path);
     host.announce(fill(filesText.announce.saved, { name: nameOf(path) }));
     after?.();
@@ -115,8 +114,8 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     return outcome;
   };
 
-  // Save As (D18, FR-052): a name and a folder, from the open file's or home,
-  // refusing names as FR-033 and the site's folders as FR-034.
+  // Save As (FILES-052): a name and a folder, from the open file's or home,
+  // refusing names as FILES-033 and the site's folders as FILES-034.
   const saveAs = (after?: () => void, refused = '') => {
     const open = file();
     show(
@@ -125,21 +124,21 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
         name={open === null || open.readOnly ? filesText.untitledCode : nameOf(open.path)}
         refused={refused}
         home={focus}
-        data-req="010-files-app-FR-050 010-files-app-FR-052"
+        data-req="FILES-050 FILES-052"
         onCancel={shut}
         onSave={(folder, name) => {
           const path = `${folder}/${name}`;
           if (open !== null && !open.readOnly && open.path === path) return write(path, after);
           return write(path, after, () => store.makeFile(folder, name, code() ?? '', 'playground'));
         }}
-        // A taken name's file, once the visitor says Replace (D23), unless
-        // another window holds it with unsaved changes (FR-052).
+        // A taken name's file, once the visitor says Replace, unless
+        // another window holds it with unsaved changes (FILES-052).
         onReplace={(folder, name): Said => (openElsewhere(`${folder}/${name}`) ? { ok: false, refusal: 'openElsewhere' } : write(`${folder}/${name}`, after))}
       />,
     );
   };
 
-  // Save (FR-052): to the open file; Save As with none or a read-only one.
+  // Save (FILES-052): to the open file; Save As with none or a read-only one.
   const save = (after?: () => void) => {
     const open = file();
     const text = code();
@@ -151,8 +150,8 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     saved(open.path, text, after);
   };
 
-  // Open (D19): the chosen file in its own window, or its window to the
-  // front (FR-050, FR-051); this window's text stays.
+  // Open: the chosen file in its own window, or its window to the
+  // front (FILES-050, FILES-051); this window's text stays.
   const showOpen = () =>
     show(
       <Open
@@ -176,11 +175,11 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     });
   };
 
-  // The store's changes to the open file (FR-054): a move followed, a
+  // The store's changes to the open file (FILES-054): a move followed, a
   // deletion leaving the text unsaved with no file, new text taken unless
   // unsaved, when the visitor's is kept and the change said.
   // Its file gone, the window keeps its text unsaved with no file, and an id
-  // naming none (FR-054).
+  // naming none (FILES-054).
   const lose = (path: string) => {
     orphan = true;
     moveTo();
@@ -191,7 +190,7 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     const open = file();
     if (open === null || change.source === 'playground') return;
     const moved = movedTo(open.path, change);
-    // The window follows its file's new name, its id too (FR-054), unless
+    // The window follows its file's new name, its id too (FILES-054), unless
     // another window holds that name with unsaved changes: that window keeps
     // its file and its text, and this one loses its file.
     if (moved !== null && after.entries.has(moved)) return openElsewhere(moved) ? lose(open.path) : (setFile({ ...open, path: moved }), moveTo(moved));
@@ -219,15 +218,15 @@ function windowFiles(host: FilesHost, link: PickerLink): PickerFiles & { Open: t
     ask,
     u: unsaved,
     // The window's file, once its editor holds the file's text or its kept
-    // unsaved text, marked unsaved (FR-051, FR-053).
+    // unsaved text, marked unsaved (FILES-051, FILES-053).
     lp: (path) =>
       whenReady(() => {
         const entry = store.entry(path);
         if (entry?.kind === 'file') setFile({ path, saved: entry.text ?? '', readOnly: false });
       }),
-    // D27 (FR-050): `text` names the file that didn't open.
+    // Too many Playground windows (FILES-050): `text` names the file that didn't open.
     tm: (text) =>
-      show(<Frame heading={filesText.tooManyHeading} text={text} data-req="010-files-app-FR-050" home={focus} buttons={[{ label: filesText.ok, tone: 'primary', safe: true, run: shut }]} />),
+      show(<Frame heading={filesText.tooManyHeading} text={text} data-req="FILES-050" home={focus} buttons={[{ label: filesText.ok, tone: 'primary', safe: true, run: shut }]} />),
     close() {
       orphan = false;
       moveTo();

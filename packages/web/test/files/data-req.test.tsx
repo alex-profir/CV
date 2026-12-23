@@ -1,15 +1,12 @@
-// Every target in contracts/files-app.md's `data-req` table carries exactly
-// its 010 IDs in the rendered app (010-files-app tasks.md T094), modeled on
-// the Terminal's: Files on the desktop and a phone, its notices and dialogs,
-// and the Playground's file items, dialogs and title; and every 010 ID in a
+// Every target in files contracts/files-app.md's `data-req` table carries exactly
+// its Files IDs in the rendered app: Files on the desktop and a phone, its notices and dialogs,
+// and the Playground's file items, dialogs and title; and every Files ID in a
 // `data-req`, in the source and the page, names a requirement of the spec.
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { filesText } from '../../src/apps/files/files-text.ts';
 import { siteText } from '../../src/site-text.ts';
-import { REPO_ROOT } from '../helpers/copy.ts';
+import { carriedIn, requirementIds } from '../helpers/requirements.ts';
 import { settle, waitForReady } from '../helpers/shell.ts';
 import { act, DESKTOP, DIALOG, EDITOR, FILES, HOME, LIST, makeNamed, NOTICE, openEntry, openFiles, openFilesPage, PHONE, PREVIEW, row, seeded } from '../helpers/files.ts';
 import { menu, openPlaygroundPage, PLAYGROUND } from '../helpers/playground.ts';
@@ -18,13 +15,13 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const ids = (...numbers: number[]) =>
   numbers
-    .map((number) => `010-files-app-FR-${String(number).padStart(3, '0')}`)
+    .map((number) => `FILES-${String(number).padStart(3, '0')}`)
     .sort()
     .join(' ');
 
-// Each matching element's 010 IDs, sorted.
+// Each matching element's Files IDs, sorted.
 const idsOf = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('010-')).sort().join(' ')));
+  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('FILES-')).sort().join(' ')));
 
 async function expectRows(page: Page, rows: [string, string][], label: string): Promise<void> {
   for (const [selector, expected] of rows) {
@@ -34,10 +31,10 @@ async function expectRows(page: Page, rows: [string, string][], label: string): 
   }
 }
 
-// The open menu's 010 items, in order.
+// The open menu's Files items, in order.
 async function menuIds(page: Page): Promise<string[]> {
   await page.click('#menu-title-app');
-  const found = await idsOf(page, '#menu-app [role="menuitem"][data-req*="010-"]');
+  const found = await idsOf(page, '#menu-app [role="menuitem"][data-req*="FILES-"]');
   await page.keyboard.press('Escape');
   return found;
 }
@@ -48,10 +45,9 @@ const SEEDS = [
   { path: `${HOME}/x.ts`, kind: 'file' as const, text: 'console.log(1)' },
 ];
 
-const spec = fs.readFileSync(path.join(REPO_ROOT, 'specs/010-files-app/spec.md'), 'utf8');
-const REQUIREMENTS = new Set([...spec.matchAll(/^- \*\*(FR-\d{3})\*\*/gm)].map((match) => `010-files-app-${match[1]}`));
+const REQUIREMENTS = requirementIds('files');
 
-describe('010-files-app-FR-001, 010-files-app-FR-002, 010-files-app-FR-003, 010-files-app-FR-004, 010-files-app-FR-012, 010-files-app-FR-013, 010-files-app-FR-014, 010-files-app-FR-015, 010-files-app-FR-016, 010-files-app-FR-017, 010-files-app-FR-022, 010-files-app-FR-023, 010-files-app-FR-026, 010-files-app-FR-027, 010-files-app-FR-028, 010-files-app-FR-030, 010-files-app-FR-031, 010-files-app-FR-032, 010-files-app-FR-033, 010-files-app-FR-034, 010-files-app-FR-035, 010-files-app-FR-036, 010-files-app-FR-037, 010-files-app-FR-050, 010-files-app-FR-051, 010-files-app-FR-052 and 010-files-app-FR-053: every target of the data-req table carries exactly its IDs', () => {
+describe('FILES-001, FILES-002, FILES-003, FILES-004, FILES-012, FILES-013, FILES-014, FILES-015, FILES-016, FILES-017, FILES-022, FILES-023, FILES-026, FILES-027, FILES-028, FILES-030, FILES-031, FILES-032, FILES-033, FILES-034, FILES-035, FILES-036, FILES-037, FILES-050, FILES-051, FILES-052 and FILES-053: every target of the data-req table carries exactly its IDs', () => {
   test('desktop: the root, the list, each row, the place, the tools, the space meter, the menu, a spec, the editor, the name field, the dialogs and the site entry message', async () => {
     const page = await openFilesPage(seeded(DESKTOP, SEEDS));
     await expectRows(
@@ -103,7 +99,7 @@ describe('010-files-app-FR-001, 010-files-app-FR-002, 010-files-app-FR-003, 010-
     await page.keyboard.press('Escape');
     await settle(page);
 
-    // Renaming a site entry says it can't be changed (FR-034).
+    // Renaming a site entry says it can't be changed (FILES-034).
     await page.locator(row(`${HOME}/readme`)).click();
     await page.locator(LIST).focus();
     await page.keyboard.press('F2');
@@ -176,7 +172,7 @@ describe('010-files-app-FR-001, 010-files-app-FR-002, 010-files-app-FR-003, 010-
   test("the Playground: Open…, Save and Save As… in its menu, their dialogs, and its title", async () => {
     const page = await openPlaygroundPage(DESKTOP);
     await page.click('#menu-title-app');
-    expect(await idsOf(page, '#menu-app [role="menuitem"][data-req*="010-"]')).toEqual([ids(50, 51), ids(50, 52), ids(50, 52)]);
+    expect(await idsOf(page, '#menu-app [role="menuitem"][data-req*="FILES-"]')).toEqual([ids(50, 51), ids(50, 52), ids(50, 52)]);
     await page.keyboard.press('Escape');
     await expectRows(page, [['#os .window[data-view="playground"] .window-title span[data-req]', ids(51, 53)]], 'the title');
     const dialog = `${PLAYGROUND} .files-dialog[role="dialog"]`;
@@ -190,20 +186,12 @@ describe('010-files-app-FR-001, 010-files-app-FR-002, 010-files-app-FR-003, 010-
     await expectRows(page, [[dialog, ids(50, 52)]], 'Save As');
   });
 
-  test('every 010 ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
-    expect(REQUIREMENTS.size).toBe(50);
-    const source: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const file = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(file);
-        else if (/\.tsx?$/.test(entry.name)) source.push(...[...fs.readFileSync(file, 'utf8').matchAll(/010-files-app-FR-\d{3}/g)].map((match) => match[0]));
-      }
-    };
-    walk(path.join(REPO_ROOT, 'packages/web/src'));
+  test('every Files ID in a data-req, in the source and the rendered root, names a requirement of the spec', async () => {
+    expect(REQUIREMENTS.size).toBe(46);
+    const source = carriedIn('packages/web/src', 'FILES');
     expect(source.length).toBeGreaterThan(30);
     const page = await openFilesPage(seeded(DESKTOP, SEEDS));
-    const rendered = await page.evaluate(() => [...document.querySelectorAll('[data-req*="010-files-app-"]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('010-'))));
+    const rendered = await page.evaluate(() => [...document.querySelectorAll('[data-req*="FILES-"]')].flatMap((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('FILES-'))));
     expect(rendered.length).toBeGreaterThan(10);
     expect([...new Set([...source, ...rendered])].filter((id) => !REQUIREMENTS.has(id))).toEqual([]);
   });

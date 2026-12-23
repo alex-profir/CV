@@ -1,5 +1,5 @@
-// The program's own copy of the Terminal's files (009 research R10, FR-029): from
-// the snapshot, under the same rules and 1 MB as 006's, seen at once by the
+// The program's own copy of the Terminal's files (terminal-node research R10, NODE-029): from
+// the snapshot, under the same rules and 1 MB as the Terminal's, seen at once by the
 // program, and every change sent to the page at once.
 import { createChanges } from '../changes.ts';
 import type { FileChange, FileSnapshot } from '../messages.ts';
@@ -122,7 +122,7 @@ export function createFiles(snapshot: FileSnapshot, deps: { send: (message: Reco
     writable(to, syscall);
   }
 
-  // The page's changes made while it runs (010-files-app research R7): taken as
+  // The page's changes made while it runs (files research R7): taken as
   // they are, sent nowhere. A removal takes what the path holds with it.
   function take(given: readonly FileChange[]): void {
     for (const change of given) {

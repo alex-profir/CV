@@ -1,4 +1,4 @@
-// The two resets in Data (012-settings US4, FR-061, FR-062, SC-013) on the
+// The two resets in Data (SETTINGS-061, SETTINGS-062) on the
 // real build: Reset my files is Files' own, with Files' dialog, and keeps the
 // settings; Reset settings returns every default and keeps the files and the
 // Playground's code, and says the theme it returns to; Keep in either dialog
@@ -41,7 +41,7 @@ const listen = (page: Page) =>
     const heard: string[] = [];
     Object.assign(window, { heard });
     new MutationObserver(() => {
-      const text = document.querySelector('#os [role="status"][data-req="005-os-shell-FR-041"]')?.textContent ?? '';
+      const text = document.querySelector('#os [role="status"][data-req="SHELL-041"]')?.textContent ?? '';
       if (text !== '' && heard.at(-1) !== text) heard.push(text);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
@@ -54,7 +54,7 @@ async function press(page: Page, name: string): Promise<void> {
   await settle(page);
 }
 
-describe('012-settings-FR-061: Reset my files in Data is Files’ reset, with its dialog, and leaves the settings alone', () => {
+describe('SETTINGS-061: Reset my files in Data is Files’ reset, with its dialog, and leaves the settings alone', () => {
   test('Keep them changes nothing; Reset removes the visitor’s files and keeps every setting', async () => {
     const page = await openData();
     await press(page, settingsText.resetFiles.button);
@@ -73,7 +73,7 @@ describe('012-settings-FR-061: Reset my files in Data is Files’ reset, with it
   });
 });
 
-describe('012-settings-FR-025 012-settings-FR-062: Reset settings returns every default, says the theme once and touches nothing else', () => {
+describe('SETTINGS-025 SETTINGS-062: Reset settings returns every default, says the theme once and touches nothing else', () => {
   test('Keep my settings changes nothing; Reset settings from Ocean returns the defaults, says “Theme: Graphite” once and keeps the files and the Playground’s code', async () => {
     const page = await openData();
     await press(page, settingsText.resetSettings.button);

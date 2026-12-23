@@ -1,4 +1,4 @@
-// `jq` and `cv.json` (006 research R31): jq's filter language over the CV
+// `jq` and `cv.json` (terminal research R31): jq's filter language over the CV
 // document's text, printed as jq 1.7 prints it, and a `json` block where the
 // output reaches the screen. Expectations are built from the CV, never
 // typed as CV text.
@@ -9,7 +9,7 @@ import { runLine, shellFor } from './context.ts';
 const pretty = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const CV_TEXT = pretty(resume);
 
-describe('006-terminal-FR-055: cat cv.json is the CV document as it is', () => {
+describe('TERM-055: cat cv.json is the CV document as it is', () => {
   test('cat cv.json prints its text, and cat cv.json | jq the same', async () => {
     const shell = shellFor();
     expect((await runLine(shell, 'cat cv.json')).stdout).toBe(CV_TEXT);
@@ -17,7 +17,7 @@ describe('006-terminal-FR-055: cat cv.json is the CV document as it is', () => {
   });
 });
 
-describe('006-terminal-FR-056: jq takes jq’s filters', () => {
+describe('TERM-056: jq takes jq’s filters', () => {
   test('a path, an iterator, keys and a filter on piped input print what jq prints', async () => {
     const shell = shellFor();
     expect((await runLine(shell, "jq '.work[0].name' cv.json")).stdout).toBe(pretty(resume.work![0]!.name));
@@ -54,7 +54,7 @@ describe('006-terminal-FR-056: jq takes jq’s filters', () => {
   });
 });
 
-describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, errors and inputs (T379 to T383)', () => {
+describe('TERM-056: jq is jq, in its assignments, builtins, formats, errors and inputs', () => {
   const printed = async (line: string) => {
     const result = await runLine(shellFor('every-field'), line);
     return { stdout: result.stdout, stderr: result.stderr, status: result.status };
@@ -72,7 +72,7 @@ describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, 
     [`jq -nc '[1,2,3]|del(.[1:])'`, '[1]\n'],
     [`jq -nc '[1,2,3]|.[1:]=[9]'`, '[1,9]\n'],
     [`jq -nc '[1,2,3]|.[:1]=[9]'`, '[9,2,3]\n'],
-  ])('T379: %s', async (line, stdout) => {
+  ])('%s', async (line, stdout) => {
     expect(await printed(line)).toEqual({ stdout, stderr: '', status: 0 });
   });
   test.each([
@@ -90,7 +90,7 @@ describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, 
     [`jq -nc '1 as $x|{$x}'`, '{"x":1}\n'],
     [`jq -nc '[{a:1}]|INDEX(.a)'`, '{"1":{"a":1}}\n'],
     [`jq -c '[.[]]' <<< '[1,2]'`, '[1,2]\n'],
-  ])('T380: %s', async (line, stdout) => {
+  ])('%s', async (line, stdout) => {
     expect(await printed(line)).toEqual({ stdout, stderr: '', status: 0 });
   });
   test.each([
@@ -100,7 +100,7 @@ describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, 
     [`jq -nc '[1,"a"]|@text'`, '"[1,\\"a\\"]"\n'],
     [`jq -nc '@html "x\\("<")"'`, '"x&lt;"\n'],
     [`jq -nc '{@base64 "x":5}'`, '{"x":5}\n'],
-  ])('T381: %s', async (line, stdout) => {
+  ])('%s', async (line, stdout) => {
     expect(await printed(line)).toEqual({ stdout, stderr: '', status: 0 });
   });
   test.each([
@@ -111,7 +111,7 @@ describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, 
     [`jq -n 'ltrimstr'`, 3],
     [`jq -n 'repeat(.;1)'`, 3],
     [`jq -n '.['`, 3],
-  ])('T382: %s fails with its status', async (line, status) => {
+  ])('%s fails with its status', async (line, status) => {
     const result = await printed(line);
     expect(result.status).toBe(status);
     expect(result.stdout).toBe('');
@@ -131,7 +131,7 @@ describe('006-terminal-FR-056: jq is jq, in its assignments, builtins, formats, 
     [`jq . <<< 1.10`, '1.10\n', '', 0],
     [`jq . <<< 100000000000000000000`, '100000000000000000000\n', '', 0],
     [`jq -n 'infinite|tostring'`, '"1.7976931348623157e+308"\n', '', 0],
-  ])('T383: %s', async (line, stdout, stderr, status) => {
+  ])('%s', async (line, stdout, stderr, status) => {
     expect(await printed(line)).toEqual({ stdout, stderr, status });
   });
   test('it reads text as UTF-8 from a pipe, a file and a here-string', async () => {

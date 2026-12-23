@@ -1,5 +1,5 @@
 // The quick run and picking up after a failure, on sample repositories with
-// fake `npm` checks (research R20). No real check, test or build runs here.
+// fake `npm` checks (traceability research R20). No real check, test or build runs here.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -49,7 +49,7 @@ const commit = (repo: Repo) => {
   return repo.git(['rev-parse', 'HEAD']);
 };
 
-describe('001-requirement-traceability-FR-038: the quick run takes the tests a change touches', { timeout: 30_000 }, () => {
+describe('TRACE-038: the quick run takes the tests a change touches', { timeout: 30_000 }, () => {
   const TESTS = ['packages/web/test/a.test.ts', 'packages/web/test/terminal/b.test.ts', 'packages/web/test/shell/c.test.ts', 'tools/site-check/test/d.test.ts', 'tools/token-check/test/e.test.ts'];
 
   test.each([
@@ -103,7 +103,7 @@ describe('001-requirement-traceability-FR-038: the quick run takes the tests a c
   });
 });
 
-describe('001-requirement-traceability-FR-039: --failed takes only what the last run left', { timeout: 30_000 }, () => {
+describe('TRACE-039: --failed takes only what the last run left', { timeout: 30_000 }, () => {
   const A = 'tools/token-check/test/a.test.ts';
   const B = 'tools/content-check/test/b.test.ts';
 
@@ -141,7 +141,7 @@ describe('001-requirement-traceability-FR-039: --failed takes only what the last
     const repo = sample();
     const { code, stderr } = await runQuick(repo, fakes(repo), true);
     expect(code).toBe(2);
-    expect(stderr).toBe('quick run: no earlier run on 001-local-verify: run npm run verify\n');
+    expect(stderr).toBe('quick run: no earlier run on chore/sample: run npm run verify\n');
   });
 
   test('a feature run fixed on a later commit can be signed off without running what passed', async () => {

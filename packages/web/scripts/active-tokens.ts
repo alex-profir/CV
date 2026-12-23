@@ -1,6 +1,6 @@
-// The token output as the site's scripts read it (012-settings research R4):
+// The token output as the site's scripts read it (settings research R4):
 // only the active combination's values. The token output holds every
-// combination (003 FR-054), five since the presets; the page reads one,
+// combination (TOKENS-054), five since the presets; the page reads one,
 // through `tokenValue`, and the presets' other values reach it as CSS
 // (palettes.generated.css). Without this the `os` script would carry the four
 // other presets' every value.

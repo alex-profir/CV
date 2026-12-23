@@ -1,5 +1,5 @@
-// The settings as Settings keeps them (012-settings research R7,
-// contracts/keeping.md The store): one record in `cv-settings`, written whole
+// The settings as Settings keeps them (settings research R7,
+// settings contracts/keeping.md The store): one record in `cv-settings`, written whole
 // on each change and put back when the write is refused; the five attributes
 // on the root set after the write attempt, so the page shows what a reload
 // would, and a refused write still changes them for the visit; another tab's
@@ -12,7 +12,7 @@ export type Store = {
   set(patch: Partial<Settings>): void;
   reset(): void;
   subscribe(listener: (settings: Settings) => void): () => void;
-  // False once a write or a read has been refused (FR-063).
+  // False once a write or a read has been refused (SETTINGS-063).
   kept(): boolean;
 };
 

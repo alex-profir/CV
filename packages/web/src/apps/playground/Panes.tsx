@@ -1,8 +1,8 @@
-// The panes beside the editor (FR-020 to FR-023, research R8): four tabs in
+// The panes beside the editor (PLAY-020 to PLAY-023, playground research R8): four tabs in
 // the design's order, Errors and Logs naming their counts, the arrow keys
 // moving between them; the JavaScript and the declarations TypeScript gives,
 // read only; the errors; and the logs. Which pane is open lives in the
-// session (FR-005).
+// session (PLAY-005).
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { counted, fill, siteText } from '../../site-text.ts';
@@ -25,7 +25,7 @@ const NO_DIAGNOSTICS: CheckResult['diagnostics'] = [];
 const tabId = (pane: Pane, x: string) => `playground-tab-${pane}${x}`;
 const panelId = (pane: Pane, x: string) => `playground-pane-${pane}${x}`;
 
-// The sentence a pane shows in place of its text (FR-023).
+// The sentence a pane shows in place of its text (PLAY-023).
 function noneSentence(kind: 'javascript' | 'declarations', check: CheckResult | null): string | null {
   if (check === null) return null;
   if (kind === 'javascript') return 'none' in check.javascript ? fill(words.noJavaScript, { option: 'noEmitOnError' }) : null;
@@ -35,7 +35,7 @@ function noneSentence(kind: 'javascript' | 'declarations', check: CheckResult | 
 }
 
 // The JavaScript or the declarations, in a read-only editor with the code's
-// colors, so they can be selected and copied (FR-021).
+// colors, so they can be selected and copied (PLAY-021).
 function OutputPane({ kind }: { kind: 'javascript' | 'declarations' }) {
   const check = useSession((state) => state.check);
   const target = useSession((state) => settle(state.options).target);
@@ -106,7 +106,7 @@ export function Panes() {
 
   return (
     <>
-      <div ref={tabs} className="pane-tabs" role="tablist" aria-label={words.label} onKeyDown={onKeyDown} data-req="008-typescript-playground-FR-020 008-typescript-playground-FR-064">
+      <div ref={tabs} className="pane-tabs" role="tablist" aria-label={words.label} onKeyDown={onKeyDown} data-req="PLAY-020 PLAY-064">
         {PANES.map((name) => (
           <button key={name} type="button" role="tab" id={tabId(name, x)} className="pane-tab" aria-selected={pane === name} aria-controls={panelId(name, x)} tabIndex={pane === name ? 0 : -1} onClick={() => choose(name, false)}>
             {words[name]}
@@ -115,22 +115,22 @@ export function Panes() {
         ))}
       </div>
       {pane === 'javascript' && (
-        <div {...panelProps('javascript')} data-req="008-typescript-playground-FR-021 008-typescript-playground-FR-023">
+        <div {...panelProps('javascript')} data-req="PLAY-021 PLAY-023">
           <OutputPane key="javascript" kind="javascript" />
         </div>
       )}
       {pane === 'declarations' && (
-        <div {...panelProps('declarations')} data-req="008-typescript-playground-FR-021 008-typescript-playground-FR-023">
+        <div {...panelProps('declarations')} data-req="PLAY-021 PLAY-023">
           <OutputPane key="declarations" kind="declarations" />
         </div>
       )}
       {pane === 'errors' && (
-        <div {...panelProps('errors')} data-req="008-typescript-playground-FR-016 008-typescript-playground-FR-022">
+        <div {...panelProps('errors')} data-req="PLAY-016 PLAY-022">
           <ErrorsPane />
         </div>
       )}
       {pane === 'logs' && (
-        <div {...panelProps('logs')} data-req="008-typescript-playground-FR-034 008-typescript-playground-FR-035 008-typescript-playground-FR-043 008-typescript-playground-FR-044 008-typescript-playground-FR-047">
+        <div {...panelProps('logs')} data-req="PLAY-034 PLAY-035 PLAY-043 PLAY-044 PLAY-047">
           <LogsPane />
         </div>
       )}

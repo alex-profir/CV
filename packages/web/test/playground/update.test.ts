@@ -1,4 +1,4 @@
-// A site update with a new engine (spec US8, FR-013, research R4): the
+// A site update with a new engine (PLAY-013, playground research R4): the
 // stored copy keeps working offline until the new one is whole, then the old
 // copy is deleted, and an open Playground isn't interrupted by the new
 // service worker. Both versions are served at one address, as the engine's
@@ -50,7 +50,7 @@ async function reloadShell(page: Page): Promise<void> {
   await waitForReady(page);
 }
 
-describe('008-typescript-playground-FR-013: a site update keeps the stored engine until the new one is whole', () => {
+describe('PLAY-013: a site update keeps the stored engine until the new one is whole', () => {
   test('offline, the old copy opens with its version; online, the new one downloads and the old cache goes', async () => {
     const old = builtSite();
     const next = rebuiltEngine();

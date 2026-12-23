@@ -1,12 +1,10 @@
-// Every target in contracts/playground.md's `data-req` table carries exactly
-// its 008 IDs in the rendered Playground, and the Playground's spec view lists
-// the requirements its source carries (FR-074).
-import fs from 'node:fs';
-import path from 'node:path';
+// Every target in playground contracts/playground.md's `data-req` table carries exactly
+// its PLAY IDs in the rendered Playground, and the Playground's spec view lists
+// the requirements its source carries (PLAY-074).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { siteText } from '../../src/site-text.ts';
-import { REPO_ROOT } from '../helpers/copy.ts';
+import { carriedIn } from '../helpers/requirements.ts';
 import { openShell, PHONE_USER_AGENT } from '../helpers/shell.ts';
 import { freshProfile, holdEngine, LOADING, menu, openPlayground, openPlaygroundPage, PLAYGROUND, POPUP, run, setCode, showPane, TOOLBAR, waitChecked, waitReady } from '../helpers/playground.ts';
 
@@ -14,13 +12,13 @@ vi.setConfig({ testTimeout: 240_000 });
 
 const ids = (...numbers: number[]) =>
   numbers
-    .map((number) => `008-typescript-playground-FR-${String(number).padStart(3, '0')}`)
+    .map((number) => `PLAY-${String(number).padStart(3, '0')}`)
     .sort()
     .join(' ');
 
-// Each matching element's 008 IDs, sorted.
+// Each matching element's PLAY IDs, sorted.
 const idsOf = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('008-')).sort().join(' ')));
+  page.locator(selector).evaluateAll((list) => list.map((element) => (element.getAttribute('data-req') ?? '').split(/\s+/).filter((id) => id.startsWith('PLAY-')).sort().join(' ')));
 
 async function expectRows(page: Page, rows: [string, string][], label: string): Promise<void> {
   for (const [selector, expected] of rows) {
@@ -30,17 +28,10 @@ async function expectRows(page: Page, rows: [string, string][], label: string): 
   }
 }
 
-// The files of the Playground's source, for the IDs they carry.
-function sourceFiles(dir: string): string[] {
-  return fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
-    const file = `${dir}/${entry.name}`;
-    return entry.isDirectory() ? sourceFiles(file) : /\.tsx?$/.test(entry.name) ? [file] : [];
-  });
-}
+// The IDs the Playground's source carries.
+const CARRIED = new Set(carriedIn('packages/web/src/apps/playground', 'PLAY'));
 
-const CARRIED = new Set(sourceFiles('packages/web/src/apps/playground').flatMap((file) => [...fs.readFileSync(path.join(REPO_ROOT, file), 'utf8').matchAll(/008-typescript-playground-FR-\d{3}/g)].map((match) => match[0])));
-
-describe('008-typescript-playground-FR-074: every Playground target carries its requirement IDs', () => {
+describe('PLAY-074: every Playground target carries its requirement IDs', () => {
   test('the download and its offline state', async () => {
     const page = await freshProfile();
     await holdEngine(page);
@@ -117,13 +108,13 @@ describe('008-typescript-playground-FR-074: every Playground target carries its 
   test("the menu's items: each carries the menu's requirement and the one it acts on", async () => {
     const page = await openPlaygroundPage();
     await page.click('#menu-title-app');
-    const items = await idsOf(page, '#menu-app [role="menuitem"][data-req*="008-typescript-playground-"]');
+    const items = await idsOf(page, '#menu-app [role="menuitem"][data-req*="PLAY-"]');
     expect(items).toEqual([ids(3, 32), ids(3, 38), ids(3, 27), ids(3, 24), ids(3, 52), ids(3, 85), ids(3, 85), ids(3, 80)]);
   });
 
   test('the phone: the screen and its buttons; the dock item and the home icon', async () => {
     const page = await openShell({ width: 375, height: 812, hasTouch: true, userAgent: PHONE_USER_AGENT });
-    await expectRows(page, [['#os .home .app-icon[data-view="playground"] [data-req*="008-typescript-playground-"]', ids(1)]], 'home');
+    await expectRows(page, [['#os .home .app-icon[data-view="playground"] [data-req*="PLAY-"]', ids(1)]], 'home');
     await page.locator('#os .home .app-icon[data-view="playground"]').tap();
     const screen = '#os .full-screen[data-view="playground"] section.playground-mobile';
     await page.waitForSelector(screen);
@@ -137,7 +128,7 @@ describe('008-typescript-playground-FR-074: every Playground target carries its 
       'phone',
     );
     const desktop = await freshProfile();
-    await expectRows(desktop, [['#os .dock-item[data-app="playground"] [data-req*="008-typescript-playground-"]', ids(1)]], 'dock');
+    await expectRows(desktop, [['#os .dock-item[data-app="playground"] [data-req*="PLAY-"]', ids(1)]], 'dock');
   });
 
   test("the Playground's spec view lists the requirements its source carries", async () => {
@@ -146,8 +137,8 @@ describe('008-typescript-playground-FR-074: every Playground target carries its 
     await menu(page, siteText.inspector.show);
     const view = '#os section.spec-view[data-view="playground"]';
     await page.locator(`${view} section.spec-group`).first().waitFor();
-    const shown = await page.locator(`${view} section.spec-group[data-feature="008-typescript-playground"]`).innerText();
-    const listed = [...CARRIED].map((id) => id.replace('008-typescript-playground-', '')).filter((id) => !shown.includes(id));
-    expect(listed).toEqual([]);
+    const shown = await page.locator(`${view} section.spec-group[data-area="playground"]`).innerText();
+    const missing = [...CARRIED].filter((id) => !shown.includes(id));
+    expect(missing).toEqual([]);
   });
 });

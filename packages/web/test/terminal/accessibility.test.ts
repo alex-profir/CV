@@ -1,5 +1,5 @@
-// WCAG 2.2 A and AA in every FR-035 state of both shells, and zoomed or
-// with text spacing (FR-035). axe runs through the site check's
+// WCAG 2.2 A and AA in every TERM-035 state of both shells, and zoomed or
+// with text spacing (TERM-035). axe runs through the site check's
 // accessibility part; sideways scroll through its layout part, and the
 // Terminal's own parts by the check below.
 import { describe, expect, test, vi } from 'vitest';
@@ -12,7 +12,7 @@ import type { TerminalShell } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
 
-describe('006-terminal-FR-035: axe finds nothing in any Terminal state', () => {
+describe('TERM-035: axe finds nothing in any Terminal state', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     for (const state of TERMINAL_STATES[shell]) {
       test(`${shell}, ${state.name}`, async () => {
@@ -78,7 +78,7 @@ async function expectEveryPartVisible(page: Page, label: string): Promise<void> 
   expect(await terminalProblems(page), label).toEqual([]);
 }
 
-describe('006-terminal-FR-035: zoomed, text-zoomed and spaced, every part stays visible', () => {
+describe('TERM-035: zoomed, text-zoomed and spaced, every part stays visible', () => {
   for (const zoom of ZOOMS) {
     test(zoom.name, async () => {
       const page = await openTerminalPage(zoom.shell, { ...zoom.options, hasTouch: zoom.shell === 'mobile' });

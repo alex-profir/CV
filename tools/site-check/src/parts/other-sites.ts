@@ -1,4 +1,4 @@
-// The other-sites part (research R17, FR-055, FR-016): every request a page
+// The other-sites part (cv-page research R17, PAGE-055, PAGE-016): every request a page
 // and its service worker make, recorded through the context, must go to the
 // local server. Any other address is reported in full, and the request is
 // stopped before it leaves the browser. `data:` addresses are the page's own.
@@ -34,7 +34,7 @@ export async function recordRequests(context: BrowserContext, origin: string): P
 
 // Opens `url` in a context recorded by `recordRequests`, waits for the page
 // and any service worker it registers to settle, runs `then` (on the site
-// root, opening the CV app: 005 FR-054, FR-056), and reports what went to
+// root, opening the CV app: SHELL-054, SHELL-056), and reports what went to
 // another site.
 export async function otherSiteProblems(
   context: BrowserContext,

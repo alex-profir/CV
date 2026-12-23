@@ -28,6 +28,12 @@ export function makeProject(files: Record<string, string>): string {
   return root;
 }
 
+// A spec with this prefix and one heading per entry, such as `EX-001 One`: the
+// first is on line 4, and its ID starts in column 5.
+export function specText(prefix: string, entries: string[]): string {
+  return ['# Example', `prefix: ${prefix}`, '', ...entries.map((entry) => `### ${entry}`), ''].join('\n');
+}
+
 // Runs the CLI with the same grants as the `traceability` script: read and
 // addons only. The read grant on REPO_ROOT lets Node load the CLI and its
 // parser when `cwd` is a temporary directory.

@@ -4,7 +4,7 @@ import type { Token } from './ids.ts';
 import type { Location, Problem } from './report.ts';
 import { createLocator, literalParts, parseSource } from './source.ts';
 
-// A test or group declared in a test file (data-model.md, TestNode).
+// A test or group declared in a test file (traceability data-model.md, TestNode).
 export type TestNode = {
   kind: 'test' | 'group';
   tokens: Token[];
@@ -64,7 +64,7 @@ function inactiveByArgument(name: string, arg: Argument | undefined): boolean {
 }
 
 // What a chain rooted at test, it, describe or suite declares, or null when its
-// shape isn't recognized (research R4). `contextParam` is the position of the
+// shape isn't recognized (traceability research R4). `contextParam` is the position of the
 // test body's parameter that receives the test context: `.for` passes it
 // second, and `.each` doesn't pass it at all.
 function shapeOf(
@@ -168,8 +168,9 @@ function skipsUnconditionally(body: Argument, contextParam: number | null): bool
 }
 
 // Reads the tests and groups of a test file. A file that fails to parse gives
-// no nodes, only its problem.
-export function readTestFile(file: string, text: string): { nodes: TestNode[]; problem: Problem | null } {
+// no nodes, only its problem. `prefixes`, the specs' own, let it find an ID
+// that's written wrong.
+export function readTestFile(file: string, text: string, prefixes: ReadonlySet<string> = new Set()): { nodes: TestNode[]; problem: Problem | null } {
   const parsed = parseSource(file, text);
   if ('problem' in parsed) return { nodes: [], problem: parsed.problem };
 
@@ -178,7 +179,7 @@ export function readTestFile(file: string, text: string): { nodes: TestNode[]; p
 
   const tokensOf = (parts: { text: string; offset: number }[]): Token[] =>
     parts.flatMap((part) =>
-      findTokens(part.text).map((token) => ({ text: token.text, location: locate(part.offset + token.index) })),
+      findTokens(part.text, prefixes).map((token) => ({ text: token.text, location: locate(part.offset + token.index) })),
     );
 
   // A string literal, or a template literal without substitutions.
@@ -305,7 +306,7 @@ function effectiveTests(nodes: TestNode[]): { node: TestNode; tokens: Token[]; i
   return tests;
 }
 
-// Each test that counts, by coverageOf's rule, with its effective tokens (007
+// Each test that counts, by coverageOf's rule, with its effective tokens (inspector
 // research R6), in file order.
 export function coveringTests(nodes: TestNode[]): { node: TestNode; tokens: Token[] }[] {
   return effectiveTests(nodes)

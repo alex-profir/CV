@@ -3,7 +3,7 @@ import path from 'node:path';
 import { compare } from './report.ts';
 
 // Directories skipped at any depth below the root, by both the check and the
-// test runner (research R6). Every dot-directory is skipped too.
+// test runner (traceability research R6). Every dot-directory is skipped too.
 export const EXCLUDED_DIR_NAMES = ['node_modules', 'dist', 'build', 'out', 'coverage', '__fixtures__'];
 
 export function isExcludedDir(name: string): boolean {
@@ -18,7 +18,7 @@ export const TEST_INCLUDE_GLOBS = ['**/*.{test,spec}.?(c|m)[jt]s?(x)'];
 export const TEST_EXCLUDE_GLOBS = [...EXCLUDED_DIR_NAMES.map((name) => `**/${name}/**`), '**/.*/**'];
 
 // The fast set: the test files of these directories, which pull requests run
-// (FR-030, research R14). A directory joins only when none of its tests needs
+// (TRACE-030, traceability research R14). A directory joins only when none of its tests needs
 // a browser or the site build, and test-sets.test.ts checks that choice. The
 // check itself never reads this list: it reads every test, in either set.
 // What only holds on the owner's Mac, so a run on Linux leaves it out and a
@@ -55,10 +55,10 @@ export function isTestFile(file: string): boolean {
   return TEST_INCLUDE_GLOBS.some((glob) => path.posix.matchesGlob(file, glob));
 }
 
-// The feature of a directory that holds a spec, `specs/<feature>`, or
-// undefined for any other directory.
-export function specFeature(dir: string): string | undefined {
-  return /^specs\/([^/]+)$/.exec(dir)?.[1];
+// The area of a spec, `specs/<area>.md`, or undefined for any other file. An
+// area's name is lower-case letters, digits and hyphens.
+export function specArea(file: string): string | undefined {
+  return /^specs\/([a-z0-9][a-z0-9-]*)\.md$/.exec(file)?.[1];
 }
 
 // JS and TS source. Those that aren't test files are UI source.
@@ -85,21 +85,26 @@ function entries(root: string, dir: string, unreadable: Map<string, string>): fs
 // directories that couldn't be read are listed too, because they could hide
 // any of these.
 export function listFiles(root: string): {
-  specs: { feature: string; file: string }[];
+  specs: { area: string; file: string }[];
+  // Other Markdown files there, but README.md and those asf skips, which start
+  // with `_`: specs whose names the check can't use.
+  misnamedSpecs: string[];
   testFiles: string[];
   uiFiles: string[];
   unreadableDirs: { dir: string; code: string }[];
 } {
   const unreadable = new Map<string, string>();
-  const specs: { feature: string; file: string }[] = [];
+  const specs: { area: string; file: string }[] = [];
+  const misnamedSpecs: string[] = [];
   const testFiles: string[] = [];
   const uiFiles: string[] = [];
   const walk = (dir: string) => {
-    const feature = specFeature(dir);
     for (const entry of entries(root, dir, unreadable)) {
       const file = dir === '' ? entry.name : `${dir}/${entry.name}`;
-      // A spec.md of any kind counts, so one that can't be read is reported.
-      if (feature !== undefined && entry.name === 'spec.md') specs.push({ feature, file });
+      // One of any kind counts, so one that can't be read is reported.
+      const area = specArea(file);
+      if (area !== undefined) specs.push({ area, file });
+      else if (dir === 'specs' && entry.isFile() && /^[^_.].*\.md$/.test(entry.name) && entry.name !== 'README.md') misnamedSpecs.push(file);
       if (entry.isDirectory()) {
         if (!isExcludedDir(entry.name)) walk(file);
       } else if (entry.isFile() && isTestFile(file)) {
@@ -113,7 +118,8 @@ export function listFiles(root: string): {
 
   const unreadableDirs = [...unreadable].map(([dir, code]) => ({ dir, code })).sort((a, b) => compare(a.dir, b.dir));
   return {
-    specs: specs.sort((a, b) => compare(a.feature, b.feature)),
+    specs: specs.sort((a, b) => compare(a.file, b.file)),
+    misnamedSpecs: misnamedSpecs.sort(compare),
     testFiles: testFiles.sort(compare),
     uiFiles: uiFiles.sort(compare),
     unreadableDirs,

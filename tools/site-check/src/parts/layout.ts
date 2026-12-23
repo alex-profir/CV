@@ -1,6 +1,6 @@
-// The layout part's page measurements (research R19): horizontal scrolling,
+// The layout part's page measurements (cv-page research R19): horizontal scrolling,
 // clipped or overlapping text, and whether the layout is one column, at the
-// spec's widths, zoomed and with text spacing overridden (FR-020 to FR-022).
+// spec's widths, zoomed and with text spacing overridden (PAGE-020 to PAGE-022).
 import type { Page } from 'playwright';
 import type { Problem } from '../report.ts';
 
@@ -177,9 +177,9 @@ export async function isOneColumn(page: Page, pageLabel: string, variant: string
   return problems(found, pageLabel, variant);
 }
 
-// ---- The site root (005 contracts/cli.md Parts, FR-008, FR-048) ----------
+// ---- The site root (os-shell contracts/cli.md Parts, SHELL-008, SHELL-048) ----------
 
-// 004's variants on the root, named `<shell>/<state>/<width>px`: the shell
+// the CV page's variants on the root, named `<shell>/<state>/<width>px`: the shell
 // the size gets (at least 1024 × 640 is the desktop), measured on its first
 // state, or the variant's own name for zoom and text spacing.
 export function rootLayoutVariant({ variant, width, height }: LayoutVariant): { shell: 'desktop' | 'mobile'; variant: string } {

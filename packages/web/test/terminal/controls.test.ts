@@ -1,4 +1,4 @@
-// Command controls (FR-015): every command name the Terminal offers is a
+// Command controls (TERM-015): every command name the Terminal offers is a
 // button named by its full line, and runs that line as if typed, by click,
 // Enter or Space, with focus back in the command line.
 import { describe, expect, test, vi } from 'vitest';
@@ -25,7 +25,7 @@ vi.setConfig({ testTimeout: 300_000 });
 
 const CONTROLS = 'button.command-chip, button.command-inline';
 
-describe('006-terminal-FR-050 and 006-terminal-FR-018: a control’s line quotes the path it runs (T316)', () => {
+describe('TERM-050 and TERM-018: a control’s line quotes the path it runs', () => {
   test('a file’s name is never run as a command, and what the control echoes is what runs', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, `mkdir "my dir"; touch "my dir/in" 'q;touch pwned' '$(touch sub)'`);
@@ -83,7 +83,7 @@ async function expectRuns(page: Page, control: Locator, how: How, ran: string[])
   ran.push(line);
 }
 
-describe('006-terminal-FR-015: every command control is a button named by its full line', () => {
+describe('TERM-015: every command control is a button named by its full line', () => {
   test('in the starter chips, help, the unknown reply and open’s reply', async () => {
     const page = await openTerminalPage('desktop');
     const starter = await controlsIn(page.locator('.terminal .starter'));
@@ -102,7 +102,7 @@ describe('006-terminal-FR-015: every command control is a button named by its fu
   });
 });
 
-describe('006-terminal-FR-015: a control runs its line as typed, by click, Enter and Space', () => {
+describe('TERM-015: a control runs its line as typed, by click, Enter and Space', () => {
   test('the starter chips', async () => {
     const page = await openTerminalPage('desktop');
     const ran: string[] = [];
@@ -182,7 +182,7 @@ describe('006-terminal-FR-015: a control runs its line as typed, by click, Enter
         await expect.poll(() => runCount(page), { message: `${line} by ${how}` }).toBe(before + 1);
         expect((await typedLines(page)).at(-1)).toBe(line);
         ran.push(line);
-        // The opened window takes focus, as the dock gives it (contracts/terminal.md Focus).
+        // The opened window takes focus, as the dock gives it (terminal contracts/terminal.md Focus).
         await expect.poll(() => page.locator(`#os .window[data-view="${view}"]`).getAttribute('aria-current')).toBe('true');
         await page.locator('#os .dock-item[data-app="terminal"]').click();
         await expect.poll(() => commandLineFocused(page)).toBe(true);
@@ -192,7 +192,7 @@ describe('006-terminal-FR-015: a control runs its line as typed, by click, Enter
   });
 });
 
-describe('006-terminal-FR-015: every CV section is within 2 clicks of the starter chips (SC-001)', () => {
+describe('TERM-015: every CV section is within 2 clicks of the starter chips', () => {
   test('a starter chip, or help then the section’s control', async () => {
     const page = await openTerminalPage('desktop');
     for (const section of ['about', 'work', 'projects', 'education', 'skills', 'languages', 'interests', 'contact']) {
@@ -218,7 +218,7 @@ describe('006-terminal-FR-015: every CV section is within 2 clicks of the starte
   });
 });
 
-describe('006-terminal-FR-015: on a phone, a tapped control leaves the keyboard closed', () => {
+describe('TERM-015: on a phone, a tapped control leaves the keyboard closed', () => {
   test('a tapped chip or key leaves the command line focused with inputmode none, and a tap on the command line removes it', async () => {
     const page = await openTerminalPage('mobile');
     const inputMode = () => page.locator(COMMAND_LINE).getAttribute('inputmode');
@@ -237,7 +237,7 @@ describe('006-terminal-FR-015: on a phone, a tapped control leaves the keyboard 
     }
   });
 
-  test('exit on a phone shows the home screen with focus on the Terminal’s icon (US4 scenario 6)', async () => {
+  test('exit on a phone shows the home screen with focus on the Terminal’s icon', async () => {
     const page = await openTerminalPage('mobile');
     await runGroup(page, 'about');
     await page.locator(COMMAND_LINE).fill('exit');

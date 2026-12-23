@@ -1,4 +1,4 @@
-// A runaway line never freezes the page (FR-069, research R33, R26): the
+// A runaway line never freezes the page (TERM-069, terminal research R33, R26): the
 // shell runs in a worker, so the page keeps answering while a line runs; the
 // line stops at 5 s with the time line; and a worker that stops answering
 // is ended and started again from its last state.
@@ -39,7 +39,7 @@ async function runawayTerminal(): Promise<Page> {
 
 const busy = (page: Page) => page.locator('.terminal section.run[aria-busy="true"]').count();
 
-describe('006-terminal-FR-069: a line is stopped at 5 s and the page keeps answering', () => {
+describe('TERM-069: a line is stopped at 5 s and the page keeps answering', () => {
   test('while the loop runs, the CV window comes to the front and takes keys; it stops within 6 s with the time line and a new prompt', async () => {
     const page = await runawayTerminal();
     await page.locator(COMMAND_LINE).focus();
@@ -65,7 +65,7 @@ describe('006-terminal-FR-069: a line is stopped at 5 s and the page keeps answe
     expect(await page.evaluate(() => document.querySelector('.terminal section.run:last-of-type')!.nextElementSibling?.matches('form.prompt-line'))).toBe(true);
   });
 
-  test('a loop inside awk or sed, which the shell’s clock can’t reach, ends in the time line with the page answering (T315)', async () => {
+  test('a loop inside awk or sed, which the shell’s clock can’t reach, ends in the time line with the page answering', async () => {
     const page = await runawayTerminal();
     for (const line of ["awk 'BEGIN{while(1);}'", "printf 'a\\n' | sed ':a;ba'"]) {
       const start = Date.now();
@@ -91,7 +91,7 @@ describe('006-terminal-FR-069: a line is stopped at 5 s and the page keeps answe
   });
 });
 
-describe('006-terminal-FR-075: Ctrl+C', () => {
+describe('TERM-075: Ctrl+C', () => {
   test('on a typed line with nothing selected: the line with ^C, an empty prompt, and not in history', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await openTerminal(page, 'desktop');
@@ -145,7 +145,7 @@ describe('006-terminal-FR-075: Ctrl+C', () => {
   });
 });
 
-describe('006-terminal-FR-075: Ctrl+C drops what waits behind the running line', () => {
+describe('TERM-075: Ctrl+C drops what waits behind the running line', () => {
   test('the line stops, the one behind it shows ^C and never runs', async () => {
     const page = await runawayTerminal();
     await page.locator(COMMAND_LINE).focus();

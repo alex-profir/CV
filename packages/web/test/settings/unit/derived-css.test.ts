@@ -1,5 +1,5 @@
 // The presets' CSS is derived from the token output, never written by hand
-// (012-settings research R4, contracts/palettes.md The derived CSS).
+// (settings research R4, settings contracts/palettes.md The derived CSS).
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { themeValues } from '@cv/tokens';
@@ -19,7 +19,7 @@ function declarations(selector: string): Record<string, string> {
 const SWAPPED = ['color.code.selection', 'color.focus-shell', 'color.playground.primary', 'color.shell-accent', 'color.terminal-selection', 'color.wallpaper-glow', 'color.wallpaper-glow-second'];
 const property = (name: string) => `--token-${name.replace(/\./g, '-')}`;
 
-describe('012-settings-FR-012: the presets exist once, in the token sources, and their CSS is derived', () => {
+describe('SETTINGS-012: the presets exist once, in the token sources, and their CSS is derived', () => {
   test('the committed CSS is what the token output gives', () => {
     expect(committed).toBe(paletteCss());
   });

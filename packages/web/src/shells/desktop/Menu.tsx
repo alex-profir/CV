@@ -1,8 +1,8 @@
-// A menu's items and keys (005 contracts/shell.md, research R9, FR-015):
+// A menu's items and keys (os-shell contracts/shell.md, os-shell research R9, SHELL-015):
 // the WAI-ARIA menu pattern. Up and Down move, Home and End go to the ends,
 // Enter or Space choose, Escape closes it back to its title, Tab closes it
 // and moves on, and Left and Right go to the next menu. Commands with a
-// shortcut show it and carry `aria-keyshortcuts` (FR-029). The menu's own
+// shortcut show it and carry `aria-keyshortcuts` (SHELL-029). The menu's own
 // element, with its `data-req`, is written by the menu bar.
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { shortcutLabel } from '@cv/os-core';

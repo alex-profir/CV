@@ -1,5 +1,5 @@
 // WCAG 2.2 A and AA in every state of both shells, zoom and text spacing
-// (005 US5 scenarios 4 and 5). axe runs through the site check's
+// (SHELL-048). axe runs through the site check's
 // accessibility part. Chromium has no text-only zoom, so it is emulated as
 // Firefox's is: every element's font size, as computed, doubled.
 import { describe, expect, test, vi } from 'vitest';
@@ -88,7 +88,7 @@ async function zoomText(page: Page, factor: number): Promise<void> {
   await settle(page);
 }
 
-describe('005-os-shell-FR-048: both shells conform to WCAG 2.2 AA in every state, zoomed and with text spacing', () => {
+describe('SHELL-048: both shells conform to WCAG 2.2 AA in every state, zoomed and with text spacing', () => {
   test('axe finds nothing in each desktop state', async () => {
     const page = await desktop();
     await expectNoViolation(page, 'desktop/cv');

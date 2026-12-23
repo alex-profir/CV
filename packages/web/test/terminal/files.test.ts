@@ -1,5 +1,5 @@
-// Browsing the CV as files in the page (FR-043, FR-046, FR-021, FR-049,
-// FR-050, FR-073), on the real build's shell: folders told apart without
+// Browsing the CV as files in the page (TERM-043, TERM-046, TERM-021, TERM-049,
+// TERM-050, TERM-073), on the real build's shell: folders told apart without
 // color, the visitor's files after the built ones, the working folder in the
 // prompt and the window title and kept as the session is, `ls -l`'s owners,
 // and every file reachable by its controls alone.
@@ -29,7 +29,7 @@ const pwd = async (page: Page) => (await groupText(page, await runGroup(page, 'p
 // A run's printed lines, each as it shows, spaces kept.
 const shownLines = (group: Locator) => group.locator('.run-output p.out-line').evaluateAll((lines) => lines.map((line) => line.textContent ?? ''));
 
-describe('006-terminal-FR-043 and 006-terminal-FR-073: the visitor’s files after the built ones', () => {
+describe('TERM-043 and TERM-073: the visitor’s files after the built ones', () => {
   test('touch zz aa then ls lists aa and zz after specs/, as controls; mkdir notes lists notes/', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'touch zz aa');
@@ -51,7 +51,7 @@ describe('006-terminal-FR-043 and 006-terminal-FR-073: the visitor’s files aft
   });
 });
 
-describe('006-terminal-FR-043: folders differ from files without color', () => {
+describe('TERM-043: folders differ from files without color', () => {
   test('with every color forced to one, folder names end in / and file names don’t', async () => {
     const page = await openTerminalPage('desktop');
     await page.addStyleTag({ content: '#os .terminal * { color: black !important; background: white !important; }' });
@@ -66,7 +66,7 @@ describe('006-terminal-FR-043: folders differ from files without color', () => {
   });
 });
 
-describe('006-terminal-FR-046: the prompt and the window title show the working folder', () => {
+describe('TERM-046: the prompt and the window title show the working folder', () => {
   test('after cd work, the next prompt and the window title read ~/work', async () => {
     const page = await openTerminalPage('desktop');
     expect(await promptPath(page)).toBe('~');
@@ -90,7 +90,7 @@ describe('006-terminal-FR-046: the prompt and the window title show the working 
   });
 });
 
-describe('006-terminal-FR-049: ls -l shows who owns what', () => {
+describe('TERM-049: ls -l shows who owns what', () => {
   test('drawn with root root and guest guest, folder names ending in / and still controls; piped, GNU’s text', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'touch mine');
@@ -115,7 +115,7 @@ describe('006-terminal-FR-049: ls -l shows who owns what', () => {
   });
 });
 
-describe('006-terminal-FR-050: a piped ls is plain names', () => {
+describe('TERM-050: a piped ls is plain names', () => {
   test('ls | cat shows the names with no control', async () => {
     const page = await openTerminalPage('desktop');
     const group = await runGroup(page, 'ls | cat');
@@ -126,7 +126,7 @@ describe('006-terminal-FR-050: a piped ls is plain names', () => {
   });
 });
 
-describe('006-terminal-FR-021: the working folder is kept as the session is', () => {
+describe('TERM-021: the working folder is kept as the session is', () => {
   async function inWork(page: Page): Promise<void> {
     await typeLine(page, 'cd work');
     await expect.poll(() => promptPath(page)).toBe('~/work');
@@ -180,7 +180,7 @@ describe('006-terminal-FR-021: the working folder is kept as the session is', ()
   });
 });
 
-describe('006-terminal-FR-050: ls’s names are controls that list or show them', () => {
+describe('TERM-050: ls’s names are controls that list or show them', () => {
   test('each name runs ls ~/{folder} or cat ~/{path} as typed, and following them reads every file without typing', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'ls');

@@ -1,5 +1,5 @@
 // Follows a test file's runtime imports, for the fast set's machine check
-// (research R14, rule 3). Test-only: it parses with the check's own wrapper.
+// (traceability research R14, rule 3). Test-only: it parses with the check's own wrapper.
 import fs from 'node:fs';
 import { builtinModules } from 'node:module';
 import path from 'node:path';

@@ -17,8 +17,8 @@ const EXPORT_TEXT = fs.readFileSync(path.join(REPO_ROOT, EXPORT_FILE), 'utf8');
 const EXPORT = JSON.parse(EXPORT_TEXT);
 const MOTION = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, MOTION_FILE), 'utf8'));
 
-// 003's starter export, as Penpot wrote it, kept as a fixture since the /cv
-// design (004) replaced the real export. The pipeline tests that need values
+// tokens's starter export, as Penpot wrote it, kept as a fixture since the /cv
+// design (the CV page) replaced the real export. The pipeline tests that need values
 // the design doesn't use (transparency, a shadow) read it.
 const STARTER_TEXT = fs.readFileSync(path.join(import.meta.dirname, '__fixtures__/starter/tokens.json'), 'utf8');
 const STARTER = JSON.parse(STARTER_TEXT);
@@ -55,7 +55,7 @@ function fontFamilies(tokens: Token[]): string[] {
     .filter((family) => family !== '' && !/^\{.*\}$/.test(family));
 }
 
-describe('003-design-tokens-FR-001: the export is in the repository exactly as Penpot wrote it', () => {
+describe('TOKENS-001: the export is in the repository exactly as Penpot wrote it', () => {
   test('it exists, holds only types Penpot keeps, and holds every category the design uses', () => {
     for (const token of EXPORT_TOKENS) expect(['duration', 'cubicBezier'], token.name).not.toContain(token.$type);
     for (const type of ['color', 'typography', 'spacing', 'borderRadius']) expect(ofType(EXPORT_TOKENS, type).length, type).toBeGreaterThan(0);
@@ -67,7 +67,7 @@ describe('003-design-tokens-FR-001: the export is in the repository exactly as P
   });
 });
 
-describe('003-design-tokens-FR-003: the export holds only what Penpot writes, so it imports back unchanged', () => {
+describe('TOKENS-003: the export holds only what Penpot writes, so it imports back unchanged', () => {
   test('the check finds no unsupported content in it', () => {
     expect(runCheck(REPO_ROOT).problems.filter((problem) => problem.type === 'unsupported-content' && problem.location.file === EXPORT_FILE)).toEqual([]);
   });
@@ -82,9 +82,9 @@ describe('003-design-tokens-FR-003: the export holds only what Penpot writes, so
   });
 });
 
-// 003 shipped one theme; 012-settings adds the group `palette` with its five
-// presets (012 research R2), beside `mode`'s one.
-describe('003-design-tokens-FR-004: the export has one theme, in a group of its own', () => {
+// tokens shipped one theme; Settings adds the group `palette` with its five
+// presets (settings research R2), beside `mode`'s one.
+describe('TOKENS-004: the export has one theme, in a group of its own', () => {
   test('mode holds one theme, and no export group is a motion group', () => {
     const groups = EXPORT.$themes.map((theme: { group: string; name: string }) => `${theme.group}/${theme.name}`);
     expect(groups).toEqual(['mode/light', 'palette/graphite', 'palette/ocean', 'palette/ember', 'palette/forest', 'palette/violet']);
@@ -93,7 +93,7 @@ describe('003-design-tokens-FR-004: the export has one theme, in a group of its 
   });
 });
 
-describe('003-design-tokens-FR-006: the starter tokens prove every part of the pipeline', () => {
+describe('TOKENS-006: the starter tokens prove every part of the pipeline', () => {
   test('the starter export holds transparency, a reference, a typography, a shadow and a breakpoint', () => {
     expect(ofType(STARTER_TOKENS, 'color').some((token) => /^#(?:[0-9a-f]{4}|[0-9a-f]{8})$/i.test(String(token.$value)) || /^(rgba|hsla)\(/i.test(String(token.$value)))).toBe(
       true,
@@ -121,14 +121,14 @@ describe('003-design-tokens-FR-006: the starter tokens prove every part of the p
   });
 });
 
-describe('003-design-tokens-FR-007: the export was made in Penpot', () => {
+describe('TOKENS-007: the export was made in Penpot', () => {
   test('every theme id is a UUID and every token has a description, as Penpot writes them', () => {
     for (const theme of EXPORT.$themes) expect(theme.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     for (const token of EXPORT_TOKENS) expect(typeof token.$description, token.name).toBe('string');
   });
 });
 
-describe('003-design-tokens-FR-008: durations and easing curves live in the motion token source', () => {
+describe('TOKENS-008: durations and easing curves live in the motion token source', () => {
   test('every duration and cubic Bézier is in the motion source, and the export has none', () => {
     expect([...ofType(EXPORT_TOKENS, 'duration'), ...ofType(EXPORT_TOKENS, 'cubicBezier')]).toEqual([]);
     expect(MOTION_TOKENS.every((token) => token.$type === 'duration' || token.$type === 'cubicBezier')).toBe(true);
@@ -136,7 +136,7 @@ describe('003-design-tokens-FR-008: durations and easing curves live in the moti
   });
 });
 
-describe('003-design-tokens-FR-019: code reads transparency unchanged', () => {
+describe('TOKENS-019: code reads transparency unchanged', () => {
   test('the overlay keeps its alpha', () => {
     const root = tokenProject({ penpot: STARTER_TEXT, output: false });
     expect(runGenerate(root).status).toBe(0);
@@ -144,7 +144,7 @@ describe('003-design-tokens-FR-019: code reads transparency unchanged', () => {
   });
 });
 
-describe('003-design-tokens-FR-025: code reads every token by name', () => {
+describe('TOKENS-025: code reads every token by name', () => {
   test('cssVar gives the custom property of a token', () => {
     expect(cssVar('color.text.primary')).toBe('var(--token-color-text-primary)');
   });
@@ -156,13 +156,13 @@ describe('003-design-tokens-FR-025: code reads every token by name', () => {
   });
 });
 
-describe('003-design-tokens-FR-052: code reads breakpoints as media queries', () => {
+describe('TOKENS-052: code reads breakpoints as media queries', () => {
   test('mediaQuery gives the media condition', () => {
     expect(mediaQuery('breakpoint.wide')).toBe(`(width >= ${EXPORT.base.breakpoint.wide.$value}px)`);
   });
 });
 
-describe('003-design-tokens-FR-054: one theme is active in every group', () => {
+describe('TOKENS-054: one theme is active in every group', () => {
   test('light, standard and graphite are active', () => {
     expect(activeThemes).toEqual({ mode: 'light', motion: 'standard', palette: 'graphite' });
     expect(runCheck(REPO_ROOT).activeThemes).toBe('mode/light + motion/standard + palette/graphite');

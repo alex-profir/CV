@@ -1,10 +1,11 @@
-// The Terminal's output at every width (FR-023): long words and links wrap
+// The Terminal's output at every width (TERM-023): long words and links wrap
 // with no horizontal scroll, `ls` folds to one name a line, text can be
 // selected and copied, and `cv`'s lines wrap at 200% text zoom.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { zoomText } from '../../../../tools/site-check/src/parts/layout.ts';
-import { box, drag, openShell, settle } from '../helpers/shell.ts';
+import { fixture } from '../helpers/fixtures.ts';
+import { box, drag, openShell, serveShellFixture, settle } from '../helpers/shell.ts';
 import { COMMAND_LINE, commandLineFocused, fixtureBuild, openTerminal, openVimView, runGroup, SHELL_PAGE } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
@@ -55,9 +56,10 @@ async function narrowWindow(page: Page): Promise<void> {
 
 const COMMANDS = ['about', 'work', 'projects', 'education', 'skills', 'contact', 'site', 'specs', 'ls', 'cat cv.json | jq'];
 
-describe('006-terminal-FR-023: output wraps, with no horizontal scroll', () => {
+describe('TERM-023: output wraps, with no horizontal scroll', () => {
   test('with the long-words fixture in a 400 px window, every command’s output wraps inside it', async () => {
-    const { url } = await fixtureBuild('long-words');
+    const cv = fixture('long-words');
+    const { url } = await serveShellFixture({ resume: { ...cv, basics: { ...cv.basics, url: `https://example.com/${'a-long-path/'.repeat(8)}` } } });
     const page = await openShell({ ...SHELL_PAGE.desktop, url });
     await openTerminal(page, 'desktop');
     await narrowWindow(page);
@@ -81,7 +83,7 @@ describe('006-terminal-FR-023: output wraps, with no horizontal scroll', () => {
   });
 
   test('ls on a long folder at 320 px shows one name a line', async () => {
-    // specs/: every spec's file, named by its long folder name.
+    // specs/: every spec's file, the longest name leaving room for one column.
     const page = await openShell({ ...SHELL_PAGE.mobile, width: 320, height: 568 });
     await openTerminal(page, 'mobile');
     const listing = await runGroup(page, 'ls specs');
@@ -125,7 +127,7 @@ describe('006-terminal-FR-023: output wraps, with no horizontal scroll', () => {
     expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(selected);
   });
 
-  test('at 200% text zoom, cv’s lines wrap within the window (US6 scenario 4)', async () => {
+  test('at 200% text zoom, cv’s lines wrap within the window', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await openTerminal(page, 'desktop');
     await openVimView(page);

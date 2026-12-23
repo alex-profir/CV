@@ -1,4 +1,4 @@
-// The inspector's `data-req` targets (FR-029, contracts/inspector.md
+// The inspector's `data-req` targets (INSPECT-029, inspector contracts/inspector.md
 // `data-req` targets): in the rendered page, each element carries exactly
 // the IDs the table lists, in both shells, with "What's this?" open; the
 // uncommitted note in a dirty build and the offline note offline.
@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 300_000 });
 
 const VIEWS: readonly InspectorView[] = ['cv', 'terminal', 'about'];
 
-const ids = (...numbers: number[]) => numbers.map((number) => `007-requirement-inspector-FR-${String(number).padStart(3, '0')}`);
+const ids = (...numbers: number[]) => numbers.map((number) => `INSPECT-${String(number).padStart(3, '0')}`);
 
 // The table's rows inside a spec view: a selector and the IDs each element
 // it matches carries.
@@ -72,7 +72,7 @@ async function openWhatsThis(page: Page, view: InspectorView, shell: 'desktop' |
   await page.waitForSelector(`${specViewSelector(view)} section.whats-this-panel`, { state: 'visible' });
 }
 
-describe('007-requirement-inspector-FR-029: every inspector target carries exactly its IDs', () => {
+describe('INSPECT-029: every inspector target carries exactly its IDs', () => {
   test('desktop: Show specs, the menu item, the title span and every spec view with What\'s this? open', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await expectCarries(page, `${viewSelector('cv', 'desktop')} button.show-specs`, SHOW_SPECS);

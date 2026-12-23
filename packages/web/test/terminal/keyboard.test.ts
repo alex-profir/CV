@@ -1,4 +1,4 @@
-// The Terminal with a keyboard (FR-026, SC-016): the command line never
+// The Terminal with a keyboard (TERM-026, TERM-039): the command line never
 // traps focus, keeps the shell's shortcuts working, and takes no browser key.
 import type { Page } from 'playwright';
 import { describe, expect, test, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { COMMAND_LINE, commandLineFocused, openTerminalPage } from '../helpers/t
 
 vi.setConfig({ testTimeout: 120_000 });
 
-describe('006-terminal-FR-026: the command line keeps the keyboard the visitor’s', () => {
+describe('TERM-026: the command line keeps the keyboard the visitor’s', () => {
   // Whether a Tab keydown was taken from the browser.
   const watchTab = (page: Page) =>
     page.evaluate(() => {
@@ -95,7 +95,7 @@ describe('006-terminal-FR-026: the command line keeps the keyboard the visitor�
     await expect.poll(() => page.evaluate(() => document.activeElement?.closest('#os .menu-bar') !== null)).toBe(true);
   });
 
-  // The keys research R37 adds (Ctrl+A, Ctrl+C…) are line-keys.test.ts's.
+  // The keys terminal research R37 adds (Ctrl+A, Ctrl+C…) are line-keys.test.ts's.
   test('Ctrl and Alt key events the Terminal doesn’t add aren’t prevented, and Escape leaves the typed text', async () => {
     const page = await openTerminalPage('desktop');
     await page.evaluate(() => {

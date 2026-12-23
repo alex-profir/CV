@@ -1,4 +1,4 @@
-// The phone shell (spec US3): the home screen, apps full screen, Home and
+// The phone shell: the home screen, apps full screen, Home and
 // the place kept in each app.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -25,7 +25,7 @@ async function expectIndicator(page: Page, step: string): Promise<void> {
 const scrolls = (page: Page) =>
   page.evaluate(() => ({ x: document.documentElement.scrollWidth - document.documentElement.clientWidth, body: document.body.scrollWidth - document.body.clientWidth }));
 
-describe('005-os-shell-FR-031: the home screen shows every app and About this site', () => {
+describe('SHELL-031: the home screen shows every app and About this site', () => {
   test('one icon per app with its name, and About this site, with no horizontal scroll at each phone size', async () => {
     for (const [width, height] of [
       [320, 640],
@@ -45,7 +45,7 @@ describe('005-os-shell-FR-031: the home screen shows every app and About this si
   });
 });
 
-describe('005-os-shell-FR-032: a tap opens an app full screen', () => {
+describe('SHELL-032: a tap opens an app full screen', () => {
   test('the CV opens over the home screen with a header showing its name and Home', async () => {
     const page = await phone();
     await openCv(page);
@@ -57,7 +57,7 @@ describe('005-os-shell-FR-032: a tap opens an app full screen', () => {
   });
 });
 
-describe('005-os-shell-FR-033: one tap on Home goes back to the home screen', () => {
+describe('SHELL-033: one tap on Home goes back to the home screen', () => {
   test('Home closes the app, with a button rather than a gesture', async () => {
     const page = await phone();
     await openCv(page);
@@ -69,7 +69,7 @@ describe('005-os-shell-FR-033: one tap on Home goes back to the home screen', ()
   });
 });
 
-describe('005-os-shell-FR-034: an app opened again is where it was left', () => {
+describe('SHELL-034: an app opened again is where it was left', () => {
   test('scrolled halfway, then Home, then the CV again: the same position, and focus back on the CV icon', async () => {
     const page = await phone();
     await openCv(page);
@@ -86,7 +86,7 @@ describe('005-os-shell-FR-034: an app opened again is where it was left', () => 
   });
 });
 
-describe('005-os-shell-FR-035: with an app open, the home screen is out of reach', () => {
+describe('SHELL-035: with an app open, the home screen is out of reach', () => {
   test('it is inert: Tab never reaches it and the accessibility tree holds none of it', async () => {
     const page = await phone();
     await openCv(page);
@@ -100,8 +100,8 @@ describe('005-os-shell-FR-035: with an app open, the home screen is out of reach
   });
 });
 
-describe('005-os-shell-FR-036: the phone shell works with an external keyboard', () => {
-  test('keys alone open the CV in at most 3 presses, go home and open About, with a visible indicator at each step (SC-002)', async () => {
+describe('SHELL-036: the phone shell works with an external keyboard', () => {
+  test('keys alone open the CV in at most 3 presses, go home and open About, with a visible indicator at each step (SHELL-024)', async () => {
     const page = await phone();
     let presses = 0;
     while (presses < 3 && (await page.locator('#os .full-screen[data-view="cv"]').count()) === 0) {
@@ -119,7 +119,7 @@ describe('005-os-shell-FR-036: the phone shell works with an external keyboard',
     await page.keyboard.press('Enter');
     await expect.poll(() => focusIs(page, '#os .app-icon[data-view="cv"]')).toBe(true);
     await expectIndicator(page, 'back home');
-    // The Terminal's icon comes after the CV's (006), then the Playground's (008), then Files' (010).
+    // The Terminal's icon comes after the CV's (the Terminal), then the Playground's (the Playground), then Files' (Files).
     await page.keyboard.press('Tab');
     expect(await focusIs(page, '#os .app-icon[data-view="terminal"]')).toBe(true);
     await page.keyboard.press('Tab');

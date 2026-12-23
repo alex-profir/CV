@@ -1,4 +1,4 @@
-// "Show specs" (FR-001, contracts/inspector.md "Show specs" and The app's
+// "Show specs" (INSPECT-001, inspector contracts/inspector.md "Show specs" and The app's
 // menu): every window's title bar and every full-screen header holds one,
 // named for its view, at the bar's right end; the focused window's menu holds
 // the same command; and one action shows the view's specs.
@@ -36,7 +36,7 @@ async function expectControl(page: Page, view: InspectorView, shell: InspectorSh
   expect(await control.isVisible(), where).toBe(true);
   expect(await page.locator(viewSelector(view, shell)).getByRole('button', { name: fill(text.showName, { view: nameOf(view) }), exact: true }).count(), where).toBe(1);
   expect((await control.innerText()).replace(/\s+/g, ' ').trim(), where).toBe(shell === 'desktop' ? text.show : text.showShort);
-  // After 005's controls on the desktop, after the name full screen.
+  // After the shell's controls on the desktop, after the name full screen.
   const before = shell === 'desktop' ? '.controls' : '.app-title';
   expect(
     await control.evaluate((button, selector) => {
@@ -65,7 +65,7 @@ const menuItems = (page: Page) =>
 
 const WINDOW_COMMANDS = ['Move…', 'Resize…', 'Minimize', 'Maximize', 'Close'];
 
-describe('007-requirement-inspector-FR-001: every window has "Show specs" at its title bar\'s right end', () => {
+describe('INSPECT-001: every window has "Show specs" at its title bar\'s right end', () => {
   test('at 1440 the CV window, the Terminal and About this site each have one, named for the view and labelled Show specs, outside the content', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     for (const view of VIEWS) {
@@ -91,7 +91,7 @@ describe('007-requirement-inspector-FR-001: every window has "Show specs" at its
   });
 });
 
-describe('007-requirement-inspector-FR-001: every full-screen view has "Specs" at its header\'s right end', () => {
+describe('INSPECT-001: every full-screen view has "Specs" at its header\'s right end', () => {
   test('at 375 the CV, the Terminal and About this site each have one, named for the view and labelled Specs, outside the content', async () => {
     const page = await openShell(SHELL_PAGE.mobile);
     for (const view of VIEWS) {
@@ -101,7 +101,7 @@ describe('007-requirement-inspector-FR-001: every full-screen view has "Specs" a
   });
 });
 
-describe('007-requirement-inspector-FR-001: the focused window\'s menu holds Show specs, after the app\'s own commands', () => {
+describe('INSPECT-001: the focused window\'s menu holds Show specs, after the app\'s own commands', () => {
   test('the CV, Terminal and About menus hold it with no shortcut, About\'s first; choosing it shows the specs', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     const expected: Record<InspectorView, string[]> = {
@@ -128,7 +128,7 @@ describe('007-requirement-inspector-FR-001: the focused window\'s menu holds Sho
   });
 });
 
-describe('007-requirement-inspector-FR-001: one action shows a view\'s specs (SC-002)', () => {
+describe('INSPECT-001: one action shows a view\'s specs', () => {
   for (const shell of ['desktop', 'mobile'] as const) {
     test(`at ${SHELL_PAGE[shell].width}, one ${shell === 'desktop' ? 'click' : 'tap'} on Show specs shows each view's spec view`, async () => {
       const page = await openShell(SHELL_PAGE[shell]);
@@ -145,7 +145,7 @@ describe('007-requirement-inspector-FR-001: one action shows a view\'s specs (SC
   }
 });
 
-describe('007-requirement-inspector-FR-001: a test that covers a view\'s requirement is one action past Show specs (SC-001)', () => {
+describe('INSPECT-001: a test that covers a view\'s requirement is one action past Show specs', () => {
   test('every spec view holds a test link into the repository, reachable from the view', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     for (const view of VIEWS) {

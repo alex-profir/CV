@@ -1,4 +1,4 @@
-// Where focus goes (FR-017, contracts/inspector.md Keyboard and focus):
+// Where focus goes (INSPECT-017, inspector contracts/inspector.md Keyboard and focus):
 // to the spec view's heading on "Show specs", back to "Show specs" on Back,
 // by control or menu, and nowhere else when "What's this?" opens or closes.
 import { describe, expect, test, vi } from 'vitest';
@@ -62,7 +62,7 @@ async function chooseInMenu(page: Page, name: string): Promise<void> {
   await page.locator('#menu-app').getByRole('menuitem', { name, exact: true }).click();
 }
 
-describe('007-requirement-inspector-FR-017: focus moves to the view\'s heading, and back to Show specs', () => {
+describe('INSPECT-017: focus moves to the view\'s heading, and back to Show specs', () => {
   test('desktop CV: by control and by menu, to the heading named Specs for CV, and back to Show specs', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await openView(page, 'cv', 'desktop');

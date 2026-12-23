@@ -1,4 +1,4 @@
-// Settings' sections (012-settings US1, FR-003, design D00): Appearance,
+// Settings' sections (SETTINGS-003): Appearance,
 // Accessibility, Data and About, a sidebar beside the content on desktop and
 // a grouped list with Back on a phone; the controls are exactly the ones the
 // spec lists, none of those it leaves out.
@@ -26,7 +26,7 @@ const CONTROLS = {
   about: [`link ${settingsText.about.openCv}`, `link ${settingsText.about.source}`, expect.stringMatching(/^link v\d+\.\d+\.\d+ · [\da-f]{7} · /)],
 };
 
-describe('012-settings-FR-003: four sections, a sidebar on desktop and a grouped list with Back on a phone, with only the listed controls', () => {
+describe('SETTINGS-003: four sections, a sidebar on desktop and a grouped list with Back on a phone, with only the listed controls', () => {
   test('desktop: the sidebar lists the four in order beside the content, the current one marked, each holding exactly its controls', async () => {
     const page = await openSettingsPage(DESKTOP);
     const nav = page.locator(`${SETTINGS} .settings-nav`);

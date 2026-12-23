@@ -1,5 +1,5 @@
 // The page's structure as assistive technology reads it, from Chromium's
-// accessibility tree (contracts/page.md /cv structure, research R8).
+// accessibility tree (cv-page contracts/page.md /cv structure, cv-page research R8).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -29,7 +29,7 @@ async function fixturePage(cv: Resume, width = 1440) {
 // The dated entries in page order.
 const datedEntries = (cv: Resume) => [...(cv.work ?? []), ...(cv.projects ?? []), ...(cv.education ?? [])];
 
-describe('004-cv-page-FR-011: every date reads as words and carries its machine-readable form', () => {
+describe('PAGE-011: every date reads as words and carries its machine-readable form', () => {
   test("each date line's accessible text is the spoken form, in page order", async () => {
     const page = await realPage();
     const expected = datedEntries(resume)
@@ -63,7 +63,7 @@ describe('004-cv-page-FR-011: every date reads as words and carries its machine-
   });
 });
 
-describe('004-cv-page-FR-023: the page has exactly one main heading, the name or the site heading', () => {
+describe('PAGE-023: the page has exactly one main heading, the name or the site heading', () => {
   test('the real CV has one h1, Alex Profir', async () => {
     const page = await realPage();
     expect((await headingOutline(page)).filter((heading) => heading.level === 1)).toEqual([{ level: 1, name: 'Alex Profir' }]);
@@ -75,8 +75,8 @@ describe('004-cv-page-FR-023: the page has exactly one main heading, the name or
   });
 });
 
-describe('004-cv-page-FR-024: a heading per section and per entry, one level below its parent, with no skipped level', () => {
-  test('the real outline is the name, a section heading each, and an entry heading per work, project and education entry (US1 scenario 6)', async () => {
+describe('PAGE-024: a heading per section and per entry, one level below its parent, with no skipped level', () => {
+  test('the real outline is the name, a section heading each, and an entry heading per work, project and education entry', async () => {
     const page = await realPage();
     const outline = await headingOutline(page);
     const expected = [
@@ -123,14 +123,14 @@ describe('004-cv-page-FR-024: a heading per section and per entry, one level bel
   });
 });
 
-describe('004-cv-page-FR-025 (amended by 011-cv-pdf-FR-006): one main landmark, a named region per section, and the footer outside main', () => {
+describe('PAGE-025 PDF-006: one main landmark, a named region per section, and the footer outside main', () => {
   test('the real page has one main, a region per section named by its heading, and the footer outside main', async () => {
     const page = await realPage();
     expect((await axNodes(page, 'main')).map((node) => node.role)).toEqual(['main']);
     const regions = await axNodes(page, 'main > section');
     expect(regions.map((region) => region.role)).toEqual(Array(6).fill('region'));
     expect(regions.map((region) => region.name)).toEqual(['Experience', 'Skills', 'Projects', 'Education', 'Languages', 'Interests']);
-    // The download row is the one site element inside main (011-cv-pdf-FR-006).
+    // The download row is the one site element inside main (PDF-006).
     expect(await page.locator('main [data-site-element]').evaluateAll((elements) => elements.map((element) => element.className))).toEqual(['contact-row download']);
     expect(await page.locator('main footer').count()).toBe(0);
     expect(await page.locator('body > footer[data-site-element]').count()).toBe(1);
@@ -138,7 +138,7 @@ describe('004-cv-page-FR-025 (amended by 011-cv-pdf-FR-006): one main landmark, 
   });
 });
 
-describe('004-cv-page-FR-026: lists in the CV are marked as lists', () => {
+describe('PAGE-026: lists in the CV are marked as lists', () => {
   test('highlights, keywords, courses, profiles, skills, languages and interests are lists of list items', async () => {
     const page = await fixturePage(fixture('every-field'));
     for (const selector of ['ul.highlights', 'ul.chips', 'ul.profiles', 'ul.skills', 'ul.languages', 'ul.interests', 'ol.timeline']) {
@@ -152,7 +152,7 @@ describe('004-cv-page-FR-026: lists in the CV are marked as lists', () => {
   });
 });
 
-describe('004-cv-page-FR-027: the page declares English', () => {
+describe('PAGE-027: the page declares English', () => {
   test('html has lang="en" on both pages', async () => {
     const { url } = await serveBuilt();
     for (const target of ['/cv', '/missing-page']) {
@@ -162,7 +162,7 @@ describe('004-cv-page-FR-027: the page declares English', () => {
   });
 });
 
-describe('011-cv-pdf-FR-001, 011-cv-pdf-FR-002, 011-cv-pdf-FR-003, 011-cv-pdf-FR-006: the download row', () => {
+describe('PDF-001, PDF-002, PDF-003, PDF-006: the download row', () => {
   test("the server HTML of /cv ends the intro's contact block with a plain download link inside main", async () => {
     const page = await openHtml(fs.readFileSync(path.join(builtSite().dir, 'cv.html'), 'utf8'));
     const row = page.locator('main .intro .contact-block > :last-child');
@@ -181,7 +181,7 @@ describe('011-cv-pdf-FR-001, 011-cv-pdf-FR-002, 011-cv-pdf-FR-003, 011-cv-pdf-FR
   });
 });
 
-describe('011-cv-pdf-FR-003: downloadName', () => {
+describe('PDF-003: downloadName', () => {
   test("a name's words joined by hyphens, before -CV.pdf", () => {
     expect(downloadName('Alex Profir')).toBe('Alex-Profir-CV.pdf');
     expect(downloadName('  Jos\u00e9   Mar\u00eda ')).toBe('Jos\u00e9-Mar\u00eda-CV.pdf');
@@ -200,7 +200,7 @@ describe('011-cv-pdf-FR-003: downloadName', () => {
   });
 });
 
-describe('011-cv-pdf-FR-005: no download in the OS shells', () => {
+describe('PDF-005: no download in the OS shells', () => {
   test("the CV app shows no download link, in the desktop window and the phone's view", async () => {
     const desktop = await openShell({ width: 1440, height: 900 });
     await desktop.locator('#os .window[data-view="cv"] .cv').waitFor();

@@ -1,5 +1,5 @@
-// A run that runs out of memory or stops unexpectedly (research R24, three
-// engines, T024). As amended 2026-10-30, the browser may end the page itself.
+// A run that runs out of memory or stops unexpectedly (playground research R24, three
+// engines). The browser may end the page itself.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { fill, siteText } from '../../src/site-text.ts';
@@ -43,7 +43,7 @@ async function nextRunWorks(page: Page): Promise<void> {
   expect(await page.locator('#os .window[data-view="playground"]').isVisible()).toBe(true);
 }
 
-describe('008-typescript-playground-FR-045: a run out of memory ends with a note, unless the browser ends the page', () => {
+describe('PLAY-045: a run out of memory ends with a note, unless the browser ends the page', () => {
   test('code that grows memory until it fails: the note and a working next run, or the browser crashes the page', async () => {
     const page = await openPlaygroundPage();
     let crashed = false;

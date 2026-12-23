@@ -1,6 +1,6 @@
-// A window's resize handles (005 research R8, FR-061): every edge and
+// A window's resize handles (os-shell research R8, SHELL-061): every edge and
 // corner, for pointers only, so they're hidden from assistive technology;
-// the keyboard resizes through the pad (FR-062). The bottom-right corner
+// the keyboard resizes through the pad (SHELL-062). The bottom-right corner
 // shows a grip. A drag keeps the opposite edge where it is, and os-core
 // stops it at the minimum size and the desktop area's edges.
 import { useRef } from 'react';
@@ -50,7 +50,7 @@ export function ResizeHandles({ window, dispatch }: { window: WindowState; dispa
   };
 
   return (
-    <div className="resize-handles" aria-hidden="true" data-req="005-os-shell-FR-061">
+    <div className="resize-handles" aria-hidden="true" data-req="SHELL-061">
       {EDGES.map((edge) => (
         <div
           key={edge}

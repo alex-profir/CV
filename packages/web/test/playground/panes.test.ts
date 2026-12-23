@@ -1,4 +1,4 @@
-// The panes beside the editor (spec US1): four tabs in the design's order,
+// The panes beside the editor: four tabs in the design's order,
 // the JavaScript and the declarations TypeScript gives for the current
 // options, read only and copyable, the errors with their places, and the
 // sentences shown in place of output that isn't produced.
@@ -29,7 +29,7 @@ async function setOption(page: Page, name: string, on: boolean): Promise<void> {
   await waitChecked(page);
 }
 
-describe('008-typescript-playground-FR-020: four panes beside the editor, Errors and Logs naming their counts', () => {
+describe('PLAY-020: four panes beside the editor, Errors and Logs naming their counts', () => {
   test("the tabs read JavaScript, Declarations, Errors and Logs, with JavaScript open first", async () => {
     const page = await openPlaygroundPage();
     await ready(page, 'const n: number = "one";');
@@ -53,7 +53,7 @@ describe('008-typescript-playground-FR-020: four panes beside the editor, Errors
   });
 });
 
-describe('008-typescript-playground-FR-021: the JavaScript and Declarations panes show what TypeScript produces, read only and copyable', () => {
+describe('PLAY-021: the JavaScript and Declarations panes show what TypeScript produces, read only and copyable', () => {
   test('both equal the emit for the code with the current options, and follow a change', async () => {
     const page = await openPlaygroundPage();
     await ready(page, CODE);
@@ -90,7 +90,7 @@ describe('008-typescript-playground-FR-021: the JavaScript and Declarations pane
   });
 });
 
-describe('008-typescript-playground-FR-022: the Errors pane lists each error with its place, message and number', () => {
+describe('PLAY-022: the Errors pane lists each error with its place, message and number', () => {
   test('opened before the first check has answered, the pane shows and the Playground stays', async () => {
     const page = await freshProfile();
     // The first check stays out, so the gap can't close first.
@@ -131,7 +131,7 @@ describe('008-typescript-playground-FR-022: the Errors pane lists each error wit
   });
 });
 
-describe('008-typescript-playground-FR-023: a pane with no output says why', () => {
+describe('PLAY-023: a pane with no output says why', () => {
   test("with declaration off, the Declarations pane gives the design's sentence", async () => {
     const page = await openPlaygroundPage();
     await ready(page, CODE);

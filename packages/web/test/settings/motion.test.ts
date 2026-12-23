@@ -1,4 +1,4 @@
-// Motion (012-settings US3, FR-050, 005 FR-046) on the real build: Always
+// Motion (SETTINGS-050, SHELL-046) on the real build: Always
 // reduce gives the shells what the system's request gives them, a window
 // that only fades, and when the system asks, Motion reads "Reduced by your
 // system" and can't be set to allow more.
@@ -30,7 +30,7 @@ async function openingMoves(page: Page): Promise<string[]> {
   return page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves].sort());
 }
 
-describe('012-settings-FR-050: Always reduce does what the system’s request does; the system’s request can’t be overruled', () => {
+describe('SETTINGS-050: Always reduce does what the system’s request does; the system’s request can’t be overruled', () => {
   test('a window opens with a fade and a scale normally, with only a fade under Always reduce and under the system’s request', async () => {
     expect(await openingMoves(await openShell(DESKTOP))).toEqual(['opacity', 'scale']);
     expect(await openingMoves(await openShell(seededSettings(DESKTOP, record({ motion: 'reduce' }))))).toEqual(['opacity']);

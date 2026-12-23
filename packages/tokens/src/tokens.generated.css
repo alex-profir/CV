@@ -131,7 +131,6 @@
   --token-color-shell-text: #ececf2;
   --token-color-shell-text-secondary: #a3a3b0;
   --token-color-shell-text-soft: #c9cad6;
-  --token-color-status-approved: #5eead4;
   --token-color-status-draft: #fcd34d;
   --token-color-surface: #f4f4ef;
   --token-color-surface-raised: #ffffff;
@@ -305,7 +304,6 @@
   --token-size-settings-window-height: 620px;
   --token-size-settings-window-width: 760px;
   --token-size-spec-bar-touch: 48px;
-  --token-size-spec-id-column: 64px;
   --token-size-spec-measure: 760px;
   --token-size-target: 24px;
   --token-size-terminal-blur: 32px;

@@ -1,21 +1,21 @@
-// `npm run build` (004 research R2, contracts/site.md Output layout):
+// `npm run build` (cv-page research R2, cv-page contracts/site.md Output layout):
 //
 //   1. a Vite client build of the assets into `<out>/site/assets/`, the
 //      shell worker and its license file included;
 //   2. a Vite SSR build of `src/render.tsx` into a temporary directory;
 //   3. the requirement data, `<out>/site/assets/requirements-<hash>.json`
-//      (007 contracts/requirement-data.md), then each route rendered to
+//      (inspector contracts/requirement-data.md), then each route rendered to
 //      `<out>/site/<file>`, with asset links from Vite's manifest;
 //   4. the CV's PDF, `<out>/site/cv.pdf`: /cv, served from `<out>/site/`,
-//      printed by Playwright's Chromium (011 contracts/pdf.md), then
-//      `robots.txt` and `sitemap.xml` when the site has an origin (004 FR-060);
+//      printed by Playwright's Chromium (cv-pdf contracts/pdf.md), then
+//      `robots.txt` and `sitemap.xml` when the site has an origin (PAGE-060);
 //   5. the service worker, `<out>/site/sw.js`, with its precache list,
 //      version and route table;
 //   6. `<out>/site-manifest.json`: the routes and every served file.
 //
 // Before step 1, the fonts are checked against the font tokens
-// (contracts/fonts.md), and the Playground's engine is built into a
-// temporary directory (008 contracts/site.md step 2), then moved to
+// (cv-page contracts/fonts.md), and the Playground's engine is built into a
+// temporary directory (playground contracts/site.md step 2), then moved to
 // `<out>/site/playground/<engine-hash>/` after the client build.
 //
 // `--out <dir>` (default `packages/web/dist`) lets tests build into a
@@ -67,60 +67,59 @@ const STYLE_ENTRY = 'src/styles/global.css';
 const REGISTER_ENTRY = 'src/client/register-sw.ts';
 
 // The client build's entry for the shell: its one script and style sheet
-// (005 research R14).
+// (os-shell research R14).
 const SHELL_ENTRY = 'src/client/os.tsx';
 
 const SSR_ENTRY = 'src/render.tsx';
 
 // The os script's gzipped size, not counting the CV's text, may grow by at
-// most 5% with the shell (006 SC-013, amended 2026-11-03): 147,027 bytes at
-// `gzip -9` without the CV's text, measured on `main` at 004e55e with 009's
-// programs, plus 5%. Earlier bases counted the CV: 142,646 with 008's
-// Playground interface (afe2bc2), 113,581 on `main` at a3f9532 with 007's
-// inspector, and T127's 108,962 on the `main` it branched from. Raised once by
-// 010-files-app (spec Session 2026-12-10: up to 1,024 bytes more for the
-// shell's windows by id): 154,573 measured after T109, at 1,024 over the old
-// 154,378, which is less than the 5% margin the last raise used and leaves
-// room for the Playground's file windows still to come (T115). Raised again
-// by spec Session 2026-12-14 for the file windows: 156,091 measured after
-// T117, plus the last raise's 5% margin, is past the session's cap, so the
-// budget is the cap, 156,426. Re-based by spec Session 2026-12-15 with the
+// most 5% with the shell (TERM-070): 147,027 bytes at
+// `gzip -9` without the CV's text, measured on `main` at 004e55e with the Terminal's
+// programs, plus 5%. Earlier bases counted the CV: 142,646 with the
+// Playground (afe2bc2), 113,581 on `main` at a3f9532 with the inspector,
+// and 108,962 before it. Raised once by Files on 2026-12-10 (up to 1,024
+// bytes more for the shell's windows by id): 154,573 measured with them, at
+// 1,024 over the old 154,378, which is less than the 5% margin the last raise used and leaves
+// room for the Playground's file windows still to come. Raised again
+// on 2026-12-14 for the file windows: 156,091 measured with them, plus
+// the last raise's 5% margin, is past the cap agreed then, so the
+// budget is the cap, 156,426. Re-based on 2026-12-15 with the
 // measure itself: osScriptSize now cuts the CV's literal out instead of
 // subtracting its gzip, which put fixture CVs up to 56 bytes over the cap while
 // the real CV was 172 under. 156,477 measured on the real CV at da2783a, plus
-// the same 172 bytes of headroom, is 156,649. T118's Reset in a file's window
+// the same 172 bytes of headroom, is 156,649. Reset in a file's window
 // took 75 of it: 156,552 measured, 97 bytes left. The shell's twelve-apps grid
-// test (005 FR-045) builds eight more apps and measures 156,666, so the budget
+// test (SHELL-045) builds eight more apps and measures 156,666, so the budget
 // is 156,700, 51 over the 156,649 the owner's headroom gave. Raised by
-// 012-settings (spec Session 2026-12-15: up to 2,048 bytes more, to at most
+// Settings (on 2026-12-15, up to 2,048 bytes more, to at most
 // 158,748, for Settings' declaration, icon, loader and menu item, the
 // wallpaper's host and starter, `reducedMotion()` and their words): 157,848
-// measured after US1 (Settings' declaration, icon, loader, menu item, the tab
-// listener and `data-ready`), and 158,291 with US2's wallpaper hosts and
+// measured with Settings' declaration, icon, loader, menu item, the tab
+// listener and `data-ready`, and 158,291 with the wallpaper's hosts and
 // starter, plus the same 172 bytes of headroom, is 158,463, under the cap.
-// The balls' halt (T106: the starter waits for it, writes where they stopped
+// The balls' halt (the starter waits for it, writes where they stopped
 // and starts from there) measures 158,457, plus the same 172 is 158,629,
-// under the cap. Raised by 012-settings' seamless reload (spec Session
-// 2026-12-15: at most 160,796, for the `cv-session` record, the kept balls,
+// under the cap. Raised by Settings' seamless reload (on
+// 2026-12-15, at most 160,796, for the `cv-session` record, the kept balls,
 // the restore and its hold-back, and Data's kept-layout row): 159,590 measured
-// after T115, plus the same 172 bytes of headroom, is 159,762, under the cap;
-// the twelve-apps grid test builds 159,630. T121's adapter asked for once,
-// whatever the switch, measures 159,616, under it. The owner's review (Phase
-// 13: Data's two rows gone, the wallpaper held still rather than swapped)
-// measures 159,612, under it. T137's phone title bar, which puts the app's
+// with it, plus the same 172 bytes of headroom, is 159,762, under the cap;
+// the twelve-apps grid test builds 159,630. The GPU adapter asked for once,
+// whatever the switch, measures 159,616, under it. The owner's review
+// (Data's two rows gone, the wallpaper held still rather than swapped)
+// measures 159,612, under it. The phone's title bar, which puts the app's
 // name on a second row when Home, the name and Specs can't share a line,
 // measures 159,746 (the twelve-apps grid build 159,783), plus the same 172
 // bytes of headroom, is 159,918, under the cap. The dock's liquid glass
-// (012-settings FR-083, T139: the lens's map drawn at the dock's size and its
+// (SETTINGS-083: the lens's map drawn at the dock's size and its
 // colour fringe, under the same cap) measures 160,178, plus the same 172 is
 // 160,350.
 export const OS_BUDGET = 160_350;
 
-// The os script's gzipped size without the CV's text (SC-013, amended 2026-12-15
-// by 010-files-app): the script at `gzip -9` with the CV's object literal cut
+// The os script's gzipped size without the CV's text (TERM-070):
+// the script at `gzip -9` with the CV's object literal cut
 // out and replaced by `{}`, so a longer, shorter or odder CV never moves the
-// measure. (Subtracting the CV's own gzipped JSON, as 006's amendment of
-// 2026-11-03 did, moved it by up to 100 bytes between CVs: gzip sizes don't
+// measure. (Subtracting the CV's own gzipped JSON, as was done before
+// 2026-12-15, moved it by up to 100 bytes between CVs: gzip sizes don't
 // add.) The CV is the one object literal in the script whose `basics` is an
 // object (the one section every CV holds; `$schema` is optional); any other
 // count fails, so a bundler change can't make the measure silently count the CV.
@@ -146,28 +145,28 @@ export function osScriptSize(script: string | Buffer): number {
 
 // The shell worker's file, and the words only the worker's code holds
 // (no-network.ts, no-zlib.ts): the os script holding them has the shell
-// in it (006 research R34).
+// in it (terminal research R34).
 const WORKER_SCRIPT = /^shell-[\w-]+\.js$/;
 const SHELL_MARK = "is not available in the Terminal's shell";
 
-// The program bundle (009 research R13): the page's host, the bootstrap, the
+// The program bundle (terminal-node research R13): the page's host, the bootstrap, the
 // policy and the runtime's text, opened by the `os` script at a first program.
 const PROGRAM_ENTRY = path.join(WEB_ROOT, 'src/apps/terminal/program/entry.ts');
 const PROGRAM_SCRIPT = /^program-[\w-]+\.js$/;
 
-// Files' bundle (010-files-app research R1, contracts/site.md): one ES module
+// Files' bundle (files research R1, files contracts/site.md): one ES module
 // file and its style sheet, its React imports resolved to the shim the loader
 // fills from the os script's React, so it carries no React of its own.
 const FILES_ENTRY = path.join(WEB_ROOT, 'src/apps/files/bundle.tsx');
-// The Playground's Open and Save As (research R2), built the same way.
+// The Playground's Open and Save As (files research R2), built the same way.
 const PICKER_ENTRY = path.join(WEB_ROOT, 'src/apps/files/picker.tsx');
 const HOST_REACT = path.join(WEB_ROOT, 'src/apps/files/host-react.ts');
-// Settings' window (012-settings research R1), built as Files' is.
+// Settings' window (settings research R1), built as Files' is.
 const SETTINGS_ENTRY = path.join(WEB_ROOT, 'src/apps/settings/bundle.tsx');
-// The moving wallpaper (012-settings research R1, R10): one ES module file,
+// The moving wallpaper (settings research R1, R10): one ES module file,
 // no style sheet, its shader through vgpu's WGSL loader, at most
 // WALLPAPER_BUDGET bytes gzipped (raised from 40 KB by the owner on
-// 2026-12-15 after T001 measured vgpu at 53.4 KB), and none of the packages
+// 2026-12-15, with vgpu measured at 53.4 KB), and none of the packages
 // vgpu depends on for Node only.
 const WALLPAPER_ENTRY = path.join(WEB_ROOT, 'src/wallpaper/bundle.ts');
 export const WALLPAPER_BUDGET = 60_000;
@@ -191,15 +190,15 @@ const CONTENT_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
   '.txt': 'text/plain',
-  // The sitemap (004 FR-060).
+  // The sitemap (PAGE-060).
   '.xml': 'application/xml',
-  // The CV as a file (011 research R8).
+  // The CV as a file (cv-pdf research R8).
   '.pdf': 'application/pdf',
-  // The Playground editor's icon font, loaded only with the engine (008 R22).
+  // The Playground editor's icon font, loaded only with the engine (the Playground R22).
   '.ttf': 'font/ttf',
 };
 
-// The Playground's engine (008 research R3, contracts/engine.md): its entry,
+// The Playground's engine (playground research R3, playground contracts/engine.md): its entry,
 // the contract version it implements, and the bundled TypeScript's version.
 const ENGINE_ENTRY = path.join(WEB_ROOT, 'src/apps/playground/engine/engine.ts');
 export const ENGINE_API = 3;
@@ -246,7 +245,7 @@ const HASHED_NAMES = { entryFileNames: '[name]-[hash].js', chunkFileNames: '[nam
 
 // Monaco's TypeScript language features make their worker themselves when
 // no `MonacoEnvironment.getWorker` is set. The engine sets one, which returns
-// our worker (research R6), so that fallback never runs; it is removed so
+// our worker (playground research R6), so that fallback never runs; it is removed so
 // the build doesn't bundle a second TypeScript worker the engine never uses.
 const MONACO_WORKER_MANAGER = /monaco-editor\/esm\/vs\/languages\/features\/typescript\/workerManager\.js$/;
 const MONACO_OWN_WORKER = /createWorker: \(\) => new Worker\(new URL\('ts\.worker\.js', import\.meta\.url\), \{ type: "module" \}\),/;
@@ -263,7 +262,7 @@ function withoutMonacoOwnWorker(): Plugin {
   };
 }
 
-// The engine's own build (research R3): an ES module entry whose exports are
+// The engine's own build (playground research R3): an ES module entry whose exports are
 // kept, in one script with one style sheet, its workers through `?worker` as
 // classic scripts, its styles through Lightning CSS as the site's are.
 function engineConfig(outDir: string, runner: RunnerScripts): UserConfig & { configFile: false } {
@@ -295,7 +294,7 @@ function engineConfig(outDir: string, runner: RunnerScripts): UserConfig & { con
 type BuiltEngine = { dir: string; files: string[]; entry: string; style: string };
 
 // Step 2: the engine, built into a temporary directory, with the runner's
-// scripts bundled first (008 contracts/runner.md The frame).
+// scripts bundled first (playground contracts/runner.md The frame).
 async function buildEngine(): Promise<BuiltEngine> {
   const runner = await bundleRunner();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-engine-'));
@@ -312,8 +311,8 @@ async function buildEngine(): Promise<BuiltEngine> {
   return { dir, files: listFiles(dir), entry: entry.file, style };
 }
 
-// Monaco's style sheet under the rules every built style sheet keeps (004
-// FR-012, 005's layout rules): no `order` and no reversed flex direction,
+// Monaco's style sheet under the rules every built style sheet keeps (
+// PAGE-027, the shell's layout rules): no `order` and no reversed flex direction,
 // which would show boxes out of their reading order (they place the fixes
 // menu's details and toggles and a hover's actions, which then follow the
 // DOM), and the icon font shown with `swap`.
@@ -325,13 +324,13 @@ export function withSiteStyleRules(css: string): string {
 }
 
 // The style sheet's `url(./file)` as a path on the site, as every built
-// address is (004 FR-010).
+// address is (PAGE-010).
 function withSitePaths(css: string, folder: string): string {
   return css.replace(/url\(\s*(["']?)\.\/([^)"']+)\1\s*\)/g, (_, quote: string, file: string) => `url(${quote}${folder}/${file}${quote})`);
 }
 
 // Moves the built engine to `<siteDir>/playground/<engine-hash>/` with its
-// `files.json` (data-model.md EngineManifest). The hash is over every
+// `files.json` (cv-page data-model.md EngineManifest). The hash is over every
 // file's name and content, so a new engine is a new folder.
 function placeEngine(engine: BuiltEngine, siteDir: string): EngineAssets {
   for (const file of engine.files) if (CONTENT_TYPES[path.extname(file)] === undefined) throw new Error(`no content type for the engine's ${file}`);
@@ -355,7 +354,7 @@ type BuiltProgram = { code: string; licenses: string };
 
 // The program bundle, before the client build empties the site: one ES module
 // file, its runtime and bootstrap as text, with the licenses of what the runtime
-// bundles (009 research R13). Written by `placeProgram` after the client build.
+// bundles (terminal-node research R13). Written by `placeProgram` after the client build.
 async function buildProgram(): Promise<BuiltProgram> {
   const { scripts, modules } = await bundleProgram();
   const result = await build({
@@ -379,7 +378,7 @@ async function buildProgram(): Promise<BuiltProgram> {
   return { code: chunks[0]!.code!, licenses: licensesText(packageDirs(modules)) };
 }
 
-// `assets/program-<hash>.js` and its license file, named in its first line (T011).
+// `assets/program-<hash>.js` and its license file, named in its first line.
 function placeProgram(program: BuiltProgram, siteDir: string): string {
   const licenses = `assets/program-licenses-${sha256(program.licenses).slice(0, 8)}.txt`;
   const code = `/*! A program's host and runtime. The licenses of what it bundles: /${licenses} */\n${program.code}`;
@@ -389,12 +388,12 @@ function placeProgram(program: BuiltProgram, siteDir: string): string {
   return `/${file}`;
 }
 
-// The settings' inline script (012-settings research R3, contracts/keeping.md):
+// The settings' inline script (settings research R3, settings contracts/keeping.md):
 // core.ts and boot.ts as one classic script, placed in the root page's <head>
 // after the `data-shell` script, at most BOOT_BUDGET bytes. 1,200 is the
-// seamless reload's cap (spec Session 2026-12-15), raised from 600 for the
-// kept balls' glow places and the `data-restoring` mark: 1,176 measured after
-// T115, 24 under it, so the budget stays the cap.
+// seamless reload's cap, raised from 600 for the
+// kept balls' glow places and the `data-restoring` mark: 1,176 measured
+// with them, 24 under it, so the budget stays the cap.
 const BOOT_ENTRY = path.join(WEB_ROOT, 'src/settings/boot.ts');
 export const BOOT_BUDGET = 1_200;
 
@@ -433,7 +432,7 @@ function hostReact(): Plugin {
 
 type BuiltBundle = { code: string; css: string };
 
-// A bundle loaded on first use (010-files-app research R1, R2), before the
+// A bundle loaded on first use (files research R1, R2), before the
 // client build empties the site: one ES module file with no import and no
 // React code of its own, and one style sheet.
 async function buildBundle(name: 'files' | 'picker' | 'settings', entry: string): Promise<BuiltBundle> {
@@ -531,7 +530,7 @@ function ssrConfig(ssrDir: string): UserConfig {
 }
 
 // The page's asset links, from Vite's manifest: the style sheet, and the
-// `latin` file of each family to preload (research R5). The manifest lists
+// `latin` file of each family to preload (cv-page research R5). The manifest lists
 // every font file the style sheet refers to, by its source path. The
 // registration script is the page's only script.
 function pageAssets(manifest: Manifest): PageAssets {
@@ -549,10 +548,10 @@ function pageAssets(manifest: Manifest): PageAssets {
   return { css, scripts: [`/${register.file}`], preloadFonts };
 }
 
-// The root page's asset links (005 contracts/site.md): the shell's style
+// The root page's asset links (os-shell contracts/site.md): the shell's style
 // sheet and its one script, then the registration script, and the same
 // font preloads as /cv. The shell's script must be one file: a chunk loaded
-// later could be gone from the cache after an update (FR-053).
+// later could be gone from the cache after an update (SHELL-053).
 function shellAssets(manifest: Manifest, page: PageAssets): PageAssets {
   const entry = manifest[SHELL_ENTRY];
   if (entry === undefined) throw new Error(`Vite's manifest has no entry for ${SHELL_ENTRY}`);
@@ -571,7 +570,7 @@ function importsOf(file: string, code: string): number {
 // The import declarations of a script in `assets`.
 const staticImports = (file: string, assets: string): number => parseSync(file, fs.readFileSync(path.join(assets, file), 'utf8'), { sourceType: 'module' }).module.staticImports.length;
 
-// The scripts the client build wrote (006 research R34, contracts/site.md):
+// The scripts the client build wrote (terminal research R34, terminal contracts/site.md):
 // the `os` script, one file with no import, that holds no part of the shell
 // and is within its gzip budget; and exactly one worker script, one file
 // with no import.
@@ -592,11 +591,11 @@ function checkScripts(siteDir: string, manifest: Manifest): void {
   const os = fs.readFileSync(path.join(siteDir, entry.file), 'utf8');
   if (os.includes(SHELL_MARK) || (entry.dynamicImports ?? []).length > 0) throw new Error('the os script loads the shell');
   const size = osScriptSize(os);
-  if (size > OS_BUDGET) throw new Error(`the os script is ${size} bytes gzipped without the CV's text, over its budget of ${OS_BUDGET} bytes (SC-013)`);
+  if (size > OS_BUDGET) throw new Error(`the os script is ${size} bytes gzipped without the CV's text, over its budget of ${OS_BUDGET} bytes (TERM-070)`);
 }
 
 // The root page holds what the shell needs before and without its script
-// (contracts/site.md step 4).
+// (cv-page contracts/site.md step 4).
 function checkShellPage(html: string, boot: string): void {
   if (!/<head><script>[^<]*data-shell/.test(html)) throw new Error('index.html lacks the inline shell script');
   if (!html.includes(`${boot}</script>`)) throw new Error("index.html lacks the settings' inline script");
@@ -613,10 +612,10 @@ function listFiles(dir: string, base = dir): string[] {
 
 const sha256 = (data: string | Buffer) => crypto.createHash('sha256').update(data).digest('hex');
 
-// Writes the requirement data as a hashed asset (007 research R9) and gives
+// Writes the requirement data as a hashed asset (inspector research R9) and gives
 // its served path. It is a built file like any other, so the site manifest
 // and the service worker's precache list it.
-// Every listed spec's text as one hashed asset (010-files-app research R10),
+// Every listed spec's text as one hashed asset (files research R10),
 // fetched by Files the first time a spec opens, and precached like the rest.
 function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>): string {
   const text = JSON.stringify(texts);
@@ -625,7 +624,7 @@ function writeSpecText(siteDir: string, texts: Readonly<Record<string, string>>)
   return `/${file}`;
 }
 
-// The build the site is running, for Settings' About (012-settings FR-004):
+// The build the site is running, for Settings' About (SETTINGS-004):
 // the release in the root package.json, the commit and its day.
 function buildStamp(): string {
   const { version } = JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, 'package.json'), 'utf8')) as { version: string };
@@ -671,7 +670,7 @@ function stripTypes(source: string): string {
   }
 }
 
-// Writes `<siteDir>/sw.js` (research R4): the worker's code with its types
+// Writes `<siteDir>/sw.js` (cv-page research R4): the worker's code with its types
 // stripped, after the constants it reads. The precache list is every other
 // served file but the Playground's engine. The version is a hash over those files and the worker's
 // code, so a change to either gives the worker a new cache. Call it after
@@ -679,7 +678,7 @@ function stripTypes(source: string): string {
 // `sw.js` too.
 export function writeServiceWorker(siteDir: string): void {
   const workerPath = `/${WORKER_FILE}`;
-  // The Playground's engine is never precached (008 FR-009, research R4).
+  // The Playground's engine is never precached (PLAY-009, playground research R4).
   const files = servedFiles(siteDir).filter((file) => file.path !== workerPath && !file.path.startsWith(`/${ENGINE_DIR}/`));
   const code = stripTypes(fs.readFileSync(WORKER_SOURCE, 'utf8'));
   const version = sha256(`${filesDigest(files)}${code}`).slice(0, 16);
@@ -691,7 +690,7 @@ export function writeServiceWorker(siteDir: string): void {
   fs.writeFileSync(path.join(siteDir, WORKER_FILE), `${header}\n${code}`);
 }
 
-// Every breakpoint in a query was replaced by its condition (005 research
+// Every breakpoint in a query was replaced by its condition (os-shell research
 // R5): a browser would ignore a container or media query that still names
 // one. The token output's custom properties of the same name are values,
 // not queries, and stay.
@@ -710,17 +709,17 @@ export async function buildSite(out: string): Promise<SiteManifest> {
 
   // 0. The fonts match the font tokens, and every listed file exists.
   checkFonts();
-  // The presets' CSS is the token output's (012-settings research R4).
+  // The presets' CSS is the token output's (settings research R4).
   if (!paletteCssCurrent()) throw new Error(`${path.relative(REPOSITORY_ROOT, PALETTE_CSS_FILE)} is not the token output's: run node packages/web/scripts/palette-css.ts`);
   // The Terminal's spec list, read before both builds so an empty one fails
-  // with its own message (006 contracts/site.md), and every listed spec's
-  // text (010-files-app FR-014).
+  // with its own message (terminal contracts/site.md), and every listed spec's
+  // text (FILES-014).
   checkSpecList();
   const specTexts = checkSpecTexts();
 
   // The Playground's engine, before the client build empties the site.
   const engine = await buildEngine();
-  // The settings' inline script (012-settings research R3).
+  // The settings' inline script (settings research R3).
   const boot = await bundleBoot();
 
   // 1. Client build.
@@ -782,13 +781,13 @@ export async function buildSite(out: string): Promise<SiteManifest> {
   }
 
   // 4. The CV's PDF, from the /cv just written, before the worker so its
-  // precache and version cover it (011 research R2).
-  // The author is the CV document's name, when it has one (FR-014).
+  // precache and version cover it (cv-pdf research R2).
+  // The author is the CV document's name, when it has one (PDF-014).
   const name = resume.basics?.name;
   await writeCvPdf(siteDir, name !== undefined && name !== '' ? name : undefined);
 
   // 4b. robots.txt and the sitemap, when the site has a public address
-  // (004 FR-060). Before the worker, like every other served file.
+  // (PAGE-060). Before the worker, like every other served file.
   if (siteData.origin !== undefined) {
     fs.writeFileSync(path.join(siteDir, ROBOTS.file), robotsText(siteData.origin));
     fs.writeFileSync(path.join(siteDir, SITEMAP.file), sitemapXml(siteData.origin, ROUTES));
@@ -808,7 +807,7 @@ async function main(): Promise<void> {
     const { values } = parseArgs({ options: { out: { type: 'string' } }, strict: true, allowPositionals: false });
     // Always a production build, React's and the JSX transform's included,
     // even when the caller's environment says otherwise (a test runner sets
-    // NODE_ENV=test), so every build ships the same script (005 research
+    // NODE_ENV=test), so every build ships the same script (os-shell research
     // R18).
     process.env.NODE_ENV = 'production';
     await buildSite(path.resolve(values.out ?? DEFAULT_OUT));

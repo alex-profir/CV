@@ -1,4 +1,4 @@
-// Select all in the Terminal (006 FR-075, research R37): Cmd+A on macOS and
+// Select all in the Terminal (TERM-075, terminal research R37): Cmd+A on macOS and
 // Ctrl+A elsewhere select the Terminal's text and nothing else on the page,
 // a copy of it is the text as shown, and the next letter typed clears the
 // selection and goes into the command line.
@@ -25,7 +25,7 @@ const selection = (page: Page) =>
 describe.each([
   ['macOS', 'Meta+A'],
   ['Windows', 'Control+A'],
-] as const)('006-terminal-FR-075: select all on %s (%s)', (platform, keys) => {
+] as const)('TERM-075: select all on %s (%s)', (platform, keys) => {
   async function ready(): Promise<Page> {
     const page = await openShell({ ...SHELL_PAGE.desktop, platform });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

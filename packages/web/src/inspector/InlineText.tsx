@@ -1,4 +1,4 @@
-// A requirement's text, from its Inline tree (007 research R7): every part
+// A requirement's text, from its Inline tree (inspector research R7): every part
 // is a React element or text child, and no markup is ever parsed from the
 // data. A link's address is the http or https one the data holds; files
 // and references lead into the repository at the built commit, and stay
@@ -6,7 +6,6 @@
 import type { ReactNode } from 'react';
 import type { Inline } from '../../scripts/requirements/index.ts';
 import { fileUrl, specFile } from '../format/repository.ts';
-import { fill, siteText } from '../site-text.ts';
 
 export type InlineLinks = { repository: string | undefined; commit: string };
 
@@ -39,17 +38,14 @@ function render(nodes: readonly Inline[], links: InlineLinks): ReactNode[] {
         ) : (
           <span key={index}>{render(node.children, links)}</span>
         );
-      case 'ref': {
-        if (!linked) return node.text;
-        const fullId = `${node.feature}-${node.id}`;
-        // The full ID for assistive technology, when the text has the short one.
-        const label = node.text.includes(fullId) ? undefined : fill(siteText.inspector.refName, { text: node.text, id: fullId });
-        return (
-          <a key={index} href={fileUrl(repository, commit, specFile(node.feature), node.line)} aria-label={label}>
-            {node.text}
+      case 'ref':
+        return linked ? (
+          <a key={index} href={fileUrl(repository, commit, specFile(node.area), node.line)}>
+            {node.id}
           </a>
+        ) : (
+          node.id
         );
-      }
     }
   });
 }

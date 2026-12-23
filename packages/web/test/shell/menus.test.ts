@@ -1,4 +1,4 @@
-// The menu bar and its menus (FR-013 to FR-015).
+// The menu bar and its menus (SHELL-013 to SHELL-015).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { resume, siteData } from '@cv/content';
@@ -16,7 +16,7 @@ async function openAbout(page: Page): Promise<void> {
   await page.getByRole('menuitem', { name: 'About this site' }).click();
 }
 
-describe('005-os-shell-FR-013: the menu bar holds the site menu, the focused window and Window', () => {
+describe('SHELL-013: the menu bar holds the site menu, the focused window and Window', () => {
   test("it shows the site menu, the focused window's name and Window; with none focused, the site name", async () => {
     const page = await openShell({ width: 1440, height: 900 });
     expect(await page.locator('#os .menu-bar').getAttribute('role')).toBe('menubar');
@@ -30,7 +30,7 @@ describe('005-os-shell-FR-013: the menu bar holds the site menu, the focused win
     expect(await name.getAttribute('aria-disabled')).toBe('true');
   });
 
-  test('the site menu holds About this site, Settings (012), the CV as a page and the repository', async () => {
+  test('the site menu holds About this site, Settings (Settings), the CV as a page and the repository', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await page.click('#menu-title-site');
     expect(await items(page, 'site')).toEqual(['About this site', 'Settings…', 'Open the CV as a page', 'Source code on GitHub']);
@@ -38,7 +38,7 @@ describe('005-os-shell-FR-013: the menu bar holds the site menu, the focused win
   });
 });
 
-describe('005-os-shell-FR-014: the Window menu lists the open windows, and the focused window has its own menu', () => {
+describe('SHELL-014: the Window menu lists the open windows, and the focused window has its own menu', () => {
   test('every open window, the focused one checked and a minimized one noted; choosing one brings it back, in front', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await openAbout(page);
@@ -57,14 +57,14 @@ describe('005-os-shell-FR-014: the Window menu lists the open windows, and the f
   test("the focused window's menu holds its commands, Close among them", async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await page.click('#menu-title-app');
-    // 007 adds Show specs after the app's own commands (007 contracts/shell.md).
+    // the inspector adds Show specs after the app's own commands (inspector contracts/shell.md).
     expect(await items(page, 'app')).toEqual(['Open the CV as a page', 'Show specs', 'Move…', 'Resize…', 'Minimize', 'Maximize', 'Close']);
     await page.getByRole('menuitem', { name: 'Close' }).click();
     await expect.poll(() => page.locator('#os .window').count()).toBe(0);
   });
 });
 
-describe('005-os-shell-FR-015: a menu opens on its title and closes when done with', () => {
+describe('SHELL-015: a menu opens on its title and closes when done with', () => {
   test('it closes on choosing an item, on Escape back to its title, on a click outside and when focus leaves', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await page.click('#menu-title-window');
@@ -93,7 +93,7 @@ describe('005-os-shell-FR-015: a menu opens on its title and closes when done wi
   });
 });
 
-describe('005-os-shell-FR-029: menu commands show their shortcut and expose it', () => {
+describe('SHELL-029: menu commands show their shortcut and expose it', () => {
   // The focused window's menu and the Window menu: [label, shortcut] per command.
   const commands = (page: Page, menu: string) =>
     page.locator(`#menu-${menu} [role^="menuitem"]`).evaluateAll((list) =>
@@ -129,7 +129,7 @@ describe('005-os-shell-FR-029: menu commands show their shortcut and expose it',
   });
 });
 
-describe('005-os-shell-FR-063 005-os-shell-FR-065 008-typescript-playground-FR-086: the window menu minimizes and maximizes, with no key', () => {
+describe('SHELL-063 SHELL-065: the window menu minimizes and maximizes, with no key', () => {
   const entry = (page: Page, name: string) => page.locator('#menu-app [role="menuitem"]').filter({ has: page.locator('.label', { hasText: new RegExp(`^${name}$`) }) });
 
   test('Minimize and Maximize show no key and no aria-keyshortcuts, and both work', async () => {

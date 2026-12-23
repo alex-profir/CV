@@ -1,4 +1,4 @@
-// A program split across files (009 FR-014, research R3, R4), compared with the real
+// A program split across files (NODE-014, terminal-node research R3, R4), compared with the real
 // Node where it can run the same files.
 import { describe, expect, test } from 'vitest';
 import { comparable, HOME, runProgram, script, underNode , request} from './helpers/harness.ts';
@@ -12,7 +12,7 @@ const same = async (name: string, files: Record<string, string>) => {
   return here;
 };
 
-describe('009-terminal-node-FR-014: other files load by relative path', () => {
+describe('NODE-014: other files load by relative path', () => {
   test('relative `require`, with and without the extension, a folder and JSON', () =>
     same('main.js', {
       'main.js': "console.log(require('./a'), require('./a.js') === require('./a'), require('./lib'), require('./data.json'), require('./lib/deep/b.js'), require.main === module);\n",
@@ -87,7 +87,7 @@ describe('009-terminal-node-FR-014: other files load by relative path', () => {
   });
 });
 
-describe('009-terminal-node-FR-011: an imported namespace prints as Node prints it', () => {
+describe('NODE-011: an imported namespace prints as Node prints it', () => {
   test('its values, with what it is', async () => {
     const files = { 'a.mjs': 'export const a = 1;\nexport const b = { c: [1, 2] };\n', 'main.mjs': "import * as m from './a.mjs';\nconsole.log(m);\n" };
     const run = await runProgram(request(files, { script: `${HOME}/main.mjs` }));

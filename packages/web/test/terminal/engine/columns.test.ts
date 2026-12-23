@@ -1,10 +1,10 @@
-// A second Tab's list as readline lays it out (006 research R44).
+// A second Tab's list as readline lays it out (terminal research R44).
 import { describe, expect, test } from 'vitest';
 import { columns } from '../../../src/apps/terminal/engine/columns.ts';
 
 const HOME = ['about', 'contact', 'cv.json', 'education/', 'interests', 'languages', 'notes/', 'projects/', 'readme', 'skills', 'specs/', 'todo', 'work/'].map((name) => ({ name, folder: name.endsWith('/') }));
 
-describe('006-terminal-FR-076: the list’s columns', () => {
+describe('TERM-076: the list’s columns', () => {
   test('the home folder’s 13 names at 80, 40 and 20 characters give 7, 3 and 1 columns', () => {
     expect(columns(HOME, 80)[0]).toHaveLength(7);
     expect(columns(HOME, 40)[0]).toHaveLength(3);

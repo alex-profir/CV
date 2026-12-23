@@ -1,4 +1,4 @@
-/* Settings' window (012-settings design wireframes and mockup), in its
+/* Settings' window (design/settings/wireframes.md), in its
    bundle's style sheet. Files' dialog, notice and button forms are Files'
    own (files.css, compiled into this bundle too). Every value is a token. */
 
@@ -17,7 +17,7 @@
   flex: 1;
   min-block-size: 0;
   display: grid;
-  /* The sidebar grows with its words when the text is zoomed (FR-073). */
+  /* The sidebar grows with its words when the text is zoomed (SETTINGS-073). */
   grid-template-columns: minmax(var(--token-size-settings-sidebar), max-content) minmax(0, 1fr);
 }
 
@@ -103,12 +103,12 @@
   border-block-start: var(--token-border-thin) solid var(--token-color-shell-rule);
 }
 
-/* ---- The picker: five presets, a thumbnail and a name each (FR-014) ----- */
+/* ---- The picker: five presets, a thumbnail and a name each (SETTINGS-014) ----- */
 
 .settings .settings-presets {
   display: grid;
   /* Three to a row, fewer when the panel is narrower, as with zoomed text
-     (FR-073). */
+     (SETTINGS-073). */
   grid-template-columns: repeat(auto-fill, var(--token-size-settings-thumb-width));
   gap: var(--token-space-4);
   max-inline-size: calc(3 * var(--token-size-settings-thumb-width) + 2 * var(--token-space-4));
@@ -128,7 +128,7 @@
 }
 
 /* The shell's focus ring, around the whole preset: its thumbnail and name,
-   outside the chosen preset's ring, which is the same colour (FR-070). */
+   outside the chosen preset's ring, which is the same colour (SETTINGS-070). */
 #os .settings .settings-preset:focus-visible {
   outline-offset: calc(2 * var(--token-border-thick));
 }
@@ -287,7 +287,7 @@
 }
 
 /* Dimmed when it can't change, but not while focused: the dimming would
-   dim the focus ring too (FR-070). */
+   dim the focus ring too (SETTINGS-070). */
 .settings :is(.settings-switch, .settings-seg)[aria-disabled="true"]:not(:focus-visible, :has(:focus-visible)) {
   opacity: 0.55;
 }
@@ -342,7 +342,7 @@
 
 /* The group clips what is outside its rounded edge, so a choice's focus ring
    is drawn inside the choice, a pixel thicker so its area is still the
-   choice's outline at the shell's width (FR-070, WCAG 2.4.13). */
+   choice's outline at the shell's width (SETTINGS-070, WCAG 2.4.13). */
 #os .settings .settings-seg button:focus-visible {
   outline: calc(var(--token-border-thick) + var(--token-border-thin)) solid var(--token-color-focus-shell);
   outline-offset: calc(-1 * (var(--token-border-thick) + var(--token-border-thin)));
@@ -371,7 +371,7 @@
 }
 
 /* The name wraps between words beside its size; when even its longest word
-   and the size don't fit (200% zoom on a phone), the size goes under it (FR-073). */
+   and the size don't fit (200% zoom on a phone), the size goes under it (SETTINGS-073). */
 .settings .settings-data li {
   display: flex;
   flex-wrap: wrap;
@@ -545,7 +545,7 @@
   min-block-size: var(--token-size-settings-row-touch);
 }
 
-/* On a phone the switch is a target as tall as a row (FR-072); its track
+/* On a phone the switch is a target as tall as a row (SETTINGS-072); its track
    is drawn inside it at the design's size, centred, and the knob on it. */
 .settings[data-shell="mobile"] .settings-switch {
   inline-size: var(--token-size-settings-switch-width-touch);
@@ -584,7 +584,7 @@
   inset-inline-start: calc(var(--token-space-6) + var(--token-border-thin));
 }
 
-/* About's links are rows to tap on a phone (FR-072), each beside its
+/* About's links are rows to tap on a phone (SETTINGS-072), each beside its
    label. */
 .settings[data-shell="mobile"] .settings-about {
   align-items: center;

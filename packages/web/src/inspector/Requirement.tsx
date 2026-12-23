@@ -1,7 +1,6 @@
-// One requirement in a spec view (007 contracts/inspector.md): its full ID
-// for assistive technology, its short ID as shown, its text, the link to
-// its line in the spec, and the tests that cover it, each linked to its
-// line, or a note that none does yet.
+// One requirement in a spec view (inspector contracts/inspector.md): its ID,
+// its text, the link to its heading's line in the spec, and the tests that
+// cover it, each linked to its line, or a note that none does yet.
 import type { RequirementRecord } from '../../scripts/requirements/index.ts';
 import { Arrow } from '../cv/Arrow.tsx';
 import { fileUrl } from '../format/repository.ts';
@@ -20,17 +19,14 @@ export function Requirement({ requirement, file, links }: { requirement: Require
   const { tests } = requirement;
   const specLine = fill(text.inTheSpec, { line: requirement.line });
   return (
-    <li className="requirement" data-id={requirement.fullId} data-req="007-requirement-inspector-FR-007 007-requirement-inspector-FR-008">
-      <span className="visually-hidden">{requirement.fullId}</span>
-      <span className="short-id" aria-hidden="true">
-        {requirement.id}
-      </span>
+    <li className="requirement" data-id={requirement.id} data-req="INSPECT-007 INSPECT-008">
+      <span className="requirement-id">{requirement.id}</span>
       <div className="requirement-body">
         <p className="requirement-text">
           <InlineText nodes={requirement.text} links={links} />
         </p>
         {linked ? (
-          <a className="spec-line" href={fileUrl(repository, commit, file, requirement.line)} data-req="007-requirement-inspector-FR-010">
+          <a className="spec-line" href={fileUrl(repository, commit, file, requirement.line)} data-req="INSPECT-010">
             {specLine}
             <Arrow kind="up-right" />
           </a>
@@ -48,7 +44,7 @@ export function Requirement({ requirement, file, links }: { requirement: Require
             {tests.map((test) => (
               <li key={`${test.file}:${test.line}`}>
                 {linked ? (
-                  <a className="test-name" href={fileUrl(repository, commit, test.file, test.line)} data-req="007-requirement-inspector-FR-010">
+                  <a className="test-name" href={fileUrl(repository, commit, test.file, test.line)} data-req="INSPECT-010">
                     {testName(test.name)}
                   </a>
                 ) : (

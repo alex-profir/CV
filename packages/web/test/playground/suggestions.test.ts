@@ -1,4 +1,4 @@
-// Suggestions while typing (spec US1): a value's properties with their
+// Suggestions while typing: a value's properties with their
 // types, chosen with Enter, Tab or a click, opened with Ctrl+Space, and the
 // parameters card inside a call marking the current parameter.
 import { describe, expect, test, vi } from 'vitest';
@@ -29,7 +29,7 @@ async function suggestAfterDot(page: Page): Promise<void> {
 
 const lastLine = async (page: Page) => (await editorText(page)).split('\n').at(-1);
 
-describe('008-typescript-playground-FR-018: suggestions with names and types, chosen by key or pointer, and the parameters card', () => {
+describe('PLAY-018: suggestions with names and types, chosen by key or pointer, and the parameters card', () => {
   test('job. lists its properties with their types', async () => {
     const page = await openPlaygroundPage();
     await suggestAfterDot(page);

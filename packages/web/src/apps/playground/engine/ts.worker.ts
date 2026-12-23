@@ -1,7 +1,7 @@
-// Our TypeScript worker (research R6, R11, R13): Monaco's, subclassed, so its
+// Our TypeScript worker (playground research R6, R11, R13): Monaco's, subclassed, so its
 // language features run unchanged and three things are ours: one call for
 // the panes and the marks (`getCheck`), the code to run (`getRunnable`), and
-// quick fixes without imports (FR-082).
+// quick fixes without imports (PLAY-082).
 import { initialize } from 'monaco-editor/internal/common/initialize';
 import { TypeScriptWorker } from 'monaco-editor/languages/features/typescript/tsWorker';
 import { typescript as ts } from 'monaco-editor/languages/features/typescript/lib/typescriptServices';
@@ -79,7 +79,7 @@ function stripExports(): any {
 
 // The code's top level has no `this`, as a module's hasn't (`moduleDetection:
 // force`), though its script body sits in a function that would see the worker's
-// (FR-032, R13). Any function or class member but an arrow has a `this` of its
+// (PLAY-032, R13). Any function or class member but an arrow has a `this` of its
 // own. A wrapper can't do it: an ordinary function round the body would give the
 // code an `arguments` a module doesn't have.
 function moduleThis(): any {
@@ -94,7 +94,7 @@ function moduleThis(): any {
 }
 
 // A `#!` line is only valid at the start of a file, and a script body isn't one.
-// Its line stays, empty, so the map's lines hold (FR-032, R13).
+// Its line stays, empty, so the map's lines hold (PLAY-032, R13).
 const withoutHashbang = (text: string) => text.replace(/^#!.*/, '');
 
 const withoutMapComment = (text: string) => text.replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '\n');
@@ -111,7 +111,7 @@ class PlaygroundWorker extends TypeScriptWorker {
     return { line: from.line, column: from.column, endLine: to.line, endColumn: to.column, message, code, category };
   }
 
-  // What the Errors pane and the logs count (FR-022, FR-033): syntax, types,
+  // What the Errors pane and the logs count (PLAY-022, PLAY-033): syntax, types,
   // options and, through the language service, declarations; without what an
   // import's mark stands for.
   private found(fileName: string, file: any, imports: Import[]): Diagnostic[] {
@@ -131,7 +131,7 @@ class PlaygroundWorker extends TypeScriptWorker {
     return diagnostics;
   }
 
-  // The bundled TypeScript's own version (FR-012).
+  // The bundled TypeScript's own version (PLAY-012).
   async getVersion(): Promise<string> {
     return ts.version;
   }
@@ -188,13 +188,13 @@ class PlaygroundWorker extends TypeScriptWorker {
       { after: [stripExports(), moduleThis()] },
     );
     // A declaration that can't be made skips the emit but leaves the JavaScript,
-    // which runs (FR-033); `noEmitOnError` with errors leaves none.
+    // which runs (PLAY-033); `noEmitOnError` with errors leaves none.
     if (result.emitSkipped && code === '') return { code: '', map: '', imports, errors, skipped: true };
     return { code: withoutHashbang(withoutMapComment(code)), map, imports, errors, skipped: false };
   }
 
   // What each name in the code is, as TypeScript knows it, for the syntax
-  // colors the tokenizer can't tell (FR-068: functions, properties, types):
+  // colors the tokenizer can't tell (PLAY-068: functions, properties, types):
   // TypeScript's 2020 classifications in the span asked, as offset, length
   // and kind triples.
   async getNameKinds(fileName: string, start: number, length: number): Promise<number[]> {
@@ -202,7 +202,7 @@ class PlaygroundWorker extends TypeScriptWorker {
     return this.getLanguageService().getEncodedSemanticClassifications(fileName, { start, length }, ts.SemanticClassificationFormat.TwentyTwenty).spans;
   }
 
-  // TypeScript's refactorings at a selection, each with its edits (FR-082):
+  // TypeScript's refactorings at a selection, each with its edits (PLAY-082):
   // none that adds an import or reaches another file.
   async getRefactors(fileName: string, start: number, end: number, invoked: boolean): Promise<Refactor[]> {
     const service = this.getLanguageService();
@@ -221,7 +221,7 @@ class PlaygroundWorker extends TypeScriptWorker {
     return found;
   }
 
-  // TypeScript's fixes, without any that adds an import (FR-082). Monaco
+  // TypeScript's fixes, without any that adds an import (PLAY-082). Monaco
   // passes the editor's format options by their older names
   // (`ConvertTabsToSpaces`, `IndentSize`), which TypeScript's fixes don't
   // read, so they are given by today's names, as its formatting reads them.
@@ -233,7 +233,7 @@ class PlaygroundWorker extends TypeScriptWorker {
 }
 
 // Started as `compile`, it answers the Terminal's programs and Monaco is never
-// started (009 research R12); any other name keeps the worker as Monaco's.
+// started (terminal-node research R12); any other name keeps the worker as Monaco's.
 if (self.name === 'compile') {
   self.onmessage = (event: MessageEvent<CompileRequest>) => self.postMessage(compile(ts, libFileMap, event.data));
 } else {

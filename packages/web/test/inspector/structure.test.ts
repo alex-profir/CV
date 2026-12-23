@@ -1,7 +1,7 @@
-// The spec view's structure as assistive technology gets it (FR-018,
-// contracts/inspector.md The spec view): a region named for the view, one
+// The spec view's structure as assistive technology gets it (INSPECT-018,
+// inspector contracts/inspector.md The spec view): a region named for the view, one
 // heading for it and one per spec, a list of requirements per spec, each
-// starting with its full ID, and a list of tests per requirement, with no
+// starting with its ID, and a list of tests per requirement, with no
 // heading level skipped.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
@@ -31,7 +31,7 @@ function expectNoSkippedLevel(outline: { level: number }[], where: string) {
   });
 }
 
-describe('007-requirement-inspector-FR-018: the spec view is a region with headings and lists', () => {
+describe('INSPECT-018: the spec view is a region with headings and lists', () => {
   for (const shell of SHELLS) {
     test(`${shell}: the CV view's region, headings, requirement lists and test lists`, async () => {
       const data = requirementData();
@@ -45,24 +45,23 @@ describe('007-requirement-inspector-FR-018: the spec view is a region with headi
       expect(outline.filter((heading) => heading.level === 1)).toEqual([{ level: 1, name: 'Specs for CV' }]);
       expect(outline[0]).toEqual({ level: 1, name: 'Specs for CV' });
       const groups = await readView(page, 'cv');
-      const specs = groups.map((group) => data.specs.find((spec) => spec.feature === group.feature)!);
-      expect(outline.slice(1)).toEqual(specs.map((spec) => ({ level: 2, name: `${spec.number} ${spec.title}, ${spec.status === 'Approved' ? text.approved : text.draft}` })));
-      expect(outline.some((heading) => heading.name.startsWith('004 The /cv Page, '))).toBe(true);
+      const specs = groups.map((group) => data.specs.find((spec) => spec.area === group.area)!);
+      expect(outline.slice(1)).toEqual(specs.map((spec) => ({ level: 2, name: spec.planned === 0 ? spec.title : `${spec.title} ${spec.planned} planned` })));
+      expect(outline.some((heading) => heading.name === 'The CV page')).toBe(true);
       expectNoSkippedLevel(await headingsIn(page, viewSelector('cv', shell)), `${shell} window`);
 
-      // A list of requirements per spec, each item starting with its full ID.
+      // A list of requirements per spec, each item starting with its ID.
       const lists = await axNodes(page, `${SPEC} ul.requirements`);
       expect(lists.map((node) => node.role)).toEqual(groups.map(() => 'list'));
       const items = await axNodes(page, `${SPEC} li.requirement`);
-      const ids = groups.flatMap((group) => group.requirements.map((requirement) => requirement.fullId));
+      const ids = groups.flatMap((group) => group.requirements.map((requirement) => requirement.id));
       expect(items.map((node) => node.role)).toEqual(ids.map(() => 'listitem'));
       const spoken = await axText(page, `${SPEC} li.requirement`);
-      // The full ID is read first (its own element, then the text's), and the
-      // short ID isn't read again.
+      // The ID is read first, and once.
       spoken.forEach((said, index) => {
         const id = ids[index]!;
         expect(said.startsWith(id), `${id}: read first`).toBe(true);
-        expect(said.slice(id.length).trim().startsWith(id.replace(/^.*-(FR-\d{3})$/, '$1')), `${id}: the short ID isn't read`).toBe(false);
+        expect(said.slice(id.length).trim().startsWith(id), `${id}: read once`).toBe(false);
       });
 
       // A list of tests per requirement that has tests.

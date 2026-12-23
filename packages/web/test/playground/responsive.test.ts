@@ -1,4 +1,4 @@
-// The site stays responsive during a run (spec US2, SC-005): an endless
+// The site stays responsive during a run (PLAY-040): an endless
 // loop, a printing loop and a loop growing memory each leave the dock, the
 // editor and Stop answering within 100 ms.
 import { describe, expect, test, vi } from 'vitest';
@@ -19,13 +19,13 @@ const LOOPS = {
   endless: 'let n = 0;\nwhile (true) n++;',
   printing: 'let n = 0;\nwhile (true) console.log(n++);',
   // Memory grows to some 200 MB and stays there, so the loop never ends but
-  // the test machine keeps its memory (FR-045's limit is memory.test.ts's).
+  // the test machine keeps its memory (PLAY-045's limit is memory.test.ts's).
   memory: 'const kept: number[][] = [];\nwhile (true) {\n  if (kept.length < 200) kept.push(new Array(131_072).fill(kept.length));\n}',
 };
 
-describe('008-typescript-playground-FR-040: the site keeps responding while code runs', () => {
+describe('PLAY-040: the site keeps responding while code runs', () => {
   for (const [name, code] of Object.entries(LOOPS)) {
-    test(`during a ${name} loop, the dock, a key in the editor and Stop respond within 100 ms (SC-005)`, async () => {
+    test(`during a ${name} loop, the dock, a key in the editor and Stop respond within 100 ms (PLAY-040)`, async () => {
       const page = await openPlaygroundPage();
       await setCode(page, code);
       await waitForCode(page, code);

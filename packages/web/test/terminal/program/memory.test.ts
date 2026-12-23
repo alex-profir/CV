@@ -1,7 +1,7 @@
-// A program that uses too much memory (009 FR-028, research R9), in the engine
-// `PLAYGROUND_ENGINE` selects, as 008's memory test. Browsers give pages no memory
+// A program that uses too much memory (NODE-028, terminal-node research R9), in the engine
+// `PLAYGROUND_ENGINE` selects, as the Playground's memory test. Browsers give pages no memory
 // cap, so each engine does what it does: the message and status 1 where it reports
-// the worker's end, or the browser ends the page itself (spec's Assumptions).
+// the worker's end, or the browser ends the page itself.
 import { describe, expect, test, vi } from 'vitest';
 import { siteText } from '../../../src/site-text.ts';
 import { lastOutput, openProgramTerminal, startLine, statusOf, writeFile } from '../../helpers/program.ts';
@@ -13,7 +13,7 @@ const words = siteText.terminal.program;
 const CAP_MB = 6144;
 const GROW = `const kept = [];\nfor (let mb = 0; mb < ${CAP_MB}; mb += 8) {\n  const chunk = new Array(1 << 20);\n  for (let i = 0; i < chunk.length; i += 1) chunk[i] = i + 0.5;\n  kept.push(chunk);\n}\nconsole.log('reached the cap', kept.length);\n`;
 
-describe('009-terminal-node-FR-028: a program out of memory ends with a message, unless the browser ends the page', () => {
+describe('NODE-028: a program out of memory ends with a message, unless the browser ends the page', () => {
   test('code that grows until it fails', async () => {
     const page = await openProgramTerminal();
     let crashed = false;

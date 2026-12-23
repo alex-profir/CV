@@ -1,4 +1,4 @@
-// Each shell shows exactly the apps that declare it (FR-003).
+// Each shell shows exactly the apps that declare it (SHELL-003).
 import { describe, expect, test } from 'vitest';
 import { appsFor } from '../src/index.ts';
 import type { AppDeclaration, ShellName } from '../src/index.ts';
@@ -9,7 +9,7 @@ const app = (id: string, shells: ShellName[]): AppDeclaration => ({ id, name: id
 
 const FIXTURE = [app('both', ['desktop', 'mobile']), app('desk', ['desktop']), app('phone', ['mobile'])];
 
-describe('005-os-shell-FR-003: both shells read one app list, each showing the apps that declare it', () => {
+describe('SHELL-003: both shells read one app list, each showing the apps that declare it', () => {
   test('appsFor returns exactly the apps declaring the shell, in list order', () => {
     expect(appsFor(FIXTURE, 'desktop').map((entry) => entry.id)).toEqual(['both', 'desk']);
     expect(appsFor(FIXTURE, 'mobile').map((entry) => entry.id)).toEqual(['both', 'phone']);
@@ -29,7 +29,7 @@ describe('005-os-shell-FR-003: both shells read one app list, each showing the a
   });
 });
 
-describe('006-terminal-FR-001: the Terminal is an app of both shells, after the CV', () => {
+describe('TERM-001: the Terminal is an app of both shells, after the CV', () => {
   test('appsFor on a [cv, terminal] list gives [cv, terminal] for both shells', () => {
     const list = [app('cv', ['desktop', 'mobile']), app('terminal', ['desktop', 'mobile'])];
     expect(appsFor(list, 'desktop').map((entry) => entry.id)).toEqual(['cv', 'terminal']);

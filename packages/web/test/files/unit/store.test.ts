@@ -1,4 +1,4 @@
-// The shared files in memory (contracts/files-store.md, data-model.md Shared
+// The shared files in memory (files contracts/files-store.md, files data-model.md Shared
 // files and Change), with no storage: each operation whole or not at all.
 import { describe, expect, test } from 'vitest';
 import { SPACE, createFilesStore } from '../../../src/files/store.ts';
@@ -22,7 +22,7 @@ function storeAt(time = 1000, tmp = 0): { store: FilesStore; told: () => number 
   return { store, told: () => count };
 }
 
-describe('010-files-app-FR-031 and 010-files-app-FR-032: making, writing, renaming and removing change everything or nothing', () => {
+describe('FILES-031 and FILES-032: making, writing, renaming and removing change everything or nothing', () => {
   test('each change bumps the version, records itself and tells every subscriber once', () => {
     const { store, told } = storeAt();
     const first = store.get();
@@ -78,7 +78,7 @@ describe('010-files-app-FR-031 and 010-files-app-FR-032: making, writing, renami
   });
 });
 
-describe("010-files-app-FR-034: the site's files and folders are refused as protected", () => {
+describe("FILES-034: the site's files and folders are refused as protected", () => {
   test('inside a site folder, on a site name, and a missing parent', () => {
     const { store, told } = storeAt();
     expect(store.makeFile(`${HOME}/work`, 'x.txt')).toEqual({ ok: false, refusal: 'protected' });
@@ -92,7 +92,7 @@ describe("010-files-app-FR-034: the site's files and folders are refused as prot
   });
 });
 
-describe('010-files-app-FR-023: the 1 MB counts the visitor\'s bytes and /tmp\'s, in UTF-8', () => {
+describe('FILES-023: the 1 MB counts the visitor\'s bytes and /tmp\'s, in UTF-8', () => {
   test('exactly 1 MB is allowed, a byte more is refused and changes nothing', () => {
     const { store } = storeAt(1000, 1000);
     expect(store.makeFile(HOME, 'big', 'a'.repeat(SPACE - 1000 + 1))).toEqual({ ok: false, refusal: 'full' });
@@ -125,7 +125,7 @@ describe('010-files-app-FR-023: the 1 MB counts the visitor\'s bytes and /tmp\'s
   });
 });
 
-describe('010-files-app-FR-026: Reset my files removes every entry as one change', () => {
+describe('FILES-026: Reset my files removes every entry as one change', () => {
   test('one reset change, and nothing left', () => {
     const { store, told } = storeAt();
     store.makeFolder(HOME, 'notes');
@@ -139,7 +139,7 @@ describe('010-files-app-FR-026: Reset my files removes every entry as one change
   });
 });
 
-describe('010-files-app-FR-024: changes from the Terminal land as given, and every subscriber is told at once', () => {
+describe('FILES-024: changes from the Terminal land as given, and every subscriber is told at once', () => {
   test('apply with the terminal source', () => {
     const { store, told } = storeAt();
     store.apply({ set: [{ path: `${HOME}/hello.txt`, kind: 'file', text: 'hi\n', time: 5 }], removed: [], moved: [] }, 'terminal');
@@ -149,7 +149,7 @@ describe('010-files-app-FR-024: changes from the Terminal land as given, and eve
   });
 });
 
-describe('010-files-app-FR-025: changes in another tab reach the store as storage reports them', () => {
+describe('FILES-025: changes in another tab reach the store as storage reports them', () => {
   // A page whose `storage` events the test sends, as another tab's writes would.
   function tabbed() {
     const area = {} as Storage;

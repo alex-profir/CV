@@ -1,7 +1,7 @@
-// "Show specs" (007 contracts/inspector.md): at the right end of a window's
+// "Show specs" (inspector contracts/inspector.md): at the right end of a window's
 // title bar, or of a full-screen view's header, while the view shows its
 // app. It keeps where the app was scrolled to, so Back brings it there.
-// No `title`: nothing appears on hover or focus (FR-005).
+// No `title`: nothing appears on hover or focus (INSPECT-005).
 import type { Dispatch } from 'react';
 import type { OsAction, ShellName, WindowId } from '@cv/os-core';
 import { fill, siteText } from '../site-text.ts';
@@ -29,7 +29,7 @@ export function ShowSpecs({ view, name, shell, dispatch }: { view: WindowId; nam
       className="show-specs"
       aria-label={fill(siteText.inspector.showName, { view: name })}
       onClick={(event) => showSpecs(dispatch, view, event.currentTarget)}
-      data-req="007-requirement-inspector-FR-001 007-requirement-inspector-FR-005 007-requirement-inspector-FR-016 007-requirement-inspector-FR-019"
+      data-req="INSPECT-001 INSPECT-005 INSPECT-016 INSPECT-019"
     >
       <SheetGlyph />
       {shell === 'mobile' ? siteText.inspector.showShort : siteText.inspector.show}

@@ -1,7 +1,7 @@
-// The preview (010-files-app design D03, P04; FR-013, FR-014): a file's
+// The preview (design/files/wireframes.md; FILES-013, FILES-014): a file's
 // name and kind, then its text as `cat` shows it, as text and never as
 // markup. A site file is read only. A spec shows the heading `cat` shows for
-// it (number, name, status, active requirements, the repository's link),
+// it (its name, active and planned requirements, the repository's link),
 // then the spec's full text from the build's spec text, fetched once.
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -20,7 +20,7 @@ import { sizeText, timeText } from './words.ts';
 
 type PreviewProps = { preview: PreviewState; shell: 'desktop' | 'mobile'; onClose: () => void };
 
-// A site file's text as `cat` prints it (006 FR-047).
+// A site file's text as `cat` prints it (TERM-047).
 function siteText(path: string): string | null {
   const node = siteNode(path, siteTree());
   return node?.kind === 'file' ? `${node.text ?? blockText(node.show())}\n` : null;
@@ -28,20 +28,20 @@ function siteText(path: string): string | null {
 
 function SpecHeading({ entry }: { entry: SpecEntry }) {
   const { text, siteData } = siteContext();
-  const href = fill(text.terminal.specs.link, { repository: siteData.repository ?? '', folder: entry.folder });
+  const href = fill(text.terminal.specs.link, { repository: siteData.repository ?? '', file: entry.file });
   return (
-    <div className="files-spec-heading" data-req="010-files-app-FR-014">
+    <div className="files-spec-heading" data-req="FILES-014">
       <h2>
-        <span className="files-spec-number">{entry.number}</span>
-        <span aria-hidden="true">{' · '}</span>
         <span className="files-spec-name">{entry.name}</span>
       </h2>
       <p className="files-spec-facts">
-        <span className="files-spec-status" data-status={entry.status}>
-          {text.terminal.specs.statuses[entry.status]}
-        </span>
-        <span aria-hidden="true">{' · '}</span>
         <span className="files-spec-count">{fill(counted(text.terminal.specs.requirements, entry.requirements), { n: entry.requirements })}</span>
+        {entry.planned > 0 && (
+          <>
+            <span aria-hidden="true">{' · '}</span>
+            <span className="files-spec-planned">{fill(text.terminal.specs.planned, { n: entry.planned })}</span>
+          </>
+        )}
       </p>
       <a className="files-spec-link" href={href} target="_blank" rel="noopener noreferrer">
         {filesText.openSpec}
@@ -51,20 +51,20 @@ function SpecHeading({ entry }: { entry: SpecEntry }) {
   );
 }
 
-function SpecText({ folder }: { folder: string }) {
+function SpecText({ file }: { file: string }) {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     specText().then(
-        (texts) => live && setText(texts[folder] ?? ''),
+        (texts) => live && setText(texts[file] ?? ''),
         () => undefined,
       );
     return () => {
       live = false;
     };
-  }, [folder]);
+  }, [file]);
   return (
-    <pre className="files-text files-code" tabIndex={0} data-req="010-files-app-FR-014" aria-busy={text === null}>
+    <pre className="files-text files-code" tabIndex={0} data-req="FILES-014" aria-busy={text === null}>
       {text ?? ''}
     </pre>
   );
@@ -78,10 +78,10 @@ export function Preview({ preview, shell, onClose }: PreviewProps) {
   const kind = kindOf(path, tree, entry?.kind);
   const site = siteText(path);
   const readOnly = site !== null;
-  // A visitor's code file on a phone: read only here, with where it runs (FR-012, P08).
+  // A visitor's code file on a phone: read only here, with where it runs (FILES-012).
   const codeHere = !readOnly && kind === 'code' && shell === 'mobile';
-  const spec = kind === 'spec' ? specList.find((candidate) => candidate.folder === nameOf(path)) : undefined;
-  // A file gone elsewhere has no name until Save As gives it one (D11).
+  const spec = kind === 'spec' ? specList.find((candidate) => candidate.file === nameOf(path)) : undefined;
+  // A file gone elsewhere has no name until Save As gives it one.
   const name = preview.gone === true ? filesText.noName : nameOf(path);
   const editable = preview.gone === true || (entry !== null && entry.kind === 'file' && kind === 'text');
   const changed = editable && unsaved();
@@ -92,7 +92,7 @@ export function Preview({ preview, shell, onClose }: PreviewProps) {
     save();
   };
   return (
-    <section className="files-preview" aria-label={name} data-req="010-files-app-FR-013" onKeyDown={onKeyDown}>
+    <section className="files-preview" aria-label={name} data-req="FILES-013" onKeyDown={onKeyDown}>
       <header className="files-preview-head">
         <button type="button" className="files-button files-back" onClick={onClose}>
           <Glyph name="back" />
@@ -123,14 +123,14 @@ export function Preview({ preview, shell, onClose }: PreviewProps) {
         </button>
       </header>
       {codeHere && (
-        <div className="files-notice" data-tone="info" data-req="010-files-app-FR-012">
+        <div className="files-notice" data-tone="info" data-req="FILES-012">
           <Glyph name="info" className="files-notice-glyph" />
           <p className="files-notice-text">{filesText.codeOnPhone}</p>
         </div>
       )}
       {spec !== undefined && <SpecHeading entry={spec} />}
       {spec !== undefined ? (
-        <SpecText folder={spec.folder} />
+        <SpecText file={spec.file} />
       ) : editable ? (
         <Editor preview={preview} saved={entry?.text ?? ''} name={name} stateId={stateId} />
       ) : (

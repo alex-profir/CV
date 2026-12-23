@@ -1,4 +1,4 @@
-// The first load with the inspector (FR-005, FR-015): the CV opens showing
+// The first load with the inspector (INSPECT-005, INSPECT-015): the CV opens showing
 // the CV with only "Show specs" added, nothing of the inspector appears by
 // itself, and the requirement data waits until the shell is ready, never in
 // the page or the shell's script.
@@ -16,11 +16,11 @@ vi.setConfig({ testTimeout: 180_000 });
 const CV = viewSelector('cv', 'desktop');
 const DATA_FILE = /\/assets\/requirements-[0-9a-f]{8}\.json$/;
 
-// Every inspector element but "Show specs": anything carrying one of 007's
+// Every inspector element but "Show specs": anything carrying one of the inspector's
 // requirements, and every part of a spec view, the title suffix and any
 // tooltip.
 const OTHER_INSPECTOR =
-  '[data-req*="007-requirement-inspector-"]:not(button.show-specs), .spec-view, .spec-bar, .spec-back, .whats-this, .whats-this-panel, .spec-heading, .spec-note, .title-suffix, [role="tooltip"]';
+  '[data-req*="INSPECT-"]:not(button.show-specs), .spec-view, .spec-bar, .spec-back, .whats-this, .whats-this-panel, .spec-heading, .spec-note, .title-suffix, [role="tooltip"]';
 
 const otherInspector = (page: Page) =>
   page.evaluate((selector) => [...document.querySelectorAll(selector)].map((element) => `${element.tagName.toLowerCase()}.${String(element.className)}`), OTHER_INSPECTOR);
@@ -53,7 +53,7 @@ function watch(page: Page, ms: number): Promise<{ added: string[]; inspector: st
   );
 }
 
-describe('007-requirement-inspector-FR-005: the CV opens showing the CV, with nothing of the inspector but "Show specs"', () => {
+describe('INSPECT-005: the CV opens showing the CV, with nothing of the inspector but "Show specs"', () => {
   test('at 1440 the CV window shows the CV and one Show specs, and nothing else of the inspector appears within 10 s', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     expect(await page.locator(`${CV} .cv h1`).isVisible()).toBe(true);
@@ -80,7 +80,7 @@ describe('007-requirement-inspector-FR-005: the CV opens showing the CV, with no
     expect(await page.locator('[role="tooltip"]').count()).toBe(0);
   });
 
-  test('at 375 the home screen shows as 005 sets, with nothing of the inspector', async () => {
+  test('at 375 the home screen shows as the shell sets, with nothing of the inspector', async () => {
     const page = await openShell(SHELL_PAGE.mobile);
     await settle(page);
     expect(await page.locator('#os .home').isVisible()).toBe(true);
@@ -90,7 +90,7 @@ describe('007-requirement-inspector-FR-005: the CV opens showing the CV, with no
   });
 });
 
-describe('007-requirement-inspector-FR-015: the requirement data waits for the shell, and is in neither the page nor its script', () => {
+describe('INSPECT-015: the requirement data waits for the shell, and is in neither the page nor its script', () => {
   test('the data file is requested once, and only once #os[data-ready] is set', async () => {
     const requests: { url: string; at: number }[] = [];
     const { page, release } = await openShellHeld({

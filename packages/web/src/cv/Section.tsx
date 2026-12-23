@@ -1,4 +1,4 @@
-// A CV section: a region named by its h2 (FR-024, FR-025), with the design's
+// A CV section: a region named by its h2 (PAGE-024, PAGE-025), with the design's
 // decorative number before the heading, hidden from screen readers and
 // numbered by the sections shown.
 import type { ReactNode } from 'react';
@@ -8,7 +8,7 @@ export function Section({ id, number, heading, children }: { id: string; number:
   return (
     <section
       aria-labelledby={headingId}
-      data-req="004-cv-page-FR-002 004-cv-page-FR-003 004-cv-page-FR-004 004-cv-page-FR-007 004-cv-page-FR-022 004-cv-page-FR-024 004-cv-page-FR-026"
+      data-req="PAGE-002 PAGE-003 PAGE-004 PAGE-007 PAGE-022 PAGE-024 PAGE-026"
     >
       <div className="section-head">
         <p className="section-number" aria-hidden="true">

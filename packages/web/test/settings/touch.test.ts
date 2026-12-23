@@ -1,4 +1,4 @@
-// Settings by touch (012-settings US5, FR-072) on the real build's phone
+// Settings by touch (SETTINGS-072) on the real build's phone
 // shell: every target in every section and in both reset dialogs is at
 // least 44 by 44 CSS px, and every action is a single tap. A stand-in GPU
 // adapter leaves the switch able to change, as a phone drawing the
@@ -34,7 +34,7 @@ async function tapButton(page: Page, name: string): Promise<void> {
   await settle(page);
 }
 
-describe('012-settings-FR-072: on a phone every action in Settings is a single tap on a target of at least 44 × 44 CSS px', () => {
+describe('SETTINGS-072: on a phone every action in Settings is a single tap on a target of at least 44 × 44 CSS px', () => {
   test('every target in the list, each section and both reset dialogs is at least 44 × 44', async () => {
     const page = await openSettingsPage(ableToDraw(PHONE));
     const found = await small(page, 'the list');

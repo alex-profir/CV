@@ -1,4 +1,4 @@
-// The page's log book (data-model.md Log book, FR-044, FR-064): at most the
+// The page's log book (playground data-model.md Log book, PLAY-044, PLAY-064): at most the
 // latest 1,000 entries, oldest first, with a count of those dropped.
 import { LOG_LIMITS } from './limits.ts';
 import type { LogBook, LogEntry } from './types.ts';

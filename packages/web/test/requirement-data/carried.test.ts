@@ -1,5 +1,5 @@
 // Which requirements each app's content and the shell carry, read from the
-// import graph of the site's source (007 research R5).
+// import graph of the site's source (inspector research R5).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,7 +17,7 @@ vi.setConfig({ testTimeout: 120_000 });
 const FIXTURE = path.join(import.meta.dirname, '__fixtures__/carried');
 const SRC = 'packages/web/src';
 const ids = (set: Set<string> | undefined) => [...(set ?? [])].sort();
-const id = (n: string) => `002-example-FR-${n}`;
+const id = (n: string) => `EXAMPLE-${n}`;
 
 // The data-req references written in a file of the real source.
 const referencesIn = (file: string) => readUiFile(file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')).references.map((token) => token.text);
@@ -29,7 +29,7 @@ const filesUnder = (dir: string): string[] =>
     return entry.isDirectory() ? filesUnder(file) : /\.tsx?$/.test(entry.name) ? [file] : [];
   });
 
-describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011: each view carries exactly what its modules hold', () => {
+describe('INSPECT-006 INSPECT-011: each view carries exactly what its modules hold', () => {
   test('on a fixture site, each view, its modules and its roots are exact', () => {
     const carried = readCarried(FIXTURE);
     expect([...carried.views.keys()]).toEqual(['shell', 'alpha', 'beta']);
@@ -77,36 +77,36 @@ describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011: eac
   });
 });
 
-describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011 007-requirement-inspector-FR-012: on the real source', () => {
+describe('INSPECT-006 INSPECT-011 INSPECT-012: on the real source', () => {
   const carried = readCarried(REPO_ROOT);
   const shell = carried.views.get('shell')!;
 
-  test("the shell carries 005's menu bar, dock, window frame, home screen and About, and 007's controls, and none of 004's", () => {
+  test("the shell carries the shell's menu bar, dock, window frame, home screen and About, and the inspector's controls, and none of the CV page's", () => {
     const shellFiles = ['shells/desktop/MenuBar.tsx', 'shells/desktop/Dock.tsx', 'shells/desktop/Window.tsx', 'shells/desktop/TitleBar.tsx', 'shells/mobile/HomeScreen.tsx', 'os/About.tsx'];
     for (const file of shellFiles) {
       const references = referencesIn(`${SRC}/${file}`);
       expect(references.length, file).toBeGreaterThan(0);
       for (const reference of references) expect(shell.has(reference), `${file}: ${reference}`).toBe(true);
     }
-    expect(shell.has('007-requirement-inspector-FR-001')).toBe(true);
-    // 004's only through a module an app reaches too, such as the CV's link
+    expect(shell.has('INSPECT-001')).toBe(true);
+    // The CV page's only through a module an app reaches too, such as the CV's link
     // that About this site shows: a shared module counts for both; or
     // through /cv's footer, which the root's no-script page shows.
     const appModules = new Set([...carried.modules].filter(([view]) => view !== 'shell').flatMap(([, files]) => [...files]));
     const shellOnly = [...carried.modules.get('shell')!].filter((file) => !appModules.has(file) && file !== `${SRC}/cv/SiteFooter.tsx`);
-    expect(shellOnly.flatMap(referencesIn).filter((reference) => reference.startsWith('004-cv-page-'))).toEqual([]);
-    // The no-script page is the shell's (005 FR-049), its footer too.
-    expect(shell.has('005-os-shell-FR-049')).toBe(true);
-    expect(shell.has('004-cv-page-FR-032')).toBe(true);
+    expect(shellOnly.flatMap(referencesIn).filter((reference) => reference.startsWith('PAGE-'))).toEqual([]);
+    // The no-script page is the shell's (SHELL-049), its footer too.
+    expect(shell.has('SHELL-049')).toBe(true);
+    expect(shell.has('PAGE-032')).toBe(true);
   });
 
-  test("the CV app carries 004's, and the Terminal 006's, including output no command has produced yet", () => {
+  test("the CV app carries the CV page's, and the Terminal the Terminal's, including output no command has produced yet", () => {
     const cv = carried.views.get('cv')!;
     // The footer is /cv's alone: the CV app doesn't show it.
     const cvFiles = filesUnder(`${SRC}/cv`).filter((file) => !file.endsWith('/SiteFooter.tsx'));
     for (const reference of cvFiles.flatMap(referencesIn)) expect(cv.has(reference), reference).toBe(true);
-    expect(cv.has('004-cv-page-FR-032')).toBe(false);
-    expect([...cv].some((reference) => reference.startsWith('004-cv-page-'))).toBe(true);
+    expect(cv.has('PAGE-032')).toBe(false);
+    expect([...cv].some((reference) => reference.startsWith('PAGE-'))).toBe(true);
     const terminal = carried.views.get('terminal')!;
     const content = filesUnder(`${SRC}/apps/terminal`).filter((file) => !file.endsWith('/app.tsx') && !file.endsWith('/TerminalIcon.tsx'));
     const references = content.flatMap(referencesIn);
@@ -115,21 +115,21 @@ describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011 007-
   });
 
   // Files' bundle and the picker load by URL, so no import reaches them.
-  test("Files carries its bundle's 010 IDs and the Playground its picker's, and the shell neither", () => {
+  test("Files carries its bundle's Files IDs and the Playground its picker's, and the shell neither", () => {
     const files = carried.views.get('files')!;
     for (const reference of [...reachable(REPO_ROOT, [`${SRC}/apps/files/bundle.tsx`])].flatMap(referencesIn)) expect(files.has(reference), reference).toBe(true);
     // The list, a notice from its table, and the phone's Actions button.
-    for (const reference of ['010-files-app-FR-002', '010-files-app-FR-017', '010-files-app-FR-037']) expect(files.has(reference), reference).toBe(true);
-    expect(carried.views.get('playground')!.has('010-files-app-FR-055')).toBe(true);
-    expect(carried.views.get('shell')!.has('010-files-app-FR-002')).toBe(false);
+    for (const reference of ['FILES-002', 'FILES-017', 'FILES-037']) expect(files.has(reference), reference).toBe(true);
+    expect(carried.views.get('playground')!.has('FILES-055')).toBe(true);
+    expect(carried.views.get('shell')!.has('FILES-002')).toBe(false);
   });
 
-  // Settings' bundle loads by URL too (012-settings research R1).
-  test("Settings carries its bundle's 012 IDs, and the shell doesn't", () => {
+  // Settings' bundle loads by URL too (settings research R1).
+  test("Settings carries its bundle's Settings IDs, and the shell doesn't", () => {
     const settings = carried.views.get('settings')!;
     // The picker, the switch, a choice, the Data list and the not-kept notice.
-    for (const reference of ['012-settings-FR-010', '012-settings-FR-039', '012-settings-FR-052', '012-settings-FR-060', '012-settings-FR-063']) expect(settings.has(reference), reference).toBe(true);
-    expect(carried.views.get('shell')!.has('012-settings-FR-010')).toBe(false);
+    for (const reference of ['SETTINGS-010', 'SETTINGS-039', 'SETTINGS-052', 'SETTINGS-060', 'SETTINGS-063']) expect(settings.has(reference), reference).toBe(true);
+    expect(carried.views.get('shell')!.has('SETTINGS-010')).toBe(false);
   });
 
   test('every data-req in every module the shell reaches is in at least one view', () => {
@@ -146,7 +146,7 @@ describe('007-requirement-inspector-FR-006 007-requirement-inspector-FR-011 007-
     expect(outside.filter((file) => referencesIn(file).length > 0)).toEqual([]);
   });
 
-  test("the walker reaches exactly the modules Rolldown bundles into the os script (research R5's bundler proof)", async () => {
+  test("the walker reaches exactly the modules Rolldown bundles into the os script (inspector research R5's bundler proof)", async () => {
     let bundled: string[] = [];
     const capture: Plugin = {
       name: 'capture-os-modules',

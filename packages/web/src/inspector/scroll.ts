@@ -1,7 +1,7 @@
-// The scroller's position as a view swaps its content (007 research R3): the
+// The scroller's position as a view swaps its content (inspector research R3): the
 // spec view starts at the top, and the app comes back where it was, set
 // before the browser paints. Mounting doesn't move it: a view reopened on
-// mobile is where 005's saved position puts it.
+// mobile is where the shell's saved position puts it.
 import { useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 

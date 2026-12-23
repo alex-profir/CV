@@ -1,5 +1,5 @@
-// The compile mode of the engine's TypeScript worker (009 research R12,
-// contracts/program.md): given the visitor's files and a root, the root's program's
+// The compile mode of the engine's TypeScript worker (terminal-node research R12,
+// terminal-node contracts/program.md): given the visitor's files and a root, the root's program's
 // diagnostics under strict options when asked to check, and JavaScript with a source
 // map for every TypeScript file. It parses and checks, and never runs anything.
 // TypeScript is given to it, so a test can give it the same one in Node.
@@ -9,7 +9,7 @@ export type CompileRequest = { root: string; mode: 'check' | 'strip'; files: Rea
 export type CompileDiagnostic = { file: string; line: number; column: number; code: number; message: string };
 
 // `syntax`: the first syntax error in a file, for the program to stop on when it loads
-// that file, as stripping types doesn't stop on them by itself (FR-018).
+// that file, as stripping types doesn't stop on them by itself (NODE-018).
 export type CompileResult = { diagnostics: CompileDiagnostic[]; outputs: Record<string, { js: string; map: string; syntax?: { line: number; column: number; message: string } }> };
 
 // The compiler's types come with the TypeScript it is given, whichever that is.

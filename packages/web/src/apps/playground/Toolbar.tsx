@@ -1,7 +1,7 @@
-// The toolbar (contracts/playground.md): Run and Stop, then the tools
+// The toolbar (playground contracts/playground.md): Run and Stop, then the tools
 // (Examples, Options and Share), and the run's
-// state at the right end, with a glyph that tells it by shape (FR-036,
-// FR-066).
+// state at the right end, with a glyph that tells it by shape (PLAY-036,
+// PLAY-066).
 import { useEffect, useRef, useState } from 'react';
 import { siteText } from '../../site-text.ts';
 import { usePlayground } from './controller.ts';
@@ -19,8 +19,8 @@ const words = siteText.playground.tools;
 const REDRAW_MS = 100;
 
 // A toolbar button, `options` or `examples`, for focus to come back to when
-// its panel closes: the one in the window that has focus (010-files-app
-// FR-050), read before the panel goes, or else the first.
+// its panel closes: the one in the window that has focus (
+// FILES-050), read before the panel goes, or else the first.
 export function focusButton(name: string): void {
   const root = document.activeElement?.closest('section.playground') ?? document;
   requestAnimationFrame(() => root.querySelector<HTMLElement>(`#os section.playground .playground-toolbar button.${name}`)?.focus());
@@ -51,7 +51,7 @@ function RunState() {
     return () => clearInterval(timer);
   }, [going]);
   return (
-    <p className="run-state" data-req="008-typescript-playground-FR-036 008-typescript-playground-FR-066">
+    <p className="run-state" data-req="PLAY-036 PLAY-066">
       {run !== null && (
         <>
           <StateMark run={run} />
@@ -68,7 +68,7 @@ export function Toolbar() {
   const going = useSession((state) => state.run !== null && state.run.outcome === null);
   return (
     <div className="playground-toolbar" role="toolbar" aria-label={words.label}>
-      <button type="button" className="button run" aria-keyshortcuts={onMac() ? 'Meta+Enter' : 'Control+Enter'} onClick={() => runCode()} data-req="008-typescript-playground-FR-032 008-typescript-playground-FR-033 008-typescript-playground-FR-083">
+      <button type="button" className="button run" aria-keyshortcuts={onMac() ? 'Meta+Enter' : 'Control+Enter'} onClick={() => runCode()} data-req="PLAY-032 PLAY-033 PLAY-083">
         <RunGlyph />
         <span>{words.run}</span>
       </button>
@@ -79,7 +79,7 @@ export function Toolbar() {
         onClick={() => {
           if (canStop()) stopCode();
         }}
-        data-req="008-typescript-playground-FR-038"
+        data-req="PLAY-038"
       >
         <StopGlyph />
         <span>{words.stop}</span>
@@ -91,7 +91,7 @@ export function Toolbar() {
         aria-expanded={panel === 'examples'}
         aria-controls={EXAMPLES_PANEL_ID + x}
         onClick={() => (panel === 'examples' ? closeExamplesPanel : openExamplesPanel)(s)}
-        data-req="008-typescript-playground-FR-027 008-typescript-playground-FR-028 008-typescript-playground-FR-031"
+        data-req="PLAY-027 PLAY-028 PLAY-031"
       >
         <ExamplesGlyph />
         <span>{words.examples}</span>
@@ -102,12 +102,12 @@ export function Toolbar() {
         className="button tool options"
         aria-pressed={panel === 'options'}
         onClick={() => (panel === 'options' ? closeOptionsPanel : openOptionsPanel)(s)}
-        data-req="008-typescript-playground-FR-024 008-typescript-playground-FR-025 008-typescript-playground-FR-026"
+        data-req="PLAY-024 PLAY-025 PLAY-026"
       >
         <OptionsGlyph />
         <span>{words.options}</span>
       </button>
-      <button type="button" className="button tool share" onClick={() => void shareCode()} data-req="008-typescript-playground-FR-052 008-typescript-playground-FR-055">
+      <button type="button" className="button tool share" onClick={() => void shareCode()} data-req="PLAY-052 PLAY-055">
         <ShareGlyph />
         <span>{words.share}</span>
       </button>

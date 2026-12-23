@@ -1,4 +1,4 @@
-// Whether a phone's on-screen keyboard is open (006 research R15, FR-053):
+// Whether a phone's on-screen keyboard is open (terminal research R15, TERM-053):
 // while a text field in `root` has focus, a visual viewport made shorter at
 // the same width is the keyboard. Losing focus, or the viewport growing
 // back, closes it.

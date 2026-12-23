@@ -1,5 +1,5 @@
-// What `ts-node` checks against (009 research R12, FR-038), by hand: exactly what the
-// runtime offers (contracts/node-api.md), so what isn't offered is a type error. It is
+// What `ts-node` checks against (terminal-node research R12, NODE-038), by hand: exactly what the
+// runtime offers (terminal-node contracts/node-api.md), so what isn't offered is a type error. It is
 // text for the compile worker, and no part of this repository's own check.
 
 interface ConsoleOffered {
@@ -527,5 +527,5 @@ declare module 'node:url' {
   export * from 'url';
 }
 
-// Always rejects: a program has no network (FR-023).
+// Always rejects: a program has no network (NODE-023).
 declare function fetch(input: string | URL, init?: object): Promise<never>;

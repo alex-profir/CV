@@ -1,16 +1,16 @@
-// The page's one store of the visitor's files (010-files-app research R3,
-// contracts/files-store.md, data-model.md Shared files and Change): every
+// The page's one store of the visitor's files (files research R3,
+// files contracts/files-store.md, files data-model.md Shared files and Change): every
 // file and folder the visitor made under home, in memory, outside React, read
 // with `useSyncExternalStore`. Files, the Playground and the Terminal's
 // session use it directly; the shell worker and programs are its clients.
-// Nothing is read before the first reader asks (FR-006). The site's own files
+// Nothing is read before the first reader asks (FILES-006). The site's own files
 // aren't in it: callers say which names the site holds (`configure`).
 import { refuse } from './names.ts';
 import type { NameRefusal } from './names.ts';
 import { HOME, nameOf, parentOf } from './kinds.ts';
 
-// The visitor's files, in every app, hold at most this many bytes (FR-023,
-// 006 FR-073).
+// The visitor's files, in every app, hold at most this many bytes (FILES-023,
+// TERM-073).
 export const SPACE = 1_048_576;
 
 export type VisitorEntry = {
@@ -53,7 +53,7 @@ export type SiteNames = {
   isSite(path: string): boolean;
 };
 
-// Where the store keeps its files (research R4), plugged in by keep.ts; with
+// Where the store keeps its files (files research R4), plugged in by keep.ts; with
 // none, it keeps them in memory only.
 export type Keeper = {
   load(site: SiteNames): { entries: VisitorEntry[]; keeping: Keeping; renamed: Moved[] };
@@ -62,7 +62,7 @@ export type Keeper = {
   seenRenamed(): void;
 };
 
-// Changes from another tab (research R5), plugged in the same way.
+// Changes from another tab (files research R5), plugged in the same way.
 export type Listener = (apply: (change: Omit<Change, 'source'>) => void, clear: () => void) => void;
 
 export type FilesStore = {
@@ -158,7 +158,7 @@ export function createFilesStore(options: { keeper?: Keeper; tabs?: Listener; no
   };
 
   // Two writers can each pass this at once and leave the total just over 1 MB
-  // (FR-023, Session 2026-12-10); then only a change that adds is refused.
+  // (FILES-023); then only a change that adds is refused.
   const fits = (added: number) => added <= 0 || read().bytes + tmpBytes() + added <= SPACE;
 
   function make(parent: string, name: string, entry: (path: string) => VisitorEntry, source: ChangeSource): Outcome {

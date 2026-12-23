@@ -26,7 +26,7 @@ function position(text: string, needle: string): { line: number; column: number 
 
 const FORM = 'is not a date of the form YYYY, YYYY-MM or YYYY-MM-DD';
 
-describe('002-cv-content-FR-009: dates are a year, a year and month, or a full date', () => {
+describe('CONTENT-009: dates are a year, a year and month, or a full date', () => {
   for (const date of ['2018', '2018-07', '2018-07-29', '2024-02-29']) {
     test(`${date} is accepted in work and certificates`, () => {
       const { problems } = check((r) => {
@@ -61,7 +61,7 @@ describe('002-cv-content-FR-009: dates are a year, a year and month, or a full d
   }
 });
 
-describe('002-cv-content-FR-010: an end date is not before its start date', () => {
+describe('CONTENT-010: an end date is not before its start date', () => {
   test('an end before the start is end-before-start at the end date', () => {
     const { text, problems } = check((r) => (r.education = [{ institution: 'Babeș-Bolyai University', startDate: '2018-09', endDate: '2017' }]));
     expect(problems).toEqual([
@@ -80,7 +80,7 @@ describe('002-cv-content-FR-010: an end date is not before its start date', () =
   });
 });
 
-describe('002-cv-content-FR-011: an entry with no end date is ongoing', () => {
+describe('CONTENT-011: an entry with no end date is ongoing', () => {
   test('an ongoing role passes and comes before a finished one', () => {
     const { problems } = check((r) => {
       r.work = [
@@ -92,7 +92,7 @@ describe('002-cv-content-FR-011: an entry with no end date is ongoing', () => {
   });
 });
 
-describe('002-cv-content-FR-036: entries are listed newest first', () => {
+describe('CONTENT-036: entries are listed newest first', () => {
   test('an ongoing project after a finished one is out-of-order', () => {
     const { problems } = check((r) => {
       r.projects = [

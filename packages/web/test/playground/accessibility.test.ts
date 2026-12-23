@@ -1,7 +1,6 @@
-// WCAG 2.2 A and AA in every state of FR-071 (contracts/cli.md States), and
-// every part kept zoomed, text-zoomed and with text spacing (FR-071,
-// SC-010). axe runs through the site check's accessibility part. The keys'
-// list joins the states with its popup (T071).
+// WCAG 2.2 A and AA in every state of PLAY-071 (playground contracts/cli.md States), and
+// every part kept zoomed, text-zoomed and with text spacing (PLAY-071). axe runs through the site check's accessibility part. The keys'
+// list joins the states with its popup.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { axeProblems } from '../../../../tools/site-check/src/parts/accessibility.ts';
@@ -39,7 +38,7 @@ async function follow(page: Page, href: string): Promise<void> {
 
 type State = { name: string; reach: () => Promise<Page> };
 
-// Each state of contracts/cli.md, reached from a fresh page by real input.
+// Each state of playground contracts/cli.md, reached from a fresh page by real input.
 const DESKTOP: State[] = [
   {
     name: 'playground-downloading',
@@ -321,7 +320,7 @@ async function phoneScreen(options: Partial<ShellOptions>): Promise<Page> {
   return page;
 }
 
-describe('008-typescript-playground-FR-071: axe finds nothing in any Playground state (SC-010)', () => {
+describe('PLAY-071: axe finds nothing in any Playground state', () => {
   for (const [shell, states] of [['desktop', DESKTOP], ['mobile', PHONE_STATES]] as const) {
     for (const state of states) {
       test(`${shell}, ${state.name}`, async () => {
@@ -381,7 +380,7 @@ async function withLogs(page: Page): Promise<void> {
   await showPane(page, 'logs');
 }
 
-describe('008-typescript-playground-FR-071: zoomed, text-zoomed and spaced, every part stays visible (SC-010)', () => {
+describe('PLAY-071: zoomed, text-zoomed and spaced, every part stays visible', () => {
   // 200% of a 1440 × 900 window and 400% of a 1280 px one are narrower than
   // the desktop shell, so the phone's screen; 200% of a 2560 × 1440 screen
   // keeps the desktop.

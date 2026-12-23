@@ -1,4 +1,4 @@
-// An entry's date line (contracts/page.md Dates): the short form shown and
+// An entry's date line (cv-page contracts/page.md Dates): the short form shown and
 // hidden from screen readers, with each date a `time` carrying the CV
 // string, then the spoken form for screen readers only.
 import type { DateRange as DateRangeValue } from '../format/dates.ts';
@@ -23,7 +23,7 @@ export function DateParts({ range }: { range: DateRangeValue }) {
 export function DateRange({ range }: { range: DateRangeValue | null }) {
   if (range === null) return null;
   return (
-    <p className="date" data-req="004-cv-page-FR-009 004-cv-page-FR-010 004-cv-page-FR-011">
+    <p className="date" data-req="PAGE-009 PAGE-010 PAGE-011">
       <DateParts range={range} />
     </p>
   );

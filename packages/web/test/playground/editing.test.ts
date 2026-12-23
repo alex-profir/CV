@@ -1,4 +1,4 @@
-// Editing as VS Code does (spec US1): line numbers, undo and redo,
+// Editing as VS Code does: line numbers, undo and redo,
 // indenting, comments, brackets, folding, several cursors, moving and
 // copying lines, expanding a selection, find and replace, going to a line or
 // a symbol, the other uses of a name, and TypeScript's own formatting. Keys
@@ -93,7 +93,7 @@ function formatted(code: string, range?: { start: number; end: number }): string
     .reduce((text: string, edit: { span: { start: number; length: number }; newText: string }) => text.slice(0, edit.span.start) + edit.newText + text.slice(edit.span.start + edit.span.length), code);
 }
 
-describe('008-typescript-playground-FR-015: the editor works as VS Code does', () => {
+describe('PLAY-015: the editor works as VS Code does', () => {
   test('line numbers show beside each line', async () => {
     await start('const a = 1;\nconst b = 2;\nconst c = 3;');
     const numbers = await page.locator(`${EDITOR} .line-numbers`).allTextContents();
@@ -242,7 +242,7 @@ describe('008-typescript-playground-FR-015: the editor works as VS Code does', (
   });
 });
 
-describe('008-typescript-playground-FR-015: the editor starts cleanly', () => {
+describe('PLAY-015: the editor starts cleanly', () => {
   test('opening the Playground, typing and running throw no uncaught error on the page', async () => {
     const page = await freshProfile();
     const errors: string[] = [];

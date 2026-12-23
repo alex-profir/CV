@@ -29,7 +29,7 @@ const problems = (root: string) => runCheck(root).problems.map(({ type, subject,
 
 const ofType = (root: string, type: string) => problems(root).filter((problem) => problem.type === type);
 
-describe('003-design-tokens-FR-009: every reference to a missing token is reported, per combination', () => {
+describe('TOKENS-009: every reference to a missing token is reported, per combination', () => {
   test('a reference to a missing name names the file, the token, the name and the combination', () => {
     const penpot = sample((value) => delete value.base.color.base.ink);
     expect(problems(tokenProject({ penpot }))).toEqual([
@@ -61,7 +61,7 @@ describe('003-design-tokens-FR-009: every reference to a missing token is report
   });
 });
 
-describe('003-design-tokens-FR-010: every reference loop is reported once, in order', () => {
+describe('TOKENS-010: every reference loop is reported once, in order', () => {
   test('loops are listed from their first name, and tokens depending on them get nothing', () => {
     const penpot = sample((value) => {
       Object.assign(value.base.space, {
@@ -90,7 +90,7 @@ describe('003-design-tokens-FR-010: every reference loop is reported once, in or
   });
 });
 
-describe('003-design-tokens-FR-015: references are resolved in composite values and arithmetic', () => {
+describe('TOKENS-015: references are resolved in composite values and arithmetic', () => {
   const penpot = sample((value) => {
     value.base.shadow = { raised: token([{ offsetX: '0', offsetY: '1', blur: '3', spread: '0', color: '{color.base.ink}' }], 'shadow') };
     Object.assign(value.base.space, { 8: token('{space.4} * 2', 'spacing'), third: token('roundTo({space.4} / 3, 1)', 'spacing') });
@@ -142,7 +142,7 @@ describe('003-design-tokens-FR-015: references are resolved in composite values 
   });
 });
 
-describe('003-design-tokens-FR-017: the later set wins, and different types are reported', () => {
+describe('TOKENS-017: the later set wins, and different types are reported', () => {
   const withBrand = (type: string, value: unknown) =>
     sample((penpot) => {
       penpot.base.color.accent = token('#2255aa', 'color');
@@ -170,7 +170,7 @@ describe('003-design-tokens-FR-017: the later set wins, and different types are 
   });
 });
 
-describe('003-design-tokens-FR-046: references between the two sources are reported', () => {
+describe('TOKENS-046: references between the two sources are reported', () => {
   test('a motion token referring to an export token', () => {
     const motion = structuredClone(SAMPLE_MOTION) as Record<string, any>;
     motion.motion.motion.duration.slow = token('{space.4}', 'duration');

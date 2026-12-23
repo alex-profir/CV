@@ -1,4 +1,4 @@
-// Window geometry (FR-018, FR-021, FR-061, FR-065, research R3, R8). Every
+// Window geometry (SHELL-018, SHELL-021, SHELL-061, SHELL-065, os-shell research R3, R8). Every
 // box is relative to the desktop area, in whole CSS pixels, and every
 // function returns a new value.
 import type { Area, Edge, Geometry, Metrics, ViewId, WindowState } from './types.ts';
@@ -15,7 +15,7 @@ function fitSize(width: number, height: number, area: Area, metrics: Metrics): {
   return { width: clamp(Math.round(width), minimum.width, area.width), height: clamp(Math.round(height), minimum.height, area.height) };
 }
 
-// The nearest box whose title bar is where FR-021 keeps it: its top between
+// The nearest box whose title bar is where SHELL-021 keeps it: its top between
 // the area's top and its bottom less a title bar, so it stays between the
 // menu bar and the dock, and at least `grab` of its width on screen
 // sideways. Below the title bar, the window may pass behind the dock and
@@ -31,12 +31,12 @@ export function clampMove(geometry: Geometry, area: Area, metrics: Metrics): Geo
 }
 
 // The box a drag of `edge` asks for, kept within the minimum size and the
-// area's size, with the opposite edge where it is (FR-061). A dragged edge
+// area's size, with the opposite edge where it is (SHELL-061). A dragged edge
 // stops at the area's top and sides and at the screen's bottom, below the
 // dock; one already past its limit, on a window moved past the edge
 // (`from`, the box before the drag), stops where it was instead, so it can
 // come back but never jumps. It also stops where the title bar would leave
-// the place FR-021 keeps it, so the window never has to move.
+// the place SHELL-021 keeps it, so the window never has to move.
 export function clampResize(geometry: Geometry, edge: Edge, area: Area, metrics: Metrics, from: Geometry = geometry): Geometry {
   const minimum = minimumOf(area, metrics);
   let left = Math.round(geometry.x);
@@ -64,7 +64,7 @@ export function clampResize(geometry: Geometry, edge: Edge, area: Area, metrics:
 
 // The window moved by the least distance that brings `box`, an element in
 // it relative to the area, inside the area, or the box's start when it is
-// larger, clamped as a move (FR-067). Unchanged when the box is inside.
+// larger, clamped as a move (SHELL-067). Unchanged when the box is inside.
 export function revealMove(geometry: Geometry, box: Geometry, area: Area, metrics: Metrics): Geometry {
   const shift = (start: number, size: number, limit: number) => (start < 0 || size > limit ? -start : start + size > limit ? limit - start - size : 0);
   const dx = shift(box.x, box.width, area.width);
@@ -80,7 +80,7 @@ function fitGeometry(geometry: Geometry, area: Area, metrics: Metrics): Geometry
 }
 
 // A window after the area changed: moved inside and fitted, or filling the
-// area when maximized (FR-021, FR-065). A maximized window keeps its restore
+// area when maximized (SHELL-021, SHELL-065). A maximized window keeps its restore
 // box as it was; it is fitted when the window is restored.
 export function fitToArea(window: WindowState, area: Area, metrics: Metrics): WindowState {
   if (window.placement === 'initial') return window;
@@ -98,10 +98,10 @@ function boxMeetsTitleBar(box: Geometry, other: Geometry, metrics: Metrics): boo
   return box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + metrics.titleBar && other.y < box.y + box.height;
 }
 
-// A new window's box (FR-018). The CV: centered, `firstTop` below the top,
+// A new window's box (SHELL-018). The CV: centered, `firstTop` below the top,
 // at most `cvWidth` wide with `sideMargin` each side, the area's height less
 // `bottomMargin` (the same box the style sheet gives the pre-rendered
-// window, research R3). When that box is on a shown window's title bar, its
+// window, os-shell research R3). When that box is on a shown window's title bar, its
 // top steps down by `cascade` with its bottom edge kept, no shorter than the
 // minimum, until it isn't; with no such box, the first step whose title bar
 // is on no other window's stands, or else the centered box. About this site: `cascade` right of and below the
@@ -150,7 +150,7 @@ export function placeWindow(view: ViewId, windows: readonly WindowState[], area:
   return clampMove(clearTitleBar ?? box, area, metrics);
 }
 
-// The Terminal's box (006 contracts/shell.md) and the Playground's (008):
+// The Terminal's box (terminal contracts/shell.md) and the Playground's (the Playground):
 // `size`, fitted to the area with at least `firstTop` left below it. With a
 // shown window in front, its right edge `margin` inside the area's and its
 // top `offset` below the front window's, so that title bar stays in view;
@@ -172,6 +172,6 @@ export function placeBeside(view: ViewId, windows: readonly WindowState[], size:
     y = Math.max(0, Math.min(y, room.height - height));
   }
   // Inside the area even when it is narrower than the margin needs: clampMove
-  // alone would leave a box past the left edge (FR-018, FR-021).
+  // alone would leave a box past the left edge (SHELL-018, SHELL-021).
   return clampMove({ x: Math.max(0, area.width - margin - fitted.width), y, width: fitted.width, height }, area, metrics);
 }

@@ -31,7 +31,7 @@ function propertyLines(text: string, prefix: string): string[] {
   return lines;
 }
 
-describe('002-cv-content-FR-026: the content has a shape description generated from its rules', () => {
+describe('CONTENT-026: the content has a shape description generated from its rules', () => {
   test('the committed shape is what the generator writes now', () => {
     const rules = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, RULES_FILE), 'utf8'));
     const committed = fs.readFileSync(path.join(REPO_ROOT, SHAPE_FILE), 'utf8');
@@ -69,7 +69,7 @@ describe('002-cv-content-FR-026: the content has a shape description generated f
   });
 });
 
-describe('002-cv-content-FR-027: code that reads the content is checked against its shape', () => {
+describe('CONTENT-027: code that reads the content is checked against its shape', () => {
   test('tsc reports undefined fields and unhandled absence, with file, line and column', { timeout: 60_000 }, () => {
     const result = spawnSync(path.join(REPO_ROOT, 'node_modules/.bin/tsc'), ['-p', FIXTURE, '--noEmit', '--pretty', 'false'], {
       cwd: REPO_ROOT,

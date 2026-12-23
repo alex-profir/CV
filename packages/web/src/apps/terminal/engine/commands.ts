@@ -1,6 +1,6 @@
-// The Terminal's commands (006 research R7, R29, contracts/commands.md): one
+// The Terminal's commands (terminal research R7, R29, terminal contracts/commands.md): one
 // table that `help` and the suggestions read, so no command can be missing
-// from `help` (FR-008). The shell runs every line (research R25); each row
+// from `help` (TERM-008). The shell runs every line (terminal research R25); each row
 // with a `run` is a site command, which takes the shell's arguments and
 // gives the text it prints, the block that text shows, and what it asks of
 // the interface. The rest are the shell's own, wrapped where the site adds
@@ -38,16 +38,16 @@ export type RunContext = {
   history: readonly string[];
   shell: 'desktop' | 'mobile';
   // The standard commands and builtins `help` lists after the site's, in
-  // name order: the shell's, given by it (FR-008, research R32).
+  // name order: the shell's, given by it (TERM-008, terminal research R32).
   standard: readonly string[];
 };
 
-// What a site command gives the shell (data-model.md Site command run):
+// What a site command gives the shell (terminal data-model.md Site command run):
 // `text` is what it prints, `blockText(block)` when there is a block.
 export type SiteRun = { text: string; block: Block | null; stderr?: string; status: number; effect?: Effect };
 
 // `word` is the name the command was run by, as typed: an alias names
-// itself in replies (FR-017).
+// itself in replies (TERM-017).
 export type Command = { name: CommandName; aliases: readonly string[]; args: ArgKind; run?: (args: readonly string[], context: RunContext, word: string) => SiteRun };
 
 export const printed = (block: Block): SiteRun => ({ text: blockText(block), block, status: 0 });
@@ -60,7 +60,7 @@ export const usageOf = (context: Pick<RunContext, 'text'>, name: CommandName) =>
 };
 
 // `{command} takes {what}. Usage: {usage}`, naming the word as typed, on
-// stderr with status 2 (FR-017).
+// stderr with status 2 (TERM-017).
 export function usage(word: string, context: Pick<RunContext, 'text'>, name: CommandName): SiteRun {
   const kind = COMMANDS.find((row) => row.name === name)!.args;
   const reply = fill(context.text.terminal.replies.usage, { command: word, what: context.text.terminal.takes[kind], usage: usageOf(context, name) });
@@ -76,8 +76,8 @@ const plain =
     args.length > 0 ? usage(word, context, name) : run(context);
 
 // `help`: the lead, then a row per command, its name, arguments and aliases
-// as controls, and its description (FR-008, FR-015); then the standard
-// group, each name a control running `help <name>` (research R32).
+// as controls, and its description (TERM-008, TERM-015); then the standard
+// group, each name a control running `help <name>` (terminal research R32).
 export function helpBlock(context: RunContext): Block {
   const { commands, helpLead, helpTab, standard } = context.text.terminal;
   const rows = COMMANDS.map((row): Block[] => {
@@ -97,12 +97,12 @@ export function helpBlock(context: RunContext): Block {
 
 // `help <name>`: a site command's usage, description and own help. The
 // shell answers for its standard commands and builtins; any other name gets
-// a reply that no command has that name (FR-017).
+// a reply that no command has that name (TERM-017).
 function help(args: readonly string[], context: RunContext, word: string): SiteRun {
   if (args.length > 1) return usage(word, context, 'help');
   if (args.length === 0) return printed(helpBlock(context));
   const named = commandNamed(args[0]!);
-  // bash's status for a name it has no help on (FR-017).
+  // bash's status for a name it has no help on (TERM-017).
   if (named === null) return { text: '', block: null, stderr: `${fill(context.text.terminal.replies.helpUnknown, { name: args[0]!, help: 'help' })}\n`, status: 1 };
   const own = context.text.terminal.commands[named.name];
   return printed([line(text(usageOf(context, named.name), 'primary')), line(text(own.description, 'secondary')), line(text(own.help))]);
@@ -120,13 +120,14 @@ export function siteBlock(context: RunContext): Block {
   return [...site.paragraphs.map((paragraph) => line(text(paragraph, 'secondary'))), repositoryLine(site.source, context)];
 }
 
-// One spec's row: number, name as a link to its spec.md, status in words and
-// active requirement count (FR-013).
+// One spec's row: its name as a link to its file, its count of active
+// requirements, and how many are planned when any are (TERM-013).
 export function specRow(entry: SpecEntry, context: RunContext): Block[] {
   const { specs } = context.text.terminal;
-  const href = fill(specs.link, { repository: context.siteData.repository ?? '', folder: entry.folder });
-  const tone: Tone = entry.status === 'Approved' ? 'approved' : entry.status === 'Draft' ? 'draft' : 'error';
-  return [[text(entry.number, 'dim')], [link(href, [text(entry.name)], true)], [text(specs.statuses[entry.status], tone)], [text(fill(counted(specs.requirements, entry.requirements), { n: entry.requirements }), 'dim')]];
+  const href = fill(specs.link, { repository: context.siteData.repository ?? '', file: entry.file });
+  const row: Block[] = [[link(href, [text(entry.name)], true)], [text(fill(counted(specs.requirements, entry.requirements), { n: entry.requirements }), 'dim')]];
+  if (entry.planned > 0) row.push([text(fill(specs.planned, { n: entry.planned }), 'planned')]);
+  return row;
 }
 
 export const specBlock = (entry: SpecEntry, context: RunContext): Block => [{ kind: 'rows', rows: [specRow(entry, context)], req: 'specs' }];
@@ -141,17 +142,17 @@ function specsBlock(context: RunContext): Block {
 }
 
 // The vim view's source: JSON rows and folds when the text is JSON, else
-// its lines (FR-058).
-// What `cv` runs, from the home folder (FR-059).
+// its lines (TERM-058).
+// What `cv` runs, from the home folder (TERM-059).
 export const CV_PIPE = 'cat cv.json | jq | vim -';
-// And with its output going anywhere but the screen (T303).
+// And with its output going anywhere but the screen.
 export const CV_PRINT = 'cat cv.json | jq';
 
 function open(args: readonly string[], context: RunContext, word: string): SiteRun {
   if (args.length !== 1) return usage(word, context, 'open');
   const name = args[0]!.toLowerCase();
   if (name === 'cv' || name === 'playground' || name === 'about') return nothing({ kind: 'open', view: name });
-  // Files at home (010-files-app FR-041); any other word is a path, which the
+  // Files at home (FILES-041); any other word is a path, which the
   // shell resolves before it gets here.
   if (name === 'files') return nothing({ kind: 'open', view: 'files', target: { app: 'files', folder: HOME } });
   const block = pattern(context.text.terminal.replies.open, { cv: command('open cv', 'inline', { label: 'cv' }), playground: command('open playground', 'inline', { label: 'playground' }), about: command('open about', 'inline', { label: 'about' }), files: command('open files', 'inline', { label: 'files' }) });
@@ -159,7 +160,7 @@ function open(args: readonly string[], context: RunContext, word: string): SiteR
 }
 
 // `history`: a numbered line per command run, oldest first, or the last
-// `n`; `history -c` empties it (FR-020, FR-029).
+// `n`; `history -c` empties it (TERM-020, TERM-029).
 function history(args: readonly string[], context: RunContext, word: string): SiteRun {
   if (args.length > 1) return usage(word, context, 'history');
   if (args[0] === '-c') return nothing({ kind: 'clear-history' });
@@ -172,7 +173,7 @@ function history(args: readonly string[], context: RunContext, word: string): Si
 const SECTION = (name: 'work' | 'projects' | 'education') => plain(name, (context) => printed(entriesBlock(cvInput(context), name)));
 const LIST = (name: 'skills' | 'languages' | 'interests') => plain(name, (context) => printed(listBlock(cvInput(context), name)));
 
-// In `help`'s order (FR-008). `cv` and `vim` are the shell's site commands,
+// In `help`'s order (TERM-008). `cv` and `vim` are the shell's site commands,
 // as they read the file system; `ls`, `cd`, `cat`, `jq`, `pwd` and `exit`
 // are the shell's own.
 const RUNS: Partial<Record<CommandName, NonNullable<Command['run']>>> = {

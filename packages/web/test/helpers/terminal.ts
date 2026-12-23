@@ -1,5 +1,4 @@
-// The Terminal test helper (006 plan, Dependencies: Terminal test helper),
-// on 005's shell helper: it opens the Terminal in a shell as a visitor does,
+// The Terminal test helper, on the shell test helper: it opens the Terminal in a shell as a visitor does,
 // types a line, waits for its run and reads it. Every Terminal browser test
 // uses it.
 import type { Locator, Page } from 'playwright';
@@ -29,7 +28,7 @@ async function openTerminalOnly(page: Page, shell: TerminalShell): Promise<void>
   await page.waitForSelector(COMMAND_LINE, { state: 'visible' });
 }
 
-// Opens the Terminal, then waits until its shell has loaded (006 FR-070),
+// Opens the Terminal, then waits until its shell has loaded (TERM-070),
 // so a test starts with the shell ready.
 export async function openTerminal(page: Page, shell: TerminalShell): Promise<void> {
   await openTerminalOnly(page, shell);
@@ -38,7 +37,7 @@ export async function openTerminal(page: Page, shell: TerminalShell): Promise<vo
 }
 
 // Opens the Terminal with the shell worker's script held back, for the
-// loading state (006 FR-070). The returned function lets it load.
+// loading state (TERM-070). The returned function lets it load.
 export async function openTerminalLoading(page: Page, shell: TerminalShell): Promise<() => Promise<void>> {
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -66,7 +65,7 @@ export async function openTerminalPage(shell: TerminalShell, options: Partial<Sh
 // How many runs the output holds.
 export const runCount = (page: Page) => page.locator('.terminal section.run').count();
 
-// Until no line waits for the shell or runs (006 FR-070).
+// Until no line waits for the shell or runs (TERM-070).
 export const linesRun = (page: Page, timeout?: number) => page.waitForFunction(() => document.querySelector('.terminal section.run[aria-busy="true"]') === null, undefined, timeout === undefined ? {} : { timeout });
 
 // Types a line into the command line, presses Enter, and waits for it to
@@ -91,7 +90,7 @@ export async function runGroup(page: Page, line: string): Promise<Locator> {
   return page.locator('.terminal section.run').last();
 }
 
-// The text a screen reader reads in a run's output (004's axText).
+// The text a screen reader reads in a run's output (the CV page's axText).
 export async function groupText(page: Page, group: Locator): Promise<string> {
   const index = await group.evaluate((element) => [...element.parentElement!.querySelectorAll(':scope > section.run')].indexOf(element) + 1);
   return (await axText(page, `${runSelector(index)} .run-output`)).join(' ');
@@ -163,8 +162,8 @@ export async function quitVim(page: Page): Promise<void> {
   await page.waitForSelector(COMMAND_LINE, { state: 'visible' });
 }
 
-// FR-035's states, each reached from a just-opened Terminal by real input.
-// `desktop` and `mobile` list the states of each shell (contracts/cli.md
+// TERM-035's states, each reached from a just-opened Terminal by real input.
+// `desktop` and `mobile` list the states of each shell (terminal contracts/cli.md
 // States); a state's `size` is the page it needs, when not the shell's.
 // `shell`: the shell worker held back (`loading`) or answered 503
 // (`failed`) when the Terminal opens.
@@ -188,7 +187,7 @@ async function catInFolder(page: Page): Promise<void> {
   await linesRun(page);
 }
 
-// Select all, with the key the page's platform uses (research R37).
+// Select all, with the key the page's platform uses (terminal research R37).
 async function selectAll(page: Page): Promise<void> {
   const mac = await page.evaluate(() => /^mac/i.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform));
   await page.keyboard.press(mac ? 'Meta+A' : 'Control+A');
@@ -197,7 +196,7 @@ async function selectAll(page: Page): Promise<void> {
 // A word of the first role's summary, read from the CV.
 const summaryWord = () => (resume.work?.[0]?.summary ?? '').split(/\W+/).find((part) => part.length > 4)!;
 
-// The amendment's states (006, 2026-10-29), in both shells.
+// The shell's states, in both shells.
 const SHELL_STATES: TerminalState[] = [
   {
     name: 'focus elsewhere',

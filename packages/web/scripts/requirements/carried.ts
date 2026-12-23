@@ -1,6 +1,6 @@
-// Which requirements each app's content and the shell carry (007 research
+// Which requirements each app's content and the shell carry (the inspector research
 // R5): every `data-req` written in the modules each reaches by static
-// imports, read with 001's own reader. An app's content starts at the
+// imports, read with traceability's own reader. An app's content starts at the
 // modules its declaration takes `Content` from. The shell starts at its
 // roots and never enters an app's content, so the frames, the dock, the
 // menus, an app's icon and About this site are the shell's.
@@ -28,12 +28,12 @@ const APPS_FILE = `${SRC}/apps/index.ts`;
 export const SHELL_ROOTS = [`${SRC}/client/os.tsx`, `${SRC}/pages/ShellPage.tsx`, `${SRC}/os/NoScript.tsx`];
 
 // The bundles an app loads on first use, by the app that shows them
-// (010-files-app research R1, R2): the build emits each as its own script,
+// (files research R1, R2): the build emits each as its own script,
 // which no static import reaches, so each is part of its app's content.
 export const LOADED_BUNDLES: Readonly<Record<string, readonly string[]>> = {
   files: [`${SRC}/apps/files/bundle.tsx`],
   playground: [`${SRC}/apps/files/picker.tsx`],
-  // Settings' window (012-settings research R1).
+  // Settings' window (settings research R1).
   settings: [`${SRC}/apps/settings/bundle.tsx`],
 };
 

@@ -1,5 +1,5 @@
-// The visitor's settings (012-settings research R7, contracts/keeping.md,
-// data-model.md Settings): their names, values and defaults, and the one
+// The visitor's settings (settings research R7, settings contracts/keeping.md,
+// settings data-model.md Settings): their names, values and defaults, and the one
 // reading of the kept record. The inline script, the `os` script's tab
 // listener and Settings' store all read through `parseSettings`, so the rules
 // exist once. Kept small: it is part of the inline script.
@@ -23,7 +23,7 @@ export const FIELDS = Object.keys(CHOICES) as Field[];
 // The first value of each list is its default.
 export const defaults = (): Settings => Object.fromEntries(FIELDS.map((field) => [field, CHOICES[field][0]])) as Settings;
 
-// The kept text as settings, never throwing (FR-066): the defaults for
+// The kept text as settings, never throwing (SETTINGS-066): the defaults for
 // nothing, damaged text, a non-object or a format other than 1; otherwise
 // each field alone, a value outside its list taking that field's default.
 export function parseSettings(raw: string | null): Settings {
@@ -42,7 +42,7 @@ export function parseSettings(raw: string | null): Settings {
   return settings;
 }
 
-// Sets the five attributes on the root (contracts/keeping.md The attributes).
+// Sets the five attributes on the root (settings contracts/keeping.md The attributes).
 export function applySettings(settings: Settings, root: HTMLElement = document.documentElement): void {
   for (const field of FIELDS) root.dataset[field] = settings[field];
 }

@@ -1,4 +1,4 @@
-// The CV as typed data (spec US3): `cv` needs no import, has the type 002's
+// The CV as typed data: `cv` needs no import, has the type content's
 // shape gives it, holds the built CV document, and the CV examples' logs
 // follow it. Expected values are computed here from `resume.json`.
 import { describe, expect, test, vi } from 'vitest';
@@ -32,7 +32,7 @@ async function runExample(page: Page, id: string): Promise<string[]> {
 // log entry, each a JSON array of one string.
 const DUMP = 'const text = JSON.stringify(cv);\nfor (let at = 0; at < text.length; at += 3000) console.log([text.slice(at, at + 3000)]);';
 
-describe('008-typescript-playground-FR-029: the CV is the code\'s typed `cv`, the built CV document', () => {
+describe('PLAY-029: the CV is the code\'s typed `cv`, the built CV document', () => {
   test('cv needs no import, has the shape\'s type, and an unknown field is an error', async () => {
     const page = await openPlaygroundPage();
     const code = 'const projects = cv.projects;\nconst nope = cv.nope;';

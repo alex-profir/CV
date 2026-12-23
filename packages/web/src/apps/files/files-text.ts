@@ -1,9 +1,9 @@
-// The words only Files' and the picker's bundles show (010-files-app
-// design/wireframes.md Site text and frames, contracts/files-app.md
+// The words only Files' and the picker's bundles show (
+// design/files/wireframes.md Site text and frames, files contracts/files-app.md
 // Announcements). Patterns hold `{key}` placeholders, filled by `fill`. The
 // menu's words, and the ones the Playground shares, are in site-text.ts.
 export const filesText = Object.freeze({
-  // The toolbar, the list's columns and the status bar (D01, D02).
+  // The toolbar, the list's columns and the status bar.
   label: 'Files',
   up: 'Up',
   home: 'Home',
@@ -14,18 +14,18 @@ export const filesText = Object.freeze({
   actions: 'Actions',
   columns: { name: 'Name', kind: 'Kind', size: 'Size', changed: 'Changed' },
   items: { one: '{n} item', other: '{n} items' },
-  // A visitor's file's size, as the frames write it: B under 1 KB (D01).
+  // A visitor's file's size, as the frames write it: B under 1 KB.
   bytes: '{n} B',
   kilobytes: '{n} KB',
   empty: 'This folder is empty.',
-  // Each entry's kind in words (FR-004).
+  // Each entry's kind in words (FILES-004).
   kinds: { folder: 'Folder', cv: 'CV', spec: 'Spec', code: 'Code', text: 'Text' },
   readOnly: 'Read only',
   readOnlyHere: 'Read only here',
-  // A code file on a phone (FR-012, P08).
+  // A code file on a phone (FILES-012).
   codeOnPhone: 'This runs in the Playground on a desktop, or in the Terminal with node or ts-node.',
   siteEntry: "{name} is part of the site and can't be changed.",
-  // Refused names (FR-033), in the order checked.
+  // Refused names (FILES-033), in the order checked.
   refusals: {
     empty: 'Give it a name.',
     dots: ". and .. can't be names.",
@@ -33,11 +33,11 @@ export const filesText = Object.freeze({
     long: 'A name can be at most 255 characters.',
     taken: 'A file named {name} is already in this folder. Pick another name.',
     protected: "{name} is part of the site and can't be changed.",
-    // Save As onto a file open in another Playground window, unsaved (T108).
+    // Save As onto a file open in another Playground window, unsaved.
     openElsewhere: '{name} is open in another window with unsaved changes. Save or close it there first.',
   },
   nameField: 'Name',
-  // Dialogs (D07, D08, D09).
+  // Dialogs.
   deleteHeading: 'Delete {name}?',
   deleteFolder: { one: '{name} holds {n} item. They are deleted for good, and Files has no trash.', other: '{name} holds {n} items. They are deleted for good, and Files has no trash.' },
   deleteFile: 'It is deleted for good, and Files has no trash.',
@@ -54,20 +54,20 @@ export const filesText = Object.freeze({
   save: 'Save',
   dontSave: "Don't save",
   cancel: 'Cancel',
-  // Too many Playground windows (D27); its text is the `os` script's.
+  // Too many Playground windows; its text is the `os` script's.
   tooManyHeading: 'Close a Playground window first',
   ok: 'OK',
-  // The preview and the editor (D03, D04, D11).
+  // The preview and the editor.
   saved: 'Saved',
   unsaved: 'Unsaved changes',
   noName: '(no name)',
   savedNotice: 'Saved {name}.',
   openSpec: 'Open the spec',
   editor: 'Text of {name}',
-  // A visitor's file's facts under its name in the preview (D04).
+  // A visitor's file's facts under its name in the preview.
   previewFacts: '{kind} · {size} · changed {time}',
   closePreview: 'Close',
-  // Notices (D10 to D15).
+  // Notices.
   notSavedSpace: 'Not saved. Your files would pass the 1 MB limit. Make room, then save again.',
   showTheirs: 'Show their version',
   notKept: "This browser can't keep your files. They stay until you close this page.",
@@ -75,20 +75,20 @@ export const filesText = Object.freeze({
   unreadable: "Your files couldn't be read. The site's own files are still here.",
   resetAction: 'Reset my files',
   dismiss: 'Dismiss',
-  // The space (FR-023).
+  // The space (FILES-023).
   spaceUsed: '{used} of 1 MB used',
   megabyte: '1 MB',
-  // The folder shown was deleted elsewhere (D21).
+  // The folder shown was deleted elsewhere.
   folderGone: '{name} was deleted elsewhere. Files went up to {place}.',
-  // Save As and Open (D18, D19), the picker and Files' gone file.
+  // Save As and Open, the picker and Files' gone file.
   saveAs: 'Save As',
   open: 'Open',
   untitledCode: 'untitled.ts',
-  // Save As would replace a file (D23, FR-052).
+  // Save As would replace a file (FILES-052).
   replaceHeading: 'Replace {name}?',
   replaceText: 'A file with that name is already in {folder}. Replacing it puts your code in its place.',
   replace: 'Replace',
-  // Announcements (contracts/files-app.md, FR-036).
+  // Announcements (files contracts/files-app.md, FILES-036).
   announce: {
     folder: { one: '{place}, {n} item', other: '{place}, {n} items' },
     made: 'Made {name}',

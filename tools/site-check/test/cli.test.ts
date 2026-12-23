@@ -1,5 +1,5 @@
 // The command, its exit codes, its streams and its isolation
-// (contracts/cli.md).
+// (cv-page contracts/cli.md).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -28,7 +28,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 // A listener on 127.0.0.1:9, the port every browser's proxy points at
-// (research R17). Null where the port can't be opened, as on Linux without
+// (cv-page research R17). Null where the port can't be opened, as on Linux without
 // privileges: then nothing can connect to it either.
 async function listenOnPort9(): Promise<{ connections: () => number; close: () => Promise<void> } | null> {
   let connections = 0;
@@ -44,7 +44,7 @@ async function listenOnPort9(): Promise<{ connections: () => number; close: () =
   return { connections: () => connections, close: () => new Promise((resolve) => server.close(() => resolve())) };
 }
 
-describe('004-cv-page-FR-049: one local command runs the checks, with the same result as the pull-request run', () => {
+describe('PAGE-049: one local command runs the checks, with the same result as the pull-request run', () => {
   test('the site-check script builds then runs the check, and CI runs the same script', () => {
     expect(PACKAGE.scripts['site-check']).toBe('npm run build && node tools/site-check/src/main.js');
     expect(WORKFLOW).toMatch(/^\s*(?:-\s+)?run: .*\bnpm run --silent site-check\b/m);
@@ -61,10 +61,10 @@ describe('004-cv-page-FR-049: one local command runs the checks, with the same r
 });
 
 // Every part but Lighthouse, whose scores vary between runs and which
-// 004's test above already runs twice.
+// the CV page's test above already runs twice.
 const WITHOUT_LIGHTHOUSE = PARTS.filter((part) => part !== 'lighthouse');
 
-// The root's variant (005 contracts/cli.md Variants on the root): only the
+// The root's variant (os-shell contracts/cli.md Variants on the root): only the
 // states that list names. Lighthouse keeps its profiles and no-script its
 // plain widths.
 const ROOT_STATES = [
@@ -74,40 +74,40 @@ const ROOT_STATES = [
 ];
 const ROOT_VARIANT = new RegExp(`^(?:desktop|mobile)/(?:${ROOT_STATES.join('|')})/\\d+px$`);
 
-// The Terminal's variants (006 contracts/cli.md Variants): its states, alone
+// The Terminal's variants (terminal contracts/cli.md Variants): its states, alone
 // or with a layout condition; a command's output, online or offline after
 // each visit; the files, the JSON and the shell's lines; the keyboard flow;
-// and the cursor's blink (added 2026-10-29).
+// and the cursor's blink.
 const TERMINAL_VARIANT = new RegExp(
   `^(?:desktop|mobile)/(?:(?:${TERMINAL_STATES.map(({ state }) => state).join('|')})(?:-(?:narrow-window|200%-zoom|400%-zoom|text-spacing))?|(?:terminal|terminal-after-cv)/[a-z-]+(?:\\.json)?|terminal-keyboard|cursor-blink)/\\d+px$`,
 );
 
-// The inspector's variants (007 contracts/cli.md Variants): its states,
+// The inspector's variants (inspector contracts/cli.md Variants): its states,
 // alone or with a layout condition; a view's specs, online or offline after
 // each visit; the elements sweep; and the keyboard flow.
 const INSPECTOR_VARIANT = new RegExp(
   `^(?:desktop|mobile)/(?:${INSPECTOR_SHELL_STATES.map(({ state }) => state).join('|')}|(?:cv|terminal|about)-specs(?:-after-cv)?|(?:cv-specs|terminal-app-specs|about-specs)-(?:200%-zoom|400%-zoom|text-spacing)|elements|inspector-keyboard)/\\d+px$`,
 );
 
-// The Playground's variants (008 contracts/cli.md Variants): its checks and
+// The Playground's variants (playground contracts/cli.md Variants): its checks and
 // its states, with their conditions.
 const PLAYGROUND_VARIANT = /^(?:desktop|mobile)\/playground-[a-z0-9%/-]+\/\d+px$/;
 
-// The program part's variants (009): its checks.
+// The program part's variants (terminal-node): its checks.
 const PROGRAM_VARIANT = /^(?:desktop|mobile)\/program-[a-z-]+\/\d+px$/;
 
-// Files' variants (010): the files part's round trip, Files' states, its
+// Files' variants (Files): the files part's round trip, Files' states, its
 // keyboard flow and its offline steps.
 const FILES_VARIANT = /^(?:desktop|mobile)\/files(?:-[a-z-]+)?\/\d+px$/;
 
-// Settings' variants (012): its states, its keyboard flow and its offline steps.
+// Settings' variants (Settings): its states, its keyboard flow and its offline steps.
 const SETTINGS_VARIANT = /^(?:desktop|mobile)\/settings(?:-[a-z-]+)?\/\d+px$/;
 
 const onRootVariant = (variant: string) => ROOT_VARIANT.test(variant) || TERMINAL_VARIANT.test(variant) || INSPECTOR_VARIANT.test(variant) || PLAYGROUND_VARIANT.test(variant) || PROGRAM_VARIANT.test(variant) || FILES_VARIANT.test(variant) || SETTINGS_VARIANT.test(variant);
 
 const PLAIN_ON_ROOT = new Set(['lighthouse', 'no-script']);
 
-describe('005-os-shell-FR-060: the shell checks run in the same one command as the pull-request run', () => {
+describe('SHELL-060: the shell checks run in the same one command as the pull-request run', () => {
   test('npm run --silent site-check is the CI step, and the script builds then runs the check', () => {
     expect(PACKAGE.scripts['site-check']).toBe('npm run build && node tools/site-check/src/main.js');
     expect(WORKFLOW).toMatch(/^\s*(?:-\s+)?run: .*\bnpm run --silent site-check\b/m);
@@ -135,7 +135,7 @@ describe('005-os-shell-FR-060: the shell checks run in the same one command as t
   }, 300_000);
 });
 
-describe("006-terminal-FR-042: the Terminal's checks run in the same command, name what failed, and repeat", () => {
+describe("TERM-042: the Terminal's checks run in the same command, name what failed, and repeat", () => {
   test('the local command is the CI step, and the terminal part is in it, after cv-app', () => {
     expect(PACKAGE.scripts['site-check']).toBe('npm run build && node tools/site-check/src/main.js');
     expect(WORKFLOW).toMatch(/^\s*(?:-\s+)?run: .*\bnpm run --silent site-check\b/m);
@@ -165,8 +165,8 @@ describe("006-terminal-FR-042: the Terminal's checks run in the same command, na
   }, 1_500_000);
 });
 
-describe("007-requirement-inspector-FR-034: the inspector's checks run in the same command, name what failed, and repeat", () => {
-  test("the local command is the CI step, and the parts run in contracts/cli.md's order, inspector after terminal", () => {
+describe("INSPECT-034: the inspector's checks run in the same command, name what failed, and repeat", () => {
+  test("the local command is the CI step, and the parts run in cv-page contracts/cli.md's order, inspector after terminal", () => {
     expect(PACKAGE.scripts['site-check']).toBe('npm run build && node tools/site-check/src/main.js');
     expect(WORKFLOW).toMatch(/^\s*(?:-\s+)?run: .*\bnpm run --silent site-check\b/m);
     expect(PARTS).toEqual(['content', 'cv-app', 'terminal', 'inspector', 'playground', 'program', 'files', 'accessibility', 'lighthouse', 'no-script', 'offline', 'keyboard', 'other-sites', 'fonts', 'layout', 'print', 'pdf', 'modes']);
@@ -177,9 +177,9 @@ describe("007-requirement-inspector-FR-034: the inspector's checks run in the sa
     const first = await runCheck(copy, { parts: ['inspector'] });
     const lines = first.problems.map(renderProblem);
     expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(line).toMatch(/^inspector \/ (?:desktop\/(?:cv|terminal|about)-specs\/1440px|mobile\/(?:cv|terminal|about)-specs\/375px|(?:desktop\/elements\/1440px|mobile\/elements\/375px)) [a-z-]+ \d{3}-[a-z0-9-]+?(?:-(?:FR|SC)-\d{3})?: /);
-    // FR-034: an untracked file in the working copy, built again. The
-    // build is then a dirty one, so the site's version differs (research R8),
+    for (const line of lines) expect(line).toMatch(/^inspector \/ (?:desktop\/(?:cv|terminal|about)-specs\/1440px|mobile\/(?:cv|terminal|about)-specs\/375px|(?:desktop\/elements\/1440px|mobile\/elements\/375px)) [a-z-]+ (?:[A-Z]+-\d{3}|[a-z]+(?:-[a-z]+)*): /);
+    // INSPECT-034: an untracked file in the working copy, built again. The
+    // build is then a dirty one, so the site's version differs (inspector research R8),
     // but every result and problem is the same.
     dirty(copy);
     buildCopy(copy);
@@ -190,7 +190,7 @@ describe("007-requirement-inspector-FR-034: the inspector's checks run in the sa
   });
 });
 
-describe('004-cv-page-FR-057: the checks need no network beyond the machine', () => {
+describe('PAGE-057: the checks need no network beyond the machine', () => {
   test('requests to another site, by name or by IP address, are reported and never connect', async () => {
     const listener = await listenOnPort9();
     onTestFinished(() => listener?.close());
@@ -214,7 +214,7 @@ describe('004-cv-page-FR-057: the checks need no network beyond the machine', ()
   });
 });
 
-describe('004-cv-page-FR-058: every part runs even when another fails, and the run ends in a summary', () => {
+describe('PAGE-058: every part runs even when another fails, and the run ends in a summary', () => {
   test('when several parts fail and some crash, every part still has a result', async () => {
     const root = siteProject({ 'packages/content/resume.json': '{ not json' }, 'no-link-name');
     const parts = ['content', 'accessibility', 'no-script', 'keyboard'] as const;
@@ -241,7 +241,7 @@ describe('004-cv-page-FR-058: every part runs even when another fails, and the r
   }, 300_000);
 });
 
-describe('004-cv-page-FR-058: the check exits 2 with one stderr line when it cannot start', () => {
+describe('PAGE-058: the check exits 2 with one stderr line when it cannot start', () => {
   test('an argument is a usage error', () => {
     const result = runCli(fixture('minimal'), ['--fast']);
     expect(result).toEqual({ status: 2, stdout: '', stderr: 'usage: npm run site-check (takes no arguments)\n' });
@@ -281,7 +281,7 @@ describe('004-cv-page-FR-058: the check exits 2 with one stderr line when it can
   }, 120_000);
 });
 
-// The seeded sample, `__fixtures__/seeded/` (research R21): one site with at
+// The seeded sample, `__fixtures__/seeded/` (cv-page research R21): one site with at
 // least one problem in every part. Each seeded case, and the lines it gives:
 // - content: `basics.phone` in resume.json -> `unsupported-field
 //   basics.phone`; two `certificates` entries -> `unsupported-section
@@ -325,11 +325,11 @@ describe('004-cv-page-FR-058: the check exits 2 with one stderr line when it can
 // The offline part's `missing-font` isn't seeded: its detail names the
 // system's fallback font, which differs between macOS and Linux. The
 // `cv-app`, `terminal` and `inspector` parts pass: the sample's root
-// redirects, so there's no CV app, no Terminal and no inspector (005's
-// broken cases are in `cv-app.test.ts`, 006's in `terminal.test.ts`, 007's
+// redirects, so there's no CV app, no Terminal and no inspector (the shell's
+// broken cases are in `cv-app.test.ts`, the Terminal's in `terminal.test.ts`, the inspector's
 // in `inspector.test.ts`). The `pdf` part passes too: the sample has no
-// PDF and no download link (011's broken cases are in `pdf.test.ts`).
-describe('seeded sample (SC-009)', () => {
+// PDF and no download link (the PDF's broken cases are in `pdf.test.ts`).
+describe('seeded sample (PAGE-049)', () => {
   test('the check on seeded/ exits 1 and its report, scores masked, is expected-report.txt byte for byte', () => {
     const root = fixture('seeded');
     const expected = fs.readFileSync(path.join(root, 'expected-report.txt'), 'utf8');
@@ -340,8 +340,8 @@ describe('seeded sample (SC-009)', () => {
   }, 300_000);
 });
 
-describe('008-typescript-playground-FR-079: the Playground\'s checks run in the same command and name what failed, and repeat', () => {
-  test("the parts run in contracts/cli.md's order, playground after inspector, and the local command is the CI step", () => {
+describe('PLAY-079: the Playground\'s checks run in the same command and name what failed, and repeat', () => {
+  test("the parts run in cv-page contracts/cli.md's order, playground after inspector, and the local command is the CI step", () => {
     expect(PARTS.indexOf('playground')).toBe(PARTS.indexOf('inspector') + 1);
     expect(PACKAGE.scripts['site-check']).toBe('npm run build && node tools/site-check/src/main.js');
     expect(WORKFLOW).toMatch(/^\s*(?:-\s+)?run: .*\bnpm run --silent site-check\b/m);

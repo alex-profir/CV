@@ -1,5 +1,5 @@
-// Settings for assistive technology (012-settings US5, FR-071, FR-073,
-// SC-011) on the real build: axe finds nothing in any section, in both
+// Settings for assistive technology (SETTINGS-071, SETTINGS-073,
+// SETTINGS-070) on the real build: axe finds nothing in any section, in both
 // shells, in every preset at every text size, with the switch on, off and
 // unable to change, and in both reset dialogs; the controls' roles, names
 // and states are what a screen reader is told; and every section reads
@@ -45,7 +45,7 @@ async function sectionProblems(page: Page, options: Partial<ShellOptions>, label
   return found;
 }
 
-describe('012-settings-FR-073: axe finds no violation in Settings in any state (SC-011)', () => {
+describe('SETTINGS-073: axe finds no violation in Settings in any state', () => {
   for (const [shell, options] of SHELLS) {
     test(`${shell}: every section, in every preset at every text size, the switch on and off`, async () => {
       const found: string[] = [];
@@ -84,7 +84,7 @@ describe('012-settings-FR-073: axe finds no violation in Settings in any state (
   }
 });
 
-describe('012-settings-FR-071: a screen reader is told each control’s name, role and state, and why one can’t change', () => {
+describe('SETTINGS-071: a screen reader is told each control’s name, role and state, and why one can’t change', () => {
   test('Appearance: the Theme radio group and its presets, the chosen one checked, and the switch with its state', async () => {
     const page = await openSettingsPage(ableToDraw(seededSettings(DESKTOP, record({ palette: 'forest' }))));
     expect(await page.locator(`${SETTINGS} .settings-panel`).ariaSnapshot()).toBe(
@@ -123,7 +123,7 @@ describe('012-settings-FR-071: a screen reader is told each control’s name, ro
   });
 });
 
-describe('012-settings-FR-073: every section reads without sideways scrolling from 320 px and at 200% text zoom', () => {
+describe('SETTINGS-073: every section reads without sideways scrolling from 320 px and at 200% text zoom', () => {
   for (const [label, options] of [
     ['a 320 px phone', { ...PHONE, width: 320, height: 640 }],
     ['a 320 px phone at 200% text zoom', { ...PHONE, width: 320, height: 640 }],
@@ -147,10 +147,10 @@ describe('012-settings-FR-073: every section reads without sideways scrolling fr
   }
 });
 
-// 005's full-screen title bar at 200% text zoom on a 320 px phone: when Home,
+// the shell's full-screen title bar at 200% text zoom on a 320 px phone: when Home,
 // the app's name and Specs can't share a line, the name takes a second row
-// (design/review.md, the 2026-12-16 addendum on the title bar).
-describe('012-settings-FR-073: a phone’s title bar keeps Home, the app’s name and Specs apart at 200% text zoom', () => {
+// (design/settings/review.md, the 2026-12-16 addendum on the title bar).
+describe('SETTINGS-073: a phone’s title bar keeps Home, the app’s name and Specs apart at 200% text zoom', () => {
   for (const text of ['default', 'largest'] as const) {
     test(`320 × 640 at ${text}: Settings’ and the Terminal’s headers`, async () => {
       const found: string[] = [];

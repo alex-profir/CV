@@ -1,11 +1,11 @@
-// A window's title bar (005 contracts/shell.md, research R8): close,
+// A window's title bar (os-shell contracts/shell.md, os-shell research R8): close,
 // minimize and maximize on the left, the window's name centered. Dragging
-// it moves the window with any pointer (FR-019); a drag that starts on a
+// it moves the window with any pointer (SHELL-019); a drag that starts on a
 // control doesn't, and the controls act on click, so releasing away from
 // one does nothing. During a keyboard move or resize, the controls give way
-// to the mode's name (FR-020). "Show specs" sits at the bar's right end
+// to the mode's name (SHELL-020). "Show specs" sits at the bar's right end
 // while the window shows its app, and the title says when it shows its
-// specs (007 contracts/inspector.md).
+// specs (inspector contracts/inspector.md).
 import { useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { idOf, viewOf } from '@cv/os-core';
@@ -20,7 +20,7 @@ import { fill, siteText } from '../../site-text.ts';
 import { useFrameBatch } from './frame-batch.ts';
 
 // The id that names a window (`aria-labelledby`) and takes focus when it
-// opens (FR-040).
+// opens (SHELL-040).
 export const windowTitleId = (view: string) => `window-title-${view}`;
 
 // Cancels text selection until the pointer is released. Safari's engine
@@ -45,7 +45,7 @@ export function TitleBar({ window, session, state, dispatch, viewName, viewTitle
   const name = viewName(view);
   const showingSpecs = state.specs[view] !== undefined;
   // An app's own title bar text, such as `Terminal — ~/work`, in place of
-  // its name; the controls, dock and menus keep the name (006 contracts/shell.md).
+  // its name; the controls, dock and menus keep the name (terminal contracts/shell.md).
   const WindowTitle = apps.find((app) => app.id === viewOf(view))?.WindowTitle;
   const drag = useRef<{ pointer: number; startX: number; startY: number; x: number; y: number } | null>(null);
   const schedule = useFrameBatch();
@@ -68,18 +68,18 @@ export function TitleBar({ window, session, state, dispatch, viewName, viewTitle
   };
 
   return (
-    <div className="title-bar" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} data-req="005-os-shell-FR-016 005-os-shell-FR-019">
+    <div className="title-bar" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} data-req="SHELL-016 SHELL-019">
       {/* First in the DOM, so Tab from the focused title reaches the controls
-          next, then the content (research R9); the style sheet centers it. */}
-      <div className="window-title" id={windowTitleId(view)} tabIndex={-1} data-req="005-os-shell-FR-040">
-        {showingSpecs ? <span data-req="007-requirement-inspector-FR-002">{viewTitle(view)}</span> : WindowTitle === undefined ? name : <WindowTitle window={view} />}
+          next, then the content (os-shell research R9); the style sheet centers it. */}
+      <div className="window-title" id={windowTitleId(view)} tabIndex={-1} data-req="SHELL-040">
+        {showingSpecs ? <span data-req="INSPECT-002">{viewTitle(view)}</span> : WindowTitle === undefined ? name : <WindowTitle window={view} />}
       </div>
       {session === null ? (
         <div className="controls">
-          <button type="button" className="control control-close" aria-label={fill(siteText.desktop.controls.close, { window: name })} onClick={() => dispatch({ type: 'close', view })} data-req="005-os-shell-FR-016 005-os-shell-FR-023 005-os-shell-FR-028">
+          <button type="button" className="control control-close" aria-label={fill(siteText.desktop.controls.close, { window: name })} onClick={() => dispatch({ type: 'close', view })} data-req="SHELL-016 SHELL-023 SHELL-028">
             <CloseGlyph />
           </button>
-          <button type="button" className="control control-minimize" aria-label={fill(siteText.desktop.controls.minimize, { window: name })} onClick={() => dispatch({ type: 'minimize', view })} data-req="005-os-shell-FR-063">
+          <button type="button" className="control control-minimize" aria-label={fill(siteText.desktop.controls.minimize, { window: name })} onClick={() => dispatch({ type: 'minimize', view })} data-req="SHELL-063">
             <MinimizeGlyph />
           </button>
           <button
@@ -87,7 +87,7 @@ export function TitleBar({ window, session, state, dispatch, viewName, viewTitle
             className="control control-maximize"
             aria-label={fill(maximized === null ? siteText.desktop.controls.maximize : siteText.desktop.controls.restore, { window: name })}
             onClick={() => dispatch({ type: 'toggleMaximize', view })}
-            data-req="005-os-shell-FR-065"
+            data-req="SHELL-065"
           >
             {maximized === null ? <MaximizeGlyph /> : <RestoreGlyph />}
           </button>

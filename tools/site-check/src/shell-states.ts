@@ -1,4 +1,4 @@
-// The state driver (005 research R17, data-model.md Site check results): the
+// The state driver (os-shell research R17, os-shell data-model.md Site check results): the
 // shell states the check measures the site root in, and how a fresh page
 // reaches each one. It acts as a visitor does, by clicks, taps and keys once
 // the shell has hydrated, never through a hook in the site. Elements are
@@ -11,7 +11,7 @@ import { siteText } from '../../../packages/web/src/site-text.ts';
 
 export type Shell = 'desktop' | 'mobile';
 
-// The Terminal's states (006 contracts/cli.md States) follow the shell's.
+// The Terminal's states (terminal contracts/cli.md States) follow the shell's.
 export const TERMINAL_DESKTOP_STATES = [
   'terminal-open',
   'terminal-help',
@@ -28,18 +28,18 @@ export const TERMINAL_DESKTOP_STATES = [
   'terminal-two-windows',
   'terminal-specs',
   'terminal-menu',
-  // The amendment's (006 contracts/cli.md States, added 2026-10-29).
+  // The cursor's and the shell's (terminal contracts/cli.md States).
   'terminal-unfocused',
   'terminal-help-standard',
   'terminal-loading',
   'terminal-load-failed',
   'terminal-stopped',
   'terminal-selected-all',
-  // The amendment's (006 contracts/cli.md States, added 2026-10-30).
+  // Tab's and vim's (terminal contracts/cli.md States).
   'terminal-tab-list',
   'terminal-vim-insert',
   'terminal-vim-readonly',
-  // 009's: a program running, past its still-running line (T084).
+  // terminal-node's: a program running, past its still-running line.
   'terminal-program-running',
 ] as const;
 
@@ -59,12 +59,12 @@ export const TERMINAL_MOBILE_STATES = [
   'pocket-stopped',
   'pocket-tab-key',
   'pocket-vim-insert',
-  // 009's: a program running, with the Stop key (T084).
+  // terminal-node's: a program running, with the Stop key.
   'pocket-program-running',
 ] as const;
 
-// The inspector's states (007 contracts/cli.md States) follow the
-// Terminal's. 006's desktop `terminal-specs` is the `specs` command's
+// The inspector's states (inspector contracts/cli.md States) follow the
+// Terminal's. The Terminal's desktop `terminal-specs` is the `specs` command's
 // output, so the Terminal's spec view is `terminal-app-specs`.
 export const INSPECTOR_DESKTOP_STATES = ['cv-specs', 'cv-specs-whats-this', 'terminal-app-specs', 'terminal-app-specs-beside-cv', 'about-specs', 'cv-specs-narrow'] as const;
 
@@ -72,8 +72,8 @@ export const INSPECTOR_MOBILE_STATES = ['cv-specs', 'cv-specs-whats-this', 'term
 
 const INSPECTOR_STATES = new Set<string>([...INSPECTOR_DESKTOP_STATES, ...INSPECTOR_MOBILE_STATES]);
 
-// The Playground's states (008 contracts/cli.md States) follow the
-// inspector's. The list of keys joins them with its popup (008 T071).
+// The Playground's states (playground contracts/cli.md States) follow the
+// inspector's. The list of keys joins them with its popup.
 export const PLAYGROUND_DESKTOP_STATES = [
   'playground-downloading',
   'playground-offline',
@@ -104,7 +104,7 @@ export const PLAYGROUND_MOBILE_STATES = ['playground-best-on-desktop', 'playgrou
 
 const PLAYGROUND_STATES = new Set<string>([...PLAYGROUND_DESKTOP_STATES, ...PLAYGROUND_MOBILE_STATES]);
 
-// Files' states (010-files-app FR-071, research R17): its home folder, a
+// Files' states (FILES-071, files research R17): its home folder, a
 // folder, a spec in the preview, a new file in the editor with unsaved text,
 // the name field, and each dialog; on a phone, the Actions menu too.
 export const FILES_DESKTOP_STATES = ['files-home', 'files-folder', 'files-preview', 'files-editor', 'files-naming', 'files-delete', 'files-reset', 'files-unsaved', 'files-save-as'] as const;
@@ -113,7 +113,7 @@ export const FILES_MOBILE_STATES = ['files-home', 'files-folder', 'files-preview
 
 const FILES_STATES = new Set<string>([...FILES_DESKTOP_STATES, ...FILES_MOBILE_STATES]);
 
-// Settings' states (012-settings FR-073, tasks.md T086): each section, the
+// Settings' states (SETTINGS-073): each section, the
 // picker with a preset other than the default chosen, and each reset's
 // dialog; on a phone, the list of sections too.
 export const SETTINGS_DESKTOP_STATES = ['settings-appearance', 'settings-preset', 'settings-accessibility', 'settings-data', 'settings-about', 'settings-reset-files', 'settings-reset-settings'] as const;
@@ -166,13 +166,13 @@ export const SETTINGS_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_
 // The inspector's states alone, in the same order.
 export const INSPECTOR_SHELL_STATES: readonly ShellState[] = Object.freeze(SHELL_STATES.filter(({ state }) => INSPECTOR_STATES.has(state)));
 
-// A variant on the root (contracts/cli.md Variants on the root): the shell,
+// A variant on the root (os-shell contracts/cli.md Variants on the root): the shell,
 // the state or the sequence's name, and the width.
 export function stateVariant(shell: Shell, state: string, width: number): string {
   return `${shell}/${state}/${width}px`;
 }
 
-// The shell's elements the driver and the parts use (005 contracts/shell.md).
+// The shell's elements the driver and the parts use (os-shell contracts/shell.md).
 export const SHELL = Object.freeze({
   ready: '#os[data-ready]',
   cvWindow: '#os .window[data-view="cv"]',
@@ -193,7 +193,7 @@ export const SHELL = Object.freeze({
   homeButton: '#os .home-button',
   cvFullScreen: '#os .full-screen[data-view="cv"]',
   aboutFullScreen: '#os .full-screen[data-view="about"]',
-  // The Terminal (006 contracts/terminal.md, contracts/shell.md).
+  // The Terminal (terminal contracts/terminal.md, terminal contracts/shell.md).
   terminalWindow: '#os .window[data-view="terminal"]',
   terminalTitle: '#os .window[data-view="terminal"] .window-title',
   terminalDockItem: '#os .dock-item[data-app="terminal"]',
@@ -223,8 +223,8 @@ export const TERMINAL = Object.freeze({
   completionList: '#os .terminal div.completion-list',
   vimInsert: '#os .terminal textarea.vim-insert',
   vimMessage: '#os .terminal .vim-message-text',
-  // The amendment's: the screen, the cursor, the shell worker's states, a
-  // stopped line and help's standard group (006 FR-008, FR-069, FR-070).
+  // The shell's: the screen, the cursor, the shell worker's states, a
+  // stopped line and help's standard group (TERM-008, TERM-069, TERM-070).
   screen: '#os .terminal .terminal-screen',
   cursorMirror: '#os .terminal span.cursor-mirror',
   cursorBlock: '#os .terminal span.cursor-mirror .cursor-block',
@@ -232,18 +232,18 @@ export const TERMINAL = Object.freeze({
   shellFailed: '#os .terminal p.shell-failed',
   stopped: 'p.run-stopped',
   standard: 'ul.out-standard',
-  // 009's: the still-running line, and the frames that hold programs.
-  stillRunning: '#os .terminal [data-req="009-terminal-node-FR-027"]',
+  // terminal-node's: the still-running line, and the frames that hold programs.
+  stillRunning: '#os .terminal [data-req="NODE-027"]',
   programFrame: '#terminal-runners iframe',
 });
 
-// The shell worker's script, as the check's server serves it (006 FR-070).
+// The shell worker's script, as the check's server serves it (TERM-070).
 export const SHELL_WORKER = '**/assets/shell-*.js';
 
-// A line that never ends, which the shell stops (006 FR-069).
+// A line that never ends, which the shell stops (TERM-069).
 export const ENDLESS_LINE = 'while true; do :; done';
 
-// A program that never ends, which only a stop ends (009 FR-024).
+// A program that never ends, which only a stop ends (NODE-024).
 export const ENDLESS_PROGRAM = 'node -e "while (true) {}"';
 
 // How long a program's still-running line may take: its 5 s, and the program's start.
@@ -258,7 +258,7 @@ export async function startLine(page: Page, line: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
-// The inspector's elements (007 contracts/inspector.md): a view's "Show
+// The inspector's elements (inspector contracts/inspector.md): a view's "Show
 // specs", in its window or full-screen view, and its spec view.
 export type InspectorView = 'cv' | 'terminal' | 'about';
 
@@ -293,7 +293,7 @@ export async function waitForShell(page: Page, timeout = 15_000): Promise<void> 
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
-// Waits for the shell's animations to end (005 research R13): every finite
+// Waits for the shell's animations to end (os-shell research R13): every finite
 // animation running, then two frames for what a finished closing animation
 // changes.
 export async function settle(page: Page): Promise<void> {
@@ -338,7 +338,7 @@ export async function openCvApp(page: Page, shell: Shell): Promise<void> {
   await settle(page);
 }
 
-// ---- The Terminal (006 contracts/cli.md States) ---------------------------
+// ---- The Terminal (terminal contracts/cli.md States) ---------------------------
 
 // Opens the Terminal as a visitor does: from the dock, or by a tap on its
 // home screen icon, until its command line shows.
@@ -346,7 +346,7 @@ export async function openTerminal(page: Page, shell: Shell): Promise<void> {
   if (shell === 'desktop') await page.click(SHELL.terminalDockItem);
   else await page.tap(SHELL.terminalIcon);
   await shown(page, TERMINAL.commandLine);
-  // The shell loads in a worker on first open (006 FR-070): until it is
+  // The shell loads in a worker on first open (TERM-070): until it is
   // ready, or has failed, lines wait.
   await page.waitForSelector(TERMINAL.shellSettled, { timeout: SHELL_LOAD_MS });
   await settle(page);
@@ -361,13 +361,13 @@ async function openTerminalOnly(page: Page, shell: Shell): Promise<void> {
 }
 
 // Select all with the key the page's platform uses: Cmd+A on macOS, Ctrl+A
-// elsewhere (006 FR-075, research R37).
+// elsewhere (TERM-075, terminal research R37).
 export async function selectAll(page: Page): Promise<void> {
   const mac = await page.evaluate(() => /^mac/i.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform));
   await page.keyboard.press(mac ? 'Meta+A' : 'Control+A');
 }
 
-// Until no line waits for the shell or runs (006 FR-070), or the Terminal
+// Until no line waits for the shell or runs (TERM-070), or the Terminal
 // has closed.
 const linesRun = (page: Page) => page.waitForFunction((busy) => document.querySelector(busy) === null, TERMINAL.busyRun, { timeout: SHELL_LOAD_MS });
 
@@ -471,7 +471,7 @@ const lsControl = (page: Page, folder: boolean) =>
     .locator('ul.out-columns button')
     .filter({ hasText: folder ? /\/$/ : /[^/]$/ });
 
-// The newest run ends with its stopped line (006 FR-069).
+// The newest run ends with its stopped line (TERM-069).
 const stoppedRun = (page: Page) => page.locator(TERMINAL.run).last().locator(TERMINAL.stopped).waitFor({ state: 'visible', timeout: WAIT_MS });
 
 async function driveTerminal(page: Page, shell: Shell, state: string): Promise<void> {
@@ -630,7 +630,7 @@ async function driveTerminal(page: Page, shell: Shell, state: string): Promise<v
 }
 
 // The Terminal opened with the worker's file held back, and `help` typed:
-// the waiting line; or with the file answered 503: the failure (006 FR-070).
+// the waiting line; or with the file answered 503: the failure (TERM-070).
 // The held request is never answered, and goes with the page.
 async function driveShellLoad(page: Page, shell: Shell, state: 'terminal-loading' | 'terminal-load-failed'): Promise<void> {
   if (state === 'terminal-loading') await page.route(SHELL_WORKER, () => undefined);
@@ -645,7 +645,7 @@ async function driveShellLoad(page: Page, shell: Shell, state: 'terminal-loading
   await shown(page, TERMINAL.busyRun);
 }
 
-// ---- The inspector (007 contracts/cli.md States) -------------------------
+// ---- The inspector (inspector contracts/cli.md States) -------------------------
 
 const press = async (page: Page, shell: Shell, selector: string) => {
   if (shell === 'desktop') await page.click(selector);
@@ -811,7 +811,7 @@ async function drive(page: Page, { shell, state }: ShellState): Promise<void> {
   }
 }
 
-// ---- The Playground (008 contracts/cli.md States) ---------------------------
+// ---- The Playground (playground contracts/cli.md States) ---------------------------
 
 // The Playground's elements, inside its window or full-screen view.
 export const PLAYGROUND = Object.freeze({
@@ -895,7 +895,7 @@ export async function runPlayground(page: Page, until: 'start' | 'end'): Promise
 
 export const playgroundRunning = async (page: Page) => !(await stopDisabled(page));
 
-// A link as 008 contracts/share-link.md writes it: version 1, the content's
+// A link as playground contracts/share-link.md writes it: version 1, the content's
 // JSON deflated in base64url, and its check.
 export function shareLink(origin: string, content: { c: string; o?: Record<string, unknown> }): string {
   const payload = deflateRawSync(Buffer.from(JSON.stringify(content), 'utf8')).toString('base64url');
@@ -1045,7 +1045,7 @@ async function drivePlayground(page: Page, shell: Shell, state: string): Promise
   throw new Error(`no way to reach ${shell}/${state}`);
 }
 
-// ---- Files (010-files-app contracts/files-app.md) ---------------------------
+// ---- Files (files contracts/files-app.md) ---------------------------
 
 // The home folder, `~`.
 export const FILES_HOME = '/home/guest';
@@ -1083,11 +1083,11 @@ export const FILES = Object.freeze({
 
 export type FilesAction = 'newFolder' | 'newFile' | 'rename' | 'delete' | 'reset';
 
-// The key a visitor's file is kept under (010-files-app research R4).
+// The key a visitor's file is kept under (files research R4).
 export const filesKey = (path: string) => `cv-files:${path}`;
 
 // Opens Files as a visitor does, from the dock or its home screen icon,
-// until its list shows. Its bundle loads on first open (FR-006).
+// until its list shows. Its bundle loads on first open (FILES-006).
 export async function openFiles(page: Page, shell: Shell): Promise<void> {
   if (shell === 'desktop') await page.click(FILES.dockItem);
   else await page.tap(FILES.icon);
@@ -1154,7 +1154,7 @@ export async function openFilesSpec(page: Page, shell: Shell): Promise<string> {
 }
 
 // A visitor's file in another tab of the same browser, as when the visitor
-// deletes it there (010-files-app FR-025).
+// deletes it there (FILES-025).
 async function removeInOtherTab(page: Page, path: string): Promise<void> {
   const other = await page.context().newPage();
   try {
@@ -1209,11 +1209,11 @@ async function driveFiles(page: Page, shell: Shell, state: string): Promise<void
   throw new Error(`no way to reach ${shell}/${state}`);
 }
 
-// ---- Settings (012-settings contracts/settings-app.md) ------------------------
+// ---- Settings (settings contracts/settings-app.md) ------------------------
 
 // Settings' elements, inside its window or full-screen view, by structure:
 // the sections are the sidebar's buttons on the desktop and the list's rows
-// on a phone, in the spec's order (FR-003).
+// on a phone, in the spec's order (SETTINGS-003).
 const SETTINGS_ROOT = '#os .settings';
 
 export const SETTINGS_SECTIONS = ['appearance', 'accessibility', 'data', 'about'] as const;
@@ -1241,7 +1241,7 @@ export const SETTINGS = Object.freeze({
 });
 
 // Opens Settings as a visitor does, from the dock or its home screen icon,
-// until its sections show. Its bundle loads on first open (FR-001).
+// until its sections show. Its bundle loads on first open (SETTINGS-001).
 export async function openSettings(page: Page, shell: Shell): Promise<void> {
   await press(page, shell, shell === 'desktop' ? SETTINGS.dockItem : SETTINGS.icon);
   await page.waitForSelector(shell === 'desktop' ? SETTINGS.nav : SETTINGS.list, { timeout: SHELL_LOAD_MS });

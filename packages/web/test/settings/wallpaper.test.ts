@@ -1,13 +1,13 @@
-// The still wallpaper and the switch (012-settings US2, FR-030, FR-032,
-// FR-038, FR-039) on the real build: the two glows sit opposite each other
+// The still wallpaper and the switch (SETTINGS-030, SETTINGS-032,
+// SETTINGS-038, SETTINGS-039) on the real build: the two glows sit opposite each other
 // about the centre in both shells; the switch is on by default below the
 // picker; with motion reduced, by the system or by Always reduce, it is off,
 // can't be turned on and says why, and the visitor's choice is kept so the
-// movement can come back. The balls (FR-032, FR-037, FR-041, FR-045), moving
-// and held still, are drawn by the real bundle on vgpu's mock adapter (T122),
+// movement can come back. The balls (SETTINGS-032, SETTINGS-037, SETTINGS-041, SETTINGS-045), moving
+// and held still, are drawn by the real bundle on vgpu's mock adapter,
 // whose parameters writes hold the canvas's size, the balls' centres, the
 // radius and the colours; the shader's falloff against the CSS, pixel for
-// pixel, is the owner's (T100).
+// pixel, is the owner's.
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { buildWallpaper } from '../../scripts/build-site.ts';
@@ -40,7 +40,7 @@ const stillGlows = (page: Page, selector: string) =>
 
 // The balls' centres of each frame written so far, in CSS px of the viewport,
 // with the canvas's size then. The canvas is a quarter of the screen, scaled
-// up 4 times from the host's corner (contracts/wallpaper.md Geometry). A
+// up 4 times from the host's corner (settings contracts/wallpaper.md Geometry). A
 // write of radius 1 is the renderer's placeholder before the first frame.
 const frames = async (page: Page, host = '#os .wallpaper') => {
   const [left, top] = await page.locator(host).evaluate((element) => [element.getBoundingClientRect().left, element.getBoundingClientRect().top]);
@@ -55,7 +55,7 @@ const near = (got: Point, want: Point, within = 1) => {
   expect(Math.abs(got[1] - want[1])).toBeLessThanOrEqual(within);
 };
 
-describe('012-settings-FR-032: the still glows are a mirrored pair about the centre, where the balls start', () => {
+describe('SETTINGS-032: the still glows are a mirrored pair about the centre, where the balls start', () => {
   test.each([
     ['desktop', DESKTOP, '#os .desktop'],
     ['phone', PHONE, '#os .home'],
@@ -66,7 +66,7 @@ describe('012-settings-FR-032: the still glows are a mirrored pair about the cen
   });
 });
 
-describe('012-settings-FR-030: the Moving wallpaper switch is below the presets and on by default', () => {
+describe('SETTINGS-030: the Moving wallpaper switch is below the presets and on by default', () => {
   test('the switch follows the picker, is named Moving wallpaper and keeps moving as the default choice', async () => {
     const page = await openSettingsPage(DESKTOP);
     const [picker, control] = await Promise.all([page.locator(PICKER).boundingBox(), page.locator(`${SETTINGS} [role="switch"]`).boundingBox()]);
@@ -76,7 +76,7 @@ describe('012-settings-FR-030: the Moving wallpaper switch is below the presets 
   });
 });
 
-describe('012-settings-FR-038: nothing but the wallpaper takes part in it', () => {
+describe('SETTINGS-038: nothing but the wallpaper takes part in it', () => {
   test('the host is empty of anything but a canvas and is under every other part of the shell', async () => {
     const page = await openShell(DESKTOP);
     const host = page.locator('#os .desktop > .wallpaper');
@@ -84,7 +84,7 @@ describe('012-settings-FR-038: nothing but the wallpaper takes part in it', () =
   });
 });
 
-describe('012-settings-FR-039: with motion reduced the wallpaper is still, the switch says why, and the choice is kept', () => {
+describe('SETTINGS-039: with motion reduced the wallpaper is still, the switch says why, and the choice is kept', () => {
   test.each([
     ['the system asks for reduced motion', { ...DESKTOP, reducedMotion: 'reduce' as const }],
     ['the visitor chose Always reduce', seededSettings(DESKTOP, record({ motion: 'reduce' }))],
@@ -107,7 +107,7 @@ describe('012-settings-FR-039: with motion reduced the wallpaper is still, the s
   });
 });
 
-describe('012-settings-FR-032 012-settings-FR-045: the moving balls\' first frame is where the still glows were', () => {
+describe('SETTINGS-032 SETTINGS-045: the moving balls\' first frame is where the still glows were', () => {
   test.each([
     ['nothing kept, at 18% 12% and its mirror', DESKTOP],
     ['a kept session place', seededSession(DESKTOP, { balls: { x: 0.3, y: 0.6, vx: -0.05, vy: 0.02, t: 41 } })],
@@ -146,7 +146,7 @@ async function held(page: Page): Promise<void> {
 
 const STILL = record({ wallpaper: 'still' });
 
-describe('012-settings-FR-030 012-settings-FR-041 012-settings-FR-042 012-settings-FR-046: the switch moves and holds one drawing, and held it draws nothing more', () => {
+describe('SETTINGS-030 SETTINGS-041 SETTINGS-042 SETTINGS-046: the switch moves and holds one drawing, and held it draws nothing more', () => {
   test('off: the balls halt, the one canvas stays live, then no frame is written, the last at the glow variables; on again: the first write is the held one', async () => {
     const page = await openShell(mocked(DESKTOP));
     await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
@@ -197,7 +197,7 @@ describe('012-settings-FR-030 012-settings-FR-041 012-settings-FR-042 012-settin
   });
 });
 
-describe('012-settings-FR-037: a resize keeps the balls mirrored about the new centre, on screen', () => {
+describe('SETTINGS-037: a resize keeps the balls mirrored about the new centre, on screen', () => {
   test('after the viewport shrinks, the next frame\'s centres sum to the new size within 1 CSS px and both are on screen', async () => {
     const page = await openShell(mocked(DESKTOP));
     await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });
@@ -255,7 +255,7 @@ const dockBox = (page: Page) => page.locator('#os .dock').evaluate((dock) => {
 });
 const closeTo = (got: number[], want: number[], within: number) => got.forEach((value, at) => expect(Math.abs(value - want[at]!), `${at}: ${value} vs ${want[at]}`).toBeLessThanOrEqual(within));
 
-describe('012-settings-FR-083: where the browser can’t bend content, the wallpaper’s own drawing bends the wallpaper under the dock', () => {
+describe('SETTINGS-083: where the browser can’t bend content, the wallpaper’s own drawing bends the wallpaper under the dock', () => {
   test('held still, at the dock’s box with the glass’s corners, bevel, push and fringe, and drawn again when the dock’s size changes', async () => {
     const page = await openShell(mocked(seededSettings({ ...DESKTOP, ...NO_BEND }, STILL)));
     await page.locator('#os .wallpaper[data-wallpaper-live]').waitFor({ state: 'attached' });

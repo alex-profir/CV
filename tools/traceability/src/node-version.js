@@ -1,7 +1,7 @@
 // The Node major version in .nvmrc and package.json engines. The permission
 // model blocks the network only from Node 25, so on older versions the
 // `traceability` and `content-check` scripts would run with no network guard
-// (research R1, R9).
+// (traceability research R1, R9).
 // This file is plain JavaScript so that main.js can load it on any Node.
 export const REQUIRED_NODE_MAJOR = 26;
 

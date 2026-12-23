@@ -1,4 +1,4 @@
-// The runtime's pace (009 research R7): nothing held, and the program waits.
+// The runtime's pace (terminal-node research R7): nothing held, and the program waits.
 import { describe, expect, test } from 'vitest';
 import { createPace } from '../../../../src/apps/terminal/program/runtime/pace.ts';
 
@@ -8,7 +8,7 @@ const ticking = (step: number) => {
   return () => (at += step);
 };
 
-describe('009-terminal-node-FR-024: what goes to the page is paced', () => {
+describe('NODE-024: what goes to the page is paced', () => {
   test('a burst goes at once, then each send waits for the allowance', () => {
     const now = ticking(0.001);
     const pace = createPace(now);

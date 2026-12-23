@@ -1,4 +1,4 @@
-// `url` (009 contracts/node-api.md).
+// `url` (terminal-node contracts/node-api.md).
 import { coded } from '../coded.ts';
 
 const invalid = (code: string, message: string, Kind: ErrorConstructor | TypeErrorConstructor = TypeError) => coded(new Kind(message), code);

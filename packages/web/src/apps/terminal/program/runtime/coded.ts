@@ -1,4 +1,4 @@
-// The runtime's own coded errors, as Node makes them (009 FR-011, FR-013, SC-006):
+// The runtime's own coded errors, as Node makes them (NODE-011, NODE-013, NODE-008):
 // `TypeError [CODE]: words` at the head of the stack and from `toString`, while `name`
 // stays `TypeError`. An `ENOENT` or a `MODULE_NOT_FOUND` isn't one of these: Node
 // prints those without brackets.

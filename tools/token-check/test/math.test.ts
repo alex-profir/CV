@@ -4,7 +4,7 @@ import { evaluateMath } from '../src/math.ts';
 const LENGTH = ['px', '%'];
 const DURATION = ['ms', 's'];
 
-describe('003-design-tokens-FR-015: arithmetic is evaluated as Penpot evaluates it', () => {
+describe('TOKENS-015: arithmetic is evaluated as Penpot evaluates it', () => {
   test.each([
     ['16 * 2', LENGTH, '32'],
     ['8px + 8', LENGTH, '16px'],

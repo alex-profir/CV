@@ -1,6 +1,6 @@
 // What /cv shows from the CV document: every supported section in the
 // design's order, every shown field, nothing hardcoded, nothing empty, and
-// every character as written (contracts/page.md).
+// every character as written (cv-page contracts/page.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -28,8 +28,8 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-describe("004-cv-page-FR-001: /cv shows every supported section in the design's order, entries in the document's order", () => {
-  test('the real CV gives the intro block, then Experience, Skills, Projects, Education, Languages and Interests (US1 scenario 1)', async () => {
+describe("PAGE-001: /cv shows every supported section in the design's order, entries in the document's order", () => {
+  test('the real CV gives the intro block, then Experience, Skills, Projects, Education, Languages and Interests', async () => {
     const page = await openHtml(realHtml());
     const children = await page.locator('main > *').evaluateAll((elements) => elements.map((element) => element.tagName.toLowerCase() + (element.className ? `.${element.className}` : '')));
     expect(children[0]).toBe('div.intro');
@@ -50,15 +50,15 @@ describe("004-cv-page-FR-001: /cv shows every supported section in the design's 
   });
 });
 
-describe('004-cv-page-FR-008: the ways of working the owner is open to follow the location', () => {
+describe('PAGE-008: the ways of working the owner is open to follow the location', () => {
   test('the real site shows them after the location, in the intro', async () => {
     const page = await openHtml(realHtml());
     expect(await texts(page, '.intro dd.location')).toEqual(['Timișoara, Romania · Remote or hybrid']);
   });
 });
 
-describe('004-cv-page-FR-002: every shown field of a supported section appears when the CV document holds it', () => {
-  test('every-field.json shows every field of the Key Entities table', async () => {
+describe('PAGE-002: every shown field of a supported section appears when the CV document holds it', () => {
+  test('every-field.json shows every field of the supported content table', async () => {
     const cv = fixture('every-field');
     const page = await openHtml(renderFixtureHtml(cv));
     const main = (await page.locator('main').textContent())!.replace(/\s+/g, ' ');
@@ -103,14 +103,14 @@ describe('004-cv-page-FR-002: every shown field of a supported section appears w
   });
 });
 
-describe('004-cv-page-FR-003: every word of CV text on the page comes from the CV document', () => {
+describe('PAGE-003: every word of CV text on the page comes from the CV document', () => {
   test("every text node in the real CV's main is CV text, formatted CV text or site text", async () => {
     const cv: Resume = resume;
     const entries = [...(cv.work ?? []), ...(cv.projects ?? []), ...(cv.education ?? [])];
     const allowed = [
       ...strings(cv),
       ...strings(siteText),
-      // The one CV text the site data holds (FR-003, FR-008).
+      // The one CV text the site data holds (PAGE-003, PAGE-008).
       siteData.openTo!,
       ...entries.flatMap((entry) => {
         const range = dateRange(entry.startDate, entry.endDate);
@@ -153,7 +153,7 @@ describe('004-cv-page-FR-003: every word of CV text on the page comes from the C
   });
 });
 
-describe('004-cv-page-FR-004: an empty or absent section, and an absent field, leave nothing behind', () => {
+describe('PAGE-004: an empty or absent section, and an absent field, leave nothing behind', () => {
   test('empty-sections.json shows no Interests or Languages heading and no empty section', async () => {
     const page = await openHtml(renderFixtureHtml(fixture('empty-sections')));
     const headings = await texts(page, 'main h2');
@@ -167,7 +167,7 @@ describe('004-cv-page-FR-004: an empty or absent section, and an absent field, l
 
   test('nothing-optional.json has no contact row, label, separator or empty element', async () => {
     const page = await openHtml(renderFixtureHtml(fixture('nothing-optional')));
-    // The intro block still holds 011's download link, a site element (011 FR-006).
+    // The intro block still holds the PDF's download link, a site element (PDF-006).
     expect(await page.locator('main dl, main dt, main dd, main .profiles, main .summary, main .contact-block > :not([data-site-element])').count()).toBe(0);
     const main = (await page.locator('main').textContent())!;
     for (const label of [siteText.basedIn, siteText.email, siteText.website]) expect(main).not.toContain(label);
@@ -190,8 +190,8 @@ describe('004-cv-page-FR-004: an empty or absent section, and an absent field, l
   });
 });
 
-describe('004-cv-page-FR-007: every character of the CV document is shown exactly as written', () => {
-  test('Politehnica University of Timișoara appears exactly, in NFC (US1 scenario 10)', async () => {
+describe('PAGE-007: every character of the CV document is shown exactly as written', () => {
+  test('Politehnica University of Timișoara appears exactly, in NFC', async () => {
     const name = 'Politehnica University of Timișoara'.normalize('NFC');
     expect(realHtml()).toContain(name);
     const page = await openHtml(realHtml());

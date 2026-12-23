@@ -1,4 +1,4 @@
-// Two ARIA rules Monaco's lists break, which axe checks (FR-071): the
+// Two ARIA rules Monaco's lists break, which axe checks (PLAY-071): the
 // command palette's options carry `aria-level`, which an option doesn't
 // take; and the quick fixes' list holds its group headings as separators,
 // which a listbox can't own. Each fix's name already says its group, so the

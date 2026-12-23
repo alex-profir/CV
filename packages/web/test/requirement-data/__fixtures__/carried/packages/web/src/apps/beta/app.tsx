@@ -7,5 +7,5 @@ export const betaApp = {
   name: 'Beta',
   Content: (props: { narrow: boolean }) => (!wide(props) ? <BetaOne /> : <BetaTwo />),
   // A nested object's `id` isn't the app's.
-  menuItems: [{ key: 'one', id: 'nested', 'data-req': '002-example-FR-011' }],
+  menuItems: [{ key: 'one', id: 'nested', 'data-req': 'EXAMPLE-011' }],
 };

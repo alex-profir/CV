@@ -1,4 +1,4 @@
-// The first load stays as it was (FR-002, FR-009, SC-009): the Playground
+// The first load stays as it was (PLAY-002, PLAY-009): the Playground
 // downloads nothing until it is opened on a desktop.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ function engineRequests(page: Page): string[] {
   return seen;
 }
 
-describe('008-typescript-playground-FR-002: the first load is unchanged: no Playground until it is opened', () => {
+describe('PLAY-002: the first load is unchanged: no Playground until it is opened', () => {
   test('at 1440 only the CV window opens, and no Playground element exists', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     expect(await page.locator('#os .window').evaluateAll((list) => list.map((window) => window.getAttribute('data-view')))).toEqual(['cv']);
@@ -35,7 +35,7 @@ describe('008-typescript-playground-FR-002: the first load is unchanged: no Play
   });
 });
 
-describe('008-typescript-playground-FR-009: TypeScript is downloaded only when the Playground opens on a desktop (SC-009)', () => {
+describe('PLAY-009: TypeScript is downloaded only when the Playground opens on a desktop', () => {
   test('loading / and /cv, and opening the CV and the Terminal, request nothing under /playground/ within 10 s', async () => {
     const page = await openShell({ width: 1440, height: 900, beforeGoto: async (target) => void engineRequests(target) });
     const seen = engineRequests(page);

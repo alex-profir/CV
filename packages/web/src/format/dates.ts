@@ -1,5 +1,5 @@
-// CV dates as the page shows and speaks them (FR-009 to FR-011, research R7,
-// data-model.md Date value and Date range). Month names and words come from
+// CV dates as the page shows and speaks them (PAGE-009 to PAGE-011, cv-page research R7,
+// cv-page data-model.md Date value and Date range). Month names and words come from
 // site text, never Intl, so output can't change with the ICU version. Dates
 // are read by the content check's own rules, so the two can't disagree.
 import { parseDate } from '../../../../tools/content-check/src/dates.ts';
@@ -38,7 +38,7 @@ function truncated(value: DateValue, precision: Precision): string {
   return value.raw.slice(0, { year: 4, month: 7, day: 10 }[precision]);
 }
 
-// An entry's dates as one line, or null when it has none (FR-010). Start and
+// An entry's dates as one line, or null when it has none (PAGE-010). Start and
 // end equal at the coarser of their precisions give one date, the coarser
 // one. Otherwise each side keeps its own precision.
 export function dateRange(start: string | undefined, end: string | undefined): DateRange | null {

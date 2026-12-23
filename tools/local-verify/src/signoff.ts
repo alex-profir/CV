@@ -1,5 +1,5 @@
 // `npm run signoff`: records the passing `local-verify` commit status on the
-// head commit with the owner's `gh` login (FR-033 to FR-036, research R18).
+// head commit with the owner's `gh` login (TRACE-033 to TRACE-036, traceability research R18).
 // It runs no test. Every refusal records nothing and exits 1.
 import type { Exec } from './git.ts';
 import { defaultExec, gitIn, parseGitHubRepo } from './git.ts';

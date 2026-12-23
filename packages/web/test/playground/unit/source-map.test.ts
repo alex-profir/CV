@@ -1,5 +1,5 @@
 // Lines in the visitor's code from positions in the JavaScript that ran
-// (research R13), through maps the bundled TypeScript writes.
+// (playground research R13), through maps the bundled TypeScript writes.
 import { describe, expect, test } from 'vitest';
 import { typescript as ts } from 'monaco-editor/languages/features/typescript/lib/typescriptServices';
 import { decodeMappings, mapPosition } from '../../../src/apps/playground/engine/source-map.ts';
@@ -33,7 +33,7 @@ const FIXTURE = [
   'fail({ title: "x" });',
 ].join('\n');
 
-describe('008-typescript-playground-FR-035: an uncaught error names the line of the code', () => {
+describe('PLAY-035: an uncaught error names the line of the code', () => {
   test("VLQ decoding of TypeScript's maps gives every generated line its segments", () => {
     const { js, map } = compile(FIXTURE);
     const lines = decodeMappings(JSON.parse(map).mappings);

@@ -1,4 +1,4 @@
-// The file system (006 research R9, data-model.md File system).
+// The file system (terminal research R9, terminal data-model.md File system).
 import { describe, expect, test } from 'vitest';
 import { resume } from '@cv/content';
 import { fileName, folderNames, formatPath, resolve } from '../../../src/apps/terminal/engine/files.ts';
@@ -15,10 +15,10 @@ const file = (name: string) => ({ kind: 'file' as const, name, show: () => [] })
 const TREE: Folder = {
   kind: 'folder',
   name: '~',
-  children: [file('cv.json'), file('about'), { kind: 'folder', name: 'work', children: [file('acme'), file('beta')] }, { kind: 'folder', name: 'specs', children: [file('001-x')] }],
+  children: [file('cv.json'), file('about'), { kind: 'folder', name: 'work', children: [file('acme'), file('beta')] }, { kind: 'folder', name: 'specs', children: [file('terminal.md')] }],
 };
 
-describe('006-terminal-FR-045: paths are relative to the working folder, or from home', () => {
+describe('TERM-045: paths are relative to the working folder, or from home', () => {
   test('relative names, ., .., ~, ~/x, /x and capitals, from the home folder', () => {
     expect(resolve(TREE, 'cv.json', [])).toEqual(['cv.json']);
     expect(resolve(TREE, 'CV.JSON', [])).toEqual(['cv.json']);
@@ -31,7 +31,7 @@ describe('006-terminal-FR-045: paths are relative to the working folder, or from
     expect(resolve(TREE, '/', [])).toEqual([]);
     expect(resolve(TREE, '.', [])).toEqual([]);
     expect(resolve(TREE, '~/work/beta', [])).toEqual(['work', 'beta']);
-    expect(resolve(TREE, '/specs/001-x', [])).toEqual(['specs', '001-x']);
+    expect(resolve(TREE, '/specs/terminal.md', [])).toEqual(['specs', 'terminal.md']);
     expect(resolve(TREE, 'nowhere', [])).toBeNull();
     expect(resolve(TREE, 'cv.json/x', [])).toBeNull();
   });
@@ -55,7 +55,7 @@ describe('006-terminal-FR-045: paths are relative to the working folder, or from
   });
 });
 
-describe('006-terminal-FR-055: cat cv.json shows the JSON as it is', () => {
+describe('TERM-055: cat cv.json shows the JSON as it is', () => {
   test('cat cv.json is one text block holding cv.json, passed on to a pipe', async () => {
     const context = contextOf(resume);
     const result = await run('cat cv.json', context);
@@ -73,7 +73,7 @@ function filePaths(folder: Folder, at: string[] = []): string[][] {
   return folder.children.flatMap((child) => (child.kind === 'folder' ? filePaths(child, [...at, child.name]) : [[...at, child.name]]));
 }
 
-describe('006-terminal-FR-012: the file system holds the whole CV, and the named commands show it too', () => {
+describe('TERM-012: the file system holds the whole CV, and the named commands show it too', () => {
   test.each(ALL_FIXTURES)('%s: every section with entries is in the tree, and ls, cd, cat and pwd reach all of it', async (name) => {
     const context = contextFor(name);
     const home = context.fs.children.map((child) => child.name);
@@ -98,7 +98,7 @@ describe('006-terminal-FR-012: the file system holds the whole CV, and the named
   });
 });
 
-describe('006-terminal-FR-043: the home folder in the design order, folders ending in /', () => {
+describe('TERM-043: the home folder in the design order, folders ending in /', () => {
   test("every-field's home folder lists every name in order", async () => {
     expect((await textOf('ls', contextFor('every-field'))).split('  ')).toEqual(['cv.json', 'about', 'contact', 'work/', 'projects/', 'skills', 'education/', 'languages', 'interests', 'readme', 'specs/']);
   });
@@ -124,12 +124,12 @@ describe('006-terminal-FR-043: the home folder in the design order, folders endi
     expect(await textOf('cat about', city)).toBe(await textOf('about', city));
   });
 
-  test("entries keep the CV's order, and specs their numbered order", async () => {
+  test("entries keep the CV's order, and specs their file-name order", async () => {
     const context = contextFor('three-projects');
     const cv = fixture('three-projects');
     const names = (await textOf('ls projects', context)).split('  ');
     expect(names).toEqual(cv.projects!.map((project) => fileName(project.name ?? '', 'project')));
-    expect((await textOf('ls specs', context)).split('  ')).toEqual(SPECS.map((spec) => spec.folder));
+    expect((await textOf('ls specs', context)).split('  ')).toEqual(['first-thing.md', 'second-thing.md']);
   });
 
   test('a folder is a control running ls ~/{folder}, a file one running cat ~/{path}', async () => {
@@ -141,7 +141,7 @@ describe('006-terminal-FR-043: the home folder in the design order, folders endi
   });
 });
 
-describe("006-terminal-FR-044: file names are made from the CV's own names", () => {
+describe("TERM-044: file names are made from the CV's own names", () => {
   test('lower case, no accents, hyphens for every other run, trimmed; empty gives the singular', () => {
     expect(fileName('Acme Corp.', 'role')).toBe('acme-corp');
     expect(fileName('Universitatea din Timișoara', 'school')).toBe('universitatea-din-timisoara');
@@ -187,7 +187,7 @@ describe("006-terminal-FR-044: file names are made from the CV's own names", () 
   });
 });
 
-describe('006-terminal-FR-047: a file shows what its named command shows', () => {
+describe('TERM-047: a file shows what its named command shows', () => {
   test.each(ALL_FIXTURES)('%s: each entry file is its entry, and the section files are their commands', async (name) => {
     const context = contextFor(name);
     for (const section of ['work', 'projects', 'education'] as const) {
@@ -202,13 +202,13 @@ describe('006-terminal-FR-047: a file shows what its named command shows', () =>
     }
     const specs = output(await run('specs', context)).find((node) => node.kind === 'rows')!;
     for (const [index, spec] of SPECS.entries()) {
-      const row = output(await run(`cat specs/${spec.folder}`, context));
+      const row = output(await run(`cat specs/${spec.file}`, context));
       expect(row).toEqual([{ ...specs, rows: [specs.kind === 'rows' ? specs.rows[index] : []] }]);
     }
   });
 });
 
-describe('006-terminal-FR-049: the protected tree stays as it was built', () => {
+describe('TERM-049: the protected tree stays as it was built', () => {
   test('the tree is the same before and after running every command', async () => {
     const context = contextFor('every-field');
     const before = structuredClone(filePaths(context.fs));

@@ -1,4 +1,4 @@
-// The dock (005 contracts/shell.md Desktop shell, FR-011, FR-012, FR-064):
+// The dock (os-shell contracts/shell.md Desktop shell, SHELL-011, SHELL-012, SHELL-064):
 // one item per app that declares the desktop, in APPS order, each with its
 // name below its icon at all times and its open mark, a filled dot when
 // open and a hollow one when minimized. The state is in the item's name.
@@ -6,7 +6,7 @@
 // End go to the ends, Enter or Space activate. After it, where the browser
 // bends content, the lens of its liquid glass, with the SVG filter that bends
 // what is behind it by a map at the dock's own size and fringes its colour
-// (FR-068 as amended by 012-settings FR-083, research R20).
+// (SHELL-068, SETTINGS-083, os-shell research R20).
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { appsFor } from '@cv/os-core';
@@ -73,9 +73,9 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
 
   return (
     <>
-      <div ref={dock} className="dock" role="toolbar" aria-label={siteText.desktop.dock} aria-orientation="horizontal" onKeyDown={onKeyDown} data-req="005-os-shell-FR-003 005-os-shell-FR-039 005-os-shell-FR-068">
+      <div ref={dock} className="dock" role="toolbar" aria-label={siteText.desktop.dock} aria-orientation="horizontal" onKeyDown={onKeyDown} data-req="SHELL-003 SHELL-039 SHELL-068">
         {items.map((app, index) => {
-          // One item for all an app's windows (010 D25): open while any shows.
+          // One item for all an app's windows (FILES-050): open while any shows.
           const mine = state.windows.filter((candidate) => candidate.view === app.id);
           const status = mine.length === 0 ? 'closed' : mine.every((window) => window.minimized) ? 'minimized' : 'open';
           const label = status === 'closed' ? app.name : fill(siteText.desktop.dockItem, { app: app.name, state: siteText.desktop.dockStates[status] });
@@ -90,7 +90,7 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
               tabIndex={index === Math.min(active, items.length - 1) ? 0 : -1}
               onFocus={() => setActive(index)}
               onClick={() => dispatch({ type: 'open', view: app.id as 'cv' })}
-              data-req="005-os-shell-FR-011 005-os-shell-FR-012 005-os-shell-FR-064"
+              data-req="SHELL-011 SHELL-012 SHELL-064"
             >
               <span className="dock-icon">
                 <Icon />
@@ -102,7 +102,7 @@ export function Dock({ state, dispatch, apps }: ShellProps) {
         })}
       </div>
       {lens !== null && (
-        <div className="dock-lens" aria-hidden="true" data-req="005-os-shell-FR-068">
+        <div className="dock-lens" aria-hidden="true" data-req="SHELL-068">
           <svg className="dock-lens-filter" focusable="false">
             <filter id="dock-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
               <feImage href={lens.image} x="0" y="0" width={lens.width} height={lens.height} preserveAspectRatio="none" result="map" />

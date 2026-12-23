@@ -1,4 +1,4 @@
-// `jq` and the vim view (FR-056, FR-058 to FR-064): the CV's JSON
+// `jq` and the vim view (TERM-056, TERM-058 to TERM-064): the CV's JSON
 // colored in the output, and in a vim view with folds, search, wrapping and
 // a way back.
 import { describe, expect, test, vi } from 'vitest';
@@ -35,12 +35,12 @@ const words = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 const status = async (page: Page) => words(await page.locator(`${VIM} .vim-status`).textContent());
 const message = async (page: Page) => words(await page.locator(`${VIM} .vim-message`).textContent());
 
-describe('006-terminal-FR-056: cat cv.json | jq prints the JSON colored, in the output', () => {
+describe('TERM-056: cat cv.json | jq prints the JSON colored, in the output', () => {
   test('colored rows whose text is the printed JSON, with no vim view', async () => {
     const page = await openTerminalPage('desktop');
     const group = await runGroup(page, 'cat cv.json | jq');
     expect(await vimView(page).count()).toBe(0);
-    const json = group.locator('[data-req~="006-terminal-FR-056"]');
+    const json = group.locator('[data-req~="TERM-056"]');
     expect(await json.count()).toBeGreaterThan(0);
     const rows = (await group.locator('.run-output').evaluate((output) => (output as HTMLElement).innerText))
       .split('\n')
@@ -61,19 +61,19 @@ describe('006-terminal-FR-056: cat cv.json | jq prints the JSON colored, in the 
   });
 });
 
-describe('006-terminal-FR-056: jq’s colored rows are its printed text, and piped on it is plain', () => {
+describe('TERM-056: jq’s colored rows are its printed text, and piped on it is plain', () => {
   test('cat cv.json | jq’s rows read, row by row, as what it prints; jq . cv.json | head is plain text', async () => {
     const page = await openTerminalPage('desktop');
     const colored = await runGroup(page, 'cat cv.json | jq');
     const rows = await colored.locator('.run-output .json-row').allTextContents();
     expect(rows.map((row) => row.trim())).toEqual(CV_LINES.map((row) => row.trim()));
     const plain = await runGroup(page, 'jq . cv.json | head');
-    expect(await plain.locator('[data-req~="006-terminal-FR-056"], .json-row').count()).toBe(0);
+    expect(await plain.locator('[data-req~="TERM-056"], .json-row').count()).toBe(0);
     expect(await plain.locator('.run-output p.out-line').allTextContents()).toEqual(CV_LINES.slice(0, 10));
   });
 });
 
-describe('006-terminal-FR-058: the vim view fills the window, with line numbers, a status line and a message line', () => {
+describe('TERM-058: the vim view fills the window, with line numbers, a status line and a message line', () => {
   test('cv opens it with NORMAL, [No Name], not [RO], json, line and column and position, and the opening message', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
@@ -117,7 +117,7 @@ describe('006-terminal-FR-058: the vim view fills the window, with line numbers,
   });
 });
 
-describe('006-terminal-FR-059: cv runs cat cv.json | jq | vim -', () => {
+describe('TERM-059: cv runs cat cv.json | jq | vim -', () => {
   test('the status line shows the pipe', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
@@ -125,7 +125,7 @@ describe('006-terminal-FR-059: cv runs cat cv.json | jq | vim -', () => {
   });
 });
 
-describe('006-terminal-FR-060: the vim view takes no browser key', () => {
+describe('TERM-060: the vim view takes no browser key', () => {
   test('Ctrl+D, Ctrl+F and Ctrl+U reach the page without being prevented, and change nothing', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
@@ -143,7 +143,7 @@ describe('006-terminal-FR-060: the vim view takes no browser key', () => {
   });
 });
 
-describe('006-terminal-FR-061: a fold line is a button that opens and closes its fold', () => {
+describe('TERM-061: a fold line is a button that opens and closes its fold', () => {
   test('aria-expanded, toggled by click, at least 24 × 24 px', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
@@ -177,7 +177,7 @@ describe('006-terminal-FR-061: a fold line is a button that opens and closes its
   });
 });
 
-describe('006-terminal-FR-062: a search marks every match, the current one by more than color', () => {
+describe('TERM-062: a search marks every match, the current one by more than color', () => {
   test('/REST marks the matches, the current one with aria-current and an outline, and says match 1 of n', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
@@ -200,7 +200,7 @@ describe('006-terminal-FR-062: a search marks every match, the current one by mo
   });
 });
 
-describe('006-terminal-FR-063: long lines wrap under their line, with no horizontal scroll', () => {
+describe('TERM-063: long lines wrap under their line, with no horizontal scroll', () => {
   test('with the long-words fixture in a 400 px window, a wrapped row starts 2 characters past its line’s text, numbered on its first row only', async () => {
     const { url } = await fixtureBuild('long-words');
     const page = await openShell({ ...SHELL_PAGE.desktop, url });
@@ -257,7 +257,7 @@ describe('006-terminal-FR-063: long lines wrap under their line, with no horizon
   });
 });
 
-describe('006-terminal-FR-064: :q and the :q chip go back to the output; :help opens the key help', () => {
+describe('TERM-064: :q and the :q chip go back to the output; :help opens the key help', () => {
   test(':q restores the output with cv after its prompt and a new prompt, focus in the command line', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'about');
@@ -271,7 +271,7 @@ describe('006-terminal-FR-064: :q and the :q chip go back to the output; :help o
     expect((await page.locator(`${WINDOW} .window-title`).textContent())?.trim()).toBe('Terminal — ~');
   });
 
-  test('006-terminal-FR-019: after a long output, :q shows the cv run and the whole command line in the screen, focus in it', async () => {
+  test('TERM-019: after a long output, :q shows the cv run and the whole command line in the screen, focus in it', async () => {
     const page = await openTerminalPage('desktop');
     await runGroup(page, 'help');
     await runGroup(page, 'work');
@@ -341,7 +341,7 @@ describe('006-terminal-FR-064: :q and the :q chip go back to the output; :help o
   });
 });
 
-describe('006-terminal-FR-065: a screen reader hears the vim view, and focus is never trapped', () => {
+describe('TERM-065: a screen reader hears the vim view, and focus is never trapped', () => {
   const STATUS = '.terminal .terminal-status[role="status"]';
   const spoken = (page: Page) => page.locator(STATUS).evaluate((element) => ({ text: (element.textContent ?? '').trim(), children: element.children.length }));
 
@@ -393,7 +393,7 @@ describe('006-terminal-FR-065: a screen reader hears the vim view, and focus is 
   });
 });
 
-describe('006-terminal-FR-058: the status line and the opening message, by the file open', () => {
+describe('TERM-058: the status line and the opening message, by the file open', () => {
   const opened = async (page: Page, line: string) => {
     await runGroup(page, line).catch(() => undefined);
     await vimView(page).waitFor();
@@ -414,7 +414,7 @@ describe('006-terminal-FR-058: the status line and the opening message, by the f
     expect(await message(page)).toMatch(/"about" \[readonly\] \d+ lines/);
   });
 
-  test('006-terminal-FR-065: the view’s name says read only or new', async () => {
+  test('TERM-065: the view’s name says read only or new', async () => {
     const page = await openTerminalPage('desktop');
     await opened(page, 'vim about');
     expect((await axNodes(page, `${VIM} .vim-text`))[0]!.name).toBe('about, read only');
@@ -424,7 +424,7 @@ describe('006-terminal-FR-058: the status line and the opening message, by the f
     expect((await axNodes(page, `${VIM} .vim-text`))[0]!.name).toBe('todo, new');
   });
 
-  test('006-terminal-FR-064: the :q chip with unwritten changes shows E37 and the view stays; :q! closes it', async () => {
+  test('TERM-064: the :q chip with unwritten changes shows E37 and the view stays; :q! closes it', async () => {
     const page = await openTerminalPage('desktop');
     await opened(page, 'vim todo');
     await page.locator(`${VIM} .vim-text`).focus();
@@ -447,7 +447,7 @@ describe('006-terminal-FR-058: the status line and the opening message, by the f
     for (const label of ['Insert', 'Edit', 'Write', 'Leave']) expect(help).toContain(label);
   });
 
-  test('006-terminal-FR-060: Ctrl+D, F and U are never taken; Ctrl+R only on macOS, where it redoes', async () => {
+  test('TERM-060: Ctrl+D, F and U are never taken; Ctrl+R only on macOS, where it redoes', async () => {
     for (const platform of ['macOS', 'Windows', 'Linux'] as const) {
       const page = await openShell({ ...SHELL_PAGE.desktop, platform });
       await openTerminal(page, 'desktop');
@@ -473,7 +473,7 @@ describe('006-terminal-FR-058: the status line and the opening message, by the f
     }
   });
 
-  test('006-terminal-FR-065: in normal mode Tab moves to the chips, then out of the Terminal', async () => {
+  test('TERM-065: in normal mode Tab moves to the chips, then out of the Terminal', async () => {
     const page = await openTerminalPage('desktop');
     await openVimView(page);
     await page.keyboard.press('Tab');

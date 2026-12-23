@@ -1,8 +1,8 @@
 // The Playground's icon in the dock and on the home screen: an original
 // glyph, braces around a play mark, white on a blue tile
-// (design/wireframes.md, FR-001; docs/backlog.md). Its colors come from the style sheet,
+// (design/playground/wireframes.md, PLAY-001; docs/backlog.md). Its colors come from the style sheet,
 // through classes. Like every app icon it is one of the shell's own SVG
-// components (005 FR-044).
+// components (SHELL-044).
 import { useId } from 'react';
 
 export function PlaygroundIcon() {
@@ -10,7 +10,7 @@ export function PlaygroundIcon() {
   // gradient id.
   const gradient = `playground-tile-${useId().replace(/[^\w-]/g, '')}`;
   return (
-    <svg className="app-glyph playground-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="005-os-shell-FR-044 008-typescript-playground-FR-001">
+    <svg className="app-glyph playground-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-req="SHELL-044 PLAY-001">
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="playground-tile-top" />

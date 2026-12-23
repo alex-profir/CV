@@ -1,4 +1,4 @@
-// Another site for the Playground's tests (008 research R25): a second local
+// Another site for the Playground's tests (playground research R25): a second local
 // server, addressed as `localhost` while the site is `127.0.0.1`, so the
 // browser treats it as a different site. It answers every request with CORS,
 // can answer slowly, can serve fixed pages, and records each request with its

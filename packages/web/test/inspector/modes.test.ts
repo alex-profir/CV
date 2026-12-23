@@ -1,6 +1,6 @@
-// The inspector in forced colors (FR-023, contracts/inspector.md Motion and
+// The inspector in forced colors (INSPECT-023, inspector contracts/inspector.md Motion and
 // modes): its controls, chips and notes keep a visible border, solid or
-// dashed, in a system color; dots stay filled or hollow; links stay
+// dashed, in a system color; a planned chip's dot stays hollow; links stay
 // underlined; and nothing shows by a background alone.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,6 @@ import { SHELL_PAGE } from '../helpers/terminal.ts';
 vi.setConfig({ testTimeout: 300_000 });
 
 const SPEC = specViewSelector('about');
-const FEATURE = '007-requirement-inspector';
 const TRANSPARENT = /^(transparent|rgba\(.*,\s*0\))$/;
 
 // A system color as the browser computes it.
@@ -60,21 +59,18 @@ async function expectBordered(page: Page, selector: string, styles: string[], co
   }
 }
 
-// A dirty build whose 007 spec is a draft: both chips' shapes and the note
-// about uncommitted changes show in About this site's view.
+// A dirty build whose inspector spec has a planned requirement: its chip and the
+// note about uncommitted changes show in About this site's view.
 async function forcedPage(shell: 'desktop' | 'mobile'): Promise<Page> {
   const { server } = await copyBuild(
-    (root) => {
-      const file = path.join(root, `specs/${FEATURE}/spec.md`);
-      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('**Status**: Approved', '**Status**: Draft'));
-    },
+    (root) => fs.appendFileSync(path.join(root, 'specs/inspector.md'), '\n### INSPECT-999 Added · planned → DEMO-7\nThe view MUST do more.\n'),
     { dirty: true },
   );
   return openShell({ ...SHELL_PAGE[shell], url: server.url, forcedColors: 'active' });
 }
 
-describe('007-requirement-inspector-FR-023: in forced colors every part of the inspector shows', () => {
-  test('desktop: Show specs, Back, What\'s this?, both chips, both notes and every link, in system colors, and nothing by a background alone', async () => {
+describe('INSPECT-023: in forced colors every part of the inspector shows', () => {
+  test('desktop: Show specs, Back, What\'s this?, the planned chip, both notes and every link, in system colors, and nothing by a background alone', async () => {
     const page = await forcedPage('desktop');
     const [canvasText, buttonText, linkText, canvas] = await Promise.all(['CanvasText', 'ButtonText', 'LinkText', 'Canvas'].map((color) => systemColor(page, color)));
     await openView(page, 'about', 'desktop');
@@ -86,12 +82,10 @@ describe('007-requirement-inspector-FR-023: in forced colors every part of the i
     await settle(page);
 
     await expectBordered(page, `${SPEC} :is(button.spec-back, button.whats-this)`, ['solid'], [buttonText!]);
-    await expectBordered(page, `${SPEC} .status[data-status="approved"]`, ['solid'], [canvasText!]);
-    await expectBordered(page, `${SPEC} .status[data-status="draft"]`, ['dashed'], [canvasText!]);
-    // Dots: filled when approved, hollow when a draft, each outlined.
-    await expectBordered(page, `${SPEC} .status`, ['solid'], [canvasText!], '::before');
-    for (const dot of await drawn(page, `${SPEC} .status[data-status="approved"]`, '::before')) expect(dot.background, dot.what).toBe(canvasText);
-    for (const dot of await drawn(page, `${SPEC} .status[data-status="draft"]`, '::before')) expect(dot.background, dot.what).toMatch(TRANSPARENT);
+    await expectBordered(page, `${SPEC} .planned`, ['dashed'], [canvasText!]);
+    // Its dot: hollow, outlined.
+    await expectBordered(page, `${SPEC} .planned`, ['solid'], [canvasText!], '::before');
+    for (const dot of await drawn(page, `${SPEC} .planned`, '::before')) expect(dot.background, dot.what).toMatch(TRANSPARENT);
     await expectBordered(page, `${SPEC} p.spec-note`, ['dashed', 'solid'], [canvasText!]);
     expect(await page.locator(`${SPEC} p.spec-note`).count()).toBe(2);
     await expectBordered(page, `${SPEC} .whats-this-panel`, ['solid'], [canvasText!]);

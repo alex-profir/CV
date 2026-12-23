@@ -5,7 +5,7 @@ import { runCheck } from '../src/check.ts';
 import { RESUME_FILE } from '../src/paths.ts';
 import { REPO_ROOT, makeProject } from './helpers/cli.ts';
 
-describe('the repository passes its own content check (SC-008)', () => {
+describe('the repository passes its own content check (CONTENT-033)', () => {
   test('no problems, all three documents checked, name and email searched for', () => {
     const report = runCheck(REPO_ROOT);
     expect(report.problems).toEqual([]);
@@ -15,7 +15,7 @@ describe('the repository passes its own content check (SC-008)', () => {
   });
 });
 
-describe('a CV fact changes in one place (SC-003)', () => {
+describe('a CV fact changes in one place (CONTENT-023)', () => {
   test('changing the email in the CV only still passes', () => {
     const root = makeProject({});
     fs.cpSync(path.join(REPO_ROOT, 'packages/content'), path.join(root, 'packages/content'), { recursive: true });

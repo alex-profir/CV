@@ -1,4 +1,4 @@
-// The inspector by keyboard alone (FR-016, contracts/inspector.md Keyboard
+// The inspector by keyboard alone (INSPECT-016, inspector contracts/inspector.md Keyboard
 // and focus): Tab reaches "Show specs", Enter and Space show the view, Tab
 // visits its controls and links in reading order, each with a visible
 // indicator, the arrow keys scroll it from its heading, Escape does
@@ -72,7 +72,7 @@ async function tabToShowSpecs(page: Page): Promise<void> {
   throw new Error('Tab never reached the CV window\'s Show specs');
 }
 
-describe('007-requirement-inspector-FR-016: the inspector works with a keyboard alone', () => {
+describe('INSPECT-016: the inspector works with a keyboard alone', () => {
   test('Tab reaches Show specs; Enter shows the view; Tab visits Back, What\'s this?, the panel\'s link, the build commit, then each spec\'s and requirement\'s links in order, and leaves', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await tabToShowSpecs(page);

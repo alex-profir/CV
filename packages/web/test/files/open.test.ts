@@ -1,4 +1,4 @@
-// Opening files from Files (010-files-app US1, FR-011; US4, FR-012): in both
+// Opening files from Files (FILES-011, FILES-012): in both
 // shells, a CV entry's file opens the CV app, or brings it to the front, with
 // that entry in view, its heading focused and announced; a section's file at
 // its section; `cv.json` at the start. A visitor's code file opens in the
@@ -40,7 +40,7 @@ async function focused(page: Page, phone: boolean) {
 describe.each(SHELLS)('in the %s shell', (_, shell) => {
   const phone = isPhone(shell);
 
-  describe("010-files-app-FR-011: CV files open the CV app at their entry or section, heading focused and announced; cv.json at its start", () => {
+  describe("FILES-011: CV files open the CV app at their entry or section, heading focused and announced; cv.json at its start", () => {
     test("an employer's file in work opens the CV app at that entry, in front, its heading focused and announced", async () => {
       const job = resume.work!.find((entry) => entry.name === 'MoreDevs')!;
       const page = await openFilesPage(recording(shell));
@@ -91,8 +91,8 @@ const CODE: Parameters<typeof seeded>[1] = [
   { path: `${HOME}/buzz.mjs`, kind: 'file', text: 'console.log("buzz");' },
 ];
 
-describe('010-files-app-FR-012: a code file opens where it runs', () => {
-  // A file's window's id holds its place, URI-encoded (FR-050).
+describe('FILES-012: a code file opens where it runs', () => {
+  // A file's window's id holds its place, URI-encoded (FILES-050).
   test('on a desktop, a `.ts` file opens in a Playground window of its own; a `.mjs` file opens in another, asking nothing, and the first keeps its unsaved text', async () => {
     const page = await openFilesPage(seeded(playgroundOptions(DESKTOP), CODE));
     await openEntry(page, `${HOME}/fizz.ts`);
@@ -118,7 +118,7 @@ describe('010-files-app-FR-012: a code file opens where it runs', () => {
     await openEntry(page, `${HOME}/fizz.ts`, true);
     await page.waitForSelector(PREVIEW);
     expect(await page.locator(`${PREVIEW} .files-preview-mark`).textContent()).toBe(filesText.readOnlyHere);
-    expect(await page.locator(`${PREVIEW} [data-req="010-files-app-FR-012"]`).innerText()).toBe(filesText.codeOnPhone);
+    expect(await page.locator(`${PREVIEW} [data-req="FILES-012"]`).innerText()).toBe(filesText.codeOnPhone);
     expect(await page.locator(EDITOR).count()).toBe(0);
     expect(await page.locator(`${PREVIEW} pre.files-text`).innerText()).toBe('console.log("fizz");');
     expect(await page.locator('#os .full-screen[data-view="playground"]').count()).toBe(0);

@@ -1,4 +1,4 @@
-// The part `files` (010-files-app FR-072, tasks.md T055): on the real build it
+// The part `files` (FILES-072): on the real build it
 // does the round trip between Files and the Terminal and passes; a copy with one
 // fault fails the step it breaks, saying what failed. Broken cases are copies of
 // the repository with one change, built, as `program`'s are.
@@ -11,7 +11,7 @@ vi.setConfig({ testTimeout: 600_000 });
 
 const VARIANT = 'desktop/files-round-trip/1440px';
 
-// One fault per step of FR-072's round trip, and the line it must give.
+// One fault per step of FILES-072's round trip, and the line it must give.
 const FAULTS: readonly { what: string; file: string; from: string; to: string; line: RegExp }[] = [
   {
     what: "the store's files never reaching the Terminal",
@@ -43,7 +43,7 @@ const FAULTS: readonly { what: string; file: string; from: string; to: string; l
   },
 ];
 
-describe('010-files-app-FR-072: the part `files` makes, shares, keeps and resets a file each way', () => {
+describe('FILES-072: the part `files` makes, shares, keeps and resets a file each way', () => {
   test('on the real build the part passes, with its one round trip', async () => {
     const report = await runCheck(realSiteProject(), { parts: ['files'] });
     expect(report.problems.map(renderProblem)).toEqual([]);

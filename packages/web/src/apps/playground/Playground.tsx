@@ -1,8 +1,8 @@
-// The Playground's window content on the desktop (contracts/playground.md):
+// The Playground's window content on the desktop (playground contracts/playground.md):
 // the download until TypeScript is ready, then the toolbar, the message, the
 // editor beside the panes, and the status bar. Everything it shows lives in
 // the session and the controller, outside React, so unmounting it for Show
-// specs or a shell switch loses nothing (FR-005, FR-061).
+// specs or a shell switch loses nothing (PLAY-005, PLAY-061).
 import { Component, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { siteText } from '../../site-text.ts';
@@ -25,7 +25,7 @@ import { Toolbar } from './Toolbar.tsx';
 const words = siteText.playground;
 
 // The engine's manifest and size, as the page writes them on `#os`
-// (contracts/site.md step 4).
+// (playground contracts/site.md step 4).
 function engineAssets(): { manifest: string; bytes: number } | null {
   const os = document.getElementById('os');
   const manifest = os?.dataset['playground'];
@@ -34,8 +34,8 @@ function engineAssets(): { manifest: string; bytes: number } | null {
 }
 
 // Monaco's editor for the code. It takes focus when it first appears only
-// if focus is still in the Playground's window (FR-004), and gives its view
-// state to the session when it unmounts (FR-005).
+// if focus is still in the Playground's window (PLAY-004), and gives its view
+// state to the session when it unmounts (PLAY-005).
 function Editor() {
   const element = useRef<HTMLDivElement>(null);
   const checking = useSession((state) => state.checking);
@@ -61,7 +61,7 @@ function Editor() {
     <div
       ref={element}
       className={checking ? 'playground-editor is-checking' : 'playground-editor'}
-      data-req="008-typescript-playground-FR-015 008-typescript-playground-FR-016 008-typescript-playground-FR-017 008-typescript-playground-FR-018 008-typescript-playground-FR-062 008-typescript-playground-FR-063 008-typescript-playground-FR-081 008-typescript-playground-FR-082 008-typescript-playground-FR-083 008-typescript-playground-FR-084"
+      data-req="PLAY-015 PLAY-016 PLAY-017 PLAY-018 PLAY-062 PLAY-063 PLAY-081 PLAY-082 PLAY-083 PLAY-084"
     />
   );
 }
@@ -83,7 +83,7 @@ function Workspace() {
 }
 
 // A failure while rendering stays in this window: without this React would
-// empty the whole of `#os` (FR-039, FR-040). Whatever went wrong may be in
+// empty the whole of `#os` (PLAY-039, PLAY-040). Whatever went wrong may be in
 // what the logs hold, so Try again starts them over.
 class Contained extends Component<{ children: ReactNode; s: Instance['s'] }, { failed: boolean }> {
   override state = { failed: false };
@@ -113,14 +113,14 @@ class Contained extends Component<{ children: ReactNode; s: Instance['s'] }, { f
   }
 }
 
-// The window's content, around its own Playground `p` (010-files-app plan.md
-// "Playground instances").
+// The window's content, around its own Playground `p`
+// (FILES-050).
 export function Playground({ resume, p }: { resume: Resume; p: Instance }) {
   const ready = useSyncExternalStore(p.l, () => p.e() !== null);
-  // The code's `cv` is a copy of this document at each run (research R10).
+  // The code's `cv` is a copy of this document at each run (playground research R10).
   useEffect(() => setCvDocument(resume), [resume]);
   useEffect(() => {
-    // A link opened on a phone opens once the shell widens (FR-061).
+    // A link opened on a phone opens once the shell widens (PLAY-061).
     readAddressLink();
     const assets = engineAssets();
     if (assets !== null) p.b({ ...assets, mac: onMac() });
@@ -131,7 +131,7 @@ export function Playground({ resume, p }: { resume: Resume; p: Instance }) {
       className={ready ? 'playground' : 'playground is-loading'}
       onKeyDown={ready ? p.fk : undefined}
       aria-label={words.label}
-      data-req="008-typescript-playground-FR-003 008-typescript-playground-FR-068 008-typescript-playground-FR-071 008-typescript-playground-FR-072 008-typescript-playground-FR-074"
+      data-req="PLAY-003 PLAY-068 PLAY-071 PLAY-072 PLAY-074"
     >
       <Here.Provider value={p}>
         <Contained s={p.s}>

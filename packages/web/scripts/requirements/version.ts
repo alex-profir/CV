@@ -1,4 +1,4 @@
-// The version the site is built from (007 research R8): the commit at HEAD,
+// The version the site is built from (inspector research R8): the commit at HEAD,
 // and whether the working copy has changes Git would commit. Read with Git
 // itself, run without a shell. Build output and `node_modules` are ignored,
 // so a build never makes itself dirty.
@@ -19,7 +19,7 @@ function git(root: string, args: string[]): string {
 }
 
 // The day of the commit at HEAD, `YYYY-MM-DD`, for Settings' About
-// (012-settings FR-004).
+// (SETTINGS-004).
 export const readCommitDay = (root: string): string => git(root, ['show', '-s', '--format=%cs', 'HEAD']).trim();
 
 export function readVersion(root: string): Version {

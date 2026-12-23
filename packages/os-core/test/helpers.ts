@@ -1,6 +1,6 @@
 // Shared fixtures and checks for os-core's tests (plan, Dependencies: core
 // test helpers). Design values are written here as plain numbers, as
-// data-model.md's Metrics table gives them: tests may hold literals.
+// os-shell data-model.md's Metrics table gives them: tests may hold literals.
 import { idOf, initialState, osReducer } from '../src/index.ts';
 import type { AppDeclaration, Metrics, OsAction, OsState, OsText, ReducerContext } from '../src/index.ts';
 
@@ -55,7 +55,7 @@ export const APPS: AppDeclaration[] = [{ id: 'cv', name: 'CV', shells: ['desktop
 
 export const CONTEXT: ReducerContext = { apps: APPS, metrics: METRICS, text: TEXT };
 
-// Three views (006): the CV and the Terminal as apps, and About this site.
+// Three views (the Terminal): the CV and the Terminal as apps, and About this site.
 export const THREE_APPS: AppDeclaration[] = [...APPS, { id: 'terminal', name: 'Terminal', shells: ['desktop', 'mobile'], needsNetwork: false, Icon: Stub, Content: Stub }];
 
 export const THREE_CONTEXT: ReducerContext = { apps: THREE_APPS, metrics: METRICS, text: TEXT };
@@ -101,15 +101,15 @@ function check(holds: boolean, invariant: string, state: OsState): void {
   if (!holds) throw new Error(`invariant broken: ${invariant}\n${JSON.stringify({ ...state, effects: undefined })}`);
 }
 
-// Every row of data-model.md's Invariants table, naming the one that fails.
+// Every row of os-shell data-model.md's Invariants table, naming the one that fails.
 export function assertInvariants(state: OsState, metrics: Metrics, apps: readonly AppDeclaration[] = APPS): void {
   // One window per view, or per document for an app that opens documents
-  // (FR-012, amended by 010-files-app FR-060).
+  // (SHELL-012, FILES-050).
   const ids = state.windows.map(idOf);
-  check(new Set(ids).size === ids.length, 'at most one window per id (FR-012)', state);
+  check(new Set(ids).size === ids.length, 'at most one window per id (SHELL-012)', state);
   if (state.focused !== null) {
     const front = state.windows[0];
-    check(front !== undefined && idOf(front) === state.focused && !front.minimized, 'focused is windows[0], not minimized (FR-017)', state);
+    check(front !== undefined && idOf(front) === state.focused && !front.minimized, 'focused is windows[0], not minimized (SHELL-017)', state);
   }
   const area = state.area;
   if (area !== null) {
@@ -118,21 +118,21 @@ export function assertInvariants(state: OsState, metrics: Metrics, apps: readonl
       const { x, y, width, height } = window.geometry;
       check([x, y, width, height].every(Number.isInteger), `${window.view}'s geometry is whole pixels`, state);
       if (window.maximized !== null) {
-        check(x === 0 && y === 0 && width === area.width && height === area.height, `${window.view} maximized fills the area (FR-065)`, state);
+        check(x === 0 && y === 0 && width === area.width && height === area.height, `${window.view} maximized fills the area (SHELL-065)`, state);
         continue;
       }
       const grab = Math.min(metrics.grab, width);
-      check(x + width >= grab && x <= area.width - grab && y >= 0 && y + metrics.titleBar <= area.height, `${window.view}'s title bar is placed as FR-021 sets`, state);
-      check(width <= area.width && height <= area.height, `${window.view} is no larger than the area (FR-061)`, state);
-      check(width >= Math.min(metrics.minWidth, area.width) && height >= Math.min(metrics.minHeight, area.height), `${window.view} is at least the minimum size (FR-061)`, state);
+      check(x + width >= grab && x <= area.width - grab && y >= 0 && y + metrics.titleBar <= area.height, `${window.view}'s title bar is placed as SHELL-021 sets`, state);
+      check(width <= area.width && height <= area.height, `${window.view} is no larger than the area (SHELL-061)`, state);
+      check(width >= Math.min(metrics.minWidth, area.width) && height >= Math.min(metrics.minHeight, area.height), `${window.view} is at least the minimum size (SHELL-061)`, state);
     }
   }
   if (state.session !== null) {
     const window = state.windows.find((candidate) => idOf(candidate) === state.session!.view);
-    check(state.focused === state.session.view && window !== undefined && window.maximized === null && !window.minimized, 'session names a focused, non-maximized window (FR-027, FR-062, FR-065)', state);
+    check(state.focused === state.session.view && window !== undefined && window.maximized === null && !window.minimized, 'session names a focused, non-maximized window (SHELL-027, SHELL-062, SHELL-065)', state);
   }
   if (state.mobile.open !== null) {
     const open = state.mobile.open;
-    check(open === 'about' || state.mobile.open === null || apps.some((app) => app.id === open && app.shells.includes('mobile')), 'the full-screen view supports mobile (FR-003)', state);
+    check(open === 'about' || state.mobile.open === null || apps.some((app) => app.id === open && app.shells.includes('mobile')), 'the full-screen view supports mobile (SHELL-003)', state);
   }
 }

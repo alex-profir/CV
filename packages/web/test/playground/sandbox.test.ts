@@ -1,4 +1,4 @@
-// The sandbox (spec US2, SC-006), in the engine `PLAYGROUND_ENGINE` chooses
+// The sandbox (PLAY-039), in the engine `PLAYGROUND_ENGINE` chooses
 // (Chromium by default; `npm run test:engines` runs Firefox and WebKit): the
 // code reads none of the site's storage, cookies, page or windows, can't
 // open or navigate, and nothing it stores outlasts its run.
@@ -47,7 +47,7 @@ async function probe(page: Page): Promise<Record<string, unknown>> {
   return JSON.parse(line!.text) as Record<string, unknown>;
 }
 
-describe("008-typescript-playground-FR-039: the code runs apart from the site and reads none of its storage", () => {
+describe("PLAY-039: the code runs apart from the site and reads none of its storage", () => {
   test("the code finds no storage, cookies, page or windows of the site's, and can't open or navigate", async () => {
     const page = await openPlaygroundPage();
     await page.evaluate(() => {
@@ -98,7 +98,7 @@ await new Promise((resolve) => setTimeout(resolve, 700));
 console.log(seen.nonce === undefined ? "no nonce" : "got the nonce");
 seen.port?.postMessage({ nonce: seen.nonce, logs: true, entries: [{ id: 1, level: "log", values: [{ t: "arr" }] }] });`;
 
-describe('008-typescript-playground-FR-040: code that tries to forge the runner\'s messages changes nothing outside the logs', () => {
+describe('PLAY-040: code that tries to forge the runner\'s messages changes nothing outside the logs', () => {
   test('it gets neither the nonce nor the port; the dock, the CV window and the next run keep working', async () => {
     const page = await openPlaygroundPage();
     const errors: string[] = [];
@@ -118,7 +118,7 @@ describe('008-typescript-playground-FR-040: code that tries to forge the runner\
   });
 });
 
-describe('008-typescript-playground-FR-039: a failure while rendering stays in the Playground\'s window', () => {
+describe('PLAY-039: a failure while rendering stays in the Playground\'s window', () => {
   test('the window says so, the rest of the site stays, and Try again brings the Playground back', async () => {
     const page = await openPlaygroundPage();
     const code = 'for (let i = 0; i < 1100; i++) console.log(i);';
@@ -145,7 +145,7 @@ describe('008-typescript-playground-FR-039: a failure while rendering stays in t
   });
 });
 
-describe('008-typescript-playground-FR-041: what stays on the visitor\'s machine can be read', () => {
+describe('PLAY-041: what stays on the visitor\'s machine can be read', () => {
   test('fetch of a data: and a blob: address work, with no page or site reached', async () => {
     const page = await openPlaygroundPage();
     const code = 'console.log(await (await fetch("data:text/plain,hi")).text());\nconsole.log(await (await fetch(URL.createObjectURL(new Blob(["there"])))).text());';

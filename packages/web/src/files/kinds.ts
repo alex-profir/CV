@@ -1,5 +1,5 @@
-// A file's kind and where it opens (010-files-app research R9, R11;
-// data-model.md File kind and Open target): one rule for Files, the picker
+// A file's kind and where it opens (files research R9, R11;
+// files data-model.md File kind and Open target): one rule for Files, the picker
 // and the Terminal's `open`. Pure, with only the Terminal's own `folded`, so
 // the shell worker and both bundles can import it.
 import { folded } from '../apps/terminal/engine/files.ts';
@@ -29,7 +29,7 @@ function partsOf(path: string): string[] | null {
   return path.slice(HOME.length + 1).split('/');
 }
 
-// The site node at a path, matched as the Terminal matches names (006 FR-045).
+// The site node at a path, matched as the Terminal matches names (TERM-045).
 export function siteNode(path: string, tree: Folder): FsNode | null {
   if (path === HOME) return tree;
   const parts = partsOf(path);
@@ -60,7 +60,7 @@ export function kindOf(path: string, tree: Folder, entryKind?: 'file' | 'folder'
   return CODE.test(nameOf(path)) ? 'code' : 'text';
 }
 
-// Where the entry at `path` opens in this shell (FR-010 to FR-014).
+// Where the entry at `path` opens in this shell (FILES-010 to FILES-014).
 export function openTarget(path: string, tree: Folder, shell: 'desktop' | 'mobile', entryKind?: 'file' | 'folder'): OpenTarget {
   const kind = kindOf(path, tree, entryKind);
   const preview: OpenTarget = { app: 'files', folder: parentOf(path), file: path };

@@ -1,5 +1,5 @@
-/* The requirement inspector (007 design/wireframes.md Design values,
-   contracts/inspector.md Layout): "Show specs" in a window's title bar and
+/* The requirement inspector (design/inspector/wireframes.md Design values,
+   inspector contracts/inspector.md Layout): "Show specs" in a window's title bar and
    a full-screen view's header, and the spec view in place of the app's
    content. Every value is a token. */
 
@@ -107,7 +107,7 @@
   text-decoration-line: underline;
 }
 
-/* Every link is a 24 px target or more (FR-019): a link in running text,
+/* Every link is a 24 px target or more (INSPECT-019): a link in running text,
    which may break over lines, by its padding, which moves no line; a link
    on its own line by its height. */
 .spec-view a:is(.build-commit, .test-name),
@@ -259,7 +259,7 @@
 /* ---- A spec's group --------------------------------------------------- */
 
 /* The fading copy of a spec view (transition.ts) lays out only the groups in
-   sight: About's copy of every spec took most of SC-005's 100 ms. A group out
+   sight: About's copy of every spec took most of INSPECT-035's 100 ms. A group out
    of sight stands at a screen's height, so a copy scrolled far down can fade
    from another place in the list (docs/backlog.md). */
 [data-spec-swap] .spec-group {
@@ -282,21 +282,17 @@
   line-height: var(--token-typography-h4-line-height);
 }
 
-.spec-number {
-  color: var(--token-color-shell-accent);
-  font-family: var(--token-font-family-mono);
-}
-
-/* A status's shape carries it, not its color (FR-023): a filled dot and a
-   solid outline, or a hollow dot and a dashed outline. */
-.status {
+/* Its shape carries it, not its color alone (INSPECT-023): a hollow dot and a
+   dashed outline. */
+.planned {
   align-self: center;
   display: inline-flex;
   align-items: center;
   gap: var(--token-space-1-5);
   padding-inline: var(--token-space-2);
-  border: var(--token-border-thin) solid currentColor;
+  border: var(--token-border-thin) dashed currentColor;
   border-radius: var(--token-radius-pill);
+  color: var(--token-color-status-draft);
   font-family: var(--token-font-family-mono);
   font-size: var(--token-font-size-label);
   font-weight: var(--token-font-weight-medium);
@@ -304,26 +300,12 @@
   text-transform: var(--token-font-case-label);
 }
 
-.status::before {
+.planned::before {
   content: "";
   inline-size: var(--token-space-1-5);
   block-size: var(--token-space-1-5);
   border: var(--token-border-thin) solid currentColor;
   border-radius: var(--token-radius-pill);
-  background: currentColor;
-}
-
-.status[data-status="approved"] {
-  color: var(--token-color-status-approved);
-}
-
-.status[data-status="draft"] {
-  color: var(--token-color-status-draft);
-  border-style: dashed;
-}
-
-.status[data-status="draft"]::before {
-  background: none;
 }
 
 .not-shown {
@@ -349,7 +331,7 @@
 }
 
 /* The ID above the text, then beside it in its own column once there is
-   room. */
+   room. The IDs of a group are of one length, so its texts line up. */
 .requirement {
   display: grid;
   gap: var(--token-space-1);
@@ -359,12 +341,12 @@
 
 @container (--token-breakpoint-spec-two-column) {
   .requirement {
-    grid-template-columns: var(--token-size-spec-id-column) minmax(0, 1fr);
-    gap: 0;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 var(--token-space-4);
   }
 }
 
-.short-id {
+.requirement-id {
   color: var(--token-color-shell-accent);
   font-family: var(--token-font-family-mono);
   font-size: var(--token-font-size-small);
@@ -384,7 +366,7 @@
   margin-block-start: var(--token-space-2);
 }
 
-/* ↗ after a link into the repository, at the size of 004's arrows. */
+/* ↗ after a link into the repository, at the size of the CV page's arrows. */
 .spec-view .arrow {
   inline-size: var(--token-space-2-5);
   block-size: var(--token-space-2-5);
@@ -454,7 +436,7 @@
   margin-block-start: var(--token-space-1);
 }
 
-/* ---- Forced colors (FR-023) -------------------------------------------- */
+/* ---- Forced colors (INSPECT-023) -------------------------------------------- */
 
 /* Every control, chip and note keeps its border, solid or dashed; dots stay
    filled or hollow; links stay underlined; nothing relies on a fill. */
@@ -475,19 +457,14 @@
     border-color: ButtonText;
   }
 
-  .status,
+  .planned,
   .spec-note {
     border-color: CanvasText;
     color: CanvasText;
   }
 
-  .status::before {
+  .planned::before {
     border-color: CanvasText;
-    background: CanvasText;
-  }
-
-  .status[data-status="draft"]::before {
-    background: none;
   }
 
   .spec-view a {

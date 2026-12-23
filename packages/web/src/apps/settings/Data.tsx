@@ -1,10 +1,10 @@
-// Data (012-settings design D12 to D16, research R14, contracts/settings-app.md):
+// Data (design/settings/wireframes.md, settings research R14, settings contracts/settings-app.md):
 // what the site keeps on this device, with sizes, and the two resets, each
 // after a question. Reset my files is Files' own, with Files' dialog and
-// words, through the files store the shell lends (FR-061); Reset settings
+// words, through the files store the shell lends (SETTINGS-061); Reset settings
 // puts every setting back by the same path as a choice, so the theme change
 // animates back and is said as the picker says it, and touches nothing else
-// (FR-025, FR-062). The not-kept notice is here and nowhere else (FR-063).
+// (SETTINGS-025, SETTINGS-062). The not-kept notice is here and nowhere else (SETTINGS-063).
 import { useState, useSyncExternalStore } from 'react';
 import { defaults } from '../../settings/core.ts';
 import { counted, fill } from '../../site-text.ts';
@@ -55,7 +55,7 @@ export function Data() {
   return (
     <>
       {!settingsStore().kept() && !dismissed && (
-        <div className="files-notice" data-tone="warn" data-req="012-settings-FR-063">
+        <div className="files-notice" data-tone="warn" data-req="SETTINGS-063">
           <Glyph name="warn" className="files-notice-glyph" />
           <p className="files-notice-text">{settingsText.notKept}</p>
           <button type="button" className="files-icon-button files-dismiss" aria-label={settingsText.dismiss} onClick={() => setDismissed(true)}>
@@ -64,8 +64,8 @@ export function Data() {
         </div>
       )}
       <div className="settings-field">
-        {/* No row for the settings or the kept layout (FR-079). */}
-        <ul className="settings-data" data-req="012-settings-FR-060 012-settings-FR-079">
+        {/* No row for the settings or the kept layout (SETTINGS-079). */}
+        <ul className="settings-data" data-req="SETTINGS-060 SETTINGS-079">
           <Row what={words.files} value={entries.length === 0 ? null : fill(words.withSize, { count: `${count(words.folders, folders)}, ${count(words.fileCount, made)}`, size: sizeText(shared.bytes) })} />
           <Row what={words.playground} value={playground === null ? null : fill(words.withSize, { count: count(words.programs, 1), size: sizeText(playground.length) })} />
         </ul>
@@ -80,7 +80,7 @@ export function Data() {
           <span className="settings-label">{settingsText.resetFiles.label}</span>
           <p className="settings-hint">{settingsText.resetFiles.hint}</p>
         </div>
-        <button type="button" className="files-button" data-req="012-settings-FR-061" onClick={() => setAsking('files')}>
+        <button type="button" className="files-button" data-req="SETTINGS-061" onClick={() => setAsking('files')}>
           {settingsText.resetFiles.button}
         </button>
       </div>
@@ -89,7 +89,7 @@ export function Data() {
           <span className="settings-label">{settingsText.resetSettings.label}</span>
           <p className="settings-hint">{settingsText.resetSettings.hint}</p>
         </div>
-        <button type="button" className="files-button" data-req="012-settings-FR-062" onClick={() => setAsking('settings')}>
+        <button type="button" className="files-button" data-req="SETTINGS-062" onClick={() => setAsking('settings')}>
           {settingsText.resetSettings.button}
         </button>
       </div>
@@ -97,7 +97,7 @@ export function Data() {
         <Frame
           heading={filesText.resetHeading}
           text={fill(filesText.resetText, { folders: count(filesText.folders, folders), files: count(filesText.files, made) })}
-          data-req="012-settings-FR-061"
+          data-req="SETTINGS-061"
           home={HOME}
           buttons={[
             { label: filesText.keepThem, run: close, safe: true },
@@ -117,7 +117,7 @@ export function Data() {
         <Frame
           heading={settingsText.resetSettings.heading}
           text={settingsText.resetSettings.body}
-          data-req="012-settings-FR-062"
+          data-req="SETTINGS-062"
           home={HOME}
           buttons={[
             { label: settingsText.resetSettings.keep, run: close, safe: true },

@@ -1,5 +1,5 @@
-// The menu bar (005 contracts/shell.md Desktop shell, research R9, FR-013
-// to FR-015): the site menu, the focused window's menu or the site name, and
+// The menu bar (os-shell contracts/shell.md Desktop shell, os-shell research R9, SHELL-013
+// to SHELL-015): the site menu, the focused window's menu or the site name, and
 // the Window menu. It is one Tab stop with a roving tabindex: Left and
 // Right move between titles, Home and End go to the ends, and Enter, Space
 // or Down open a menu. One menu is open at a time; it closes when an item is
@@ -25,7 +25,7 @@ const TITLES: readonly MenuId[] = ['site', 'app', 'window'];
 const shortcut = (id: string): Shortcut => SHORTCUTS.find((candidate) => candidate.id === id)!;
 
 // Focus on the first menu title, or the first dock item, as the Window
-// menu's commands and their shortcuts do (FR-025).
+// menu's commands and their shortcuts do (SHELL-025).
 export function focusMenuBar(): void {
   moveFocus(document.querySelector<HTMLElement>('#os .menu-bar [data-title-index="0"]'));
 }
@@ -130,14 +130,14 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
   const repository = siteData.repository;
   const siteEntries: MenuEntry[] = [
     { kind: 'action', key: 'about', label: siteText.desktop.siteMenuItems.about, onChoose: () => dispatch({ type: 'open', view: 'about' }) },
-    { kind: 'action', key: 'settings', label: siteText.desktop.siteMenuItems.settings, onChoose: () => dispatch({ type: 'open', view: 'settings' }), 'data-req': '012-settings-FR-002' },
+    { kind: 'action', key: 'settings', label: siteText.desktop.siteMenuItems.settings, onChoose: () => dispatch({ type: 'open', view: 'settings' }), 'data-req': 'SETTINGS-002' },
     { kind: 'link', key: 'cv', label: siteText.desktop.siteMenuItems.cvPage, href: '/cv' },
     ...(repository === undefined || repository === '' ? [] : [{ kind: 'link' as const, key: 'source', label: siteText.desktop.siteMenuItems.source, href: repository, external: true }]),
   ];
 
   const own = siteText.desktop.ownMenu;
   const maximized = focusedWindow?.maximized != null;
-  // The focused app's own items come first, then a separator (006 contracts/shell.md).
+  // The focused app's own items come first, then a separator (terminal contracts/shell.md).
   const appItems = focused === null ? [] : (apps.find((app) => app.id === viewOf(focused))?.menuItems ?? []);
   const itemEntries: MenuEntry[] = appItems.flatMap((item): MenuEntry[] => [
     ...(item.separatorBefore === true ? [{ kind: 'separator' as const, key: `before-${item.key}` }] : []),
@@ -145,7 +145,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
     ...(item.separatorAfter === true ? [{ kind: 'separator' as const, key: `after-${item.key}` }] : []),
   ]);
   // "Show specs", or "Back to [view]" while it shows them, after the app's
-  // own commands and in their group (007 research R4).
+  // own commands and in their group (inspector research R4).
   const specsEntry = (view: WindowId): MenuEntry =>
     state.specs[view] === undefined
       ? {
@@ -153,14 +153,14 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
           key: 'specs',
           label: siteText.inspector.show,
           onChoose: () => showSpecs(dispatch, view, document.querySelector(`#os .desktop .window[data-view="${view}"] .window-content`)),
-          'data-req': '007-requirement-inspector-FR-001 007-requirement-inspector-FR-003',
+          'data-req': 'INSPECT-001 INSPECT-003',
         }
       : {
           kind: 'action',
           key: 'specs',
           label: fill(siteText.inspector.back, { view: viewName(view) }),
           onChoose: () => dispatch({ type: 'showApp', view }),
-          'data-req': '007-requirement-inspector-FR-001 007-requirement-inspector-FR-003',
+          'data-req': 'INSPECT-001 INSPECT-003',
         };
   const appEntries: MenuEntry[] =
     focused === null
@@ -227,21 +227,21 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
         const to = event.relatedTarget as Node | null;
         if (open !== null && to !== null && bar.current !== null && !bar.current.contains(to)) setOpen(null);
       }}
-      data-req="005-os-shell-FR-013 005-os-shell-FR-039 005-os-shell-FR-066"
+      data-req="SHELL-013 SHELL-039 SHELL-066"
     >
       <div className="menu-slot" role="none">
         <button className={open === 'site' ? 'menu-title is-open' : 'menu-title'} aria-label={siteText.desktop.siteMenu} {...buttonProps(0, 'site')}>
           <SiteMark />
         </button>
         {open === 'site' && (
-          <div ref={menu} className="menu" role="menu" id="menu-site" aria-labelledby="menu-title-site" onKeyDown={keysInMenu} data-req="005-os-shell-FR-013 005-os-shell-FR-015">
+          <div ref={menu} className="menu" role="menu" id="menu-site" aria-labelledby="menu-title-site" onKeyDown={keysInMenu} data-req="SHELL-013 SHELL-015">
             <MenuItems entries={siteEntries} mac={mac} onChosen={chosen} />
           </div>
         )}
       </div>
       <div className="menu-slot" role="none">
         {focused === null ? (
-          <span className="menu-title is-app" role="menuitem" aria-disabled="true" {...titleProps(1, 'app')} data-req="005-os-shell-FR-013 005-os-shell-FR-066">
+          <span className="menu-title is-app" role="menuitem" aria-disabled="true" {...titleProps(1, 'app')} data-req="SHELL-013 SHELL-066">
             {siteName(resume)}
           </span>
         ) : (
@@ -257,7 +257,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
             id="menu-app"
             aria-labelledby="menu-title-app"
             onKeyDown={keysInMenu}
-            data-req="005-os-shell-FR-014 005-os-shell-FR-015 005-os-shell-FR-027 005-os-shell-FR-062 005-os-shell-FR-063 005-os-shell-FR-065"
+            data-req="SHELL-014 SHELL-015 SHELL-027 SHELL-062 SHELL-063 SHELL-065"
           >
             <MenuItems entries={appEntries} mac={mac} onChosen={chosen} />
           </div>
@@ -275,7 +275,7 @@ export function MenuBar({ state, dispatch, apps, resume, siteData, mac, viewName
             id="menu-window"
             aria-labelledby="menu-title-window"
             onKeyDown={keysInMenu}
-            data-req="005-os-shell-FR-014 005-os-shell-FR-025 005-os-shell-FR-026 005-os-shell-FR-029 005-os-shell-FR-064"
+            data-req="SHELL-014 SHELL-025 SHELL-026 SHELL-029 SHELL-064"
           >
             <MenuItems entries={windowEntries} mac={mac} onChosen={chosen} />
           </div>

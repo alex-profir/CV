@@ -1,7 +1,7 @@
-// The Playground's measurable design (FR-068, wireframes Desktop shell and
+// The Playground's measurable design (PLAY-068, wireframes Desktop shell and
 // Phone screen): its sizes, surfaces, fonts and the editor's syntax colors
 // equal the token values, read from `tokens.generated.ts`. The comparison
-// with the mockup's PNGs is by hand (T170).
+// with design/playground/exports/ is by hand.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -50,7 +50,7 @@ const reachable = (list: string) => {
 // Fonts that belong to an operating system's UI rather than the site.
 const SYSTEM_FONTS = /-apple-system|BlinkMacSystemFont|system-ui|ui-monospace|ui-sans-serif|SF Pro|SF Mono|San Francisco|Menlo|Monaco|Segoe UI|Helvetica Neue|Roboto|Consolas|Courier New/i;
 
-describe('008-typescript-playground-FR-068: the Playground matches the approved design, in tokens only', () => {
+describe('PLAY-068: the Playground matches the approved design, in tokens only', () => {
   test('the toolbar is 44 px, the side column 400 px and the status bar 28 px, on the panel color', async () => {
     const page = await openPlaygroundPage();
     const panel = await computedColor(page, token('color.playground.panel'));

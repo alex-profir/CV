@@ -1,13 +1,13 @@
-// The command line (006 research R15, contracts/terminal.md): a real text
+// The command line (terminal research R15, terminal contracts/terminal.md): a real text
 // input named "Command", under the prompt. Enter runs the line, Up and Down
 // step through the history, and the system's editing keys are the field's
-// own. The Terminal adds only what a field doesn't do (research R37, R44):
+// own. The Terminal adds only what a field doesn't do (terminal research R37, R44):
 // the readline keys on macOS, select all of the Terminal's text, Ctrl+C and
-// Tab's completion, only where FR-026 lets it. Every other key, the browser's
+// Tab's completion, only where TERM-026 lets it. Every other key, the browser's
 // and screen readers' included, is left to them. It has no box: its own caret is hidden, and an
 // `aria-hidden` mirror over it draws the text, its selection and a
 // terminal's block cursor, filled and blinking with focus, hollow without,
-// so the cursor is its focus indicator (FR-032, FR-072, FR-074, R36).
+// so the cursor is its focus indicator (TERM-032, TERM-072, TERM-074, R36).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FormEvent, KeyboardEvent, RefObject, SyntheticEvent } from 'react';
 import { siteText } from '../../site-text.ts';
@@ -25,7 +25,7 @@ const COMPLETION_QUERY = 100;
 
 type Navigator = globalThis.Navigator & { userAgentData?: { platform?: string } };
 
-// macOS, from the platform the browser reports (research R37).
+// macOS, from the platform the browser reports (terminal research R37).
 export const isMac = () => /^mac/i.test((navigator as Navigator).userAgentData?.platform ?? navigator.platform ?? '');
 
 // Whether text outside the command line is selected on the page.
@@ -43,7 +43,7 @@ const wordStart = (text: string, at: number) => {
   return start;
 };
 
-// The caret a character before or after `at`, a character being whole (T307).
+// The caret a character before or after `at`, a character being whole.
 const before = (text: string, at: number) => (at > 1 && text.codePointAt(at - 2)! > 0xffff ? at - 2 : Math.max(0, at - 1));
 const after = (text: string, at: number) => Math.min(text.length, at + (text.codePointAt(at)! > 0xffff ? 2 : 1));
 
@@ -57,7 +57,7 @@ function deleteRange(input: HTMLInputElement, start: number, end: number) {
   }
 }
 
-// Tab's state (data-model.md Completion), one for the command line and the
+// Tab's state (terminal data-model.md Completion), one for the command line and the
 // pocket's Tab key: the line and cursor after the last Tab, so the next counts
 // as the second in a row, and the matches a question waits on, with the line
 // to give back if the answer is typed into it.
@@ -80,7 +80,7 @@ function replaceRange(input: HTMLInputElement, start: number, end: number, text:
 
 // A phone's keyboard may say nothing in its key events (`Unidentified`), so a
 // question's answer is read from the text it would add, and the line stays as
-// it was (FR-076, FR-078). True when the input was that answer.
+// it was (TERM-076, TERM-078). True when the input was that answer.
 function answerTyped(input: HTMLInputElement): boolean {
   if (asked === null) return false;
   const { matches, line, cursor } = asked;
@@ -93,7 +93,7 @@ function answerTyped(input: HTMLInputElement): boolean {
   return true;
 }
 
-// Tab's completion from the field's text and caret (FR-076, FR-078). The
+// Tab's completion from the field's text and caret (TERM-076, TERM-078). The
 // answer is applied only if the line and caret are as they were: a key typed
 // meanwhile wins. With a question waiting, only the pocket's Tab key gets
 // here: it answers yes, as a phone may have no keyboard open to answer with.
@@ -149,10 +149,10 @@ function parts(text: string, start: number, end: number, cursor: number): Part[]
 
 // `guest ~/work ◷ 18:25 ❯`, the time on desktop only. Screen readers skip
 // it: the command line is named, and each run's heading is its line
-// (FR-027).
+// (TERM-027).
 export function Prompt({ cwd, time }: { cwd: string; time: string | null }) {
   return (
-    <span className="prompt" aria-hidden="true" data-req="006-terminal-FR-027 006-terminal-FR-046">
+    <span className="prompt" aria-hidden="true" data-req="TERM-027 TERM-046">
       <span className="prompt-user">{siteText.terminal.prompt.user}</span>
       <span className="prompt-path">{formatPrompt(cwd)}</span>
       {time !== null && (
@@ -168,7 +168,7 @@ export function Prompt({ cwd, time }: { cwd: string; time: string | null }) {
 
 // Focuses the command line after a control or key. After a tap it first
 // asks for no on-screen keyboard; the next pointer down on the line itself
-// asks for it again (research R15, FR-015).
+// asks for it again (terminal research R15, TERM-015).
 export function focusCommandLine(input: HTMLInputElement | null, touch: boolean) {
   if (input === null) return;
   if (touch) input.setAttribute('inputmode', 'none');
@@ -233,7 +233,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
 
   // The selection as it changes, by keys, the pointer or the system; and
   // after select all, the next typed text first clears the page's
-  // selection (research R37).
+  // selection (terminal research R37).
   useEffect(() => {
     const input = inputRef.current;
     if (input === null) return undefined;
@@ -256,7 +256,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
     onSubmit(draft);
   };
 
-  // The keys research R37's table adds; true when one was handled.
+  // The keys terminal research R37's table adds; true when one was handled.
   const added = (event: KeyboardEvent<HTMLInputElement>): boolean => {
     const input = event.currentTarget;
     const key = event.key.toLowerCase();
@@ -309,7 +309,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
     }
   };
 
-  // Escape since the last key: the next Tab leaves (FR-026, research R44).
+  // Escape since the last key: the next Tab leaves (TERM-026, terminal research R44).
   const escaped = useRef(false);
 
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -319,7 +319,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
     const plain = !event.ctrlKey && !event.altKey && !event.metaKey;
     // A question takes one key: y lists, any other adds nothing. A key the
     // browser can't name is read from what it types (`answerTyped`).
-    // Shift+Tab still leaves (SC-016); Shift+Y answers as y does.
+    // Shift+Tab still leaves (TERM-039); Shift+Y answers as y does.
     if (asked !== null && (event.key === 'Unidentified' || event.key === 'Process')) return;
     if (asked !== null && plain && event.key !== 'Shift' && !(event.shiftKey && event.key === 'Tab')) {
       const { matches } = asked;
@@ -356,7 +356,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
     setCaret(Number.POSITIVE_INFINITY);
   };
 
-  // Pasted line breaks become spaces, and nothing runs until Enter (FR-018).
+  // Pasted line breaks become spaces, and nothing runs until Enter (TERM-018).
   const paste = (event: ClipboardEvent<HTMLInputElement>) => {
     const pasted = event.clipboardData.getData('text');
     if (!/[\r\n]/.test(pasted)) return;
@@ -364,7 +364,7 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
     const input = event.currentTarget;
     const start = input.selectionStart ?? draft.length;
     // Through the field's own editing: the caret stays after the paste, and
-    // its undo takes it back (T312).
+    // its undo takes it back.
     replaceRange(input, start, input.selectionEnd ?? start, pasted.replace(BREAKS, ' '));
     read(input);
   };
@@ -414,9 +414,9 @@ export function CommandLine({ draft, cwd, showTime, inputRef, onDraft, onSubmit,
             escaped.current = false;
             forgetTab();
           }}
-          data-req="006-terminal-FR-004 006-terminal-FR-006 006-terminal-FR-007 006-terminal-FR-017 006-terminal-FR-018 006-terminal-FR-020 006-terminal-FR-026 006-terminal-FR-027 006-terminal-FR-072 006-terminal-FR-074 006-terminal-FR-075 006-terminal-FR-076 006-terminal-FR-077"
+          data-req="TERM-004 TERM-006 TERM-007 TERM-017 TERM-018 TERM-020 TERM-026 TERM-027 TERM-072 TERM-074 TERM-075 TERM-076 TERM-077"
         />
-        <span className="cursor-mirror" aria-hidden="true" data-focused={focused ? '' : undefined} data-blinking={focused && blinking ? '' : undefined} data-req="006-terminal-FR-032 006-terminal-FR-072 006-terminal-FR-074">
+        <span className="cursor-mirror" aria-hidden="true" data-focused={focused ? '' : undefined} data-blinking={focused && blinking ? '' : undefined} data-req="TERM-032 TERM-072 TERM-074">
           {parts(draft, start, end, at).map((part, index) =>
             part.kind === 'cursor' ? (
               <span key={`cursor-${wakes}`} className="cursor-block" data-end={part.text === '' ? '' : undefined}>

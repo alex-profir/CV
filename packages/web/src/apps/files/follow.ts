@@ -1,4 +1,4 @@
-// Files following the store (010-files-app FR-017, FR-024, FR-025, data-model.md
+// Files following the store (FILES-017, FILES-024, FILES-025, files data-model.md
 // Preview transitions): what the Terminal, a program, the Playground or another
 // tab changes. Files' own changes are settled where they are made. The list
 // follows by itself; the folder shown and the open file are settled here.
@@ -15,7 +15,7 @@ export function follow(change: Change, before: SharedFiles, after: SharedFiles):
   if (change.source === 'files') return;
   const { folder, preview, selected } = view.get();
   // The folder shown: after its move, or the nearest folder above that is
-  // still there, saying so (D21).
+  // still there, saying so.
   if (!exists(folder, after)) {
     const moved = movedTo(folder, change);
     if (moved !== null && exists(moved, after)) view.set({ folder: moved, selected: selected === null ? null : movedTo(selected, change) });
@@ -30,11 +30,11 @@ export function follow(change: Change, before: SharedFiles, after: SharedFiles):
   if (moved !== null && after.entries.has(moved)) return view.set({ preview: { ...preview, path: moved }, selected: moved });
   const now = after.entries.get(preview.path);
   if (now === undefined) {
-    // Gone: the text stays, unsaved with no file (D11).
+    // Gone: the text stays, unsaved with no file.
     const text = preview.draft ?? before.entries.get(preview.path)?.text ?? '';
     return view.set({ preview: { path: preview.path, draft: text, gone: true }, notice: { kind: 'gone', name: nameOf(preview.path) } });
   }
-  // Changed: taken as it is with nothing unsaved; else the draft stays (D12).
+  // Changed: taken as it is with nothing unsaved; else the draft stays.
   const was = before.entries.get(preview.path);
   if (preview.draft !== null && now.text !== was?.text && preview.draft !== now.text) view.set({ notice: { kind: 'changed', name: nameOf(preview.path) } });
   else if (preview.draft !== null && preview.draft === now.text) view.set({ preview: { ...preview, draft: null } });

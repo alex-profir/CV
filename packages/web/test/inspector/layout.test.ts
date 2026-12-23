@@ -1,4 +1,4 @@
-// The spec view at every width (FR-020, contracts/inspector.md Layout and
+// The spec view at every width (INSPECT-020, inspector contracts/inspector.md Layout and
 // scrolling): no horizontal scroll and every long ID, name, path and link
 // wrapped in its column; two columns from 480 px of content, stacked below;
 // the padding the design sets for the scroller's width; and the view
@@ -16,8 +16,8 @@ import { SHELL_PAGE } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
 
-const FEATURE = '007-requirement-inspector';
-const ADDED_FULL = `${FEATURE}-FR-035`;
+// The requirement the fixture adds to the inspector's spec, after its last.
+const ADDED = 'INSPECT-999';
 const LONG_WORD = 'Longword'.repeat(15);
 const LONG_TEST = `packages/web/test/${'a-very-long-folder-name-for-the-layout-fixture/'.repeat(2)}with-a-long-file-name-that-keeps-going.test.ts`;
 
@@ -30,21 +30,18 @@ const VARIANTS: readonly Variant[] = [
   { name: '812 × 375', shell: 'mobile', options: { ...SHELL_PAGE.mobile, width: 812, height: 375 } },
 ];
 
-// A build whose 007 spec has a requirement with a 120-character word, carried
+// A build whose inspector spec has a requirement with a 120-character word, carried
 // by "Show specs", so About this site lists it, and covered by a test at a
 // long path.
 async function longBuild() {
   return copyBuild((root) => {
-    const file = path.join(root, `specs/${FEATURE}/spec.md`);
-    const spec = fs.readFileSync(file, 'utf8');
-    const at = spec.indexOf('\n### Key Entities');
-    fs.writeFileSync(file, `${spec.slice(0, at)}- **FR-035**: The view MUST wrap ${LONG_WORD} in its column.\n${spec.slice(at)}`);
+    fs.appendFileSync(path.join(root, 'specs/inspector.md'), `\n### ${ADDED} Added\nThe view MUST wrap ${LONG_WORD} in its column.\n`);
     const control = path.join(root, 'packages/web/src/inspector/ShowSpecs.tsx');
     const source = fs.readFileSync(control, 'utf8');
-    fs.writeFileSync(control, source.replace(`data-req="${FEATURE}-FR-001 `, `data-req="${ADDED_FULL} ${FEATURE}-FR-001 `));
+    fs.writeFileSync(control, source.replace('data-req="INSPECT-001 ', `data-req="${ADDED} INSPECT-001 `));
     const test = path.join(root, LONG_TEST);
     fs.mkdirSync(path.dirname(test), { recursive: true });
-    fs.writeFileSync(test, `import { test } from 'vitest';\n\ntest('${ADDED_FULL}: a test whose name is long enough to wrap ${LONG_WORD}', () => undefined);\n`);
+    fs.writeFileSync(test, `import { test } from 'vitest';\n\ntest('${ADDED}: a test whose name is long enough to wrap ${LONG_WORD}', () => undefined);\n`);
   });
 }
 
@@ -86,7 +83,7 @@ const measures = (page: Page, view: InspectorView, shell: InspectorShell) =>
       return {
         width: scroller.getBoundingClientRect().width,
         padding: [page.paddingTop, page.paddingRight, page.paddingBottom, page.paddingLeft].map((value) => Number.parseFloat(value)),
-        id: rect('li.requirement .short-id'),
+        id: rect('li.requirement .requirement-id'),
         body: rect('li.requirement .requirement-body'),
       };
     },
@@ -110,7 +107,7 @@ async function expectLayout(page: Page, view: InspectorView, variant: Variant): 
   expect(measured.padding, `${where}: padding in a ${Math.round(measured.width)}px scroller`).toEqual([padding, padding, padding, padding]);
 }
 
-describe('007-requirement-inspector-FR-020: the spec view fits every width, and wraps what is long', () => {
+describe('INSPECT-020: the spec view fits every width, and wraps what is long', () => {
   for (const variant of VARIANTS) {
     test(`${variant.name}: no horizontal scroll, long words, paths and links wrapped, columns and padding by width`, async () => {
       const { server } = await longBuild();
@@ -123,8 +120,8 @@ describe('007-requirement-inspector-FR-020: the spec view fits every width, and 
       await expectLayout(page, 'cv', variant);
       if (variant.narrow !== true) {
         await showSpecs(page, 'about', variant.shell);
-        expect(await page.locator(`${specViewSelector('about')} li.requirement[data-id="${ADDED_FULL}"] .requirement-text`).innerText()).toContain(LONG_WORD.slice(0, 20));
-        expect(await page.locator(`${specViewSelector('about')} li.requirement[data-id="${ADDED_FULL}"] .test-place`).innerText()).toContain('a-very-long-folder-name');
+        expect(await page.locator(`${specViewSelector('about')} li.requirement[data-id="${ADDED}"] .requirement-text`).innerText()).toContain(LONG_WORD.slice(0, 20));
+        expect(await page.locator(`${specViewSelector('about')} li.requirement[data-id="${ADDED}"] .test-place`).innerText()).toContain('a-very-long-folder-name');
         await expectLayout(page, 'about', variant);
       }
     });

@@ -1,5 +1,5 @@
-// The Playground's own glyphs, drawn for its design (design/mockup): the
-// toolbar's, the marks that tell states apart by shape (FR-034, FR-070), and
+// The Playground's own glyphs, drawn for its design (design/playground/exports/): the
+// toolbar's, the marks that tell states apart by shape (PLAY-034, PLAY-070), and
 // the loading state's. Each is `aria-hidden`; its control carries the name.
 
 function Glyph({ className, viewBox, children }: { className: string; viewBox: string; children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 // Settings' Always reduce and Solid reach every rule the system's requests
-// reach (012-settings research R8): each such rule in the site's style
+// reach (settings research R8): each such rule in the site's style
 // sheets has its twin, by the build's own visitor.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ function rules(file: string) {
 const QUERY = /@media \((prefers-reduced-(?:motion|transparency)): (reduce|no-preference)\) \{([\s\S]*?)\n\}/g;
 const selectorsIn = (body: string) => [...body.matchAll(/^ {2}([^\s{}][^{\n]*?) \{/gm)].map((match) => match[1]!.split(', '));
 
-describe('012-settings-FR-050 012-settings-FR-051: every reduced motion and transparency rule has its Settings twin', () => {
+describe('SETTINGS-050 SETTINGS-051: every reduced motion and transparency rule has its Settings twin', () => {
   test('after each reduce rule, each of its selectors again under the root condition; each no-preference rule scoped to motion not reduced', () => {
     const found = { 'prefers-reduced-motion reduce': 0, 'prefers-reduced-motion no-preference': 0, 'prefers-reduced-transparency reduce': 0 };
     for (const file of sheets) {
@@ -38,13 +38,13 @@ describe('012-settings-FR-050 012-settings-FR-051: every reduced motion and tran
       }
     }
     // Today's: Files, the Playground's editor and the theme change (the
-    // wallpaper's cross-fade in each shell went with FR-046); the Terminal's
+    // wallpaper's cross-fade in each shell went with SETTINGS-046); the Terminal's
     // cursor and the pocket's keys; the dock, the Terminal and the pocket.
     expect(found).toEqual({ 'prefers-reduced-motion reduce': 3, 'prefers-reduced-motion no-preference': 2, 'prefers-reduced-transparency reduce': 3 });
   });
 });
 
-describe('012-settings-FR-050: a twin weighs what its rule weighs, as a media query adds nothing to a selector', () => {
+describe('SETTINGS-050: a twin weighs what its rule weighs, as a media query adds nothing to a selector', () => {
   test('a forced-colors rule after a no-preference rule of the same selector still wins, and a root rule keeps its compound', () => {
     const code = Buffer.from(
       '@media (prefers-reduced-motion: no-preference) { .a .b { animation: x 1s } }\n@media (forced-colors: active) { .a .b { animation: none } }\n@media (prefers-reduced-motion: reduce) { :root { --d: 0s } }',

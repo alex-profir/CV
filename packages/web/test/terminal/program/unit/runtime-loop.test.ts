@@ -1,4 +1,4 @@
-// The event loop (FR-008, FR-035): Node's order, compared with the real Node, and
+// The event loop (NODE-008, NODE-035): Node's order, compared with the real Node, and
 // how a program ends.
 import { describe, expect, test } from 'vitest';
 import { runProgram, script, underNode } from './helpers/harness.ts';
@@ -9,7 +9,7 @@ const both = async (source: string) => {
   return { here, there };
 };
 
-describe('009-terminal-node-FR-008: top-level code, then ticks, promises, timers and setImmediate', () => {
+describe('NODE-008: top-level code, then ticks, promises, timers and setImmediate', () => {
   test.each([
     ['ticks before promises, both before timers', `
       setTimeout(() => console.log('timeout'), 0);
@@ -65,7 +65,7 @@ describe('009-terminal-node-FR-008: top-level code, then ticks, promises, timers
   });
 });
 
-describe('009-terminal-node-FR-035: exit handlers run on a natural end and on process.exit, once, with the code', () => {
+describe('NODE-035: exit handlers run on a natural end and on process.exit, once, with the code', () => {
   test.each([
     ['a natural end', "process.on('exit', (code) => console.log('exit', code)); console.log('body');"],
     ['process.exit', "process.on('exit', (code) => console.log('exit', code)); process.exit(3); console.log('never');"],
@@ -84,7 +84,7 @@ describe('009-terminal-node-FR-035: exit handlers run on a natural end and on pr
   });
 });
 
-describe('009-terminal-node-FR-032: a SIGINT handler runs when the program yields', () => {
+describe('NODE-032: a SIGINT handler runs when the program yields', () => {
   test('the page is told a handler exists, and the signal becomes the event', async () => {
     const run = await runProgram(script("process.on('SIGINT', (name) => { console.log('got', name); process.exit(4); });\nconsole.log('ready');\nsetInterval(() => {}, 1000);\n"), { signals: [{ afterOutput: 'ready' }] });
     expect(run.stdout).toBe('ready\ngot SIGINT\n');
@@ -106,7 +106,7 @@ describe('009-terminal-node-FR-032: a SIGINT handler runs when the program yield
   });
 });
 
-describe('009-terminal-node-FR-017: an error thrown in a SIGINT handler', () => {
+describe('NODE-017: an error thrown in a SIGINT handler', () => {
   test('ends the program as any uncaught error does', async () => {
     const run = await runProgram(script("process.on('SIGINT', () => { throw new Error('from the handler'); });\nconsole.log('ready');\nsetInterval(() => {}, 1000);\n"), { signals: [{ afterOutput: 'ready' }] });
     expect(run.exit).toBe(1);

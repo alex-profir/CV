@@ -1,14 +1,14 @@
-// The site check (research R11): serves the built site, launches one
+// The site check (cv-page research R11): serves the built site, launches one
 // isolated Chromium, and runs each part over its pages and variants. Pages
 // come from the site manifest: every page of the route table, and the
 // not-found page at a fixed unknown path, so a later page is checked with no
-// change here (FR-056). A run that throws becomes an `error` result, and
-// every other run still happens (FR-058).
+// change here (PAGE-056). A run that throws becomes an `error` result, and
+// every other run still happens (PAGE-058).
 //
-// When the manifest lists the site root as a page, the OS shell (005
+// When the manifest lists the site root as a page, the OS shell (os-shell
 // contracts/cli.md), every part but `print` also runs on it, in its shells
 // and states, with variants `<shell>/<state>/<width>px`. When the root
-// redirects, as in 004's fixture sites, the check runs as 004's.
+// redirects, as in the CV page's fixture sites, the check runs as the CV page's.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from 'playwright';
@@ -52,10 +52,10 @@ export const MANIFEST_FILE = 'packages/web/dist/site-manifest.json';
 
 export const RESUME_FILE = 'packages/content/resume.json';
 
-// The families the site serves (contracts/fonts.md).
+// The families the site serves (cv-page contracts/fonts.md).
 const FONTS_FILE = path.resolve(import.meta.dirname, '../../../packages/web/src/fonts/fonts.json');
 
-// The not-found page is requested at this path (FR-056).
+// The not-found page is requested at this path (PAGE-056).
 export const NOT_FOUND_PATH = '/missing-page';
 
 const ACCESSIBILITY_WIDTHS = [320, 375, 1440];
@@ -69,14 +69,14 @@ const ROOT = '/';
 
 const SHELLS: readonly Shell[] = ['desktop', 'mobile'];
 
-// The root's extra layout runs (contracts/cli.md Parts): the CV window
+// The root's extra layout runs (os-shell contracts/cli.md Parts): the CV window
 // narrowed as far as a resize goes, which must still fit 400 px with no
 // horizontal scroll, and text-only zoom at 200% on the desktop.
 const NARROW_WINDOW_MAX = 400;
 
 const TEXT_ZOOM = 2;
 
-// The Terminal's layout runs (006 contracts/cli.md `layout`): its states in
+// The Terminal's layout runs (terminal contracts/cli.md `layout`): its states in
 // the shell each size gives, at 320 × 568 and 568 × 320, in a window
 // narrowed to 400 px, at 200% and 400% zoom and with text spacing.
 const TERMINAL_LAYOUT_STATES: Record<Shell, readonly string[]> = { desktop: ['terminal-help', 'terminal-vim'], mobile: ['pocket', 'pocket-vim'] };
@@ -96,7 +96,7 @@ const TERMINAL_ROOT = '#os .terminal';
 // The view an inspector state shows the specs of.
 const stateView = (state: string): InspectorView => (state.startsWith('cv-') ? 'cv' : state.startsWith('terminal-') ? 'terminal' : 'about');
 
-// The inspector's layout runs (contracts/cli.md Parts): its states at
+// The inspector's layout runs (inspector contracts/cli.md Parts): its states at
 // 320 × 568, at 812 × 375 and in a window narrowed to 400 px, and each
 // view's spec state at 200% and 400% zoom and with text spacing.
 const INSPECTOR_LAYOUT_STATES: readonly ShellState[] = [findState('desktop', 'cv-specs-narrow'), findState('mobile', 'cv-specs-320'), findState('mobile', 'cv-specs-landscape')];
@@ -105,7 +105,7 @@ const INSPECTOR_SPEC_STATES = ['cv-specs', 'terminal-app-specs', 'about-specs'] 
 
 const INSPECTOR_LAYOUTS = TERMINAL_LAYOUTS.filter(({ condition }) => condition === '200%-zoom' || condition === '400%-zoom' || condition === 'text-spacing');
 
-// The Playground's layout runs (008 contracts/cli.md `layout`): its window at
+// The Playground's layout runs (playground contracts/cli.md `layout`): its window at
 // 600 px and 200% zoom, its phone screen at 320 × 568, on its side and at 200%
 // and 400% zoom, and text spacing on each.
 const PLAYGROUND_LAYOUTS: readonly { state: string; condition: string; width: number; height: number; deviceScaleFactor: number; textSpacing: boolean }[] = [
@@ -196,7 +196,7 @@ function withShell<T>(browser: Browser, url: string, target: { shell: Shell; wid
 const shellAt = (shell: Shell) => ({ shell, ...SHELL_SIZES[shell] });
 
 // The site's name as the root's no-script page shows it: the CV document's
-// name, else the site heading (005 FR-066). The site's own `siteName` is in
+// name, else the site heading (SHELL-066). The site's own `siteName` is in
 // a module Node can't load without the build.
 const siteName = (resume: Resume) => (typeof resume.basics?.name === 'string' && resume.basics.name !== '' ? resume.basics.name : siteText.siteHeading);
 
@@ -224,7 +224,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
     for (const page of routes.pages) pages.push({ path: page.path, status: await status(page.path), notFound: false });
     pages.push({ path: NOT_FOUND_PATH, status: await status(NOT_FOUND_PATH), notFound: true });
     const okPaths = pages.filter((page) => page.status === 200).map((page) => page.path);
-    // The pages 004's runs measure: every page but the shell's root, which
+    // The pages the CV page's runs measure: every page but the shell's root, which
     // has runs of its own.
     const allPaths = pages.map((page) => page.path).filter((pagePath) => !(shellRoot && pagePath === ROOT));
     const url = (pagePath: string) => `${server.url}${pagePath}`;
@@ -288,7 +288,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             const variant = stateVariant(shell, `${view}-specs`, target.width);
             results.push(await run('inspector', ROOT, variant, () => withShell(chromium, rootUrl, target, {}, (page) => inspectorViewProblems(page, shell, view, expected, ROOT, variant))));
           }
-          // Every `data-req` in every state the driver reaches (FR-012).
+          // Every `data-req` in every state the driver reaches (INSPECT-012).
           const variant = stateVariant(shell, 'elements', target.width);
           results.push(
             await run('inspector', ROOT, variant, () =>
@@ -386,10 +386,10 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             );
           }
         }
-        // The root's first load leaves TypeScript alone (008 SC-009).
+        // The root's first load leaves TypeScript alone (PLAY-009).
         if (!shellRoot) return;
         results.push(await run('lighthouse', ROOT, 'first-load', () => withShell(chromium, rootUrl, shellAt('mobile'), {}, (page) => firstLoadProblems(page, 'first-load'))));
-        // Files open, on each profile (010 FR-071): the snapshot's and the
+        // Files open, on each profile (FILES-071): the snapshot's and the
         // timespan's lines, from the same flows.
         for (const profile of PROFILES) {
           const variants = [`${profile}/files-snapshot`, `${profile}/files-timespan`] as const;
@@ -400,7 +400,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             for (const variant of variants) results.push(crashed('lighthouse', ROOT, variant, error));
           }
         }
-        // Settings open, with a preset chosen, on each profile (012 FR-073).
+        // Settings open, with a preset chosen, on each profile (SETTINGS-073).
         for (const profile of PROFILES) {
           const variant = `${profile}/settings-snapshot`;
           results.push(await run('lighthouse', ROOT, variant, async () => settingsFlowProblems(await settingsFlows(rootUrl, profile), ROOT, profile)));
@@ -437,7 +437,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           }
         }
         if (!shellRoot) return;
-        // The Playground offline (008 FR-078), with the service worker it needs.
+        // The Playground offline (PLAY-078), with the service worker it needs.
         const desktop = shellAt('desktop');
         const variant = stateVariant('desktop', 'playground-offline', desktop.width);
         results.push(await run('offline', ROOT, variant, () => withShell(chromium, rootUrl, desktop, { serviceWorkers: 'allow' }, (page) => playgroundOfflineProblems(page, variant, waitForWorker))));
@@ -456,24 +456,24 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           const flow = shell === 'desktop' ? desktopKeyboardProblems : mobileKeyboardProblems;
           results.push(await run('keyboard', ROOT, variant, () => withShell(chromium, rootUrl, target, {}, (page) => flow(page, ROOT, variant))));
         }
-        // The Terminal's flow (006 FR-039), on the desktop, with the page
+        // The Terminal's flow (TERM-039), on the desktop, with the page
         // reporting Linux for the command line's keys.
         const desktop = shellAt('desktop');
         const terminalVariant = stateVariant('desktop', 'terminal-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, terminalVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => terminalKeyboardProblems(page, ROOT, terminalVariant), asLinux)));
-        // The inspector's flow (007 FR-032), on the desktop.
+        // The inspector's flow (INSPECT-032), on the desktop.
         const inspectorVariant = stateVariant('desktop', 'inspector-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, inspectorVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => inspectorKeyboardProblems(page, ROOT, inspectorVariant))));
-        // The Playground's flow (008 FR-077), on the desktop.
+        // The Playground's flow (PLAY-077), on the desktop.
         const playgroundVariant = stateVariant('desktop', 'playground-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, playgroundVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => playgroundKeyboardProblems(page, ROOT, playgroundVariant))));
-        // Files' flow (010 FR-035, FR-071), in each shell.
+        // Files' flow (FILES-035, FILES-071), in each shell.
         for (const shell of SHELLS) {
           const target = shellAt(shell);
           const filesVariant = stateVariant(shell, 'files-keyboard', target.width);
           results.push(await run('keyboard', ROOT, filesVariant, () => withShell(chromium, rootUrl, target, {}, (page) => filesKeyboardProblems(page, shell, ROOT, filesVariant))));
         }
-        // Settings' flow (012 FR-070), on the desktop.
+        // Settings' flow (SETTINGS-070), on the desktop.
         const settingsVariant = stateVariant('desktop', 'settings-keyboard', desktop.width);
         results.push(await run('keyboard', ROOT, settingsVariant, () => withShell(chromium, rootUrl, desktop, {}, (page) => settingsKeyboardProblems(page, ROOT, settingsVariant))));
       },
@@ -514,8 +514,8 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           );
         }
         // The Terminal opened, every command `help` lists run, and, with it
-        // opened again after `exit`, the `terminal` part's added lines (006
-        // FR-038), under the state it opens in. Only the requests count here.
+        // opened again after `exit`, the `terminal` part's added lines (
+        // TERM-038), under the state it opens in. Only the requests count here.
         for (const shell of SHELLS) {
           const target = shellAt(shell);
           const variant = stateVariant(shell, shell === 'desktop' ? 'terminal-open' : 'pocket', target.width);
@@ -537,7 +537,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             }),
           );
         }
-        // Each spec view shown, with What's this? open (007 FR-028).
+        // Each spec view shown, with What's this? open (INSPECT-028).
         for (const shell of SHELLS) {
           const target = shellAt(shell);
           for (const view of INSPECTOR_VIEWS) {
@@ -561,7 +561,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           }
         }
         // The Playground's download, a run, sharing and the phone's screen
-        // (008 FR-076).
+        // (PLAY-076).
         for (const { state, shell, act } of PLAYGROUND_OTHER_SITE_RUNS) {
           const target = shellAt(shell);
           const variant = stateVariant(shell, state, target.width);
@@ -643,7 +643,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             }),
           ),
         );
-        // The Terminal (006 contracts/cli.md `layout`): no horizontal scroll
+        // The Terminal (terminal contracts/cli.md `layout`): no horizontal scroll
         // in it, in each of its states the size gives, at each condition.
         for (const { condition, shell, width, height, deviceScaleFactor, textSpacing, narrow } of TERMINAL_LAYOUTS) {
           for (const state of TERMINAL_LAYOUT_STATES[shell]) {
@@ -696,7 +696,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             );
           }
         }
-        // The Playground (008 FR-071, FR-072): nothing but code scrolls sideways.
+        // The Playground (PLAY-071, PLAY-072): nothing but code scrolls sideways.
         for (const { state, condition, width, height, deviceScaleFactor, textSpacing } of PLAYGROUND_LAYOUTS) {
           const found = findState(state.startsWith('playground-best') ? 'mobile' : 'desktop', state);
           const variant = stateVariant(found.shell, condition === '' ? state : `${state}-${condition}`, width);
@@ -727,7 +727,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
         }
       },
       pdf: async () => {
-        // Once, on the built file /cv links to (011 contracts/site.md).
+        // Once, on the built file /cv links to (cv-pdf contracts/site.md).
         results.push(
           await run('pdf', CV_PDF.path, '-', () => {
             const name = readResume().basics?.name;
@@ -752,7 +752,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           );
         }
         if (!shellRoot) return;
-        // The shell animates without reduced motion (005 research R13), so
+        // The shell animates without reduced motion (os-shell research R13), so
         // the root is measured with forced colors and with reduced motion.
         for (const shell of SHELLS) {
           const target = shellAt(shell);
@@ -761,11 +761,11 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
           const reduced = stateVariant(shell, 'reduced-motion', target.width);
           results.push(await run('modes', ROOT, reduced, () => withShell(chromium, rootUrl, target, { reducedMotion: 'reduce' }, (page) => shellMotionProblems(page, shell, ROOT, reduced))));
           // Without reduced motion, the Terminal's cursor blinks after a key
-          // press and stops (006 FR-032).
+          // press and stops (TERM-032).
           const blink = stateVariant(shell, 'cursor-blink', target.width);
           results.push(await run('modes', ROOT, blink, () => withShell(chromium, rootUrl, target, { reducedMotion: 'no-preference' }, (page) => cursorBlinkProblems(page, shell, ROOT, blink))));
         }
-        // Forced colors in every inspector state (007 FR-023).
+        // Forced colors in every inspector state (INSPECT-023).
         for (const state of INSPECTOR_SHELL_STATES) {
           const variant = stateVariant(state.shell, state.state, state.width);
           results.push(
@@ -777,7 +777,7 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             ),
           );
         }
-        // The Playground (008 FR-069, FR-070, SC-013).
+        // The Playground (PLAY-069, PLAY-070).
         const desktop = shellAt('desktop');
         const motionVariant = stateVariant('desktop', 'playground-reduced-motion', desktop.width);
         results.push(await run('modes', ROOT, motionVariant, () => withShell(chromium, rootUrl, desktop, { reducedMotion: 'reduce' }, (page) => playgroundMotionProblems(page, motionVariant))));
@@ -792,8 +792,8 @@ export async function runCheck(root: string, { parts = PARTS, repository = root,
             ),
           );
         }
-        // Files' states with forced colors and reduced motion at once (010
-        // Constitution VIII): nothing painted away, no motion.
+        // Files' states with forced colors and reduced motion at once (docs/
+        // rules.md, Accessible and fast): nothing painted away, no motion.
         for (const state of FILES_SHELL_STATES) {
           const variant = stateVariant(state.shell, state.state, state.width);
           results.push(

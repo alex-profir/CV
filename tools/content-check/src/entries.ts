@@ -1,6 +1,6 @@
 import type { FieldPath } from './json.ts';
 
-// How a kind's entries are dated (FR-036): a start and end date, one date
+// How a kind's entries are dated (CONTENT-036): a start and end date, one date
 // field, or not at all.
 export type Dating = { range: true } | { range: false; field: string } | null;
 
@@ -14,7 +14,7 @@ export type EntryKind = {
 
 const RANGE: Dating = { range: true };
 
-// The entry kinds and their identifying fields (data-model.md, Entry and entry
+// The entry kinds and their identifying fields (content data-model.md, Entry and entry
 // kinds). The keys are the `x-cv-reference` names.
 export const ENTRY_KINDS: Record<string, EntryKind> = {
   profile: { list: ['basics', 'profiles'], fields: ['network'], dating: null, noun: 'profile', plural: 'profiles' },
@@ -56,7 +56,7 @@ export const ENTRY_KINDS: Record<string, EntryKind> = {
 };
 
 // Two entries are the same when this key is equal: their identifying fields,
-// NFC-normalized, with a missing field as null. Case-sensitive (FR-014, FR-021).
+// NFC-normalized, with a missing field as null. Case-sensitive (CONTENT-014, CONTENT-021).
 export function identityKey(entry: unknown, kind: EntryKind): string {
   const record = entry !== null && typeof entry === 'object' ? (entry as Record<string, unknown>) : {};
   return JSON.stringify(

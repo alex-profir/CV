@@ -8,7 +8,7 @@ const ATTRIBUTE = 'data-req';
 
 // A data-req value written literally: a string, or a template literal with no
 // substitutions, directly or inside a JSX expression container. A computed
-// value can't be checked statically and gives null (research R6).
+// value can't be checked statically and gives null (traceability research R6).
 function literalValue(node: Node | null, text: string): { text: string; offset: number } | null {
   const value = node?.type === 'JSXExpressionContainer' ? node.expression : node;
   if (value?.type === 'TemplateLiteral' && value.expressions.length > 0) return null;

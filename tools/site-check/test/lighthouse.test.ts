@@ -1,4 +1,4 @@
-// The Lighthouse part (research R13): three runs per page and profile, the
+// The Lighthouse part (cv-page research R13): three runs per page and profile, the
 // median of each category, and 90 or more to pass.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ function blockingScript(): string {
   return `window.payload = '${parts.join('')}';\n`;
 }
 
-describe('004-cv-page-FR-051: every Lighthouse category scores 90 or more on mobile and desktop for every page that answers 200', () => {
+describe('PAGE-051: every Lighthouse category scores 90 or more on mobile and desktop for every page that answers 200', () => {
   test('a page with a 2 MB blocking script fails performance on the mobile profile, with its runs', async () => {
     const html = fs.readFileSync(path.join(fixture('minimal'), 'packages/web/dist/site/cv.html'), 'utf8').replace('</head>', '<script src="/assets/big.js"></script></head>');
     const root = siteProject({ 'packages/web/dist/site/cv.html': html, 'packages/web/dist/site/assets/big.js': blockingScript() });
@@ -52,7 +52,7 @@ describe('004-cv-page-FR-051: every Lighthouse category scores 90 or more on mob
   });
 });
 
-describe('the name and role are visible within 2.5 s on the mobile profile (SC-003)', () => {
+describe('the name and role are visible within 2.5 s on the mobile profile (PAGE-061)', () => {
   test.skipIf(process.env.CI)('on the real build, the median first contentful paint is under 2,500 ms and the h1 and role are in the first viewport', async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));
@@ -73,7 +73,7 @@ describe('the name and role are visible within 2.5 s on the mobile profile (SC-0
   });
 });
 
-describe('the CV icon is visible within 2.5 s on the mobile profile, on the root (SC-003)', () => {
+describe('the CV icon is visible within 2.5 s on the mobile profile, on the root (SHELL-072)', () => {
   test.skipIf(process.env.CI)("on the real build's root, the median first contentful paint is under 2,500 ms and the CV icon is in the first paint's viewport", async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));
@@ -100,7 +100,7 @@ describe('the CV icon is visible within 2.5 s on the mobile profile, on the root
   });
 });
 
-describe("the site root's first load leaves TypeScript alone (008 SC-009)", () => {
+describe("the site root's first load leaves TypeScript alone (PLAY-009)", () => {
   test('a copy whose first load requests a file under /playground/ fails, naming it', async () => {
     const root = seededCopy((copy) => replaceIn(copy, 'packages/web/src/pages/ShellPage.tsx', '          <script key={src} type="module" src={src} />\n        ))}\n', '          <script key={src} type="module" src={src} />\n        ))}\n        <link rel="preload" as="fetch" href="/playground/x/files.json" />\n'));
     const report = await runCheck(root, { parts: ['lighthouse'] });
@@ -108,7 +108,7 @@ describe("the site root's first load leaves TypeScript alone (008 SC-009)", () =
   }, 900_000);
 });
 
-describe("010-files-app-FR-071: with Files open, a snapshot scores 90 or more in Accessibility, Best Practices and SEO, and a timespan around opening a folder, a spec and a text file passes its performance audits, on each profile", () => {
+describe("FILES-071: with Files open, a snapshot scores 90 or more in Accessibility, Best Practices and SEO, and a timespan around opening a folder, a spec and a text file passes its performance audits, on each profile", () => {
   test('on the real build, both profiles pass, every audit measured', { timeout: 900_000 }, async () => {
     const out = inject('siteDir');
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'site-manifest.json'), 'utf8'));

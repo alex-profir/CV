@@ -1,8 +1,8 @@
-// The fonts part's page measurement (research R16): which fonts drew each
+// The fonts part's page measurement (cv-page research R16): which fonts drew each
 // piece of text, from the DevTools protocol's CSS.getPlatformFontsForNode.
 // Every font must be one the site serves (a custom font) of one of
 // `families`. When an element's text uses any other, its characters are
-// queried one by one to name each one and where it appears (FR-007).
+// queried one by one to name each one and where it appears (PAGE-007).
 import type { CDPSession, Page } from 'playwright';
 import type { Problem } from '../report.ts';
 
@@ -144,7 +144,7 @@ export type UnservedText = { selector: string; family: string; drawnIn: string }
 // The elements whose text was drawn, at least in part, by a font that isn't
 // a served face of one of `families`: the family the element asks for first,
 // and the font that drew it instead. For the offline part, which names the
-// family that didn't load (FR-053).
+// family that didn't load (PAGE-053).
 export async function unservedFonts(page: Page, families: readonly string[]): Promise<UnservedText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const elements = await page.evaluate((probe) => {

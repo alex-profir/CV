@@ -1,6 +1,6 @@
-// The Terminal's own words (FR-030): site text in English with no CV fact,
+// The Terminal's own words (TERM-030): site text in English with no CV fact,
 // every word it shows from the CV, the spec list or site text, and every
-// character of its site text in a served subset of its font (research R16).
+// character of its site text in a served subset of its font (terminal research R16).
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { resume } from '@cv/content';
@@ -56,14 +56,14 @@ const shownText = (page: Page, root = '#os .terminal') =>
   // What a text node may be made of: site text's fixed parts, the CV's
   // values (with and without a link's scheme) and keys, the spec list, the
   // command names, the fixed file name `cv.json` and its type in the vim
-  // view (data-model.md File system), numbers, punctuation and symbols.
+  // view (terminal data-model.md File system), numbers, punctuation and symbols.
   const pieces = [
     ...strings(fullText).flatMap((value) => value.split(/\{\w+\}/)),
     ...strings(resume).flatMap((value) => [value, value.replace(/^https?:\/\//, '').replace(/\/$/, '')]),
     ...keys(resume),
     ...readSpecList().flatMap((spec) => strings(spec)),
     ...COMMANDS.flatMap((command) => [command.name, ...command.aliases]),
-    // help's standard group names the shell's commands (FR-008, FR-068).
+    // help's standard group names the shell's commands (TERM-008, TERM-068).
     ...STANDARD_GROUP,
     'cv.json',
     'json',
@@ -75,7 +75,7 @@ const shownText = (page: Page, root = '#os .terminal') =>
     .sort((a, b) => b.length - a.length);
   const rest = (text: string) => pieces.reduce((left, piece) => left.split(piece).join(' '), text).replace(/[\s\d\p{P}\p{S}]/gu, '');
 
-describe('006-terminal-FR-030: the Terminal’s words are site text, CV text or the spec list', () => {
+describe('TERM-030: the Terminal’s words are site text, CV text or the spec list', () => {
   test('every value under siteText.terminal is English and holds no key fact of the real CV', () => {
     expect(TERMINAL_TEXT.length).toBeGreaterThan(60);
     const facts = [
@@ -127,7 +127,7 @@ describe('006-terminal-FR-030: the Terminal’s words are site text, CV text or 
     expect([...new Set(seen)].filter((text) => rest(text) !== '')).toEqual([]);
   });
 
-  test('006-terminal-FR-030: after a Tab list, in insert mode, after W10, E45 and a written message, and in the pocket’s Tab and vim states, every text is known', async () => {
+  test('TERM-030: after a Tab list, in insert mode, after W10, E45 and a written message, and in the pocket’s Tab and vim states, every text is known', async () => {
     // What this test types, and the folder it makes: the visitor's own.
     const typed = ['notes', 'todo', 'mine', 'typed', 'readme', 'text', 'cv.json'];
     const known = (text: string) => rest(typed.reduce((left, word) => left.split(word).join(' '), text)) === '';

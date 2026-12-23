@@ -1,4 +1,4 @@
-// Target sizes (FR-037): every control of both shells is at least 24 × 24
+// Target sizes (SHELL-037): every control of both shells is at least 24 × 24
 // px in every state, and Home is 44 × 44. Links inside sentences of the CV
 // and About this site are inline, which WCAG 2.5.8 exempts; their own
 // standalone links are measured, and so are the windows' resize handles.
@@ -31,7 +31,7 @@ async function expectNoSmall(page: Page, state: string): Promise<void> {
   expect(await small(page), state).toEqual([]);
 }
 
-describe('005-os-shell-FR-037: every control is at least 24 × 24 px, and Home 44 × 44', () => {
+describe('SHELL-037: every control is at least 24 × 24 px, and Home 44 × 44', () => {
   test('desktop: first load, each menu, two windows, the move and resize pads, maximized and minimized', async () => {
     const page = await openShell({ width: 1440, height: 900 });
     await expectNoSmall(page, 'first load');

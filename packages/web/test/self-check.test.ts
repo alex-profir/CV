@@ -1,5 +1,5 @@
 // The repository's own checks pass over the site as it is, with no exception
-// added for it (spec US6 scenarios 3 and 4, SC-010).
+// added for it (PAGE-003).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
@@ -17,8 +17,8 @@ import { REPO_ROOT } from './helpers/copy.ts';
 vi.setConfig({ testTimeout: 120_000 });
 
 // The site's files outside its tests: what both checks must read. Generated
-// files (since 012, the presets' CSS derived from the tokens) are skipped by
-// name everywhere by both checks (002), not for the site.
+// files (since Settings, the presets' CSS derived from the tokens) are skipped by
+// name everywhere by both checks (content), not for the site.
 function siteSource(dir = 'packages/web'): string[] {
   return fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const file = `${dir}/${entry.name}`;
@@ -32,7 +32,7 @@ const CHECK_SOURCES = ['tools/content-check/src', 'tools/token-check/src'].flatM
   fs.readdirSync(path.join(REPO_ROOT, dir)).map((name) => fs.readFileSync(path.join(REPO_ROOT, dir, name), 'utf8')),
 );
 
-describe('004-cv-page-FR-003: the content check passes over the site with no exception added for it', () => {
+describe('PAGE-003: the content check passes over the site with no exception added for it', () => {
   test('npm run content-check exits 0', () => {
     const result = runContentCheck(REPO_ROOT);
     expect(result.stderr).toBe('');
@@ -41,7 +41,7 @@ describe('004-cv-page-FR-003: the content check passes over the site with no exc
 
   test("the check searches every file of the site's source, and none of its exclusions names packages/web", () => {
     const searched = new Set(searchFiles(REPO_ROOT, [RESUME_FILE]).files.map((file) => file.file));
-    // README and license notices are skipped by name everywhere (002), not
+    // README and license notices are skipped by name everywhere (content), not
     // for the site.
     const source = siteSource().filter((file) => !/^(?:README|LICENSE|LICENCE|COPYING)(?:\..*)?$/i.test(path.basename(file)));
     expect(source.length).toBeGreaterThan(20);
@@ -50,7 +50,7 @@ describe('004-cv-page-FR-003: the content check passes over the site with no exc
   });
 });
 
-describe('004-cv-page-FR-043: the token check accepts the export as Penpot writes it', () => {
+describe('PAGE-043: the token check accepts the export as Penpot writes it', () => {
   test("npm run token-check exits 0, with the export checked and in Penpot's written form", () => {
     const result = runTokenCheck(REPO_ROOT);
     expect(result.status).toBe(0);
@@ -65,7 +65,7 @@ describe('004-cv-page-FR-043: the token check accepts the export as Penpot write
   });
 });
 
-describe("004-cv-page-FR-044: the token check passes over the site's styles and components with no exception", () => {
+describe("PAGE-044: the token check passes over the site's styles and components with no exception", () => {
   test("npm run token-check exits 0, reads every style sheet and component of the site, and none of its exclusions names packages/web", () => {
     const result = runTokenCheck(REPO_ROOT);
     expect(result.stdout).toContain('PASS: both token sources are valid and no literal design values were found.');
@@ -78,7 +78,7 @@ describe("004-cv-page-FR-044: the token check passes over the site's styles and 
   });
 });
 
-describe('004-cv-page-FR-047: the requirement traceability check passes', () => {
+describe('PAGE-047: the requirement traceability check passes', () => {
   test('npm run traceability exits 0', () => {
     const result = runTraceability(REPO_ROOT);
     expect(result.stdout.trim().split('\n').at(-1)).toMatch(/^PASS: /);
@@ -94,7 +94,7 @@ const TERMINAL_SKIP_MARKERS = [
   /\btraceability\b[^\n]*\b(?:ignore|skip|exempt)/i,
 ];
 
-describe('006-terminal-FR-010, 006-terminal-FR-031 and 006-terminal-FR-037: the checks pass over the Terminal with no exception for it', () => {
+describe('TERM-010, TERM-031 and TERM-037: the checks pass over the Terminal with no exception for it', () => {
   test('content-check, token-check and traceability exit 0 on the repository', () => {
     const content = runContentCheck(REPO_ROOT);
     expect(content.stderr).toBe('');
@@ -115,7 +115,7 @@ describe('006-terminal-FR-010, 006-terminal-FR-031 and 006-terminal-FR-037: the 
     const read = new Set(siteFiles(REPO_ROOT).files.map((file) => file.file));
     expect(terminal.filter((file) => /\.(?:css|tsx?)$/.test(file) && !read.has(file))).toEqual([]);
     const traceabilitySources = fs.readdirSync(path.join(REPO_ROOT, 'tools/traceability/src')).map((name) => fs.readFileSync(path.join(REPO_ROOT, 'tools/traceability/src', name), 'utf8'));
-    for (const text of [...CHECK_SOURCES, ...traceabilitySources]) expect(text).not.toMatch(/apps\/terminal|006-terminal/);
+    for (const text of [...CHECK_SOURCES, ...traceabilitySources]) expect(text).not.toMatch(/apps\/terminal|specs\/terminal/);
     for (const file of [...terminal, 'packages/web/src/site-text.ts', 'packages/web/src/os/metrics.ts']) {
       const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
       for (const marker of TERMINAL_SKIP_MARKERS) expect(text, file).not.toMatch(marker);
@@ -123,23 +123,21 @@ describe('006-terminal-FR-010, 006-terminal-FR-031 and 006-terminal-FR-037: the 
   });
 });
 
-describe('007-requirement-inspector-FR-009, 007-requirement-inspector-FR-021 and 007-requirement-inspector-FR-029: the checks pass over the inspector with no exception for it', () => {
-  test('content-check, token-check and traceability exit 0 on the repository, traceability counting 007 among the approved specs', () => {
+describe('INSPECT-009, INSPECT-021 and INSPECT-029: the checks pass over the inspector with no exception for it', () => {
+  test('content-check, token-check and traceability exit 0 on the repository, traceability counting the requirements of the inspector', () => {
     const content = runContentCheck(REPO_ROOT);
     expect(content.stderr).toBe('');
     expect(content.status).toBe(0);
     const tokens = runTokenCheck(REPO_ROOT);
     expect(tokens.stdout).toContain('PASS: both token sources are valid and no literal design values were found.');
     expect(tokens.status).toBe(0);
-    // 007's spec is approved with its 34 active requirements, so the PASS
-    // line counts them.
-    const file = 'specs/007-requirement-inspector/spec.md';
-    const spec = parseSpec('007-requirement-inspector', file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
-    expect(spec.status).toBe('Approved');
-    expect(requirementsOf(spec).filter((requirement) => requirement.state === 'active')).toHaveLength(34);
+    // The PASS line counts the inspector's own requirements too.
+    const file = 'specs/inspector.md';
+    const spec = parseSpec('inspector', file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
+    const own = requirementsOf(spec).filter((requirement) => requirement.state === 'active').length;
     const traceability = runTraceability(REPO_ROOT);
-    const pass = traceability.stdout.trim().split('\n').at(-1)!.match(/^PASS: all (\d+) active requirements in \d+ approved specs are covered\.$/);
-    expect(Number(pass?.[1])).toBeGreaterThanOrEqual(34);
+    const pass = traceability.stdout.trim().split('\n').at(-1)!.match(/^PASS: all (\d+) active requirements in \d+ specs are covered\.$/);
+    expect(Number(pass?.[1])).toBeGreaterThan(own);
     expect(traceability.status).toBe(0);
   });
 
@@ -151,7 +149,7 @@ describe('007-requirement-inspector-FR-009, 007-requirement-inspector-FR-021 and
     const read = new Set(siteFiles(REPO_ROOT).files.map((file) => file.file));
     expect(inspector.filter((file) => file.startsWith('packages/web/src/') && /\.(?:css|tsx?)$/.test(file) && !read.has(file))).toEqual([]);
     const traceabilitySources = fs.readdirSync(path.join(REPO_ROOT, 'tools/traceability/src')).map((name) => fs.readFileSync(path.join(REPO_ROOT, 'tools/traceability/src', name), 'utf8'));
-    for (const text of [...CHECK_SOURCES, ...traceabilitySources]) expect(text).not.toMatch(/src\/inspector|007-requirement-inspector/);
+    for (const text of [...CHECK_SOURCES, ...traceabilitySources]) expect(text).not.toMatch(/src\/inspector|specs\/inspector/);
     for (const file of [...inspector, 'packages/web/src/site-text.ts']) {
       const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
       for (const marker of TERMINAL_SKIP_MARKERS) expect(text, file).not.toMatch(marker);
@@ -159,7 +157,7 @@ describe('007-requirement-inspector-FR-009, 007-requirement-inspector-FR-021 and
   });
 });
 
-describe('008-typescript-playground-FR-068: the token check passes over the Playground and its editor with no exception for them', () => {
+describe('PLAY-068: the token check passes over the Playground and its editor with no exception for them', () => {
   test("npm run token-check exits 0, reads every style sheet and component of the Playground, engine/editor.css included, names none of them, and none holds a skip marker", () => {
     const tokens = runTokenCheck(REPO_ROOT);
     expect(tokens.stdout).toContain('PASS: both token sources are valid and no literal design values were found.');
@@ -171,7 +169,7 @@ describe('008-typescript-playground-FR-068: the token check passes over the Play
     const read = new Set(siteFiles(REPO_ROOT).files.map((file) => file.file));
     expect(styled.filter((file) => !read.has(file))).toEqual([]);
     const tokenSources = fs.readdirSync(path.join(REPO_ROOT, 'tools/token-check/src')).map((name) => fs.readFileSync(path.join(REPO_ROOT, 'tools/token-check/src', name), 'utf8'));
-    for (const text of tokenSources) expect(text).not.toMatch(/apps\/playground|editor\.css|008-typescript-playground/);
+    for (const text of tokenSources) expect(text).not.toMatch(/apps\/playground|editor\.css|specs\/playground/);
     for (const file of playground) {
       const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
       for (const marker of TERMINAL_SKIP_MARKERS) expect(text, file).not.toMatch(marker);
@@ -179,7 +177,7 @@ describe('008-typescript-playground-FR-068: the token check passes over the Play
   });
 });
 
-describe('008-typescript-playground-FR-031 and 008-typescript-playground-FR-074: the checks pass over the Playground with no exception for it', () => {
+describe('PLAY-031 and PLAY-074: the checks pass over the Playground with no exception for it', () => {
   test('npm run content-check exits 0, reads the examples and the engine, and none of its exclusions names the Playground', () => {
     const content = runContentCheck(REPO_ROOT);
     expect(content.stderr).toBe('');
@@ -188,12 +186,12 @@ describe('008-typescript-playground-FR-031 and 008-typescript-playground-FR-074:
     const source = siteSource('packages/web/src/apps/playground').filter((file) => /\.(?:css|tsx?)$/.test(file));
     expect(source).toContain('packages/web/src/apps/playground/examples/skills-at-a-glance.ts');
     expect(source.filter((file) => !searched.has(file))).toEqual([]);
-    for (const text of CHECK_SOURCES) expect(text).not.toMatch(/apps\/playground|008-typescript-playground/);
+    for (const text of CHECK_SOURCES) expect(text).not.toMatch(/apps\/playground|specs\/playground/);
   });
 
   test('npm run traceability exits 0, its sources naming no exception for the Playground', () => {
     const result = runTraceability(REPO_ROOT);
     expect(result.status).toBe(0);
-    for (const name of fs.readdirSync(path.join(REPO_ROOT, 'tools/traceability/src'))) expect(fs.readFileSync(path.join(REPO_ROOT, 'tools/traceability/src', name), 'utf8'), name).not.toMatch(/apps\/playground|008-typescript-playground/);
+    for (const name of fs.readdirSync(path.join(REPO_ROOT, 'tools/traceability/src'))) expect(fs.readFileSync(path.join(REPO_ROOT, 'tools/traceability/src', name), 'utf8'), name).not.toMatch(/apps\/playground|specs\/playground/);
   });
 });

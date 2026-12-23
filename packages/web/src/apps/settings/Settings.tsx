@@ -1,5 +1,5 @@
-// Settings' window (012-settings design, contracts/settings-app.md The
-// window): four sections in order (FR-003). On a desktop a sidebar of
+// Settings' window (design/settings/wireframes.md, settings contracts/settings-app.md The
+// window): four sections in order (SETTINGS-003). On a desktop a sidebar of
 // buttons, the current one marked, and the section beside it; on a phone a
 // grouped list first, each section full screen with a Back row. Opening
 // focuses the section's heading, or the list's first row on a phone.
@@ -46,8 +46,8 @@ export function Settings({ shell }: SettingsProps) {
   // Focus on the first heading, or the list's first row on a phone, once
   // Settings has loaded, when the shell left it in Settings' window or view:
   // on a first open the shell focuses the title before the bundle is there
-  // (FR-070, contracts/settings-app.md Focus). A window behind, after a
-  // reload, leaves focus alone (FR-075).
+  // (SETTINGS-070, settings contracts/settings-app.md Focus). A window behind, after a
+  // reload, leaves focus alone (SETTINGS-075).
   useEffect(() => {
     if (mayTakeFocus(root.current)) root.current?.querySelector<HTMLElement>('[data-focus-first]')?.focus();
   }, []);
@@ -63,9 +63,9 @@ export function Settings({ shell }: SettingsProps) {
   if (shell === 'desktop') {
     const current = section ?? 'appearance';
     return (
-      <div ref={root} className="files settings" data-shell="desktop" data-req="012-settings-FR-001 012-settings-FR-073">
+      <div ref={root} className="files settings" data-shell="desktop" data-req="SETTINGS-001 SETTINGS-073">
         <div className="settings-body">
-          <nav className="settings-nav" aria-label={settingsText.label} data-req="012-settings-FR-003">
+          <nav className="settings-nav" aria-label={settingsText.label} data-req="SETTINGS-003">
             {SECTIONS.map((name) => (
               <button key={name} type="button" aria-current={name === current ? 'page' : undefined} onClick={() => go(name)}>
                 <SettingsGlyph name={name} />
@@ -79,11 +79,11 @@ export function Settings({ shell }: SettingsProps) {
     );
   }
   return (
-    <div ref={root} className="files settings" data-shell="mobile" data-req="012-settings-FR-001 012-settings-FR-073">
-      {/* The section scrolls inside the root, so a dialog's layer stays on the visible panel (FR-073). */}
+    <div ref={root} className="files settings" data-shell="mobile" data-req="SETTINGS-001 SETTINGS-073">
+      {/* The section scrolls inside the root, so a dialog's layer stays on the visible panel (SETTINGS-073). */}
       <div className="settings-scroll">
         {section === null ? (
-          <nav className="settings-groups" aria-label={settingsText.label} data-req="012-settings-FR-003">
+          <nav className="settings-groups" aria-label={settingsText.label} data-req="SETTINGS-003">
             {SECTIONS.map((name, index) => (
               <button key={name} ref={(row) => void (rows.current[name] = row)} type="button" className="settings-group-row" data-focus-first={index === 0 ? '' : undefined} onClick={() => go(name)}>
                 <SettingsGlyph name={name} className="settings-lead" />

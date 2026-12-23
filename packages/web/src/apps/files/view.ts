@@ -1,4 +1,4 @@
-// Files' view state (010-files-app data-model.md Files view): one per page,
+// Files' view state (files data-model.md Files view): one per page,
 // outside React, so minimizing, Show specs and a shell switch keep where the
 // visitor was, the name being typed, the draft and the question asked. In the
 // bundle, read with `useSyncExternalStore`.
@@ -6,8 +6,8 @@ import { HOME, parentOf } from '../../files/kinds.ts';
 import type { Refusal } from '../../files/store.ts';
 
 // The open file: `draft` is the editor's text when it differs from the
-// file's, null otherwise (FR-016). `gone`: deleted elsewhere, its text kept as
-// the draft, unsaved with no file; `path` is then where it was (FR-017).
+// file's, null otherwise (FILES-016). `gone`: deleted elsewhere, its text kept as
+// the draft, unsaved with no file; `path` is then where it was (FILES-017).
 export type Preview = { readonly path: string; readonly draft: string | null; readonly gone?: true };
 
 // The name field: the entry named, the name typed, why it was refused, and
@@ -16,7 +16,7 @@ export type Naming = { readonly path: string; readonly typed: string; readonly r
 
 export type Dialog = { readonly kind: 'delete'; readonly path: string } | { readonly kind: 'reset' } | { readonly kind: 'unsaved' } | { readonly kind: 'save-as' };
 
-// One notice at a time, under the toolbar (design D10 to D15).
+// One notice at a time, under the toolbar (design/files/wireframes.md).
 export type Notice =
   | { readonly kind: 'saved'; readonly name: string }
   | { readonly kind: 'full' }
@@ -24,7 +24,7 @@ export type Notice =
   | { readonly kind: 'renamed'; readonly name: string; readonly newName: string }
   | { readonly kind: 'notKept' }
   | { readonly kind: 'unreadable' }
-  // The open file changed or went elsewhere (D12, D11), and the folder shown (D21).
+  // The open file changed or went elsewhere, and the folder shown.
   | { readonly kind: 'changed'; readonly name: string }
   | { readonly kind: 'gone'; readonly name: string }
   | { readonly kind: 'folderGone'; readonly name: string; readonly place: string };
@@ -64,7 +64,7 @@ export const view = {
   open(folder: string, file?: string): void {
     set(file === undefined ? { folder, selected: null, preview: null, naming: null } : { folder, selected: file, preview: { path: file, draft: null }, naming: null });
   },
-  // One folder up, the folder just left selected; nothing above home (FR-003).
+  // One folder up, the folder just left selected; nothing above home (FILES-003).
   up(): void {
     if (state.folder === HOME) return;
     set({ folder: parentOf(state.folder), selected: state.folder, preview: null, naming: null });

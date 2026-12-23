@@ -1,5 +1,5 @@
-// The Terminal's engine and its shell stay pure (006 research R2, R23,
-// contracts/shell-worker.md): no React, no DOM, no tokens, no component and
+// The Terminal's engine and its shell stay pure (terminal research R2, R23,
+// terminal contracts/shell-worker.md): no React, no DOM, no tokens, no component and
 // no style sheet, so they run and are tested in Node, and design values and
 // words reach them only as arguments. The engine never reaches the shell,
 // and the page reaches the shell only through shell-client.ts.

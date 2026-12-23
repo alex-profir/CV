@@ -1,13 +1,13 @@
-// The inspector's measurable design (FR-021, design/wireframes.md Design
+// The inspector's measurable design (INSPECT-021, design/inspector/wireframes.md Design
 // values): its colors, fonts and sizes are the tokens', "Show specs" sits
 // where the design puts it, the bar and the reading width are the design's,
 // and its glyphs are drawn, with no image and no system font. The visual
-// comparison with design/exports/ is by hand (T088).
+// comparison with design/inspector/exports/ is by hand.
 import { describe, expect, test, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { tokenValue } from '@cv/tokens';
 import type { CssVarTokenName } from '@cv/tokens';
-import { openView, showSpecs, specViewSelector, viewSelector } from '../helpers/inspector.ts';
+import { openView, requirementData, showSpecs, specViewSelector, viewSelector } from '../helpers/inspector.ts';
 import { box, openShell, settle } from '../helpers/shell.ts';
 import type { Box } from '../helpers/shell.ts';
 import { SHELL_PAGE } from '../helpers/terminal.ts';
@@ -37,9 +37,15 @@ const styleOf = (page: Page, selector: string) =>
     return { color: style.color, background: style.backgroundColor, family: style.fontFamily, size: style.fontSize, weight: style.fontWeight, border: style.borderTopColor };
   });
 
-describe('007-requirement-inspector-FR-021: the inspector matches the approved design', () => {
+describe('INSPECT-021: the inspector matches the approved design', () => {
   test('the view\'s colors and fonts are the tokens\'', async () => {
-    const page = await openShell(SHELL_PAGE.desktop);
+    // The built data with a planned requirement in each spec, so the chip shows.
+    const data = requirementData();
+    const planned = JSON.stringify({ ...data, specs: data.specs.map((spec) => ({ ...spec, planned: 1 })) });
+    const page = await openShell({
+      ...SHELL_PAGE.desktop,
+      beforeGoto: async (target) => void (await target.route(/\/assets\/requirements-[0-9a-f]{8}\.json$/, (route) => route.fulfill({ contentType: 'application/json', body: planned }))),
+    });
     await showSpecs(page, 'cv', 'desktop');
     const color = (name: CssVarTokenName) => computedColor(page, token(name));
     const mono = token('font.family.mono');
@@ -69,18 +75,15 @@ describe('007-requirement-inspector-FR-021: the inspector matches the approved d
     expect(heading.family).toBe(typography.family);
     expect(heading.size).toBe(typography.size);
 
-    const shortId = await styleOf(page, `${SPEC} .short-id`);
-    expect(shortId.color).toBe(await color('color.shell-accent'));
-    expect(shortId.family).toBe(mono);
-    expect(shortId.size).toBe(token('font.size.small'));
-    const chip = await styleOf(page, `${SPEC} .status[data-status="approved"]`);
-    expect(chip.color).toBe(await color('color.status-approved'));
-    expect(chip.border).toBe(await color('color.status-approved'));
+    const id = await styleOf(page, `${SPEC} .requirement-id`);
+    expect(id.color).toBe(await color('color.shell-accent'));
+    expect(id.family).toBe(mono);
+    expect(id.size).toBe(token('font.size.small'));
+    const chip = await styleOf(page, `${SPEC} .planned`);
+    expect(chip.color).toBe(await color('color.status-draft'));
+    expect(chip.border).toBe(await color('color.status-draft'));
     expect(chip.family).toBe(mono);
     expect(chip.size).toBe(token('font.size.label'));
-    const number = await styleOf(page, `${SPEC} .spec-number`);
-    expect(number.color).toBe(await color('color.shell-accent'));
-    expect(number.family).toBe(mono);
     const groupHeading = await styleOf(page, `${SPEC} .spec-group h2`);
     expect(groupHeading.size).toBe(token('font.size.h4'));
     const text = await styleOf(page, `${SPEC} .requirement-text`);
@@ -117,7 +120,7 @@ describe('007-requirement-inspector-FR-021: the inspector matches the approved d
   test('Show specs is 24 px tall, 10 px from the window\'s right edge; the bar is 40 px on the desktop and 48 px on a phone; the reading width is 760 px', async () => {
     const page = await openShell(SHELL_PAGE.desktop);
     await openView(page, 'cv', 'desktop');
-    // Measured inside the window's border, as 005 places its controls 8 px
+    // Measured inside the window's border, as the shell places its controls 8 px
     // from the left edge: the title bar's edge.
     const bar = (await box(page, `${viewSelector('cv', 'desktop')} .title-bar`)) as Box;
     const control = (await box(page, `${viewSelector('cv', 'desktop')} button.show-specs`)) as Box;

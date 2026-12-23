@@ -1,4 +1,4 @@
-// cv.json, jq and the JSON printer (006 research R11, data-model.md JSON rows).
+// cv.json, jq and the JSON printer (terminal research R11, terminal data-model.md JSON rows).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -19,7 +19,7 @@ function printed(text: string) {
   return result;
 }
 
-describe('006-terminal-FR-055: cv.json is the CV document as the content source holds it', () => {
+describe('TERM-055: cv.json is the CV document as the content source holds it', () => {
   test("cvJson is JSON.stringify(resume, null, 2) and resume.json's text without its final line break", () => {
     expect(cvJson).toBe(JSON.stringify(resume, null, 2));
     expect(cvJson).toBe(fs.readFileSync(RESUME_FILE, 'utf8').replace(/\n$/, ''));
@@ -32,7 +32,7 @@ describe('006-terminal-FR-055: cv.json is the CV document as the content source 
   });
 });
 
-describe('006-terminal-FR-056: jq pretty-prints JSON with keys and numbers as written', () => {
+describe('TERM-056: jq pretty-prints JSON with keys and numbers as written', () => {
   test('2-space indents and every token classed', () => {
     const { rows } = printed('{"a":[1,true,null,"x"],"b":{"c":false}}');
     expect(rows.map(rowText)).toEqual(['{', '  "a": [', '    1,', '    true,', '    null,', '    "x"', '  ],', '  "b": {', '    "c": false', '  }', '}']);
@@ -81,7 +81,7 @@ describe('006-terminal-FR-056: jq pretty-prints JSON with keys and numbers as wr
   });
 });
 
-describe('006-terminal-FR-079: lexLine colors one line at a time', () => {
+describe('TERM-079: lexLine colors one line at a time', () => {
   test('each line printJson prints gets the same tokens, and joins back to the line', () => {
     const printed = printJson(JSON.stringify(fixture('every-field'), null, 2));
     if ('error' in printed) throw new Error('not JSON');
