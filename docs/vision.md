@@ -46,7 +46,7 @@ The site makes the process something a visitor can see, not just read about.
 | **Spotlight** | Both | Search apps, CV sections, files, Terminal commands and actions such as downloading the CV. It opens from the keyboard on desktop and by swiping down on the home screen on phones, and it works offline. |
 | **React Native showcase** | Both | Live React Native examples, the owner's main field. On desktop a QR code opens them on a phone; on a phone they open there directly. They need the network, so offline the app says so instead. |
 | **Contact** | Both | A way to reach the owner. Its spec decides how it works. |
-| **Settings** | Both | Five dark themes as presets of the wallpaper's glows and the shared accents, a moving wallpaper, motion, transparency and text size for this site, and Data: what the site keeps on the device, with Reset my files and Reset settings (012). |
+| **Settings** | Both | Five dark themes as presets of the wallpaper's glows and the shared accents, a moving wallpaper, motion, transparency and text size for this site, and Data: what the site keeps on the device, with Reset my files and Reset settings. |
 
 Each app's spec confirms its shells, and says what the other shell shows instead. An app that
 needs the network shows its own offline state; the shell has no offline indicator.
@@ -63,22 +63,21 @@ and Settings have shipped.
 ### What the site remembers
 
 Files the visitor makes and their settings are kept in their browser, on their device, and can
-be reset. The visitor's files are kept this way, as Files (010) sets: those made in Files, the
+be reset. The visitor's files are kept this way, as the Files spec sets: those made in Files, the
 Terminal or the Playground stay between visits until the visitor resets them, and every app sees
-the same ones. The TypeScript playground (008) keeps the visitor's code and its options the same
-way. The visitor's settings are kept the same way, as Settings (012) sets, and Settings' Data
+the same ones. The TypeScript playground keeps the visitor's code and its options the same
+way. The visitor's settings are kept the same way, as the Settings spec sets, and Settings' Data
 lists the visitor's files and the Playground's code and resets the files or the settings. The
 open windows and apps, and where the wallpaper's glows are, are kept the same way, so a reload or
-a later visit carries on where the visitor left, as Settings (012) sets. Nothing else is
-remembered between visits, such as scroll positions or the Terminal's output; Settings amended the
-OS shell's (005) and the Terminal's (006) specs to say so.
+a later visit carries on where the visitor left, as the Settings spec sets. Nothing else is
+remembered between visits, such as scroll positions or the Terminal's output.
 
 ### Showing the process
 
 - **Requirement inspector**: each app's "Show specs" control turns it into a text view of the
   requirements it implements. Each requirement links to its spec in the repo.
-- **Link to the repo**: the GitHub repository holds the full record: specs, plans, tasks,
-  pull requests and CI runs.
+- **Link to the repo**: the GitHub repository holds the full record: specs, signed designs,
+  notes on why things are built as they are, pull requests and CI runs.
 
 ### The plain CV page
 

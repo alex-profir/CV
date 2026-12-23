@@ -1,7 +1,0 @@
-{
-  "name": "settings-wallpaper-prototype",
-  "private": true,
-  "type": "module",
-  "description": "Throwaway spike for 012-settings (T001, T009): not part of the product, not in the workspace.",
-  "dependencies": { "vgpu": "0.6.0" }
-}

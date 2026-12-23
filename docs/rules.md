@@ -22,7 +22,8 @@ it there.
 - Specs say what and why. How belongs in the plan.
 - Every requirement has a stable ID, never reused or renumbered. A dropped one is marked removed,
   not deleted.
-- Every requirement has an automated test that names its ID. CI fails without one.
+- Every requirement has an automated test that names its ID, unless its heading marks it planned. CI
+  fails without one.
 - A UI element that implements requirements lists their IDs in `data-req`, separated by spaces.
 
 ## Design gate
