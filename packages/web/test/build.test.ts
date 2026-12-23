@@ -13,6 +13,7 @@ import { parseSync } from 'oxc-parser';
 import { BOOT_BUDGET, OS_BUDGET, WALLPAPER_BUDGET, buildWallpaper, osScriptSize } from '../scripts/build-site.ts';
 import { buildCopy, repoCopy } from './helpers/copy.ts';
 import { builtSite } from './helpers/site.ts';
+import { specFiles } from './helpers/specs.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -207,8 +208,8 @@ describe('TERM-070: the shell is a second script, loaded only by the Terminal', 
     expect(files).toHaveLength(1);
     const texts = JSON.parse(fs.readFileSync(path.join(dir, 'assets', files[0]!), 'utf8')) as Record<string, string>;
     const root = path.resolve(import.meta.dirname, '../../..');
-    const specs = fs.readdirSync(path.join(root, 'specs'));
-    expect(Object.keys(texts).sort()).toEqual(specs.sort());
+    const specs = specFiles(root);
+    expect(Object.keys(texts).sort()).toEqual(specs);
     for (const file of specs) expect(texts[file], file).toBe(fs.readFileSync(path.join(root, 'specs', file), 'utf8'));
     expect(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')).toContain(`data-spec-text="/assets/${files[0]}"`);
     expect(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')).toContain(`"/assets/${files[0]}"`);

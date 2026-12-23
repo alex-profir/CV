@@ -8,16 +8,10 @@ import type { Locator } from 'playwright';
 import { siteData } from '@cv/content';
 import { REPO_ROOT } from '../helpers/copy.ts';
 import { serveShellFixture } from '../helpers/shell.ts';
+import { specFiles } from '../helpers/specs.ts';
 import { openTerminalPage, runGroup } from '../helpers/terminal.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
-
-// Every spec of `specs/`, in file-name order.
-const specFiles = (root: string) =>
-  fs
-    .readdirSync(path.join(root, 'specs'))
-    .filter((name) => name.endsWith('.md'))
-    .sort();
 
 const specLink = (file: string) => `${siteData.repository}/blob/main/specs/${file}`;
 

@@ -8,6 +8,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { readSpecList } from '../scripts/spec-list.ts';
 import { runCheck } from '../../../tools/traceability/src/check.ts';
 import { REPO_ROOT, buildCopy, repoCopy } from './helpers/copy.ts';
+import { specFiles } from './helpers/specs.ts';
 
 const roots: string[] = [];
 afterAll(() => {
@@ -47,12 +48,7 @@ describe('TERM-013: the spec list is read from the repository when the site is b
 
   test('on the real repository: every spec, and the counts npm run traceability gives', () => {
     const list = readSpecList(REPO_ROOT);
-    expect(list.map((entry) => entry.file)).toEqual(
-      fs
-        .readdirSync(path.join(REPO_ROOT, 'specs'))
-        .filter((file) => file.endsWith('.md'))
-        .sort(),
-    );
+    expect(list.map((entry) => entry.file)).toEqual(specFiles(REPO_ROOT));
     const report = runCheck(REPO_ROOT);
     expect(list).toHaveLength(report.specs);
     expect(sum(list, 'requirements')).toBe(report.activeRequirements);
