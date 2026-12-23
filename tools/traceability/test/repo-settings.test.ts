@@ -73,7 +73,9 @@ describe('001-requirement-traceability-FR-025: every pull request runs the requi
   });
 
   test('each job runs its commands in order', () => {
-    expect(job('traceability').steps).toEqual(['actions/checkout', 'actions/setup-node', 'npm ci', 'npm run traceability']);
+    expect(job('traceability').steps).toEqual(['actions/checkout', 'actions/setup-node', 'npm ci', 'npm run traceability', 'npm run design-check']);
+    // The design check compares the branch with main, so it needs the history.
+    expect(job('traceability').lines).toContain('          fetch-depth: 0');
     expect(job('test').steps).toEqual(['actions/checkout', 'actions/setup-node', 'npm ci', 'npm run typecheck', 'npm run test:fast']);
   });
 
@@ -135,11 +137,11 @@ describe('001-requirement-traceability-FR-026: the pull-request check runs the o
 });
 
 describe('001-requirement-traceability-FR-031: pull requests run the fast checks and nothing else', () => {
-  test("across all jobs, the run commands are exactly the contract's eight", () => {
+  test("across all jobs, the run commands are exactly the contract's nine", () => {
     const site = RUNS.filter((command) => command.includes('npm run --silent site-check'));
     expect(site).toHaveLength(1);
     expect([...new Set(RUNS.map((command) => (site.includes(command) ? 'the site-check step' : command)))].sort()).toEqual(
-      ['npm ci', 'npm run traceability', 'npm run typecheck', 'npm run test:fast', 'npm run content-check', 'npm run token-check', 'npx playwright install --with-deps chromium', 'the site-check step'].sort(),
+      ['npm ci', 'npm run traceability', 'npm run typecheck', 'npm run test:fast', 'npm run content-check', 'npm run token-check', 'npm run design-check', 'npx playwright install --with-deps chromium', 'the site-check step'].sort(),
     );
   });
 

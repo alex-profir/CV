@@ -80,7 +80,7 @@ describe('001-requirement-traceability-FR-038: the quick run takes the tests a c
     change(repo, 'tools/token-check/src/a.ts');
     const { code, stdout } = await runQuick(repo, fake);
     expect(code).toBe(0);
-    expect(fake.log().map((entry) => (entry.args[0] === 'test' ? 'test' : entry.args.at(-1)))).toEqual(['typecheck', 'traceability', 'content-check', 'token-check', 'test']);
+    expect(fake.log().map((entry) => (entry.args[0] === 'test' ? 'test' : entry.args.at(-1)))).toEqual(['typecheck', 'traceability', 'content-check', 'token-check', 'design-check', 'test']);
     expect(tested(fake)).toEqual(['tools/token-check/test/a.test.ts']);
     expect(stdout).toContain('PASS: the quick checks and 1 test file passed.');
     expect(repo.git(['status', '--porcelain=v1'])).toBe('M tools/token-check/src/a.ts');

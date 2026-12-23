@@ -102,7 +102,7 @@ export type FakeOptions = {
   // `null` leaves `gh` out of `bin/`.
   gh?: { exitCode?: number; stderr?: string } | null;
   // By script name: `typecheck`, `traceability`, `content-check`,
-  // `token-check` or `test`. A script not given exits 0.
+  // `token-check`, `design-check` or `test`. A script not given exits 0.
   npm?: Record<string, NpmBehavior>;
 };
 

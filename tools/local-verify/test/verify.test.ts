@@ -176,11 +176,12 @@ describe('001-requirement-traceability-FR-032: the local full run starts only on
     const local = checks('/results/sha.vitest.json', ['a.test.ts']);
     const comparable = local.map((check) => (check.name === 'test' ? 'npm test' : commandLine(check)));
     expect([...new Set(pullRequest)].sort()).toEqual([...comparable].sort());
-    expect(local.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'test']);
+    expect(local.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test']);
+    expect(local.find((check) => check.name === 'design')).toEqual({ name: 'design', command: 'npm', args: ['run', 'design-check'] });
     expect(local.find((check) => check.name === 'test')).toEqual({ name: 'test', command: 'npm', args: ['test', '--', '--bail=1', '--reporter=default', '--reporter=json', '--outputFile.json=/results/sha.vitest.json', 'a.test.ts'] });
     // `engines` is verify:feature's own (008 research R25): pull requests run those tests in Chromium only.
     const feature = checks('/results/sha.vitest.json', ['a.test.ts'], true);
-    expect(feature.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'test', 'engines']);
+    expect(feature.map((check) => check.name)).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test', 'engines']);
     expect(feature.find((check) => check.name === 'engines')).toEqual({ name: 'engines', command: 'npm', args: ['run', 'test:engines'] });
     const scripts = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
     expect(scripts['test:engines']).toBe('node tools/local-verify/src/engines.js');
@@ -199,6 +200,7 @@ describe('001-requirement-traceability-FR-032: the local full run starts only on
       ['traceability', 'run traceability'],
       ['content', 'run content-check'],
       ['tokens', 'run token-check'],
+      ['design', 'run design-check'],
       ['test', `test -- --bail=1 --reporter=default --reporter=json --outputFile.json=${vitest} src/a.test.ts src/b.test.ts`],
       ['engines', 'run test:engines'],
     ]) {
@@ -217,8 +219,8 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
     expect(code).toBe(0);
     const summary = stdout.slice(stdout.indexOf(`Local full run on ${repo.sha} (001-local-verify)\n`));
     const lines = summary.trimEnd().split('\n');
-    expect(lines.slice(1, 7).map((line) => /^ {2}(\w+) +(pass|fail) +\d+ s/.exec(line)?.slice(1))).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'test', 'engines'].map((name) => [name, 'pass']));
-    expect(lines[5]).toMatch(/^ {2}test +pass +\d+ s {3}4 tests in 2 files passed$/);
+    expect(lines.slice(1, 8).map((line) => /^ {2}(\w+) +(pass|fail) +\d+ s/.exec(line)?.slice(1))).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test', 'engines'].map((name) => [name, 'pass']));
+    expect(lines[6]).toMatch(/^ {2}test +pass +\d+ s {3}4 tests in 2 files passed$/);
     expect(lines.at(-1)).toBe(`PASS: every check passed on ${repo.sha}. Sign off with: npm run signoff`);
     const result = readResult(repo);
     expect(result).toMatchObject({
@@ -231,7 +233,7 @@ describe('001-requirement-traceability-FR-033: a passing run can be signed off a
       os: `${os.type()} ${os.release()} ${process.arch}`,
       result: 'pass',
     });
-    expect(result.checks.map((check) => [check.name, check.status, check.exitCode, check.detail])).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'test', 'engines'].map((name) => [name, 'pass', 0, null]));
+    expect(result.checks.map((check) => [check.name, check.status, check.exitCode, check.detail])).toEqual(['typecheck', 'traceability', 'content', 'tokens', 'design', 'test', 'engines'].map((name) => [name, 'pass', 0, null]));
     expect(Date.parse(result.finishedAt)).toBeGreaterThanOrEqual(Date.parse(result.startedAt));
   });
 
