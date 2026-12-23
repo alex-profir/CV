@@ -3,39 +3,17 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { runCheck } from '../src/check.ts';
 import { listFiles } from '../src/files.ts';
-import { parseSpec, requirementsOf, requirementText, specProblems, specTitle } from '../src/specs.ts';
-import { makeProject } from './helpers/project.ts';
+import { parseSpec, requirementsOf, requirementText, specProblems } from '../src/specs.ts';
+import { makeProject, specText } from './helpers/project.ts';
 
-const FILE = 'specs/002-example/spec.md';
+const FILE = 'specs/example.md';
 
-// A spec.md whose Status is on line 3 and whose Functional Requirements
-// entries start on line 9. A null status leaves line 3 empty.
-function spec(status: string | null, entries: string[]): string {
-  return [
-    '# Feature Specification: Example',
-    '',
-    status === null ? '' : `**Status**: ${status}`,
-    '',
-    '## Requirements',
-    '',
-    '### Functional Requirements',
-    '',
-    ...entries,
-    '',
-  ].join('\n');
-}
+const parse = (text: string) => parseSpec('example', FILE, text);
 
-function entriesOf(text: string) {
-  return parseSpec('002-example', FILE, text).entries.map((entry) => ({
-    rawId: entry.rawId,
-    wellFormed: entry.wellFormed,
-    removed: entry.removed,
-    at: `${entry.location.line}:${entry.location.column}`,
-  }));
-}
+const entriesOf = (text: string) => parse(text).entries.map((entry) => `${entry.rawId} ${entry.wellFormed ? entry.state : 'malformed'} ${entry.location.line}:${entry.location.column}`);
 
 function problemsOf(text: string) {
-  const spec = parseSpec('002-example', FILE, text);
+  const spec = parse(text);
   return specProblems(spec, requirementsOf(spec)).map((problem) => ({
     type: problem.type,
     subject: problem.subject,
@@ -44,374 +22,162 @@ function problemsOf(text: string) {
   }));
 }
 
-describe('001-requirement-traceability-FR-001: every spec is found and its Status read', () => {
+describe('TRACE-001: every spec is found and its title and prefix read', () => {
   test('finds every spec directly under specs/ and ignores everything else there', () => {
     const root = makeProject({
-      'specs/002-example/spec.md': spec('Approved', ['- **FR-001**: One.']),
-      'specs/003-draft/spec.md': spec('Draft', ['- **FR-001**: One.']),
-      'specs/notes/notes.md': '# Notes\n',
+      'specs/example.md': specText('EX', ['EX-001 One']),
+      'specs/other.md': specText('OTHER', ['OTHER-001 One · planned']),
+      'specs/notes.txt': 'prefix: NOTES\n',
       'specs/README.md': '# Specs\n',
-      'specs/a/b/spec.md': spec('Approved', ['- **FR-1**: Never read.']),
-      'src/example.test.ts': "test('covers 002-example-FR-001', () => {});\n",
+      'specs/a/b.md': specText('B', ['B-1 Never read']),
+      'src/example.test.ts': "test('covers EX-001', () => {});\n",
     });
-
     expect(listFiles(root).specs).toEqual([
-      { feature: '002-example', file: 'specs/002-example/spec.md' },
-      { feature: '003-draft', file: 'specs/003-draft/spec.md' },
+      { area: 'example', file: 'specs/example.md' },
+      { area: 'other', file: 'specs/other.md' },
     ]);
-
     const report = runCheck(root);
     expect(report.problems).toEqual([]);
-    expect(report.approvedSpecs).toBe(1);
+    expect(report.specs).toBe(2);
   });
 
-  test('reads the Status of each spec', () => {
-    expect(parseSpec('002-example', FILE, spec('Approved', [])).status).toBe('Approved');
-    expect(parseSpec('002-example', FILE, spec('Draft', [])).status).toBe('Draft');
-    expect(parseSpec('002-example', FILE, spec('Aproved', [])).status).toBe('Invalid');
-    expect(parseSpec('002-example', FILE, spec(null, [])).status).toBe('Invalid');
-  });
-
-  test('an invalid Status is reported for a spec found under specs/', () => {
-    const root = makeProject({
-      'specs/004-typo/spec.md': spec('Aproved', ['- **FR-001**: One.']),
-    });
-    expect(runCheck(root).problems.map((problem) => problem.type)).toEqual(['bad-status']);
+  test('the prefix is read from the header alone, among its other lines', () => {
+    const spec = parse('# The Example\ncode: src/example\nprefix: EX\n\nprefix: NOT\n');
+    expect([spec.title, spec.prefix]).toEqual(['The Example', 'EX']);
+    expect(parse('No heading here.\n').title).toBeNull();
   });
 });
 
-describe('001-requirement-traceability-FR-002: only approved specs need coverage and get their IDs checked', () => {
-  const draft = spec('Draft', ['- **FR-001**: One.', '- **FR-1**: Malformed.', '- **FR-001**: Duplicate.']);
+describe('TRACE-003: a missing, invalid or shared prefix is reported', () => {
+  const detail = 'a prefix is 2 to 10 capitals or digits, a capital first';
 
-  test('a Draft spec with no tests, a malformed entry and a duplicate ID causes no problem', () => {
-    expect(problemsOf(draft)).toEqual([]);
-
-    const root = makeProject({ 'specs/003-draft/spec.md': draft });
-    const report = runCheck(root);
-    expect(report.problems).toEqual([]);
-    expect(report.approvedSpecs).toBe(0);
-    expect(report.activeRequirements).toBe(0);
+  test('a missing prefix line, one after a blank line and one inside a comment', () => {
+    const missing = [{ type: 'bad-prefix', subject: '""', at: `${FILE}:1:1`, detail: 'spec has no prefix: line under its title' }];
+    expect(problemsOf('# Example\n\n### EX-001 One\n')).toEqual(missing);
+    expect(problemsOf('# Example\n\nprefix: EX\n\n### EX-001 One\n')).toEqual(missing);
+    expect(problemsOf('# Example\n<!-- prefix: EX -->\n\n### EX-001 One\n')).toEqual(missing);
   });
 
-  test('only the active requirements of approved specs are counted', () => {
-    const root = makeProject({
-      'specs/002-example/spec.md': spec('Approved', ['- **FR-001**: One.', '- ~~**FR-002**~~: Removed.']),
-      'specs/003-draft/spec.md': draft,
-      'src/example.test.ts': "test('covers 002-example-FR-001', () => {});\n",
-    });
-    const report = runCheck(root);
-    expect(report.problems).toEqual([]);
-    expect(report.approvedSpecs).toBe(1);
-    expect(report.activeRequirements).toBe(1);
-    expect(report.coveredRequirements).toBe(1);
+  test('an invalid one points at its value, and is the spec’s only problem', () => {
+    for (const prefix of ['Ex', 'E', 'EXAMPLENAME', '1EX', '']) {
+      expect(problemsOf(specText(prefix, ['EX-001 One', 'EX-1 Malformed', 'EX-001 Again']))).toEqual([{ type: 'bad-prefix', subject: `"${prefix}"`, at: `${FILE}:2:9`, detail }]);
+    }
+  });
+
+  test('a prefix two specs share is reported at the second', () => {
+    const root = makeProject({ 'specs/a.md': specText('EX', ['EX-001 One']), 'specs/b.md': specText('EX', ['EX-002 Two']), 'src/a.test.ts': "test('EX-001 EX-002', () => {});\n" });
+    expect(runCheck(root).problems).toEqual([{ type: 'bad-prefix', subject: '"EX"', location: { file: 'specs/b.md', line: 2, column: 9 }, detail: 'specs/a.md has this prefix too' }]);
   });
 });
 
-describe('001-requirement-traceability-FR-003: a missing or unrecognized Status is reported', () => {
-  test('a missing Status line', () => {
-    expect(problemsOf(spec(null, ['- **FR-001**: One.']))).toEqual([
-      { type: 'bad-status', subject: '""', at: `${FILE}:1:1`, detail: 'spec has no Status line' },
-    ]);
-  });
-
-  test('a misspelled Status points at the value', () => {
+describe('TRACE-004: definitions come only from level-3 headings', () => {
+  test('ignores IDs in text, lists and headings of another level', () => {
     const text = [
-      '# Feature Specification: Example',
+      '# Example',
+      'prefix: EX',
       '',
-      '**Feature Branch**: `002-example`',
+      'EX-001 is mentioned here.',
       '',
-      '**Created**: 2026-10-21',
+      '## EX-002 A group',
       '',
-      '**Status**: Aproved',
+      '### EX-003 The first',
+      'It goes on, as EX-004 does.',
+      '- EX-005: a list item.',
       '',
-      '### Functional Requirements',
+      '#### EX-006 Too deep',
       '',
-      '- **FR-001**: One.',
+      '### Notes on version 2',
+      '',
+      '### EX-007 The second ###',
       '',
     ].join('\n');
-    expect(problemsOf(text)).toEqual([
-      { type: 'bad-status', subject: '"Aproved"', at: `${FILE}:7:13`, detail: 'Status must be Draft or Approved' },
-    ]);
+    expect(entriesOf(text)).toEqual(['EX-003 active 8:5', 'EX-007 active 16:5']);
   });
 
-  test('an empty Status value points at the start of its line', () => {
-    expect(problemsOf(spec('', ['- **FR-001**: One.']))).toEqual([
-      { type: 'bad-status', subject: '""', at: `${FILE}:3:1`, detail: 'Status must be Draft or Approved' },
-    ]);
-  });
-
-  test('a Status line inside an HTML comment does not count', () => {
-    const text = spec(null, ['- **FR-001**: One.']).replace('\n\n## Requirements', '\n<!--\n**Status**: Approved\n-->\n## Requirements');
-    expect(problemsOf(text)).toEqual([
-      { type: 'bad-status', subject: '""', at: `${FILE}:1:1`, detail: 'spec has no Status line' },
-    ]);
-  });
-
-  test('a spec with an invalid Status gets no other problem', () => {
-    const root = makeProject({
-      'specs/004-typo/spec.md': spec('Aproved', ['- **FR-001**: One.', '- **FR-1**: Malformed.', '- **FR-001**: Again.']),
-    });
-    const report = runCheck(root);
-    expect(report.problems.map((problem) => problem.type)).toEqual(['bad-status']);
-    expect(report.approvedSpecs).toBe(0);
-  });
-});
-
-describe('001-requirement-traceability-FR-004: definitions come only from Functional Requirements entries', () => {
-  test('ignores IDs in user stories, other sections and continuation lines', () => {
-    const text = [
-      '# Feature Specification: Example',
-      '',
-      '**Status**: Approved',
-      '',
-      '## User Scenarios',
-      '',
-      '- **FR-001**: mentioned in a user story.',
-      '',
-      '## Requirements',
-      '',
-      '### Functional Requirements',
-      '',
-      '**Finding requirements**',
-      '',
-      '- **FR-002**: The check MUST do this,',
-      '  - **FR-003**: an indented line, not an entry.',
-      '  FR-004 continues the entry above.',
-      '* **FR-005**: A star bullet.',
-      '+ **FR-006**: A plus bullet is not an entry.',
-      '1. **FR-007**: A numbered item is not an entry.',
-      '',
-      '#### A lower-level heading does not end the section',
-      '',
-      '- **FR-008**: Still inside.',
-      '',
-      '### Key Entities',
-      '',
-      '- **FR-009**: In another section.',
-      '',
-    ].join('\n');
-    expect(entriesOf(text)).toEqual([
-      { rawId: 'FR-002', wellFormed: true, removed: false, at: '15:5' },
-      { rawId: 'FR-005', wellFormed: true, removed: false, at: '18:5' },
-      { rawId: 'FR-008', wellFormed: true, removed: false, at: '24:5' },
-    ]);
-  });
-
-  test('ignores IDs inside HTML comments, including comments that span lines', () => {
-    const text = spec('Approved', [
-      '<!-- - **FR-001**: a one-line comment -->',
-      '- **FR-002**: Real. <!-- a comment that starts mid-line',
-      '- **FR-003**: still inside the comment',
-      '-->',
-      '<!--',
-      '- **FR-004**: inside a comment',
-      '--> - **FR-005**: after a comment ends, not at the start of the line',
-      '- **FR-006**: Real.',
-    ]);
-    expect(entriesOf(text).map((entry) => `${entry.rawId}@${entry.at}`)).toEqual(['FR-002@10:5', 'FR-006@16:5']);
+  test('ignores headings inside HTML comments and fenced code of both kinds', () => {
+    const text = specText('EX', [
+      'EX-001 Real',
+      'EX-002 Real <!-- a comment that starts mid-line',
+      'EX-003 Inside the comment',
+    ]).concat('-->\n```text\n### EX-004 In a fence\n```\n~~~\n### EX-005 In a tilde fence\n```\n### EX-006 Still in it\n~~~\n### EX-007 Real\n');
+    expect(entriesOf(text)).toEqual(['EX-001 active 4:5', 'EX-002 active 5:5', 'EX-007 active 16:5']);
   });
 
   test('a comment marker inside a code span, or one never closed, hides nothing', () => {
-    const text = spec('Approved', [
-      '- **FR-001**: The reader ignores `<!--` markers.',
-      '- **FR-002**: Also ``a ` <!-- inside`` a double-backtick span.',
-      '- **FR-003**: A stray ` backtick does not hide <!-- a real comment --> from the reader.',
-      '<!-- - **FR-004**: inside a real comment -->',
-      '- **FR-005**: Real.',
-      '- **FR-006**: An unclosed <!-- is plain text.',
-      '- **FR-007**: Real.',
-    ]);
-    expect(entriesOf(text).map((entry) => entry.rawId)).toEqual(['FR-001', 'FR-002', 'FR-003', 'FR-005', 'FR-006', 'FR-007']);
-  });
-
-  test('a comment marker in a code span does not hide later requirements from the check', () => {
-    const root = makeProject({
-      'specs/002-example/spec.md': spec('Approved', [
-        '- **FR-001**: The reader ignores `<!--` markers.',
-        '- **FR-002**: Real.',
-        '',
-        '<!-- a later comment -->',
-      ]),
-      'src/example.test.ts': "test('002-example-FR-001', () => {});\n",
-    });
-    const report = runCheck(root);
-    expect(report.activeRequirements).toBe(2);
-    expect(report.problems.map((problem) => `${problem.type} ${problem.subject}`)).toEqual(['uncovered 002-example-FR-002']);
-  });
-
-  test('ignores IDs inside fenced code blocks of both kinds', () => {
-    const text = spec('Approved', [
-      '```text',
-      '- **FR-001**: inside a backtick fence',
-      '```',
-      '~~~',
-      '- **FR-002**: inside a tilde fence',
-      '```',
-      '- **FR-003**: a backtick line does not close a tilde fence',
-      '~~~',
-      '- **FR-004**: Real.',
-    ]);
-    expect(entriesOf(text).map((entry) => `${entry.rawId}@${entry.at}`)).toEqual(['FR-004@17:5']);
-  });
-
-  test('requires the heading text to be exactly Functional Requirements', () => {
-    const text = spec('Approved', ['- **FR-001**: One.']).replace(
-      '### Functional Requirements',
-      '### Functional Requirements (draft)',
-    );
-    expect(entriesOf(text)).toEqual([]);
-  });
-
-  test('a heading of the same level ends the section', () => {
-    const text = spec('Approved', ['- **FR-001**: One.', '', '### Notes', '', '- **FR-002**: Not an entry.']);
-    expect(entriesOf(text).map((entry) => entry.rawId)).toEqual(['FR-001']);
+    const text = specText('EX', ['EX-001 The `<!--` marker', 'EX-002 Also ``a ` <!-- inside`` it', 'EX-003 A stray ` and <!-- a real comment --> here', 'EX-004 An unclosed <!-- is text', 'EX-005 Real']);
+    expect(entriesOf(text).map((entry) => entry.slice(0, 6))).toEqual(['EX-001', 'EX-002', 'EX-003', 'EX-004', 'EX-005']);
   });
 
   test('ignores a trailing carriage return', () => {
-    const text = spec('Approved', ['- **FR-001**: One.']).replaceAll('\n', '\r\n');
-    const parsed = parseSpec('002-example', FILE, text);
-    expect(parsed.status).toBe('Approved');
-    expect(parsed.entries.map((entry) => entry.rawId)).toEqual(['FR-001']);
+    const spec = parse(specText('EX', ['EX-001 One', 'EX-002 (removed)']).replaceAll('\n', '\r\n'));
+    expect([spec.prefix, ...spec.entries.map((entry) => entry.state)]).toEqual(['EX', 'active', 'removed']);
   });
 });
 
-describe('001-requirement-traceability-FR-005: struck-through requirements are removed', () => {
-  const text = spec('Approved', [
-    '- **FR-001**: Active.',
-    '- ~~**FR-002**~~: Removed 2026-10-21 - no longer needed.',
-    '- **~~FR-003~~**: Removed 2026-10-21 - no longer needed.',
-  ]);
-
-  test('both strike-through forms mark an entry removed', () => {
-    expect(entriesOf(text)).toEqual([
-      { rawId: 'FR-001', wellFormed: true, removed: false, at: '9:5' },
-      { rawId: 'FR-002', wellFormed: true, removed: true, at: '10:7' },
-      { rawId: 'FR-003', wellFormed: true, removed: true, at: '11:7' },
-    ]);
-    expect(requirementsOf(parseSpec('002-example', FILE, text)).map((r) => [r.fullId, r.state])).toEqual([
-      ['002-example-FR-001', 'active'],
-      ['002-example-FR-002', 'removed'],
-      ['002-example-FR-003', 'removed'],
+describe('TRACE-005: a heading says whether its requirement is removed or planned', () => {
+  test('the marks asf writes, and no other words', () => {
+    const spec = parse(specText('EX', ['EX-001 Active', 'EX-002 (removed)', 'EX-003 Later · planned', 'EX-004 Later · planned → GH-12', 'EX-005 A planned route', 'EX-006 What (removed) means']));
+    expect(spec.entries.map((entry) => [entry.rawId, entry.state, entry.key])).toEqual([
+      ['EX-001', 'active', null],
+      ['EX-002', 'removed', null],
+      ['EX-003', 'planned', null],
+      ['EX-004', 'planned', 'GH-12'],
+      ['EX-005', 'active', null],
+      ['EX-006', 'active', null],
     ]);
   });
 
   test('removed requirements need no coverage', () => {
-    const root = makeProject({
-      [FILE]: text,
-      'src/example.test.ts': "test('covers 002-example-FR-001', () => {});\n",
-    });
-    const report = runCheck(root);
+    const report = runCheck(makeProject({ [FILE]: specText('EX', ['EX-001 One', 'EX-002 (removed)']), 'src/a.test.ts': "test('EX-001', () => {});\n" }));
     expect(report.problems).toEqual([]);
     expect(report.activeRequirements).toBe(1);
   });
 });
 
-describe('001-requirement-traceability-FR-006: malformed entry IDs in approved specs are reported', () => {
-  test('each malformed form is reported at its ID', () => {
-    const text = spec('Approved', [
-      '- **FR-001**: Well formed.',
-      '- **FR-1**: Too few digits.',
-      '- **FR-0001**: Too many digits.',
-      '- **fr-001**: Wrong case.',
-      '- **FR 001**: A space.',
-      '- **FR.001**: A dot.',
-      '- ~~**FR-1**~~: Removed and malformed.',
-    ]);
-    const detail = 'a requirement ID must be FR- followed by exactly three digits';
-    expect(problemsOf(text)).toEqual([
-      { type: 'malformed', subject: '"FR-1"', at: `${FILE}:10:5`, detail },
-      { type: 'malformed', subject: '"FR-0001"', at: `${FILE}:11:5`, detail },
-      { type: 'malformed', subject: '"fr-001"', at: `${FILE}:12:5`, detail },
-      { type: 'malformed', subject: '"FR 001"', at: `${FILE}:13:5`, detail },
-      { type: 'malformed', subject: '"FR.001"', at: `${FILE}:14:5`, detail },
-      { type: 'malformed', subject: '"FR-1"', at: `${FILE}:15:7`, detail },
+describe('TRACE-006: malformed IDs in headings are reported', () => {
+  test('each form is reported at its ID, another spec’s prefix included', () => {
+    const detail = 'a requirement ID in this spec must be EX- followed by exactly three digits';
+    expect(problemsOf(specText('EX', ['EX-001 Well formed', 'EX-1 Too few', 'EX-0001 Too many', 'ex-001 Lower case', 'EX 001 A space', 'EX001 No hyphen', 'OTHER-001 Another prefix', 'EX-1 (removed)']))).toEqual(
+      ['EX-1', 'EX-0001', 'ex-001', 'EX 001', 'EX001', 'OTHER-001', 'EX-1'].map((id, index) => ({ type: 'malformed', subject: `"${id}"`, at: `${FILE}:${index + 5}:5`, detail })),
+    );
+  });
+});
+
+describe('TRACE-007: an ID defined more than once is reported with every line', () => {
+  test('two, three, and one of them removed', () => {
+    expect(problemsOf(specText('EX', ['EX-001 One', 'EX-002 Two', 'EX-001 Again', 'EX-002 (removed)', 'EX-002 Again']))).toEqual([
+      { type: 'duplicate-id', subject: 'EX-001', at: `${FILE}:4:5`, detail: 'defined 2 times, on lines 4 and 6' },
+      { type: 'duplicate-id', subject: 'EX-002', at: `${FILE}:5:5`, detail: 'defined 3 times, on lines 5, 7 and 8' },
     ]);
   });
 });
 
-describe('001-requirement-traceability-FR-007: an ID defined more than once is reported with every line', () => {
-  test('two active definitions', () => {
-    expect(problemsOf(spec('Approved', ['- **FR-001**: One.', '- **FR-002**: Two.', '- **FR-001**: Again.']))).toEqual([
-      { type: 'duplicate-id', subject: '002-example-FR-001', at: `${FILE}:9:5`, detail: 'defined 2 times, on lines 9 and 11' },
-    ]);
-  });
-
-  test('an active and a removed definition', () => {
-    expect(problemsOf(spec('Approved', ['- ~~**FR-001**~~: Removed.', '- **FR-001**: Reused.']))).toEqual([
-      { type: 'duplicate-id', subject: '002-example-FR-001', at: `${FILE}:9:7`, detail: 'defined 2 times, on lines 9 and 10' },
-    ]);
-  });
-
-  test('three definitions', () => {
-    expect(problemsOf(spec('Approved', ['- **FR-001**: One.', '- **FR-001**: Two.', '- **FR-001**: Three.']))).toEqual([
-      { type: 'duplicate-id', subject: '002-example-FR-001', at: `${FILE}:9:5`, detail: 'defined 3 times, on lines 9, 10 and 11' },
-    ]);
+describe('TRACE-008: a spec with no requirements is reported', () => {
+  test('no entries, or only malformed ones', () => {
+    const none = { type: 'no-requirements', subject: 'example', at: `${FILE}:1:1`, detail: 'spec defines no requirements' };
+    expect(problemsOf(specText('EX', []))).toEqual([none]);
+    expect(problemsOf(specText('EX', ['EX-1 Malformed'])).at(-1)).toEqual(none);
   });
 });
 
-describe('001-requirement-traceability-FR-008: an approved spec with no requirements is reported', () => {
-  const noRequirements = { type: 'no-requirements', subject: '002-example', at: `${FILE}:1:1`, detail: 'approved spec defines no requirements' };
-
-  test('no entries at all', () => {
-    expect(problemsOf(spec('Approved', []))).toEqual([noRequirements]);
-  });
-
-  test('only malformed entries', () => {
-    expect(problemsOf(spec('Approved', ['- **FR-1**: Malformed.']))).toEqual([
-      {
-        type: 'malformed',
-        subject: '"FR-1"',
-        at: `${FILE}:9:5`,
-        detail: 'a requirement ID must be FR- followed by exactly three digits',
-      },
-      noRequirements,
-    ]);
-  });
-});
-
-describe('007-requirement-inspector-FR-013: a spec title and each requirement text, read as the check reads them', () => {
-  const fixture = fs.readFileSync(path.join(import.meta.dirname, '__fixtures__/requirement-text/spec.md'), 'utf8');
-  const parsed = parseSpec('002-example', FILE, fixture);
+describe('INSPECT-013: each requirement text, read as the check reads it', () => {
+  const fixture = fs.readFileSync(path.join(import.meta.dirname, '__fixtures__/requirement-text/example.md'), 'utf8');
+  const parsed = parse(fixture);
   const textOf = (id: string) => requirementText(fixture, parsed.entries.find((entry) => entry.rawId === id)!);
 
-  test('specTitle gives the first heading after Feature Specification:, and null without one', () => {
-    expect(specTitle(fixture)).toBe('Example Title');
-    expect(specTitle('# Feature Specification: The /cv Page\n\nText.\n')).toBe('The /cv Page');
-    expect(specTitle('No heading here.\n')).toBeNull();
-    expect(specTitle('# Notes\n\n# Feature Specification: Later\n')).toBeNull();
-    expect(specTitle('```\n# Feature Specification: In a fence\n```\n')).toBeNull();
+  test('the lines under the heading are joined with single spaces', () => {
+    expect(textOf('EX-001')).toBe('One line.');
+    expect(textOf('EX-002')).toBe('Continued on more lines, and a tab.');
+    expect(textOf('EX-003')).toBe('After a blank line.');
   });
 
-  test('a one-line requirement', () => {
-    expect(textOf('FR-001')).toBe('One line.');
+  test('a blank line, a list, a table, a heading and a fence each end it', () => {
+    expect(['EX-004', 'EX-005', 'EX-006', 'EX-007', 'EX-008'].map(textOf)).toEqual(['Before a blank line.', 'Before a list.', 'Before a table.', 'Before a heading.', 'Before a fence.']);
   });
 
-  test('a requirement continued on indented lines is joined with single spaces', () => {
-    expect(textOf('FR-002')).toBe('Continued on indented lines, and a tab.');
-  });
-
-  test('a nested list item, a heading and a blank line each end it', () => {
-    expect(textOf('FR-003')).toBe('Followed by a nested item.');
-    expect(textOf('FR-004')).toBe('Followed by a heading.');
-    expect(textOf('FR-005')).toBe('Followed by a blank line.');
-  });
-
-  test('comments are blanked as parseSpec blanks them, and a fence ends it', () => {
-    expect(textOf('FR-006')).toBe('Has a comment and goes on.');
-    expect(textOf('FR-008')).toBe('Before a fence.');
-    expect(parsed.entries.map((entry) => entry.rawId)).toEqual(['FR-001', 'FR-002', 'FR-003', 'FR-004', 'FR-005', 'FR-006', 'FR-007', 'FR-008', 'FR-009']);
-  });
-
-  test('the bold ID with a colon, with a space before the colon, and a removed one', () => {
-    expect(textOf('FR-007')).toBe('Spaced colon.');
-    expect(textOf('FR-009')).toBe('Removed 2026-10-29.');
-  });
-
-  test('parseSpec still reads the entries as before', () => {
-    expect(parsed.entries.slice(0, 2)).toEqual([
-      { rawId: 'FR-001', wellFormed: true, removed: false, location: { file: FILE, line: 9, column: 5 } },
-      { rawId: 'FR-002', wellFormed: true, removed: false, location: { file: FILE, line: 10, column: 5 } },
-    ]);
-    expect(parsed.status).toBe('Approved');
+  test('comments are blanked as parseSpec blanks them, and a removed one has no text', () => {
+    expect(textOf('EX-009')).toBe('Has a comment and goes on.');
+    expect(textOf('EX-010')).toBe('');
+    expect(parsed.entries).toHaveLength(10);
   });
 });

@@ -1,13 +1,13 @@
-describe('002-example-FR-001 group', () => {
+describe('EX-001 group', () => {
   test('plain title', () => {});
   test(`for the ${shell} shell`, () => {});
-  test(titleOf('x'), { tags: ['002-example-FR-002'] }, () => {});
-  test.skip('002-example-FR-003 skipped', () => {});
-  it.todo('002-example-FR-004 todo');
-  test.skipIf(true)('002-example-FR-005 skipIf', () => {});
-  test.weird('002-example-FR-006 unrecognized', () => {});
+  test(titleOf('x'), { tags: ['EX-002'] }, () => {});
+  test.skip('EX-003 skipped', () => {});
+  it.todo('EX-004 todo');
+  test.skipIf(true)('EX-005 skipIf', () => {});
+  test.weird('EX-006 unrecognized', () => {});
 });
-describe.skip('002-example-FR-007 skipped group', () => {
-  test('inside a skipped group 002-example-FR-008', () => {});
+describe.skip('EX-007 skipped group', () => {
+  test('inside a skipped group EX-008', () => {});
 });
-test("it's 002-example-FR-009", () => {});
+test("it's EX-009", () => {});

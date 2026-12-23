@@ -1,6 +1,6 @@
-// Checks the committed workflow and ruleset against contracts/ci.md.
+// Checks the committed workflow and ruleset against traceability contracts/ci.md.
 //
-// ci.yml is read as plain text, with no YAML parser (Constitution X). The
+// ci.yml is read as plain text, with no YAML parser. The
 // checks rely on its layout: two-space indentation, jobs as two-space keys
 // under `jobs:`, and one command per `run:` line. Block scalars (`run: |` or
 // `run: >`) would hide commands from these checks, so they're rejected.
@@ -45,7 +45,7 @@ const REQUIRED: { context: string; integration_id?: number }[] = RULESET.rules.f
 // Every `run:` command of the workflow, across all jobs.
 const RUNS = LINES.flatMap((line) => /^\s*(?:-\s+)?run:\s*(.+?)\s*$/.exec(line)?.[1] ?? []);
 
-describe('001-requirement-traceability-FR-025: every pull request runs the required checks and nobody can bypass them', () => {
+describe('TRACE-025: every pull request runs the required checks and nobody can bypass them', () => {
   test('the workflow keeps the layout these checks read', () => {
     expect(LINES.filter((line) => /^\s*(?:-\s+)?run:\s*[|>]/.test(line))).toEqual([]);
     expect(LINES.filter((line) => /^\t/.test(line))).toEqual([]);
@@ -129,14 +129,14 @@ describe('001-requirement-traceability-FR-025: every pull request runs the requi
   });
 });
 
-describe('001-requirement-traceability-FR-026: the pull-request check runs the owner local command', () => {
+describe('TRACE-026: the pull-request check runs the owner local command', () => {
   test('the traceability job runs npm run traceability', () => {
     expect(PACKAGE.scripts.traceability).toEqual(expect.any(String));
     expect(job('traceability').steps).toContain('npm run traceability');
   });
 });
 
-describe('001-requirement-traceability-FR-031: pull requests run the fast checks and nothing else', () => {
+describe('TRACE-031: pull requests run the fast checks and nothing else', () => {
   test("across all jobs, the run commands are exactly the contract's nine", () => {
     const site = RUNS.filter((command) => command.includes('npm run --silent site-check'));
     expect(site).toHaveLength(1);
@@ -156,7 +156,7 @@ describe('001-requirement-traceability-FR-031: pull requests run the fast checks
   });
 });
 
-describe("001-requirement-traceability-FR-034: the workflow can't record a sign-off", () => {
+describe("TRACE-034: the workflow can't record a sign-off", () => {
   test('the only permission is reading the contents, for the whole workflow', () => {
     expect(block(LINES, /^permissions:\s*$/).filter((line) => line.trim() !== '')).toEqual(['  contents: read']);
     expect(JOBS.filter((line) => /^\s+permissions:/.test(line))).toEqual([]);
@@ -167,7 +167,7 @@ describe("001-requirement-traceability-FR-034: the workflow can't record a sign-
   });
 });
 
-describe('001-requirement-traceability-FR-035: green CI is what merges a pull request', () => {
+describe('TRACE-035: green CI is what merges a pull request', () => {
   const rule = RULESET.rules.find((entry: { type: string }) => entry.type === 'required_status_checks');
 
   test('no sign-off is required, and every required check is a workflow job bound to GitHub Actions', () => {
@@ -194,7 +194,7 @@ describe('the tests left out of a run on Linux', () => {
   });
 });
 
-describe('SC-008: every pull-request job has a 6-minute limit, the site job 20', () => {
+describe('TRACE-043: every pull-request job has a 6-minute limit, the site job 20', () => {
   test('each job sets timeout-minutes: 6, and site 20', () => {
     expect(JOB_IDS).toEqual(['traceability', 'test', 'content', 'tokens', 'site']);
     for (const id of JOB_IDS) {

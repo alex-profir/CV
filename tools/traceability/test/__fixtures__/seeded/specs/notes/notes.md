@@ -1,3 +1,3 @@
 # Notes
 
-A directory under specs/ with no spec.md isn't a spec, so it's ignored (FR-001).
+A file in a folder under specs/ isn't a spec, so it's ignored (TRACE-001).

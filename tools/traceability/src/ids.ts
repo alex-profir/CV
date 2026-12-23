@@ -3,53 +3,55 @@ import type { Location, Problem } from './report.ts';
 // An ID-like piece of text found in a test file or UI source.
 export type Token = { text: string; location: Location };
 
-// Every spec of any Status, by feature, with the state of each well-formed ID.
-// A spec whose spec.md can't be read has no IDs to check against.
-export type SpecTargets = Map<string, { readable: boolean; ids: Map<string, 'active' | 'removed'> }>;
+export type State = 'active' | 'planned' | 'removed';
 
-const FULL_ID = /^([a-z0-9]+(?:-[a-z0-9]+)*)-(FR-\d{3})$/;
+// What a reference can name: each well-formed ID of every spec with its state,
+// and the specs' prefixes. `complete` is false when a spec can't be read or
+// has no valid prefix, so an unknown prefix may be that spec's.
+export type SpecTargets = { ids: Map<string, State>; prefixes: Set<string>; complete: boolean };
+
+export const PREFIX = /^[A-Z][A-Z0-9]{1,9}$/;
+const ID = /^([A-Z][A-Z0-9]{1,9})-\d{3}$/;
+
+// Names of the same form that are no requirement's.
+const NOT_PREFIXES = new Set(['SHA']);
 
 // A run of letters, digits, `-` and `_`. Anything else ends a token.
 const RUN = /[\p{L}\p{N}_-]+/gu;
 
-export function fullId(feature: string, id: string): string {
-  return `${feature}-${id}`;
+// The prefix of a requirement ID such as `TERM-056`, or null when the text
+// isn't one.
+export function prefixOf(text: string): string | null {
+  return ID.exec(text)?.[1] ?? null;
 }
 
-export function parseFullId(text: string): { feature: string; id: string } | null {
-  const match = FULL_ID.exec(text);
-  return match ? { feature: match[1]!, id: match[2]! } : null;
-}
-
-// Every run around a case-insensitive `fr-`, in order of position. A run that
-// contains `fr-` more than once is still one token.
-export function findTokens(text: string): { text: string; index: number }[] {
+// Every run of `text` that is an ID, or that starts as one of `prefixes`' does
+// in any letter case (`TERM-56`, `term-056`),
+// in order of position.
+export function findTokens(text: string, prefixes: ReadonlySet<string> = new Set()): { text: string; index: number }[] {
   const tokens = [];
   for (const match of text.matchAll(RUN)) {
-    if (/fr-/i.test(match[0])) tokens.push({ text: match[0], index: match.index });
+    const prefix = prefixOf(match[0]);
+    const started = /^([a-z][a-z0-9]*)-\d/i.exec(match[0])?.[1]?.toUpperCase();
+    if ((prefix !== null && !NOT_PREFIXES.has(prefix)) || (started !== undefined && prefixes.has(started))) tokens.push({ text: match[0], index: match.index });
   }
   return tokens;
 }
 
-// The problem with a reference, or null when it's valid (data-model.md,
-// Reference). Draft and invalid-Status specs are valid targets.
+// The problem with a reference, or null when it's valid (docs/notes/traceability/data-model.md,
+// Reference). A planned requirement is a valid target.
 export function referenceProblem(text: string, location: Location, targets: SpecTargets): Problem | null {
-  const parsed = parseFullId(text);
-  if (parsed === null) {
-    return { type: 'malformed', subject: `"${text}"`, location, detail: 'not a full requirement ID of the form <feature>-FR-###' };
+  const prefix = prefixOf(text);
+  if (prefix === null) {
+    return { type: 'malformed', subject: `"${text}"`, location, detail: 'not a requirement ID of the form PREFIX-###' };
   }
-  const spec = targets.get(parsed.feature);
-  if (spec === undefined) {
-    return { type: 'unknown-reference', subject: text, location, detail: `no spec directory is named ${parsed.feature}` };
-  }
-  // The unreadable-file problem already fails the check.
-  if (!spec.readable) return null;
-  const state = spec.ids.get(parsed.id);
-  if (state === undefined) {
-    return { type: 'unknown-reference', subject: text, location, detail: `spec ${parsed.feature} defines no ${parsed.id}` };
-  }
+  const state = targets.ids.get(text);
   if (state === 'removed') return { type: 'removed-reference', subject: text, location, detail: 'this requirement was removed' };
-  return null;
+  if (state !== undefined) return null;
+  if (targets.prefixes.has(prefix)) return { type: 'unknown-reference', subject: text, location, detail: 'its spec defines no such requirement' };
+  // The spec's own problem already fails the check.
+  if (!targets.complete) return null;
+  return { type: 'unknown-reference', subject: text, location, detail: `no spec has the prefix ${prefix}` };
 }
 
 // One piece per whitespace-separated value. An empty or blank value is one

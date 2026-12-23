@@ -6,19 +6,17 @@ import { listFiles } from '../src/files.ts';
 import { parseSpec, requirementsOf } from '../src/specs.ts';
 import { REPO_ROOT } from './helpers/project.ts';
 
-describe('001-requirement-traceability-FR-028: the check applies to this repository and its own spec', () => {
-  test('the repository passes its own check, with this spec among the approved ones', () => {
-    const approved = listFiles(REPO_ROOT)
-      .specs.map(({ feature, file }) => parseSpec(feature, file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')))
-      .filter((spec) => spec.status === 'Approved');
-    expect(approved.map((spec) => spec.feature)).toContain('001-requirement-traceability');
+describe('TRACE-028: the check applies to this repository and its own spec', () => {
+  test('the repository passes its own check, with this spec among them', () => {
+    const specs = listFiles(REPO_ROOT).specs.map(({ area, file }) => parseSpec(area, file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')));
+    expect(specs.map((spec) => spec.prefix)).toContain('TRACE');
 
     const report = runCheck(REPO_ROOT);
     expect(report.problems).toEqual([]);
     expect(report.result).toBe('pass');
-    expect(report.approvedSpecs).toBe(approved.length);
+    expect(report.specs).toBe(specs.length);
     expect(report.activeRequirements).toBe(
-      approved.flatMap((spec) => requirementsOf(spec)).filter((requirement) => requirement.state === 'active').length,
+      specs.flatMap((spec) => requirementsOf(spec)).filter((requirement) => requirement.state === 'active').length,
     );
   });
 });

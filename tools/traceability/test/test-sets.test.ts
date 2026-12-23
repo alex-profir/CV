@@ -1,4 +1,4 @@
-// The fast set and the full set (research R14, the machine check). Vitest's
+// The fast set and the full set (traceability research R14, the machine check). Vitest's
 // own listing is compared with the check's file selection, and every fast
 // file's runtime imports are followed to show it needs no browser or site
 // build.
@@ -34,7 +34,7 @@ function vitestList(): { file: string; project: string | undefined }[] {
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-describe('001-requirement-traceability-FR-030: the full set is every test, and the fast set needs no browser or site build', () => {
+describe('TRACE-030: the full set is every test, and the fast set needs no browser or site build', () => {
   let listing: { file: string; project: string | undefined }[] | undefined;
   const list = () => (listing ??= vitestList());
 
@@ -94,7 +94,7 @@ describe('001-requirement-traceability-FR-030: the full set is every test, and t
   });
 });
 
-describe('001-requirement-traceability-FR-030: the import rule catches what it must', () => {
+describe('TRACE-030: the import rule catches what it must', () => {
   const reach = (files: Record<string, string>, file = 'fast/a.test.ts') => forbiddenReach(makeProject(files), file, RULES);
 
   test('a direct import of a browser package', () => {

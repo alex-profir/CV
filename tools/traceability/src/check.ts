@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { listFiles, specFeature } from './files.ts';
+import { listFiles } from './files.ts';
 import { referenceProblem } from './ids.ts';
 import type { SpecTargets, Token } from './ids.ts';
+import { donePlans } from './plans.ts';
 import { buildReport } from './report.ts';
 import type { Problem, Report } from './report.ts';
-import { parseSpec, requirementsOf, specProblems } from './specs.ts';
+import { definitionOf, parseSpec, requirementsOf, specProblems } from './specs.ts';
 import type { Requirement } from './specs.ts';
 import { coverageOf, readTestFile } from './test-files.ts';
 import { readUiFile } from './ui-files.ts';
@@ -40,28 +41,35 @@ export function runCheck(root: string): Report {
   const files = listFiles(root);
   const problems: Problem[] = files.unreadableDirs.map(({ dir, code }) => unreadableFile(dir, code));
 
-  let approvedSpecs = 0;
+  let specs = 0;
+  let planned = 0;
   const active = new Map<string, Requirement>();
-  const targets: SpecTargets = new Map();
-  // A spec directory that can't be read is an unreadable target, like a
-  // spec.md that can't be read.
-  for (const { dir } of files.unreadableDirs) {
-    const feature = specFeature(dir);
-    if (feature !== undefined) targets.set(feature, { readable: false, ids: new Map() });
-  }
-  for (const { feature, file } of files.specs) {
+  const inSpecs = files.unreadableDirs.some(({ dir }) => dir === 'specs');
+  const targets: SpecTargets = { ids: new Map(), prefixes: new Set(), complete: !inSpecs };
+  const owners = new Map<string, string>();
+  const done = donePlans(root);
+  for (const { area, file } of files.specs) {
     const text = readText(root, file, problems);
-    const ids = new Map<string, 'active' | 'removed'>();
-    targets.set(feature, { readable: text !== null, ids });
-    if (text === null) continue;
-    const spec = parseSpec(feature, file, text);
+    const spec = text === null ? null : parseSpec(area, file, text);
+    if (spec === null || spec.prefix === null) targets.complete = false;
+    if (spec === null) continue;
     const requirements = requirementsOf(spec);
     problems.push(...specProblems(spec, requirements));
+    if (spec.prefix === null) continue;
+    specs += 1;
+    const owner = owners.get(spec.prefix);
+    if (owner !== undefined) problems.push({ type: 'bad-prefix', subject: `"${spec.prefix}"`, location: spec.prefixLocation, detail: `${owner} has this prefix too` });
+    else owners.set(spec.prefix, file);
+    targets.prefixes.add(spec.prefix);
     for (const requirement of requirements) {
-      ids.set(requirement.id, requirement.state);
-      if (spec.status === 'Approved' && requirement.state === 'active') active.set(requirement.fullId, requirement);
+      targets.ids.set(requirement.id, requirement.state);
+      if (requirement.state === 'active') active.set(requirement.id, requirement);
+      if (requirement.state !== 'planned') continue;
+      planned += 1;
+      const entry = definitionOf(requirement);
+      const plan = done.find((candidate) => candidate.key === entry.key || candidate.ids.includes(requirement.id));
+      if (plan !== undefined) problems.push({ type: 'stale-plan', subject: requirement.id, location: entry.location, detail: `still marked planned, but ${plan.file} is done` });
     }
-    if (spec.status === 'Approved') approvedSpecs += 1;
   }
 
   const checkReferences = (tokens: Token[]) => {
@@ -82,7 +90,7 @@ export function runCheck(root: string): Report {
   for (const file of files.testFiles) {
     const text = readText(root, file, problems);
     if (text === null) continue;
-    const { nodes, problem } = readTestFile(file, text);
+    const { nodes, problem } = readTestFile(file, text, targets.prefixes);
     if (problem !== null) problems.push(problem);
     // Every node's own references are checked once, whether or not it counts.
     for (const node of nodes) checkReferences(node.tokens);
@@ -105,10 +113,10 @@ export function runCheck(root: string): Report {
     problems.push({
       type: 'uncovered',
       subject: id,
-      location: requirement.definitions.find((entry) => !entry.removed)!.location,
+      location: definitionOf(requirement).location,
       detail: uncoveredDetail(skipped.has(id), unrecognized.has(id)),
     });
   }
 
-  return buildReport({ problems, approvedSpecs, activeRequirements: active.size, coveredRequirements: covered.size });
+  return buildReport({ problems, specs, activeRequirements: active.size, plannedRequirements: planned, coveredRequirements: covered.size });
 }

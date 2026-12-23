@@ -1,30 +1,42 @@
-import { fullId } from './ids.ts';
+import { PREFIX } from './ids.ts';
+import type { State } from './ids.ts';
 import type { Location, Problem } from './report.ts';
 
-export type RequirementEntry = { rawId: string; wellFormed: boolean; removed: boolean; location: Location };
+export type RequirementEntry = {
+  // The ID as written, such as `TERM-056`.
+  rawId: string;
+  wellFormed: boolean;
+  state: State;
+  // The work a planned requirement waits for, when it names one.
+  key: string | null;
+  location: Location;
+};
 
+// A spec, `specs/<area>.md`, in asf's format: a title, `prefix:` and other
+// header lines, and one level-3 heading per requirement.
 export type Spec = {
-  feature: string;
+  area: string;
   file: string;
-  status: 'Approved' | 'Draft' | 'Invalid';
-  statusText: string | null;
-  statusLocation: Location;
+  title: string | null;
+  // Null when it's missing or not a prefix.
+  prefix: string | null;
+  prefixText: string | null;
+  prefixLocation: Location;
   entries: RequirementEntry[];
 };
 
 export type Requirement = {
-  feature: string;
+  area: string;
   id: string;
-  fullId: string;
-  state: 'active' | 'removed';
+  state: State;
   definitions: RequirementEntry[];
 };
 
-const STATUS_LABEL = '**Status**:';
 const HEADING = /^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const ENTRY_START = /^fr[^A-Za-z0-9]?\d/i;
-const RAW_ID = /^fr[^A-Za-z0-9]?\d[A-Za-z0-9_-]*/i;
+const ENTRY = /^###[ \t]+/;
+const REMOVED = /^\(removed\)$/;
+const PLANNED = /·[ \t]*planned(?:[ \t]*→[ \t]*(\S+))?$/;
 
 // The index just after the code span whose opening backtick run starts at
 // `start`: after the next run of the same length on the line. A run with no
@@ -111,89 +123,91 @@ function linesOf(text: string): string[] {
   return text.split('\n').map((line) => (line.endsWith('\r') ? line.slice(0, -1) : line));
 }
 
-export function parseSpec(feature: string, file: string, text: string): Spec {
+// A heading's ID as written: an ID of any prefix, or the spec's own prefix in
+// any case and then a number. Null for any other heading.
+function rawIdOf(heading: string, prefix: string | null): string | null {
+  const own = prefix === null ? null : new RegExp(`^${prefix}[^A-Za-z0-9]?\\d[A-Za-z0-9_-]*`, 'i').exec(heading);
+  return (own ?? /^[A-Z][A-Z0-9]{1,9}-\d[A-Za-z0-9_-]*/.exec(heading))?.[0] ?? null;
+}
+
+export function parseSpec(area: string, file: string, text: string): Spec {
   const lines = blankCommentsAndFences(linesOf(text));
 
-  let status: Spec['status'] = 'Invalid';
-  let statusText: string | null = null;
-  let statusLocation: Location = { file, line: 1, column: 1 };
-  const statusIndex = lines.findIndex((line) => line.includes(STATUS_LABEL));
-  if (statusIndex !== -1) {
-    const line = lines[statusIndex]!;
-    const afterLabel = line.indexOf(STATUS_LABEL) + STATUS_LABEL.length;
-    statusText = line.slice(afterLabel).trim();
-    const valueStart = statusText === '' ? 0 : line.indexOf(statusText, afterLabel);
-    statusLocation = { file, line: statusIndex + 1, column: valueStart + 1 };
-    if (statusText === 'Approved' || statusText === 'Draft') status = statusText;
+  // The header: the lines after the title, up to the first blank one.
+  const titleIndex = lines.findIndex((line) => HEADING.test(line));
+  const heading = titleIndex === -1 ? null : HEADING.exec(lines[titleIndex]!)!;
+  const title = heading !== null && heading[1] === '#' && heading[2] !== '' ? heading[2]! : null;
+  let prefixText: string | null = null;
+  let prefixLocation: Location = { file, line: 1, column: 1 };
+  for (let index = titleIndex + 1; index < lines.length && lines[index]!.trim() !== ''; index++) {
+    const match = /^prefix:[ \t]*/.exec(lines[index]!);
+    if (match === null) continue;
+    prefixText = lines[index]!.slice(match[0].length).trim();
+    prefixLocation = { file, line: index + 1, column: match[0].length + 1 };
   }
+  const prefix = prefixText !== null && PREFIX.test(prefixText) ? prefixText : null;
 
   const entries: RequirementEntry[] = [];
-  let sectionLevel: number | null = null;
   lines.forEach((line, index) => {
-    const heading = HEADING.exec(line);
-    if (heading) {
-      const level = heading[1]!.length;
-      if (sectionLevel !== null && level <= sectionLevel) sectionLevel = null;
-      else if (sectionLevel === null && heading[2] === 'Functional Requirements') sectionLevel = level;
-      return;
-    }
-    if (sectionLevel === null || !(line.startsWith('- ') || line.startsWith('* '))) return;
-
-    let at = 2;
-    let markup = '';
-    while (line.startsWith('~~', at) || line.startsWith('**', at)) {
-      markup += line.slice(at, at + 2);
-      at += 2;
-    }
-    const rest = line.slice(at);
-    if (!ENTRY_START.test(rest)) return;
-    const rawId = RAW_ID.exec(rest)![0];
+    const start = ENTRY.exec(line)?.[0].length;
+    if (start === undefined) return;
+    const rest = HEADING.exec(line)![2]!;
+    const rawId = rawIdOf(rest, prefix);
+    if (rawId === null) return;
+    const name = rest.slice(rawId.length).trim();
+    const planned = PLANNED.exec(name);
     entries.push({
       rawId,
-      wellFormed: /^FR-\d{3}$/.test(rawId),
-      removed: markup.includes('~~'),
-      location: { file, line: index + 1, column: at + 1 },
+      wellFormed: prefix !== null && new RegExp(`^${prefix}-\\d{3}$`).test(rawId),
+      state: REMOVED.test(name) ? 'removed' : planned !== null ? 'planned' : 'active',
+      key: planned?.[1] ?? null,
+      location: { file, line: index + 1, column: start + 1 },
     });
   });
 
-  return { feature, file, status, statusText, statusLocation, entries };
+  return { area, file, title, prefix, prefixText, prefixLocation, entries };
 }
+
+// Which state wins when an ID is defined more than once, which is a problem of
+// its own: the one that asks most of the tests.
+const WEIGHT: Record<State, number> = { removed: 0, planned: 1, active: 2 };
 
 // Well-formed entries grouped by ID, in file order.
 export function requirementsOf(spec: Spec): Requirement[] {
   const byId = new Map<string, Requirement>();
   for (const entry of spec.entries) {
     if (!entry.wellFormed) continue;
-    let requirement = byId.get(entry.rawId);
-    if (requirement === undefined) {
-      requirement = { feature: spec.feature, id: entry.rawId, fullId: fullId(spec.feature, entry.rawId), state: 'removed', definitions: [] };
-      byId.set(entry.rawId, requirement);
-    }
+    const requirement = byId.get(entry.rawId) ?? { area: spec.area, id: entry.rawId, state: 'removed', definitions: [] };
+    byId.set(entry.rawId, requirement);
     requirement.definitions.push(entry);
-    if (!entry.removed) requirement.state = 'active';
+    if (WEIGHT[entry.state] > WEIGHT[requirement.state]) requirement.state = entry.state;
   }
   return [...byId.values()];
+}
+
+// The definition that gives a requirement its state: its heading, for a
+// problem or a link.
+export function definitionOf(requirement: Requirement): RequirementEntry {
+  return requirement.definitions.find((entry) => entry.state === requirement.state)!;
 }
 
 function listLines(lines: number[]): string {
   return lines.length === 2 ? `${lines[0]} and ${lines[1]}` : `${lines.slice(0, -1).join(', ')} and ${lines.at(-1)}`;
 }
 
-// A Draft spec gets no problem. An invalid Status is the only problem its spec
-// gets, because the spec is then treated like a Draft one. `requirements` is
-// requirementsOf(spec).
+// A spec with no valid prefix gets that one problem: its IDs can't be told
+// apart from other headings. `requirements` is requirementsOf(spec).
 export function specProblems(spec: Spec, requirements: Requirement[]): Problem[] {
-  if (spec.status === 'Invalid') {
+  if (spec.prefix === null) {
     return [
       {
-        type: 'bad-status',
-        subject: `"${spec.statusText ?? ''}"`,
-        location: spec.statusLocation,
-        detail: spec.statusText === null ? 'spec has no Status line' : 'Status must be Draft or Approved',
+        type: 'bad-prefix',
+        subject: `"${spec.prefixText ?? ''}"`,
+        location: spec.prefixLocation,
+        detail: spec.prefixText === null ? 'spec has no prefix: line under its title' : 'a prefix is 2 to 10 capitals or digits, a capital first',
       },
     ];
   }
-  if (spec.status === 'Draft') return [];
 
   const problems: Problem[] = spec.entries
     .filter((entry) => !entry.wellFormed)
@@ -201,68 +215,40 @@ export function specProblems(spec: Spec, requirements: Requirement[]): Problem[]
       type: 'malformed',
       subject: `"${entry.rawId}"`,
       location: entry.location,
-      detail: 'a requirement ID must be FR- followed by exactly three digits',
+      detail: `a requirement ID in this spec must be ${spec.prefix}- followed by exactly three digits`,
     }));
-  for (const requirement of requirements) {
-    const { definitions } = requirement;
+  for (const { id, definitions } of requirements) {
     if (definitions.length < 2) continue;
     problems.push({
       type: 'duplicate-id',
-      subject: requirement.fullId,
+      subject: id,
       location: definitions[0]!.location,
       detail: `defined ${definitions.length} times, on lines ${listLines(definitions.map((entry) => entry.location.line))}`,
     });
   }
   if (requirements.length === 0) {
-    problems.push({
-      type: 'no-requirements',
-      subject: spec.feature,
-      location: { file: spec.file, line: 1, column: 1 },
-      detail: 'approved spec defines no requirements',
-    });
+    problems.push({ type: 'no-requirements', subject: spec.area, location: { file: spec.file, line: 1, column: 1 }, detail: 'spec defines no requirements' });
   }
   return problems;
 }
 
-const TITLE_PREFIX = 'Feature Specification:';
-
-// The spec's title: the text after `Feature Specification:` in its first
-// heading, or null when the first heading doesn't start that way or there's
-// none. Comments and fences are blanked first, as parseSpec blanks them.
-export function specTitle(text: string): string | null {
-  for (const line of blankCommentsAndFences(linesOf(text))) {
-    const heading = HEADING.exec(line);
-    if (!heading) continue;
-    const title = heading[2]!;
-    return title.startsWith(TITLE_PREFIX) ? title.slice(TITLE_PREFIX.length).trim() || null : null;
-  }
-  return null;
-}
-
 const LIST_ITEM = /^(?:[-*+]|\d+[.)])(?:[ \t]|$)/;
 
-// A requirement's text (007 research R6): its entry's line from after its ID,
-// its closing markup and the colon, then each following line that is indented
-// and isn't blank, a list item or a heading, trimmed and joined with single
-// spaces. Comments and fences are blanked as parseSpec blanks them: a line a
-// comment blanks whole is passed over, and a fence ends the text.
+// A requirement's text (docs/notes/inspector/research.md R6): the first
+// paragraph under its heading, joined with single spaces. A blank line, a list
+// item, a table, a heading or a fence ends it. Comments and fences are blanked
+// as parseSpec blanks them: a line a comment blanks whole is passed over.
 export function requirementText(text: string, entry: RequirementEntry): string {
   const original = linesOf(text);
   const lines = blankCommentsAndFences(original);
-  const first = lines[entry.location.line - 1] ?? '';
-  let at = entry.location.column - 1 + entry.rawId.length;
-  while (first.startsWith('**', at) || first.startsWith('~~', at)) at += 2;
-  const rest = first.slice(at).replace(/^[ \t]*:/, '');
-  const parts = [rest];
+  const parts: string[] = [];
   for (let index = entry.location.line; index < lines.length; index++) {
-    const line = lines[index]!;
-    if (!/^[ \t]/.test(original[index]!)) break;
-    const trimmed = line.trim();
+    const trimmed = lines[index]!.trim();
     if (trimmed === '') {
-      if (original[index]!.trim() === '') break;
+      if (FENCE.test(original[index]!) || (original[index]!.trim() === '' && parts.length > 0)) break;
       continue;
     }
-    if (LIST_ITEM.test(trimmed) || HEADING.test(trimmed)) break;
+    if (LIST_ITEM.test(trimmed) || trimmed.startsWith('|') || HEADING.test(trimmed)) break;
     parts.push(trimmed);
   }
   return parts.join(' ').replace(/\s+/g, ' ').trim();
